@@ -54,6 +54,19 @@ export const JOGOS: Jogo[] = [
     ],
     mapas: ["Arábia Seca", "Altai", "Lipany", "Montanha Hideout"],
   },
+  {
+    id: "sc2",
+    sigla: "SC2",
+    nome: "StarCraft II",
+    cor: "#0b7f7a",
+    corTexto: "#ffffff",
+    modo: "Ladder · 1v1",
+    fonte: "SC2Pulse",
+    rotuloFaccao: "Raça",
+    // Sem mostraFaccao: a raça é coletada, mas o Max pediu marcadores de raça só no WC3.
+    faccoes: ["Terran", "Zerg", "Protoss", "Aleatório"],
+    mapas: [],
+  },
 ];
 
 export const PERIODOS: { id: Periodo; rotulo: string; texto: string; curto: string; naJanela: string; horas: number }[] = [

@@ -1,5 +1,5 @@
 // Coleta os rankings e grava um snapshot por jogo em dados/snapshots/<jogo>/.
-// Uso: node --experimental-strip-types scripts/coletar.ts [aoe4 aoe2 wc3 aom]
+// Uso: node --experimental-strip-types scripts/coletar.ts [aoe4 aoe2 wc3 aom sc2]
 // Cada jogo é coletado separadamente: se uma fonte falhar, os dados antigos dela ficam
 // como estão, o erro vai para dados/estado.json e os outros jogos seguem normalmente.
 
@@ -10,9 +10,10 @@ import { aoe2 } from "./fontes/aoe2.ts";
 import { aoe4 } from "./fontes/aoe4.ts";
 import { aom } from "./fontes/aom.ts";
 import type { Fonte } from "./fontes/tipos.ts";
+import { sc2 } from "./fontes/sc2.ts";
 import { wc3 } from "./fontes/wc3.ts";
 
-const FONTES: Record<JogoId, Fonte> = { aoe4, aoe2, wc3, aom };
+const FONTES: Record<JogoId, Fonte> = { aoe4, aoe2, wc3, aom, sc2 };
 
 async function main() {
   const pedidos = process.argv.slice(2).filter(Boolean);

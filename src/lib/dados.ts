@@ -14,7 +14,7 @@ import { join } from "node:path";
 import type { Conta, EntradaRanking, Jogador, JogoId, Snapshot } from "./tipos";
 import type { EntradaColetada, EstadoColeta, ListaCurada, SnapshotColetado } from "./tipos-coleta";
 
-const JOGOS_IDS: JogoId[] = ["wc3", "aom", "aoe2", "aoe4"];
+const JOGOS_IDS: JogoId[] = ["wc3", "aom", "aoe2", "aoe4", "sc2"];
 const PASTA = join(process.cwd(), "dados");
 
 /** Intervalo entre coletas do workflow agendado. */

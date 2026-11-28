@@ -11,6 +11,7 @@ const COLETA: Record<JogoId, string> = {
   aoe2: "Brasileiros entre os 5.000 primeiros do mundo no 1v1 Random Map, com a foto da Steam e a civilização mais usada nas partidas 1v1 recentes",
   wc3: "Brasileiros em todas as ligas do ladder 1v1, gateways Europa e América, com a raça de maior MMR e o retrato escolhido no W3Champions",
   aom: "Brasileiros entre os 3.000 primeiros do mundo na Supremacia 1v1, com a foto da Steam e o deus mais usado nas partidas 1v1 recentes",
+  sc2: "Jogadores com país BR no cadastro de profissionais do SC2Pulse (Liquipedia/Aligulac), lidos nas ligas Diamante, Mestre e Grão-Mestre das regiões Américas, Europa e Coreia, mais as contas da lista curada; a Battle.net não informa o país das contas comuns e não há foto",
 };
 
 export default function Page() {

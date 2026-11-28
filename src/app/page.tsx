@@ -56,7 +56,7 @@ export default function Inicio() {
     <>
       <Cabecalho
         titulo="Os melhores brasileiros do RTS"
-        lead="Ranking dos jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II e Age of Empires IV, com quem subiu, quem caiu e cartões prontos para postar."
+        lead="Ranking dos jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II, com quem subiu, quem caiu e cartões prontos para postar."
       >
         <SeletorJogo href={(id) => hrefRanking(id)} />
         {coleta ? <AtualizadoHa iso={coleta.toISOString()} /> : null}

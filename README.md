@@ -1,6 +1,6 @@
 # Top BR
 
-Site com o ranking dos melhores jogadores brasileiros de RTS: Warcraft III, Age of Mythology, Age of Empires II e Age of Empires IV. Mostra posição, ELO, variações de posição e de ELO (24 horas, 7 dias e 30 dias) e gera cartões em PNG para feed e stories.
+Site com o ranking dos melhores jogadores brasileiros de RTS: Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II. Mostra posição, ELO, variações de posição e de ELO (24 horas, 7 dias e 30 dias) e gera cartões em PNG para feed e stories.
 
 Os dados são reais: um workflow do GitHub Actions coleta os rankings a cada 6 horas e grava o histórico em `dados/` (veja [Coleta de dados](#coleta-de-dados)).
 
@@ -37,6 +37,7 @@ O site continua estático. Quem busca os dados é o workflow `.github/workflows/
 | AoE2 | API da World's Edge (`aoe-api.worldsedgelink.com`, referência no [LibreMatch](https://librematch.github.io/wiki/reference)) | Os 5.000 primeiros do 1v1 Random Map, filtrando país BR + contas da lista curada fora do corte. Foto da Steam (pelo `proxysteamuserrequest` da própria API) e civilização mais usada nas partidas 1v1 recentes (`getRecentMatchHistory`, nome pela lista `races` do `getAvailableLeaderboards`), renovadas aos poucos e guardadas em `dados/cache/aoe2-perfis.json` |
 | WC3 | W3Champions (`website-backend.w3champions.com`) | Todas as ligas 1v1 da temporada atual nos gateways Europa e América, filtrando país BR; raça da conta de maior MMR; posição mundial calculada pelo MMR entre as contas lidas. Retrato escolhido no W3Champions (vem no próprio ladder; a imagem é usada direto do servidor deles) |
 | AoM | API da World's Edge (`athens-live-api.worldsedgelink.com`, não documentada; respondeu em 28/11/2026) | Os 3.000 primeiros da Supremacia 1v1, filtrando país BR + contas da lista curada. Foto da Steam e deus mais usado, do mesmo jeito que no AoE2 (`dados/cache/aom-perfis.json`) |
+| SC2 | [SC2Pulse](https://sc2pulse.nephest.com/sc2/doc/swagger-ui/index.html) (API pública, sem chave; limite de 4 chamadas por segundo) | Ligas Diamante, Mestre e Grão-Mestre do ladder 1v1 nas regiões Américas, Europa e Coreia. A Battle.net não informa o país das contas comuns: entram os jogadores com país BR no cadastro de profissionais do SC2Pulse (Liquipedia/Aligulac), na conta de maior MMR, mais as contas da lista curada. Raça mais jogada e liga ficam no snapshot, mas a raça não aparece no site. Sem foto (ícone de interrogação) |
 
 **Fotos e ícones.** Nenhuma imagem de terceiros é baixada para o repositório: as fotos são usadas direto da URL que a fonte entrega (Steam, aoe4world, W3Champions) e, se não carregarem, o site mostra as iniciais. Nos cartões PNG, cada foto é conferida no build e só entra se for PNG ou JPEG válido (`src/lib/fotos-cartao.ts`). Os ícones das raças do WC3 são desenhos próprios (`src/lib/icones-faccao.ts`); civilizações e deuses usam o selo colorido, sem arte oficial dos jogos.
 
@@ -69,7 +70,7 @@ Regras de uso: User-Agent genérico do projeto (`top-br-coleta/1.0`), pausa entr
 - `regra: "pais"` (padrão atual): entra toda conta com país BR no perfil da fonte, mais as contas de `jogadores`, menos as de `excluir`.
 - `regra: "lista"`: entram só as contas de `jogadores`. É só trocar o valor; não precisa coletar de novo, porque os snapshots guardam o país de cada conta e o filtro é aplicado no build.
 - A lista curada tem prioridade: define nick, UF e foto, junta contas de jogos diferentes num só perfil e dá o selo ✔. A coleta também busca as contas da lista que não têm bandeira BR (no WC3, só se elas estiverem no ladder).
-- `idExterno` é o `profile_id` (AoE2, AoE4 e AoM, o número na URL do perfil no aoe4world ou no aoe2insights) ou a BattleTag (WC3).
+- `idExterno` é o `profile_id` (AoE2, AoE4 e AoM, o número na URL do perfil no aoe4world ou no aoe2insights) ou a BattleTag (WC3). No SC2 é o id numérico do personagem no SC2Pulse (o `id=` da URL do perfil) ou `pro-<id>` de um jogador profissional do SC2Pulse.
 - A UF não vem de nenhuma API: só aparece para quem estiver na lista com `uf`.
 
 Para rodar a coleta localmente (Node 22, sem dependências):
@@ -83,7 +84,7 @@ node --experimental-strip-types scripts/coletar.ts aoe4   # ou sem argumentos pa
 | Rota | O que mostra |
 | --- | --- |
 | `/` | Destaques da semana somando os jogos, top 5 de cada jogo com mini gráfico e destaques da semana por jogo |
-| `/ranking/[jogo]` | Ranking brasileiro do jogo (`wc3`, `aom`, `aoe2`, `aoe4`): números do topo, pódio do top 3, setas, mini gráfico de ELO, selo de raça/civilização e destaques do período |
+| `/ranking/[jogo]` | Ranking brasileiro do jogo (`wc3`, `aom`, `aoe2`, `aoe4`, `sc2`): números do topo, pódio do top 3, setas, mini gráfico de ELO, selo de raça/civilização e destaques do período |
 | `/ranking/[jogo]/[periodo]` | O mesmo ranking aberto em `24h`, `7d` ou `30d`. O filtro troca o período sem recarregar e as linhas deslizam da posição antiga para a atual |
 | `/jogador/[slug]` | Perfil: ELO, posição BR e mundial, melhor posição, pico, gráfico de 30 dias e últimas partidas em cada jogo |
 | `/jogadores` | Lista de todos os jogadores acompanhados |
@@ -112,7 +113,7 @@ src/
 scripts/
   coletar.ts            coleta de todos os jogos (roda no GitHub Actions)
   reconstruir-aoe4.ts   preenche 30 dias de histórico do AoE4
-  fontes/               um adaptador por fonte (aoe4, aoe2, wc3, aom, worldsedge)
+  fontes/               um adaptador por fonte (aoe4, aoe2, wc3, aom, sc2, worldsedge)
 dados/
   jogadores.json        lista curada e regra de quem entra (editável)
   snapshots/<jogo>/     uma coleta por arquivo

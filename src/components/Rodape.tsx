@@ -15,7 +15,7 @@ export function Rodape() {
         <div>
           <h3>{MARCA.site}</h3>
           <p>
-            Ranking da comunidade brasileira de Warcraft III, Age of Mythology, Age of Empires II e Age of Empires IV.
+            Ranking da comunidade brasileira de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II.
           </p>
         </div>
         <div>

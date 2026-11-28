@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       jogos:
-        description: "Jogos a coletar, separados por espaço (vazio = todos: aoe4 aoe2 wc3 aom)"
+        description: "Jogos a coletar, separados por espaço (vazio = todos: aoe4 aoe2 wc3 aom sc2)"
         required: false
         default: ""
       reconstruir_aoe4:

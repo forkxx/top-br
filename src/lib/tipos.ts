@@ -2,7 +2,7 @@
 // Jogo, Jogador, Conta, Snapshot e Entrada do ranking.
 // São preenchidos a partir dos snapshots reais da coleta (src/lib/dados.ts).
 
-export type JogoId = "wc3" | "aom" | "aoe2" | "aoe4";
+export type JogoId = "wc3" | "aom" | "aoe2" | "aoe4" | "sc2";
 
 export type Periodo = "24h" | "7d" | "30d";
 
@@ -43,7 +43,7 @@ export interface Conta {
   id: string;
   jogadorId: string;
   jogoId: JogoId;
-  /** BattleTag (WC3) ou profile_id (AoE2, AoE4, AoM). */
+  /** BattleTag (WC3), profile_id (AoE2, AoE4, AoM) ou id do SC2Pulse (SC2). */
   idExterno: string;
   nickNoJogo: string;
   /** Raça, civilização ou deus mais usado; vazio quando a fonte não informa. */
