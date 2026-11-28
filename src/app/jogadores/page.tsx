@@ -5,6 +5,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { JOGADORES, LISTA } from "@/lib/dados";
 import { buscarJogo } from "@/lib/jogos";
 import { contasDoJogador } from "@/lib/ranking";
+import { IconeJogo } from "@/components/IconeJogo";
 
 export const metadata: Metadata = { title: "Jogadores" };
 
@@ -33,7 +34,14 @@ export default function Page() {
                   <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={44} />
                   <span>
                     <b>{jogador.nick}</b>
-                    <span className="meta">{contas.map((c) => buscarJogo(c.jogoId)!.sigla).join(" · ")}</span>
+                    <span className="meta jogos-jogador">
+                      {contas.map((c) => (
+                        <span key={c.id}>
+                          <IconeJogo id={c.jogoId} />
+                          {buscarJogo(c.jogoId)!.sigla}
+                        </span>
+                      ))}
+                    </span>
                   </span>
                 </Link>
               </li>

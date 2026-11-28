@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { destaquesDoRanking } from "@/lib/destaques";
 import { comSinal } from "@/lib/formato";
-import type { LinhaVisivel } from "@/lib/tipos";
+import type { Jogo, LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
+import { ChipJogo } from "./ChipJogo";
 
 export type TipoDestaque = "alta" | "queda" | "elo" | "novo" | "lider";
 
@@ -66,16 +67,14 @@ export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDes
 }
 
 /** Cartão de um destaque. `sigla` e `cor` aparecem nos destaques gerais, que misturam jogos. */
-export function CartaoDestaque({ item, jogo }: { item: ItemDestaque; jogo?: { sigla: string; cor: string; corTexto: string } }) {
+export function CartaoDestaque({ item, jogo }: { item: ItemDestaque; jogo?: Pick<Jogo, "id" | "sigla" | "cor" | "corTexto"> }) {
   const l = item.linha;
   return (
     <div className={`hl hl-${item.tipo}`}>
       <div className="hl-topo">
         <small>{item.titulo}</small>
         {jogo ? (
-          <span className="chip-jogo" style={{ background: jogo.cor, color: jogo.corTexto }}>
-            {jogo.sigla}
-          </span>
+<ChipJogo jogo={jogo} comCor />
         ) : null}
       </div>
       {l ? (

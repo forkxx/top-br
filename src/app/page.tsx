@@ -10,6 +10,7 @@ import { VariacaoPosicao } from "@/components/Variacao";
 import { comSinal } from "@/lib/formato";
 import { JOGOS, buscarJogo, infoPeriodo } from "@/lib/jogos";
 import { dataDaColeta, destaquesGerais, rankingVisivel } from "@/lib/ranking";
+import { ChipJogo } from "@/components/ChipJogo";
 
 export default function Inicio() {
   const semana = infoPeriodo("7d");
@@ -79,7 +80,7 @@ export default function Inicio() {
               {porJogo.map(({ jogo, linhas }) => (
                 <article className="cartao-jogo" key={jogo.id} style={estiloDoJogo(jogo)}>
                   <div>
-                    <span className="chip-jogo">{jogo.sigla}</span>
+                    <ChipJogo jogo={jogo} />
                     <h3>{jogo.nome}</h3>
                   </div>
                   {linhas.length === 0 ? <p className="meta">Sem dados ainda: a primeira coleta deste jogo não deu certo.</p> : null}
@@ -114,7 +115,7 @@ export default function Inicio() {
             {porJogo.map(({ jogo, linhas }) => (
               <div key={jogo.id} className="pauta-jogo" style={estiloDoJogo(jogo)}>
                 <h3>
-                  <span className="chip-jogo">{jogo.sigla}</span> {jogo.nome}
+                  <ChipJogo jogo={jogo} /> {jogo.nome}
                 </h3>
                 <div className="pauta">
                   {itensDestaque(linhas, semana.naJanela).map((item) => (

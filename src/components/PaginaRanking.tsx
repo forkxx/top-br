@@ -7,6 +7,7 @@ import { AtualizadoHa } from "./AtualizadoHa";
 import { Cabecalho } from "./Cabecalho";
 import { RankingInterativo } from "./RankingInterativo";
 import { SeletorJogo } from "./SeletorJogo";
+import { IconeJogo } from "./IconeJogo";
 
 export function hrefRanking(jogoId: JogoId, periodo: Periodo = PERIODO_PADRAO) {
   return periodo === PERIODO_PADRAO ? `/ranking/${jogoId}/` : `/ranking/${jogoId}/${periodo}/`;
@@ -27,6 +28,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
     <div className="tema-jogo" style={estiloDoJogo(jogo)}>
       <Cabecalho
         titulo={`Os melhores brasileiros de ${jogo.nome}`}
+        icone={<IconeJogo id={jogo.id} className="icone-titulo" />}
         lead={`${jogo.modo}. Ranking dos jogadores brasileiros por ELO, com quem subiu, quem caiu e cartões prontos para postar.`}
       >
         <SeletorJogo ativo={jogo.id} href={(id) => hrefRanking(id, periodo)} />

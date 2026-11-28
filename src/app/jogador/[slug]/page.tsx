@@ -11,6 +11,7 @@ import { corDaFaccao } from "@/lib/faccoes";
 import { comSinal, taxaVitoria } from "@/lib/formato";
 import { buscarJogo } from "@/lib/jogos";
 import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta } from "@/lib/ranking";
+import { ChipJogo } from "@/components/ChipJogo";
 
 export function generateStaticParams() {
   return JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
@@ -56,7 +57,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
               <div className="wrap">
                 <div className="conta-titulo">
                   <h2 id={`t-${jogo.id}`}>
-                    <span className="chip-jogo">{jogo.sigla}</span> {jogo.nome}
+                    <ChipJogo jogo={jogo} /> {jogo.nome}
                   </h2>
                   <span className="meta conta-meta">
                     {p.conta.faccaoPrincipal ? (

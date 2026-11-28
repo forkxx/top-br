@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { FORMATOS, MODELOS, ehModelo, urlCartao, urlCartaoJogador, type ModeloCartao } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
 import type { JogoId, Periodo } from "@/lib/tipos";
+import { IconeJogo } from "./IconeJogo";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
 
@@ -15,7 +16,7 @@ function Opcoes<T extends string>({
   aoMudar,
 }: {
   legenda: string;
-  opcoes: { id: T; rotulo: string }[];
+  opcoes: { id: T; rotulo: string; icone?: JogoId }[];
   valor: T;
   aoMudar: (v: T) => void;
 }) {
@@ -25,6 +26,7 @@ function Opcoes<T extends string>({
       <div className="opcoes">
         {opcoes.map((o) => (
           <button key={o.id} type="button" aria-pressed={o.id === valor} onClick={() => aoMudar(o.id)}>
+            {o.icone ? <IconeJogo id={o.icone} /> : null}
             {o.rotulo}
           </button>
         ))}
@@ -146,7 +148,7 @@ export function EstudioCartoes({
       <div className="controles">
         <Opcoes
           legenda="Jogo"
-          opcoes={JOGOS.map((x) => ({ id: x.id, rotulo: x.sigla }))}
+          opcoes={JOGOS.map((x) => ({ id: x.id, rotulo: x.sigla, icone: x.id }))}
           valor={jogo}
           aoMudar={(v) => atualizar({ jogo: v })}
         />

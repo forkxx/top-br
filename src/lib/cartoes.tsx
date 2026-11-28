@@ -11,6 +11,7 @@ import { MARCA } from "./marca";
 import { fonteDoJogo } from "./dados";
 import { fotoPronta } from "./fotos-cartao";
 import { ICONES_FACCAO } from "./icones-faccao";
+import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { dataDaColeta, destaquesDoRanking, rankingDoJogo, serieDaConta } from "./ranking";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
@@ -383,8 +384,13 @@ function Moldura({
 }
 
 function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: string }) {
+  const icone = iconeJogoCartao(jogo.id);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 * s }}>
+      {icone ? (
+        // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+        <img src={icone} width={72 * s} height={72 * s} alt="" style={{ width: 72 * s, height: 72 * s, margin: `${-10 * s}px 0` }} />
+      ) : null}
       <ChipJogo jogo={jogo} s={s} />
       <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>
         {`${jogo.nome.toUpperCase()} · RANKING BR`}

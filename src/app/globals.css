@@ -99,8 +99,16 @@ h3 { font-size: 22px; }
 .legenda-periodo { margin: 0 0 18px; }
 
 /* Chips de jogo */
-.chip-jogo { display: inline-block; vertical-align: middle; background: var(--jogo); color: var(--jogo-texto); font: 700 14px/1 var(--fonte-titulo); letter-spacing: 0.04em; text-transform: uppercase; border-radius: 6px; padding: 4px 7px 3px; }
+.chip-jogo { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; background: var(--jogo); color: var(--jogo-texto); font: 700 14px/1 var(--fonte-titulo); letter-spacing: 0.04em; text-transform: uppercase; border-radius: 6px; padding: 4px 7px 3px; }
 h2 .chip-jogo, h3 .chip-jogo { font-size: 0.6em; position: relative; top: -0.12em; }
+/* Ícones dos jogos (PNG/WebP com fundo transparente em public/icones/jogos) */
+.icone-jogo { flex: none; width: 1.35em; height: 1.35em; object-fit: contain; margin: -0.2em 0; }
+.chip-jogo .icone-jogo { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+.titulo-com-icone { display: flex; align-items: center; gap: clamp(12px, 2vw, 20px); }
+.icone-titulo { width: clamp(56px, 8vw, 88px); height: clamp(56px, 8vw, 88px); margin: 0; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)); }
+.games .icone-jogo { float: right; width: 44px; height: 44px; margin: 0 0 0 8px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
+.jogos-jogador { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.jogos-jogador > span { display: inline-flex; align-items: center; gap: 4px; }
 
 /* Avatar com iniciais (ou foto) e sigla do estado */
 .avatar { position: relative; flex: none; display: inline-grid; place-items: center; border-radius: 50%; color: #0b120e; font-family: var(--fonte-titulo); font-weight: 700; line-height: 1; }
@@ -242,6 +250,7 @@ tbody tr:hover { background: var(--surface); }
 .opcoes button { all: unset; cursor: pointer; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
 .opcoes button[aria-pressed="true"] { background: var(--hdr); color: #fff; border-color: var(--hdr); }
 .opcoes button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.opcoes button { display: inline-flex; align-items: center; gap: 6px; }
 .previas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 24px 20px; align-items: start; }
 .previas.so-feed { grid-template-columns: minmax(0, 560px); }
 .previa.horizontal, .previa.youtube { grid-column: span 1; }

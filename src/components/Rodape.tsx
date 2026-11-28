@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { JOGOS } from "@/lib/jogos";
 import { MARCA } from "@/lib/marca";
+import { ChipJogo } from "./ChipJogo";
 
 export function Rodape() {
   return (
@@ -17,9 +18,7 @@ export function Rodape() {
           <ul className="fontes">
             {JOGOS.map((j) => (
               <li key={j.id}>
-                <span className="chip-jogo" style={{ background: j.cor, color: j.corTexto }}>
-                  {j.sigla}
-                </span>{" "}
+<ChipJogo jogo={j} comCor />{" "}
                 {j.fonte}
               </li>
             ))}
