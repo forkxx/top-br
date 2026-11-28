@@ -13,10 +13,35 @@ const MODO_1V1 = 1;
 
 const RACAS: Record<number, string> = { 0: "Aleatório", 1: "Humano", 2: "Orc", 4: "Elfo Noturno", 8: "Morto-vivo" };
 
+// Retrato escolhido pelo jogador no W3Champions. O ladder já traz a categoria e o número do
+// retrato em `playersInfo`; a URL segue a regra do site deles (código aberto em
+// github.com/w3champions/website, src/helpers/url-functions.ts). O site usa a imagem direto
+// do servidor deles, com as iniciais como reserva se ela não carregar.
+const RETRATOS = "https://storage.w3champions.com/prod/integration/icons/";
+const CATEGORIAS: Record<number, string> = { 0: "RANDOM", 1: "HUMAN", 2: "ORC", 4: "NIGHTELF", 8: "UNDEAD", 64: "STARTER" };
+const ESPECIAL = 32;
+
+function urlRetrato(info: { selectedRace?: number | null; pictureId?: number | null; isClassicPicture?: boolean }) {
+  const { selectedRace: cat, pictureId: id } = info;
+  if (typeof cat !== "number" || typeof id !== "number" || id <= 0) return null;
+  if (cat === ESPECIAL) return `${RETRATOS}specialAvatars/SPECIAL_${id}.jpg?v=2`;
+  // Categoria 16 ("total") não tem retrato próprio: o W3Champions mostra o ícone da raça.
+  const nome = CATEGORIAS[cat];
+  if (!nome) return null;
+  return `${RETRATOS}raceAvatars/${info.isClassicPicture ? "classic/" : ""}${nome}_${id}.jpg?v=2`;
+}
+
 interface ItemLadder {
   race?: number;
   player?: { mmr: number; wins: number; losses: number; name?: string };
-  playersInfo?: { battleTag: string; countryCode?: string | null; location?: string | null }[];
+  playersInfo?: {
+    battleTag: string;
+    countryCode?: string | null;
+    location?: string | null;
+    selectedRace?: number | null;
+    pictureId?: number | null;
+    isClassicPicture?: boolean;
+  }[];
 }
 
 interface Liga {
@@ -84,7 +109,7 @@ export const wc3: Fonte = {
             derrotas: item.player.losses ?? 0,
             pais: paisDe(info),
             faccao: RACAS[item.race ?? -1] ?? null,
-            avatar: null,
+            avatar: urlRetrato(info),
           });
         }
       }
@@ -94,6 +119,7 @@ export const wc3: Fonte = {
     todas.forEach((e, i) => (e.posicaoMundial = i + 1));
     const curadasMin = new Set(curadas.map((c) => c.toLowerCase()));
     const entradas = todas.filter((e) => e.pais === "br" || curadasMin.has(e.idExterno.toLowerCase()));
+    console.log(`  ${entradas.filter((e) => e.avatar).length} de ${entradas.length} contas com retrato`);
     return { temporada: String(temporada), entradas };
   },
 };

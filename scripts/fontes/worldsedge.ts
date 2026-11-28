@@ -6,6 +6,7 @@
 
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { buscarJson, validar } from "../lib/http.ts";
+import { completarPerfis } from "./perfis-worldsedge.ts";
 import type { ResultadoFonte } from "./tipos.ts";
 
 export const BASE_AOE = "https://aoe-api.worldsedgelink.com/community/leaderboard";
@@ -14,6 +15,8 @@ const POR_PAGINA = 200;
 interface Membro {
   profile_id: number;
   alias: string;
+  /** Identificador da plataforma: "/steam/<id>" ou "/xboxlive/<id>". */
+  name?: string;
   personal_statgroup_id: number;
   country?: string;
 }
@@ -34,9 +37,12 @@ interface Resposta {
   rankTotal?: number;
 }
 
-function juntar(r: Resposta, leaderboardId: number): EntradaColetada[] {
+function juntar(r: Resposta, leaderboardId: number, nomes: Map<string, string>): EntradaColetada[] {
   const membros = new Map<number, Membro>();
-  for (const g of r.statGroups ?? []) for (const m of g.members ?? []) membros.set(g.id, m);
+  for (const g of r.statGroups ?? []) for (const m of g.members ?? []) {
+    membros.set(g.id, m);
+    if (m.name) nomes.set(String(m.profile_id), m.name);
+  }
   const entradas: EntradaColetada[] = [];
   for (const s of r.leaderboardStats ?? []) {
     if (s.leaderboard_id !== leaderboardId) continue;
@@ -65,15 +71,18 @@ export async function coletarWorldsEdge(opcoes: {
   curadas: string[];
   /** Endereço da API (padrão: o do AoE2). */
   base?: string;
+  /** Nome do jogo no cache de fotos e civilizações (dados/cache/<jogo>-perfis.json). */
+  jogo: string;
 }): Promise<ResultadoFonte> {
-  const { title, leaderboardId, topo, curadas, base: BASE = BASE_AOE } = opcoes;
+  const { title, leaderboardId, topo, curadas, base: BASE = BASE_AOE, jogo } = opcoes;
   const todas: EntradaColetada[] = [];
+  const nomes = new Map<string, string>();
   for (let start = 1; start <= topo; start += POR_PAGINA) {
     const r = await buscarJson<Resposta>(
       `${BASE}/getLeaderBoard2?leaderboard_id=${leaderboardId}&title=${title}&sortBy=1&start=${start}&count=${POR_PAGINA}`,
     );
     validar(r?.result?.code === 0, `getLeaderBoard2 respondeu ${JSON.stringify(r?.result)}`);
-    const pagina = juntar(r, leaderboardId);
+    const pagina = juntar(r, leaderboardId, nomes);
     todas.push(...pagina);
     if (pagina.length < POR_PAGINA || (r.rankTotal && start + POR_PAGINA > r.rankTotal)) break;
   }
@@ -91,8 +100,9 @@ export async function coletarWorldsEdge(opcoes: {
   for (let i = 0; i < faltando.length; i += 50) {
     const ids = faltando.slice(i, i + 50).map(Number).filter(Number.isFinite);
     const r = await buscarJson<Resposta>(`${BASE}/GetPersonalStat?title=${title}&profile_ids=${encodeURIComponent(JSON.stringify(ids))}`);
-    brasileiros.push(...juntar(r, leaderboardId));
+    brasileiros.push(...juntar(r, leaderboardId, nomes));
   }
   brasileiros.sort((a, b) => b.elo - a.elo);
+  await completarPerfis({ jogo, base: BASE, title, entradas: brasileiros, nomes });
   return { temporada: null, entradas: brasileiros };
 }

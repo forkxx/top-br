@@ -1,7 +1,7 @@
 import { JOGOS } from "./jogos";
 import type { JogoId } from "./tipos";
 
-// Cores dos selos de raça, deus e civilização. Fixas para as raças do WC3;
+// Cores dos selos de raça, deus e civilização. Fixas para as raças do WC3 e por panteão no AoM;
 // para os outros jogos, a cor sai da ordem da facção na lista do jogo.
 const FIXAS: Record<string, string> = {
   Humano: "#3b82f6",
@@ -16,9 +16,24 @@ const PALETA = [
   "#db2777", "#65a30d", "#ea580c", "#4f46e5", "#0d9488", "#a16207",
 ];
 
+// Deuses do AoM: a cor é a do panteão.
+const PANTEOES: [string, string[]][] = [
+  ["#2563eb", ["Zeus", "Hades", "Poseidon", "Deméter"]],
+  ["#d97706", ["Rá", "Ísis", "Set"]],
+  ["#dc2626", ["Thor", "Odin", "Loki", "Freyr"]],
+  ["#0891b2", ["Kronos", "Oranos", "Gaia"]],
+  ["#16a34a", ["Fuxi", "Nüwa", "Shennong"]],
+  ["#db2777", ["Amaterasu", "Tsukuyomi", "Susanoo"]],
+  ["#65a30d", ["Huitzilopochtli", "Tezcatlipoca", "Quetzalcóatl"]],
+];
+const DEUSES = new Map(PANTEOES.flatMap(([cor, deuses]) => deuses.map((d) => [d, cor] as const)));
+
 export function corDaFaccao(jogoId: JogoId, faccao: string): string {
   if (FIXAS[faccao]) return FIXAS[faccao];
+  if (jogoId === "aom" && DEUSES.has(faccao)) return DEUSES.get(faccao)!;
   const lista = JOGOS.find((j) => j.id === jogoId)?.faccoes ?? [];
-  const i = Math.max(0, lista.indexOf(faccao));
+  let i = lista.indexOf(faccao);
+  // Fora da lista do jogo: cor estável a partir do nome.
+  if (i < 0) i = [...faccao].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   return PALETA[i % PALETA.length];
 }

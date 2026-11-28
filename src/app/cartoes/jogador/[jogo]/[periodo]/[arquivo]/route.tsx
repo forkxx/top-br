@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { elementoCartaoJogador, jogadoresComCartao } from "@/lib/cartoes";
 import { FONTES_CARTAO } from "@/lib/fontes-cartao";
+import { prepararFotos } from "@/lib/fotos-cartao";
 import { JOGOS, PERIODOS, ehJogoId, ehPeriodo } from "@/lib/jogos";
 
 // Um PNG quadrado por jogador, jogo e período, gerado no build.
@@ -17,6 +18,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/joga
   if (!ehJogoId(jogo) || !ehPeriodo(periodo) || !arquivo.endsWith(".png")) {
     return new Response("Cartão não encontrado", { status: 404 });
   }
+  await prepararFotos(jogo);
   const elemento = elementoCartaoJogador({ jogoId: jogo, periodo, slug: arquivo.replace(/\.png$/, "") });
   if (!elemento) return new Response("Cartão não encontrado", { status: 404 });
   return new ImageResponse(elemento, { width: 1080, height: 1080, fonts: FONTES_CARTAO });

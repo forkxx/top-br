@@ -34,9 +34,11 @@ O site continua estático. Quem busca os dados é o workflow `.github/workflows/
 | Jogo | Fonte | O que é lido |
 | --- | --- | --- |
 | AoE4 | [aoe4world](https://aoe4world.com/api) | Ranqueado solo filtrado por `country=br` (2 páginas de 50) + contas da lista curada; civilização mais jogada das 50 primeiras (até 10 perfis por coleta, guardado em `dados/cache/`) |
-| AoE2 | API da World's Edge (`aoe-api.worldsedgelink.com`, referência no [LibreMatch](https://librematch.github.io/wiki/reference)) | Os 5.000 primeiros do 1v1 Random Map, filtrando país BR + contas da lista curada fora do corte. Ainda sem civilização e sem foto |
-| WC3 | W3Champions (`website-backend.w3champions.com`) | Todas as ligas 1v1 da temporada atual nos gateways Europa e América, filtrando país BR; raça da conta de maior MMR; posição mundial calculada pelo MMR entre as contas lidas. Ainda sem foto |
-| AoM | API da World's Edge (`athens-live-api.worldsedgelink.com`, não documentada; respondeu em 28/11/2026) | Os 3.000 primeiros da Supremacia 1v1, filtrando país BR + contas da lista curada. Ainda sem deus principal e sem foto |
+| AoE2 | API da World's Edge (`aoe-api.worldsedgelink.com`, referência no [LibreMatch](https://librematch.github.io/wiki/reference)) | Os 5.000 primeiros do 1v1 Random Map, filtrando país BR + contas da lista curada fora do corte. Foto da Steam (pelo `proxysteamuserrequest` da própria API) e civilização mais usada nas partidas 1v1 recentes (`getRecentMatchHistory`, nome pela lista `races` do `getAvailableLeaderboards`), renovadas aos poucos e guardadas em `dados/cache/aoe2-perfis.json` |
+| WC3 | W3Champions (`website-backend.w3champions.com`) | Todas as ligas 1v1 da temporada atual nos gateways Europa e América, filtrando país BR; raça da conta de maior MMR; posição mundial calculada pelo MMR entre as contas lidas. Retrato escolhido no W3Champions (vem no próprio ladder; a imagem é usada direto do servidor deles) |
+| AoM | API da World's Edge (`athens-live-api.worldsedgelink.com`, não documentada; respondeu em 28/11/2026) | Os 3.000 primeiros da Supremacia 1v1, filtrando país BR + contas da lista curada. Foto da Steam e deus mais usado, do mesmo jeito que no AoE2 (`dados/cache/aom-perfis.json`) |
+
+**Fotos e ícones.** Nenhuma imagem de terceiros é baixada para o repositório: as fotos são usadas direto da URL que a fonte entrega (Steam, aoe4world, W3Champions) e, se não carregarem, o site mostra as iniciais. Nos cartões PNG, cada foto é conferida no build e só entra se for PNG ou JPEG válido (`src/lib/fotos-cartao.ts`). Os ícones das raças do WC3 são desenhos próprios (`src/lib/icones-faccao.ts`); civilizações e deuses usam o selo colorido, sem arte oficial dos jogos.
 
 Regras de uso: User-Agent genérico do projeto (`top-br-coleta/1.0`), pausa entre chamadas, novas tentativas com espera e nenhuma varredura completa das bases. Nenhum dado pessoal além do que os ladders já mostram publicamente.
 

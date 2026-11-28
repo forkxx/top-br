@@ -20,7 +20,7 @@ export const aom: Fonte = {
     const erros: string[] = [];
     for (const t of TENTATIVAS) {
       try {
-        const r = await coletarWorldsEdge({ ...t, leaderboardId: 1, topo: 3000, curadas });
+        const r = await coletarWorldsEdge({ ...t, jogo: "aom", leaderboardId: 1, topo: 3000, curadas });
         console.log(`  AoM respondeu em ${t.base} (title=${t.title})`);
         return r;
       } catch (erro) {

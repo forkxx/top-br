@@ -9,6 +9,8 @@ import { comSinal, corDoAvatar, diaMes, iniciais } from "./formato";
 import { buscarJogo, infoPeriodo } from "./jogos";
 import { MARCA } from "./marca";
 import { fonteDoJogo } from "./dados";
+import { fotoPronta } from "./fotos-cartao";
+import { ICONES_FACCAO } from "./icones-faccao";
 import { dataDaColeta, destaquesDoRanking, rankingDoJogo, serieDaConta } from "./ranking";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
@@ -55,8 +57,9 @@ function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; 
   );
 }
 
-/** Avatar do cartão: foto quando houver, senão as iniciais. */
-function AvatarCartao({ nome, fotoUrl, tamanho, uf }: { nome: string; fotoUrl: string | null; tamanho: number; uf?: string }) {
+/** Avatar do cartão: foto quando houver (já conferida em fotos-cartao.ts), senão as iniciais. */
+function AvatarCartao({ nome, fotoUrl: url, tamanho, uf }: { nome: string; fotoUrl: string | null; tamanho: number; uf?: string }) {
+  const fotoUrl = fotoPronta(url);
   return (
     <div style={{ display: "flex", position: "relative", width: tamanho, height: tamanho, flexShrink: 0 }}>
       {fotoUrl ? (
@@ -121,7 +124,13 @@ function SeloFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao:
         padding: `${tamanho * 0.18}px ${tamanho * 0.6}px`,
       }}
     >
-      <div style={{ display: "flex", width: tamanho * 0.55, height: tamanho * 0.55, borderRadius: 99, background: cor }} />
+      {ICONES_FACCAO[faccao] ? (
+        <svg width={tamanho * 0.85} height={tamanho * 0.85} viewBox="0 0 16 16">
+          <path d={ICONES_FACCAO[faccao]} fill={cor} fillRule="evenodd" />
+        </svg>
+      ) : (
+        <div style={{ display: "flex", width: tamanho * 0.55, height: tamanho * 0.55, borderRadius: 99, background: cor }} />
+      )}
       {faccao}
     </div>
   );
