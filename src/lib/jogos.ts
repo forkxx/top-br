@@ -1,0 +1,68 @@
+import type { Jogo, JogoId, Periodo } from "./tipos";
+
+export const JOGOS: Jogo[] = [
+  {
+    id: "wc3",
+    sigla: "WC3",
+    nome: "Warcraft III",
+    modo: "Reforged · 1v1",
+    fonte: "W3Champions",
+    rotuloFaccao: "Raça",
+    faccoes: ["Humano", "Orc", "Elfo Noturno", "Morto-vivo"],
+    mapas: ["Concealed Hill", "Echo Isles", "Terenas Stand", "Amazonia"],
+  },
+  {
+    id: "aom",
+    sigla: "AoM",
+    nome: "Age of Mythology",
+    modo: "Retold · 1v1",
+    fonte: "API Relic/World's Edge",
+    rotuloFaccao: "Deus",
+    faccoes: ["Zeus", "Hades", "Poseidon", "Rá", "Ísis", "Set", "Odin", "Thor", "Loki", "Kronos", "Fuxi"],
+    mapas: ["Mediterrâneo", "Oásis", "Anatólia", "Alfheim"],
+  },
+  {
+    id: "aoe2",
+    sigla: "AoE2",
+    nome: "Age of Empires II",
+    modo: "Definitive Edition · 1v1",
+    fonte: "API Relic/World's Edge",
+    rotuloFaccao: "Civilização",
+    faccoes: ["Francos", "Mongóis", "Britões", "Hunos", "Bizantinos", "Aztecas", "Lituanos", "Godos", "Maias"],
+    mapas: ["Arábia", "Arena", "Mar Negro", "Megarandom"],
+  },
+  {
+    id: "aoe4",
+    sigla: "AoE4",
+    nome: "Age of Empires IV",
+    modo: "Ranqueada 1v1",
+    fonte: "aoe4world",
+    rotuloFaccao: "Civilização",
+    faccoes: ["Franceses", "Ingleses", "Mongóis", "Rus", "Abássidas", "Otomanos", "Chineses", "Delhi"],
+    mapas: ["Arábia Seca", "Altai", "Lipany", "Montanha Hideout"],
+  },
+];
+
+export const PERIODOS: { id: Periodo; rotulo: string; texto: string; curto: string; naJanela: string; horas: number }[] = [
+  { id: "24h", rotulo: "24 h", texto: "nas últimas 24 horas", curto: "do dia", naJanela: "em 24 h", horas: 24 },
+  { id: "7d", rotulo: "7 dias", texto: "nos últimos 7 dias", curto: "da semana", naJanela: "na semana", horas: 24 * 7 },
+  { id: "30d", rotulo: "30 dias", texto: "nos últimos 30 dias", curto: "do mês", naJanela: "no mês", horas: 24 * 30 },
+];
+
+export const PERIODO_PADRAO: Periodo = "7d";
+
+export function buscarJogo(id: string): Jogo | undefined {
+  return JOGOS.find((j) => j.id === id);
+}
+
+export function ehJogoId(id: string): id is JogoId {
+  return JOGOS.some((j) => j.id === id);
+}
+
+export function ehPeriodo(p: string): p is Periodo {
+  return PERIODOS.some((x) => x.id === p);
+}
+
+export function infoPeriodo(p: Periodo) {
+  return PERIODOS.find((x) => x.id === p)!;
+}
