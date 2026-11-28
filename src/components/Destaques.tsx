@@ -18,7 +18,8 @@ export interface ItemDestaque {
 
 export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDestaque[] {
   const d = destaquesDoRanking(linhas);
-  return [
+  const semDados = linhas.length === 0 || linhas[0].semHistorico;
+  const itens: ItemDestaque[] = [
     {
       tipo: "alta",
       titulo: "Maior subida",
@@ -61,6 +62,7 @@ export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDes
           vazio: "Nenhuma estreia no período",
         },
   ];
+  return semDados ? itens.map((i) => ({ ...i, vazio: "Sem dados ainda para o período" })) : itens;
 }
 
 /** Cartão de um destaque. `sigla` e `cor` aparecem nos destaques gerais, que misturam jogos. */

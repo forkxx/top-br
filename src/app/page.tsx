@@ -17,6 +17,8 @@ export default function Inicio() {
   const geral = destaquesGerais("7d");
   const datas = JOGOS.map((j) => dataDaColeta(j.id)?.getTime() ?? 0).filter(Boolean);
   const coleta = datas.length ? new Date(Math.max(...datas)) : null;
+  const semDados = porJogo.every(({ linhas }) => linhas.length === 0 || linhas[0].semHistorico);
+  const vazioSemana = (texto: string) => (semDados ? "Sem dados ainda para a semana" : texto);
   const itensGerais: ItemDestaque[] = [
     {
       tipo: "alta",
@@ -24,7 +26,7 @@ export default function Inicio() {
       linha: geral.maiorAlta,
       valor: geral.maiorAlta ? `▲ ${geral.maiorAlta.variacaoPosicao}` : "",
       texto: geral.maiorAlta ? `posições na semana, agora #${geral.maiorAlta.posicao}` : "",
-      vazio: "Ninguém subiu na semana",
+      vazio: vazioSemana("Ninguém subiu na semana"),
     },
     {
       tipo: "queda",
@@ -32,7 +34,7 @@ export default function Inicio() {
       linha: geral.maiorQueda,
       valor: geral.maiorQueda ? `▼ ${-geral.maiorQueda.variacaoPosicao}` : "",
       texto: geral.maiorQueda ? `posições na semana, agora #${geral.maiorQueda.posicao}` : "",
-      vazio: "Ninguém caiu na semana",
+      vazio: vazioSemana("Ninguém caiu na semana"),
     },
     {
       tipo: "elo",
@@ -40,7 +42,7 @@ export default function Inicio() {
       linha: geral.maisElo,
       valor: geral.maisElo ? comSinal(geral.maisElo.variacaoElo) : "",
       texto: geral.maisElo ? `de ELO na semana, agora com ${geral.maisElo.elo}` : "",
-      vazio: "Ninguém ganhou ELO na semana",
+      vazio: vazioSemana("Ninguém ganhou ELO na semana"),
     },
     ...geral.estreantes.slice(0, 3).map(
       (l): ItemDestaque => ({ tipo: "novo", titulo: "Novo no top", linha: l, valor: `#${l.posicao}`, texto: "na estreia", vazio: "" }),
