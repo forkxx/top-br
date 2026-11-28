@@ -6,7 +6,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { GraficoElo } from "@/components/GraficoElo";
 import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { SeloFaccao } from "@/components/SeloFaccao";
-import { JOGADORES } from "@/lib/dados-ficticios";
+import { JOGADORES } from "@/lib/dados";
 import { corDaFaccao } from "@/lib/faccoes";
 import { comSinal, taxaVitoria } from "@/lib/formato";
 import { buscarJogo } from "@/lib/jogos";
@@ -35,9 +35,9 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
         <div className="ph" style={{ marginBottom: 0 }}>
           <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} />
           <p className="lead" style={{ margin: 0 }}>
-            Brasil · {jogador.uf}
-            {jogador.verificado ? " · nacionalidade verificada" : " · nacionalidade não verificada"} · joga{" "}
-            {nomes.join(", ")} · perfil fictício
+            Brasil{jogador.uf ? ` · ${jogador.uf}` : ""}
+            {jogador.verificado ? " · na lista curada do Top BR" : " · país BR informado no perfil da fonte"} · joga{" "}
+            {nomes.join(", ")}
           </p>
         </div>
       </Cabecalho>
@@ -59,11 +59,13 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                     <span className="chip-jogo">{jogo.sigla}</span> {jogo.nome}
                   </h2>
                   <span className="meta conta-meta">
-                    <SeloFaccao
-                      nome={p.conta.faccaoPrincipal}
-                      cor={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
-                      rotulo={jogo.rotuloFaccao}
-                    />
+                    {p.conta.faccaoPrincipal ? (
+                      <SeloFaccao
+                        nome={p.conta.faccaoPrincipal}
+                        cor={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
+                        rotulo={jogo.rotuloFaccao}
+                      />
+                    ) : null}
                     {jogo.modo} · conta {p.conta.idExterno}
                   </span>
                 </div>
@@ -74,7 +76,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                       [`#${a.posicaoBR}`, "Posição no Brasil"],
                       [`#${p.melhorPosicao}`, "Melhor posição BR"],
                       [p.picoElo, "Pico de ELO"],
-                      [`#${a.posicaoMundial}`, "Posição mundial"],
+                      [a.posicaoMundial ? `#${a.posicaoMundial}` : "–", "Posição mundial"],
                       [`${taxaVitoria(a.vitorias, a.derrotas)}%`, `${a.vitorias} V · ${a.derrotas} D`],
                     ].map(([valor, rotulo]) => (
                       <div className="stat" key={String(rotulo)}>
@@ -97,26 +99,6 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                     <div className="fig">
                       <GraficoElo pontos={p.historico.map((h) => h.elo)} />
                     </div>
-                  </div>
-                  <div>
-                    <h3 style={{ marginBottom: 6 }}>Últimas partidas</h3>
-                    <ul className="matches">
-                      {p.partidas.map((m, i) => (
-                        <li key={i}>
-                          <span className={`res ${m.vitoria ? "v" : "d"}`} aria-label={m.vitoria ? "vitória" : "derrota"}>
-                            {m.vitoria ? "V" : "D"}
-                          </span>
-                          <span>
-                            vs {m.adversario}
-                            <br />
-                            <span className="meta">
-                              {m.mapa} · há {m.horasAtras} h
-                            </span>
-                          </span>
-                          <span className={m.vitoria ? "up" : "down"}>{comSinal(m.variacaoElo)}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
                 </div>
                 <div className="acoes">

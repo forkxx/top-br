@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { Cabecalho } from "@/components/Cabecalho";
-import { JOGADORES } from "@/lib/dados-ficticios";
+import { JOGADORES, LISTA } from "@/lib/dados";
 import { buscarJogo } from "@/lib/jogos";
 import { contasDoJogador } from "@/lib/ranking";
 
@@ -21,8 +21,10 @@ export default function Page() {
       <main className="band">
         <div className="wrap">
           <p className="meta" style={{ fontSize: 15, margin: 0 }}>
-            {jogadores.length} jogadores fictícios. Na versão com dados reais, a lista vem da curadoria de
-            nacionalidade.
+            {jogadores.length} jogadores.{" "}
+            {LISTA.regra === "pais"
+              ? "Entram as contas com país BR no perfil da fonte, mais as da lista curada do Top BR."
+              : "Entram só as contas da lista curada do Top BR."}
           </p>
           <ul className="lista-jogadores">
             {jogadores.map(({ jogador, contas }) => (

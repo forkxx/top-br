@@ -8,51 +8,26 @@ import { corDaFaccao } from "./faccoes";
 import { comSinal, corDoAvatar, diaMes, iniciais } from "./formato";
 import { buscarJogo, infoPeriodo } from "./jogos";
 import { MARCA } from "./marca";
+import { fonteDoJogo } from "./dados";
 import { dataDaColeta, destaquesDoRanking, rankingDoJogo, serieDaConta } from "./ranking";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
-export type ModeloCartao = "top10" | "subiu" | "caiu" | "lider" | "jogador";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador">;
-export type FormatoCartao = "stories" | "feed" | "horizontal" | "youtube";
+export * from "./cartoes-config";
+import { FORMATOS, type FormatoCartao, type ModeloRanking } from "./cartoes-config";
 
-export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
-  { id: "top10", rotulo: "Top 10" },
-  { id: "subiu", rotulo: "Quem subiu" },
-  { id: "caiu", rotulo: "Quem caiu" },
-  { id: "lider", rotulo: "Líder do Brasil" },
-  { id: "jogador", rotulo: "Destaque do jogador" },
-];
-
-/** Modelos de ranking, que saem nos quatro formatos. O do jogador sai só no feed. */
-export const MODELOS_RANKING = MODELOS.filter((m): m is { id: ModeloRanking; rotulo: string } => m.id !== "jogador");
-
-export const FORMATOS: { id: FormatoCartao; rotulo: string; medida: string; largura: number; altura: number }[] = [
-  { id: "stories", rotulo: "Stories 9:16", medida: "1080×1920", largura: 1080, altura: 1920 },
-  { id: "feed", rotulo: "Feed 1:1", medida: "1080×1080", largura: 1080, altura: 1080 },
-  { id: "horizontal", rotulo: "Horizontal 16:9", medida: "1920×1080", largura: 1920, altura: 1080 },
-  { id: "youtube", rotulo: "Thumbnail do YouTube", medida: "1280×720", largura: 1280, altura: 720 },
-];
-
-export function ehModelo(m: string): m is ModeloCartao {
-  return MODELOS.some((x) => x.id === m);
+/**
+ * As fontes dos cartões só cobrem o alfabeto latino. Um caractere fora disso (emoji, cirílico,
+ * chinês) faria o gerador de imagem baixar fontes extras da internet no build, e uma falha
+ * derrubaria a publicação. Nos cartões, esses caracteres saem do nick.
+ */
+function nickDoCartao(nick: string) {
+  const limpo = nick.replace(/[^\u0020-\u007e\u00a0-\u024f]/gu, "").replace(/\s+/g, " ").trim();
+  return limpo || "Jogador";
 }
 
-export function ehModeloRanking(m: string): m is ModeloRanking {
-  return MODELOS_RANKING.some((x) => x.id === m);
-}
-
-export function ehFormato(f: string): f is FormatoCartao {
-  return FORMATOS.some((x) => x.id === f);
-}
-
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-export function urlCartao(jogo: JogoId, periodo: Periodo, modelo: ModeloCartao, formato: FormatoCartao) {
-  return `${BASE}/cartoes/imagem/${jogo}/${periodo}/${modelo}/${formato}.png`;
-}
-
-export function urlCartaoJogador(jogo: JogoId, periodo: Periodo, slug: string) {
-  return `${BASE}/cartoes/jogador/${jogo}/${periodo}/${slug}.png`;
+function paraCartao(l: LinhaRanking): LinhaRanking {
+  const nick = nickDoCartao(l.conta.nickNoJogo);
+  return { ...l, conta: { ...l.conta, nickNoJogo: nick }, jogador: { ...l.jogador, nick } };
 }
 
 const VERDE = "#0b4a2b";
@@ -130,6 +105,7 @@ function AvatarCartao({ nome, fotoUrl, tamanho, uf }: { nome: string; fotoUrl: s
 }
 
 function SeloFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
+  if (!faccao) return null;
   const cor = corDaFaccao(jogoId, faccao);
   return (
     <div
@@ -410,7 +386,25 @@ function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: string 
 }
 
 function rodapeTexto(jogo: Jogo) {
-  return `Fonte: ${jogo.fonte} (prevista) · ${diaMes(dataDaColeta(jogo.id))} · dados fictícios`;
+  const data = dataDaColeta(jogo.id);
+  return `Dados: ${fonteDoJogo(jogo.id) ?? jogo.fonte}${data ? ` · ${diaMes(data)}` : ""}`;
+}
+
+/** " · #812 no mundo", ou nada quando a fonte não informa a posição mundial. */
+function noMundo(l: LinhaRanking) {
+  return l.atual.posicaoMundial ? ` · #${l.atual.posicaoMundial} no mundo` : "";
+}
+
+/** Cartão para um jogo que ainda não tem coleta. */
+function cartaoSemDados(jogo: Jogo, largura: number, altura: number) {
+  return (
+    <Moldura jogo={jogo} largura={largura} altura={altura} padding="72px" s={1} rodapeDireita={rodapeTexto(jogo)}>
+      <Cabeca jogo={jogo} s={1} />
+      <div style={{ display: "flex", flex: 1, alignItems: "center", fontFamily: "Barlow", fontSize: 96, lineHeight: 1 }}>
+        Sem dados ainda
+      </div>
+    </Moldura>
+  );
 }
 
 interface Disposicao {
@@ -453,12 +447,13 @@ export function elementoCartao({
   modelo: ModeloRanking;
 }) {
   const jogo = buscarJogo(jogoId)!;
-  const linhas = rankingDoJogo(jogoId, periodo);
+  const linhas = rankingDoJogo(jogoId, periodo).map(paraCartao);
   const destaques = destaquesDoRanking(linhas);
   const info = infoPeriodo(periodo);
   const dim = FORMATOS.find((f) => f.id === formato)!;
   const D = DISPOSICAO[formato];
   const { s, sl } = D;
+  if (linhas.length === 0) return cartaoSemDados(jogo, dim.largura, dim.altura);
 
   const util = dim.largura - 2 * D.px;
   const larguraLista = D.paisagem ? Math.floor((util - 60 * s) * D.fracaoLista) : util;
@@ -470,8 +465,8 @@ export function elementoCartao({
   if (modelo === "top10") {
     titulo = `Top ${D.nTop} BR ${info.curto}`;
     if (D.paisagem) {
-      const l = destaques.lider;
-      heroi = <Lider l={l} s={sl * 0.7} largura={larguraHeroi} texto={`Nº 1 do Brasil · #${l.atual.posicaoMundial} no mundo`} />;
+      const l = destaques.lider!;
+      heroi = <Lider l={l} s={sl * 0.7} largura={larguraHeroi} texto={`Nº 1 do Brasil${noMundo(l)}`} />;
     }
     lista = { linhas: linhas.slice(0, D.nTop) };
   } else if (modelo === "subiu" || modelo === "caiu") {
@@ -481,7 +476,7 @@ export function elementoCartao({
     heroi = (
       <Destaque
         largura={larguraHeroi}
-        vazio={sobe ? "Ninguém subiu no período" : "Ninguém caiu no período"}
+        vazio={linhas[0].semHistorico ? "Ainda sem histórico para este período" : sobe ? "Ninguém subiu no período" : "Ninguém caiu no período"}
         linha={d}
         valor={d?.variacaoPosicao ?? 0}
         sobe={sobe}
@@ -495,14 +490,20 @@ export function elementoCartao({
       .slice(0, D.nOutros);
     if (outros.length) lista = { rotulo: sobe ? "TAMBÉM SUBIRAM" : "TAMBÉM CAÍRAM", linhas: outros };
   } else {
-    const l = destaques.lider;
+    const l = destaques.lider!;
     titulo = "Líder do Brasil";
     heroi = (
       <Lider
         l={l}
         largura={larguraHeroi}
         s={D.paisagem ? sl * 0.8 : s * 0.95}
-        texto={l.novo ? `Chegou ao topo ${info.texto}` : `${comSinal(l.variacaoElo)} de ELO ${info.texto} · #${l.atual.posicaoMundial} no mundo`}
+        texto={
+          l.semHistorico
+            ? `Nº 1 do Brasil${noMundo(l)}`
+            : l.novo
+              ? `Chegou ao topo ${info.texto}`
+              : `${comSinal(l.variacaoElo)} de ELO ${info.texto}${noMundo(l)}`
+        }
       />
     );
     lista = { rotulo: "NA COLA", linhas: linhas.slice(1, D.paisagem ? 1 + D.nOutros : formato === "stories" ? 6 : 4) };
@@ -560,9 +561,10 @@ function linhaDoJogador(jogoId: JogoId, periodo: Periodo, slug: string) {
 export function elementoCartaoJogador({ jogoId, periodo, slug }: { jogoId: JogoId; periodo: Periodo; slug: string }) {
   const jogo = buscarJogo(jogoId)!;
   const info = infoPeriodo(periodo);
-  const l = linhaDoJogador(jogoId, periodo, slug);
+  const achada = linhaDoJogador(jogoId, periodo, slug);
   const s = 1;
-  if (!l) return null;
+  if (!achada) return null;
+  const l = paraCartao(achada);
   const serie = serieDaConta(l.conta.id, jogoId, periodo, 40);
   const v = l.variacaoElo;
   const corVar = v > 0 ? SOBE : v < 0 ? CAI : CLARO;
@@ -577,7 +579,7 @@ export function elementoCartaoJogador({ jogoId, periodo, slug }: { jogoId: JogoI
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, color: CLARO }}>
             <SeloFaccaoCartao jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={26} />
-            <div style={{ display: "flex" }}>{`#${l.atual.posicaoBR} do Brasil · #${l.atual.posicaoMundial} no mundo`}</div>
+            <div style={{ display: "flex" }}>{`#${l.atual.posicaoBR} do Brasil${noMundo(l)}`}</div>
           </div>
         </div>
       </div>
@@ -587,7 +589,9 @@ export function elementoCartaoJogador({ jogoId, periodo, slug }: { jogoId: JogoI
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 280, lineHeight: 0.86 }}>{l.atual.elo}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingBottom: 14 }}>
-          {l.novo ? (
+          {l.semHistorico ? (
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 56, color: CLARO }}>{`SEM HISTÓRICO ${info.naJanela.toUpperCase()}`}</div>
+          ) : l.novo ? (
             <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 72, color: "#86a3ff" }}>NOVO NO TOP</div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -617,13 +621,17 @@ export function legendaCartao(jogoId: JogoId, periodo: Periodo, modelo: ModeloRa
   const linhas = rankingDoJogo(jogoId, periodo);
   const destaques = destaquesDoRanking(linhas);
   const info = infoPeriodo(periodo);
-  const aviso = " (dados fictícios)";
+  const aviso = "";
+  if (linhas.length === 0) return `Ainda não há dados de ${jogo.nome}.`;
   if (modelo === "top10") {
     const lista = linhas
       .slice(0, 10)
       .map((l) => `${l.atual.posicaoBR}. ${l.conta.nickNoJogo} (${l.atual.elo})`)
       .join("\n");
     return `Top 10 brasileiro de ${jogo.nome} ${info.curto}${aviso}:\n${lista}`;
+  }
+  if ((modelo === "subiu" || modelo === "caiu") && linhas[0].semHistorico) {
+    return `O ranking BR de ${jogo.nome} ainda não tem histórico para comparar ${info.texto}.`;
   }
   if (modelo === "subiu") {
     const d = destaques.maiorAlta;
@@ -637,7 +645,7 @@ export function legendaCartao(jogoId: JogoId, periodo: Periodo, modelo: ModeloRa
       ? `${d.conta.nickNoJogo} foi quem mais caiu no ranking BR de ${jogo.nome} ${info.texto}: ${-d.variacaoPosicao} posições, agora em #${d.atual.posicaoBR}${aviso}.`
       : `Ninguém caiu no ranking BR de ${jogo.nome} ${info.texto}${aviso}.`;
   }
-  const l = destaques.lider;
+  const l = destaques.lider!;
   return `${l.conta.nickNoJogo} é o nº 1 do Brasil em ${jogo.nome}, com ${l.atual.elo} de ELO${aviso}.`;
 }
 
@@ -646,8 +654,10 @@ export function legendaCartaoJogador(jogoId: JogoId, periodo: Periodo, slug: str
   const info = infoPeriodo(periodo);
   const l = linhaDoJogador(jogoId, periodo, slug);
   if (!l) return "";
-  const aviso = " (dados fictícios)";
-  const variacao = l.novo
+  const aviso = "";
+  const variacao = l.semHistorico
+    ? "ainda sem histórico para comparar"
+    : l.novo
     ? `estreou no top ${info.texto}`
     : `${comSinal(l.variacaoElo)} de ELO ${info.texto}${
         l.variacaoPosicao ? ` e ${l.variacaoPosicao > 0 ? "subiu" : "caiu"} ${Math.abs(l.variacaoPosicao)} posições` : ""

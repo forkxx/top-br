@@ -25,7 +25,8 @@ export function Rodape() {
             ))}
           </ul>
           <p>
-            Fontes previstas, ainda a verificar. Por enquanto, todos os dados do site são fictícios.{" "}
+            Dados públicos dos ladders, coletados a cada 6 horas. Nenhuma fonte é oficial da Microsoft ou da
+            Blizzard.{" "}
             <Link href="/sobre">Saiba mais</Link>.
           </p>
         </div>

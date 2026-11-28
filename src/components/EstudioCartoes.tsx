@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FORMATOS, MODELOS, ehModelo, urlCartao, urlCartaoJogador, type ModeloCartao } from "@/lib/cartoes";
+import { FORMATOS, MODELOS, ehModelo, urlCartao, urlCartaoJogador, type ModeloCartao } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
 import type { JogoId, Periodo } from "@/lib/tipos";
 

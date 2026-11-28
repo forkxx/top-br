@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import { Cabecalho } from "@/components/Cabecalho";
-import { HORAS_ENTRE_COLETAS } from "@/lib/dados-ficticios";
+import { HORAS_ENTRE_COLETAS, LISTA } from "@/lib/dados";
+import type { JogoId } from "@/lib/tipos";
 import { JOGOS } from "@/lib/jogos";
 
 export const metadata: Metadata = { title: "Sobre" };
+
+const COLETA: Record<JogoId, string> = {
+  aoe4: "Contas com país BR no ranqueado solo (as 100 primeiras) e civilização mais jogada das 50 primeiras",
+  aoe2: "Brasileiros entre os 5.000 primeiros do mundo no 1v1 Random Map",
+  wc3: "Brasileiros em todas as ligas do ladder 1v1, gateways Europa e América, com a raça de maior MMR",
+  aom: "Brasileiros entre os 3.000 primeiros do mundo na Supremacia 1v1",
+};
 
 export default function Page() {
   return (
@@ -14,11 +22,11 @@ export default function Page() {
       />
       <main className="band">
         <div className="wrap prosa">
-          <h2>Dados de exemplo</h2>
+          <h2>De onde vêm os dados</h2>
           <p>
-            Esta versão do site usa apenas dados fictícios. Nenhum nick, ELO, posição ou partida corresponde a um
-            jogador real. Os nicks foram inventados a partir da fauna, da flora e do folclore brasileiros justamente
-            para não confundir com ninguém.
+            Um robô no GitHub Actions consulta o ranking 1v1 de cada jogo a cada {HORAS_ENTRE_COLETAS} horas e guarda o
+            resultado no repositório do site. O site lê essas coletas e calcula a posição no Brasil e as variações. Só são
+            usados dados públicos dos ladders (nick, ELO, posição, vitórias e derrotas, país e foto do perfil).
           </p>
 
           <h2>Como o ranking funciona</h2>
@@ -37,15 +45,20 @@ export default function Page() {
             <li>
               <b>NOVO</b> aparece para quem não estava no ranking no início do período.
             </li>
+            <li>
+              Enquanto não houver uma coleta perto do início do período (nos primeiros dias de cada jogo, ou logo depois
+              de uma virada de temporada), a variação aparece como <b>–</b>, sem dados ainda.
+            </li>
           </ul>
 
-          <h2>Fontes previstas</h2>
-          <p>Nenhuma fonte foi ligada ainda. Antes de usar dados reais, cada uma será verificada (endpoints, limites, termos e se o país do jogador vem no dado).</p>
+          <h2>Fontes</h2>
+          <p>Nenhuma fonte é oficial da Microsoft ou da Blizzard: são projetos da comunidade ou a API usada pelos jogos, e podem mudar sem aviso.</p>
           <table>
             <thead>
               <tr>
                 <th scope="col">Jogo</th>
-                <th scope="col">Fonte prevista</th>
+                <th scope="col">Fonte</th>
+                <th scope="col">O que é coletado</th>
               </tr>
             </thead>
             <tbody>
@@ -55,6 +68,7 @@ export default function Page() {
                     {j.nome} ({j.modo})
                   </td>
                   <td>{j.fonte}</td>
+                  <td>{COLETA[j.id]}</td>
                 </tr>
               ))}
             </tbody>
@@ -62,9 +76,11 @@ export default function Page() {
 
           <h2>Quem é brasileiro?</h2>
           <p>
-            O país informado na fonte é o ponto de partida, mas a bandeira sozinha falha (VPN, perfis sem país,
-            estrangeiros com bandeira BR). Por isso a lista passa por curadoria, e quem foi confirmado manualmente ganha
-            o selo ✔ de nacionalidade verificada.
+            {LISTA.regra === "pais"
+              ? "Entra no ranking toda conta com o Brasil como país no perfil da fonte, mais as contas da lista curada do Top BR. "
+              : "Entram no ranking só as contas da lista curada do Top BR. "}
+            A bandeira sozinha às vezes falha (perfis sem país, estrangeiros com bandeira BR, contas alternativas), por isso a
+            lista curada pode incluir, excluir e juntar contas. Quem está nela ganha o selo ✔.
           </p>
 
           <h2 id="pedidos">Inclusão, correção e remoção</h2>

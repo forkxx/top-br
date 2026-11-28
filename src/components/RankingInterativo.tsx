@@ -17,6 +17,8 @@ export interface PeriodoInfo {
   naJanela: string;
   /** Caminho da página deste período, sem o basePath. */
   href: string;
+  /** Ainda não há coleta antiga o bastante para comparar neste período. */
+  semHistorico?: boolean;
 }
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -102,7 +104,9 @@ export function RankingInterativo({
           </nav>
         </div>
         <p className="meta legenda-periodo" aria-live="polite">
-          Setas e variações {info.texto}.
+          {info.semHistorico
+            ? `Sem dados ainda para comparar ${info.texto}: o histórico de coletas ainda não cobre esse período.`
+            : `Setas e variações ${info.texto}.`}
         </p>
         <div ref={podio}>
           <Podio jogo={jogo} linhas={linhas.slice(0, 3)} />
@@ -145,15 +149,15 @@ export function RankingInterativo({
                         </span>
                       ) : null}
                     </span>
-                    <SeloFaccao nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} />
+                    {l.faccao ? <SeloFaccao nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                   </span>
                 </td>
                 <td className="hide-s">
                   <Sparkline pontos={l.serie} />
                 </td>
                 <td className="num elo">{l.elo}</td>
-                <td className="num">{l.novo ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>
-                <td className="num hide-m civ">#{l.mundial}</td>
+                <td className="num">{l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>
+                <td className="num hide-m civ">{l.mundial ? `#${l.mundial}` : "–"}</td>
               </tr>
             ))}
           </tbody>

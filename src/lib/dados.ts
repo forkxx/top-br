@@ -1,0 +1,184 @@
+// Dados reais, lidos da pasta `dados/` no build (o site é estático).
+// A coleta (scripts/coletar.ts, rodando no GitHub Actions) grava um snapshot por jogo a cada
+// 6 horas; aqui eles viram as estruturas que as telas usam (Jogador, Conta, Snapshot).
+//
+// Quem entra no ranking (regra em dados/jogadores.json, fácil de trocar):
+// - "pais": toda conta com país BR no perfil da fonte, mais as contas da lista curada,
+//   menos as da lista de exclusão;
+// - "lista": só as contas da lista curada.
+// A lista curada também junta contas de jogos diferentes num mesmo jogador e define
+// nick, UF e foto. Quem está nela aparece como "verificado".
+
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import type { Conta, EntradaRanking, Jogador, JogoId, Snapshot } from "./tipos";
+import type { EntradaColetada, EstadoColeta, ListaCurada, SnapshotColetado } from "./tipos-coleta";
+
+const JOGOS_IDS: JogoId[] = ["wc3", "aom", "aoe2", "aoe4"];
+const PASTA = join(process.cwd(), "dados");
+
+/** Intervalo entre coletas do workflow agendado. */
+export const HORAS_ENTRE_COLETAS = 6;
+
+function lerJson<T>(arquivo: string, padrao: T): T {
+  return existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, "utf8")) as T) : padrao;
+}
+
+export const LISTA: ListaCurada = {
+  regra: "pais",
+  jogadores: [],
+  excluir: [],
+  ...lerJson<Partial<ListaCurada>>(join(PASTA, "jogadores.json"), {}),
+};
+
+export const ESTADO: EstadoColeta = lerJson<EstadoColeta>(join(PASTA, "estado.json"), {});
+
+function lerSnapshots(jogo: JogoId): SnapshotColetado[] {
+  const pasta = join(PASTA, "snapshots", jogo);
+  if (!existsSync(pasta)) return [];
+  return readdirSync(pasta)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => lerJson<SnapshotColetado>(join(pasta, f), null as never))
+    .filter((s) => s && Array.isArray(s.entradas))
+    .sort((a, b) => a.coletadoEm.localeCompare(b.coletadoEm));
+}
+
+const BRUTOS = Object.fromEntries(JOGOS_IDS.map((j) => [j, lerSnapshots(j)])) as Record<JogoId, SnapshotColetado[]>;
+
+/** Foto genérica de "sem avatar" das fontes conta como sem foto (o site mostra as iniciais). */
+const foto = (url: string | null) => (url && !url.includes("missing_avatar") ? url : null);
+
+const chave = (jogo: JogoId, idExterno: string) => `${jogo}:${idExterno.toLowerCase()}`;
+
+const curadoPorConta = new Map<string, number>();
+LISTA.jogadores.forEach((j, i) => j.contas.forEach((c) => curadoPorConta.set(chave(c.jogo, c.idExterno), i)));
+const excluidas = new Set(LISTA.excluir.map((c) => chave(c.jogo, c.idExterno)));
+
+function entra(jogo: JogoId, e: EntradaColetada) {
+  const k = chave(jogo, e.idExterno);
+  if (curadoPorConta.has(k)) return true;
+  if (excluidas.has(k) || LISTA.regra === "lista") return false;
+  return e.pais === "br";
+}
+
+export function slugDe(texto: string) {
+  const s = texto
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return s || "jogador";
+}
+
+// Última aparição de cada conta que entra no ranking (nick, facção e foto mais recentes).
+const ultima = new Map<string, { jogo: JogoId; e: EntradaColetada }>();
+for (const jogo of JOGOS_IDS) {
+  for (const s of BRUTOS[jogo]) {
+    for (const e of s.entradas) if (entra(jogo, e)) {
+      const k = chave(jogo, e.idExterno);
+      const antes = ultima.get(k);
+      ultima.set(k, { jogo, e: { ...e, faccao: e.faccao ?? antes?.e.faccao ?? null, avatar: foto(e.avatar) ?? antes?.e.avatar ?? null } });
+    }
+  }
+}
+
+const usados = new Set<string>();
+function slugLivre(base: string, alternativas: string[]) {
+  for (const s of [base, ...alternativas]) {
+    if (!usados.has(s)) {
+      usados.add(s);
+      return s;
+    }
+  }
+  let i = 2;
+  while (usados.has(`${base}-${i}`)) i++;
+  usados.add(`${base}-${i}`);
+  return `${base}-${i}`;
+}
+
+export const JOGADORES: Jogador[] = [];
+export const CONTAS: Conta[] = [];
+const contaPorChave = new Map<string, string>();
+
+// Primeiro os jogadores da lista curada, que têm prioridade nos slugs.
+LISTA.jogadores.forEach((j, i) => {
+  const contas = j.contas.map((c) => ultima.get(chave(c.jogo, c.idExterno))).filter((x) => x !== undefined);
+  const id = `lista-${i}`;
+  JOGADORES.push({
+    id,
+    slug: slugLivre(j.slug ? slugDe(j.slug) : slugDe(j.nick), []),
+    nick: j.nick,
+    pais: "BR",
+    uf: j.uf ?? "",
+    fotoUrl: j.fotoUrl ?? contas.find((c) => c.e.avatar)?.e.avatar ?? null,
+    verificado: true,
+  });
+});
+
+for (const [k, { jogo, e }] of ultima) {
+  const indiceCurado = curadoPorConta.get(k);
+  let jogadorId: string;
+  if (indiceCurado !== undefined) {
+    jogadorId = `lista-${indiceCurado}`;
+  } else {
+    jogadorId = `${jogo}-${e.idExterno}`;
+    const base = slugDe(e.nick);
+    JOGADORES.push({
+      id: jogadorId,
+      slug: slugLivre(base, [`${base}-${jogo}`, `${base}-${jogo}-${slugDe(e.idExterno)}`]),
+      nick: e.nick,
+      pais: "BR",
+      uf: "",
+      fotoUrl: e.avatar,
+      verificado: false,
+    });
+  }
+  const contaId = `${jogo}-${slugDe(e.idExterno)}`;
+  contaPorChave.set(k, contaId);
+  CONTAS.push({ id: contaId, jogadorId, jogoId: jogo, idExterno: e.idExterno, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" });
+}
+
+export interface InfoSnapshot {
+  temporada: string | null;
+  reconstruido: boolean;
+  fonte: string;
+}
+
+const SNAPSHOTS = {} as Record<JogoId, Snapshot[]>;
+const INFO = new Map<string, InfoSnapshot>();
+
+for (const jogo of JOGOS_IDS) {
+  SNAPSHOTS[jogo] = BRUTOS[jogo].map((s, i) => {
+    const entradas: EntradaRanking[] = s.entradas
+      .filter((e) => entra(jogo, e))
+      .sort((a, b) => b.elo - a.elo)
+      .map((e, pos) => ({
+        contaId: contaPorChave.get(chave(jogo, e.idExterno))!,
+        posicaoBR: pos + 1,
+        posicaoMundial: e.posicaoMundial,
+        elo: e.elo,
+        vitorias: e.vitorias,
+        derrotas: e.derrotas,
+      }));
+    const id = `${jogo}-${i}`;
+    INFO.set(id, { temporada: s.temporada, reconstruido: !!s.reconstruido, fonte: s.fonte });
+    return { id, jogoId: jogo, modo: "1v1", coletadoEm: s.coletadoEm, entradas };
+  });
+}
+
+/** Snapshots do jogo, do mais antigo ao mais recente. Lista vazia se a coleta ainda não rodou. */
+export function snapshotsDoJogo(jogoId: JogoId): Snapshot[] {
+  return SNAPSHOTS[jogoId];
+}
+
+export function infoDoSnapshot(id: string): InfoSnapshot | undefined {
+  return INFO.get(id);
+}
+
+/** Nome da fonte da coleta mais recente do jogo (para o crédito). */
+export function fonteDoJogo(jogoId: JogoId): string | null {
+  const lista = BRUTOS[jogoId];
+  return lista.length ? lista[lista.length - 1].fonte : null;
+}

@@ -10,7 +10,13 @@ function Seta({ paraBaixo }: { paraBaixo?: boolean }) {
 }
 
 /** Seta de variação de posição: verde se subiu, vermelha se caiu, traço se ficou. */
-export function VariacaoPosicao({ linha }: { linha: Pick<ComVariacao, "novo" | "variacaoPosicao"> }) {
+export function VariacaoPosicao({ linha }: { linha: Pick<ComVariacao, "novo" | "variacaoPosicao" | "semHistorico"> }) {
+  if (linha.semHistorico)
+    return (
+      <span className="var same" title="Sem dados ainda para este período" aria-label="sem dados ainda">
+        –
+      </span>
+    );
   if (linha.novo) return <span className="var new">NOVO</span>;
   const d = linha.variacaoPosicao;
   if (d > 0)

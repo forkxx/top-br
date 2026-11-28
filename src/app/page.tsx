@@ -15,7 +15,8 @@ export default function Inicio() {
   const semana = infoPeriodo("7d");
   const porJogo = JOGOS.map((jogo) => ({ jogo, linhas: rankingVisivel(jogo.id, "7d") }));
   const geral = destaquesGerais("7d");
-  const coleta = new Date(Math.max(...JOGOS.map((j) => dataDaColeta(j.id).getTime())));
+  const datas = JOGOS.map((j) => dataDaColeta(j.id)?.getTime() ?? 0).filter(Boolean);
+  const coleta = datas.length ? new Date(Math.max(...datas)) : null;
   const itensGerais: ItemDestaque[] = [
     {
       tipo: "alta",
@@ -53,7 +54,7 @@ export default function Inicio() {
         lead="Ranking dos jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II e Age of Empires IV, com quem subiu, quem caiu e cartões prontos para postar."
       >
         <SeletorJogo href={(id) => hrefRanking(id)} />
-        <AtualizadoHa iso={coleta.toISOString()} />
+        {coleta ? <AtualizadoHa iso={coleta.toISOString()} /> : null}
       </Cabecalho>
       <main>
         <section className="band" aria-labelledby="semana">
@@ -79,6 +80,7 @@ export default function Inicio() {
                     <span className="chip-jogo">{jogo.sigla}</span>
                     <h3>{jogo.nome}</h3>
                   </div>
+                  {linhas.length === 0 ? <p className="meta">Sem dados ainda: a primeira coleta deste jogo não deu certo.</p> : null}
                   <ol>
                     {linhas.slice(0, 5).map((l) => (
                       <li key={l.id}>

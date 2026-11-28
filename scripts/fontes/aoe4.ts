@@ -71,7 +71,8 @@ const ARQ_CACHE = join(PASTA_DADOS, "cache", "aoe4-civilizacoes.json");
 
 function urlAvatar(a: JogadorLeaderboard["avatars"]) {
   const url = a?.medium || a?.full || a?.small;
-  if (!url) return null;
+  // O aoe4world devolve uma imagem genérica para quem não tem foto: melhor mostrar as iniciais.
+  if (!url || url.includes("missing_avatar")) return null;
   return url.startsWith("//") ? `https:${url}` : url;
 }
 

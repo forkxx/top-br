@@ -8,6 +8,7 @@ const FIXAS: Record<string, string> = {
   Orc: "#dc2626",
   "Elfo Noturno": "#16a34a",
   "Morto-vivo": "#9333ea",
+  "Aleatório": "#6b7280",
 };
 
 const PALETA = [

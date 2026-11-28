@@ -1,7 +1,6 @@
 // Tipos que seguem o modelo de dados da documentação inicial:
 // Jogo, Jogador, Conta, Snapshot e Entrada do ranking.
-// Hoje tudo é preenchido por dados fictícios (src/lib/dados-ficticios.ts);
-// no futuro, cada adaptador de fonte real vai produzir as mesmas estruturas.
+// São preenchidos a partir dos snapshots reais da coleta (src/lib/dados.ts).
 
 export type JogoId = "wc3" | "aom" | "aoe2" | "aoe4";
 
@@ -17,7 +16,7 @@ export interface Jogo {
   corTexto: string;
   /** Edição e modo acompanhados, ex.: "Reforged · 1v1". */
   modo: string;
-  /** Fonte de dados prevista (ainda não verificada). */
+  /** Fonte dos dados, citada no site e nos cartões. */
   fonte: string;
   /** Como a comunidade chama a escolha do jogador: raça, deus, civilização. */
   rotuloFaccao: string;
@@ -31,7 +30,7 @@ export interface Jogador {
   slug: string;
   nick: string;
   pais: "BR";
-  /** Sigla do estado (UF). Fictícia por enquanto. */
+  /** Sigla do estado (UF), vinda da lista curada; vazia quando não informada. */
   uf: string;
   /** Foto do jogador, quando a fonte fornecer. Sem foto, o avatar mostra as iniciais. */
   fotoUrl: string | null;
@@ -42,16 +41,18 @@ export interface Conta {
   id: string;
   jogadorId: string;
   jogoId: JogoId;
-  /** BattleTag, Steam ID, profile_id etc. Fictício por enquanto. */
+  /** BattleTag (WC3) ou profile_id (AoE2, AoE4, AoM). */
   idExterno: string;
   nickNoJogo: string;
+  /** Raça, civilização ou deus mais usado; vazio quando a fonte não informa. */
   faccaoPrincipal: string;
 }
 
 export interface EntradaRanking {
   contaId: string;
   posicaoBR: number;
-  posicaoMundial: number;
+  /** null quando a fonte não informa. */
+  posicaoMundial: number | null;
   elo: number;
   vitorias: number;
   derrotas: number;
@@ -77,6 +78,8 @@ export interface LinhaRanking {
   variacaoElo: number;
   /** Não estava no ranking no início do período. */
   novo: boolean;
+  /** Ainda não há coleta perto do início do período (ou mudou a temporada): sem variação. */
+  semHistorico: boolean;
   /** Posição BR no início do período (null se não estava no ranking). */
   posicaoAnterior: number | null;
 }
@@ -98,10 +101,11 @@ export interface LinhaVisivel {
   posicao: number;
   posicaoAnterior: number | null;
   elo: number;
-  mundial: number;
+  mundial: number | null;
   variacaoPosicao: number;
   variacaoElo: number;
   novo: boolean;
+  semHistorico: boolean;
   /** ELO ao longo do período, do mais antigo ao atual (para o mini gráfico). */
   serie: number[];
 }
@@ -109,6 +113,7 @@ export interface LinhaVisivel {
 /** O mínimo que o cálculo de destaques precisa de uma linha. */
 export interface ComVariacao {
   novo: boolean;
+  semHistorico?: boolean;
   variacaoPosicao: number;
   variacaoElo: number;
 }
@@ -118,5 +123,6 @@ export interface Destaques<T extends ComVariacao = LinhaRanking> {
   maiorQueda: T | null;
   maisElo: T | null;
   estreante: T | null;
-  lider: T;
+  /** null quando o jogo ainda não tem dados. */
+  lider: T | null;
 }

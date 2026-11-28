@@ -1,6 +1,6 @@
 // Age of Mythology Retold. O jogo roda na plataforma da World's Edge, mas o endereço e o
 // título da API não são documentados. A coleta tenta as combinações abaixo, em ordem, e usa a
-// primeira que responder. O leaderboard 1 é a Supremacia 1v1 (mesma numeração do aomstats.io).
+// primeira que responder (em 28/11/2026, a primeira respondeu). O leaderboard 1 é a Supremacia 1v1 (mesma numeração do aomstats.io).
 // Se nenhuma funcionar, o erro vai para dados/estado.json e o site mostra "sem dados ainda".
 
 import { BASE_AOE, coletarWorldsEdge } from "./worldsedge.ts";

@@ -3,7 +3,7 @@
 // (positivo = subiu) e variação de ELO = ELO atual − ELO anterior, sempre contra
 // o snapshot mais próximo do início da janela escolhida.
 
-import { CONTAS, JOGADORES, partidasFicticias, snapshotsDoJogo } from "./dados-ficticios";
+import { CONTAS, JOGADORES, infoDoSnapshot, snapshotsDoJogo } from "./dados";
 import { destaquesDoRanking as calcularDestaques } from "./destaques";
 import { corDaFaccao } from "./faccoes";
 import { JOGOS, PERIODOS, infoPeriodo } from "./jogos";
@@ -25,15 +25,17 @@ export const TAMANHO_TOP = 50;
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const jogadorPorId = new Map(JOGADORES.map((j) => [j.id, j]));
 
-export function snapshotAtual(jogoId: JogoId): Snapshot {
+export function snapshotAtual(jogoId: JogoId): Snapshot | undefined {
   const lista = snapshotsDoJogo(jogoId);
   return lista[lista.length - 1];
 }
 
 /** Snapshot mais próximo do início da janela do período. */
-export function snapshotInicioPeriodo(jogoId: JogoId, periodo: Periodo): Snapshot {
+export function snapshotInicioPeriodo(jogoId: JogoId, periodo: Periodo): Snapshot | undefined {
   const lista = snapshotsDoJogo(jogoId);
-  const alvo = new Date(snapshotAtual(jogoId).coletadoEm).getTime() - infoPeriodo(periodo).horas * 3600_000;
+  const atual = snapshotAtual(jogoId);
+  if (!atual) return undefined;
+  const alvo = new Date(atual.coletadoEm).getTime() - infoPeriodo(periodo).horas * 3600_000;
   let melhor = lista[0];
   for (const s of lista) {
     if (Math.abs(new Date(s.coletadoEm).getTime() - alvo) < Math.abs(new Date(melhor.coletadoEm).getTime() - alvo)) {
@@ -43,16 +45,35 @@ export function snapshotInicioPeriodo(jogoId: JogoId, periodo: Periodo): Snapsho
   return melhor;
 }
 
+/**
+ * Há histórico para comparar no período? Precisa de um snapshot perto do início da janela
+ * (folga de 6 h no 24h e de 12 h no 7d e 30d) e da mesma temporada da coleta atual.
+ */
+export function temHistorico(jogoId: JogoId, periodo: Periodo): boolean {
+  const atual = snapshotAtual(jogoId);
+  const inicio = snapshotInicioPeriodo(jogoId, periodo);
+  if (!atual || !inicio || inicio === atual) return false;
+  const horas = infoPeriodo(periodo).horas;
+  const folga = Math.min(12, horas / 4) * 3600_000;
+  const alvo = new Date(atual.coletadoEm).getTime() - horas * 3600_000;
+  if (Math.abs(new Date(inicio.coletadoEm).getTime() - alvo) > folga) return false;
+  const tA = infoDoSnapshot(atual.id)?.temporada ?? null;
+  const tI = infoDoSnapshot(inicio.id)?.temporada ?? null;
+  return !(tA && tI && tA !== tI);
+}
+
 export function rankingDoJogo(jogoId: JogoId, periodo: Periodo): LinhaRanking[] {
   const atual = snapshotAtual(jogoId);
-  const anterior = snapshotInicioPeriodo(jogoId, periodo);
-  const antes = new Map(anterior.entradas.map((e) => [e.contaId, e]));
+  if (!atual) return [];
+  const comparar = temHistorico(jogoId, periodo);
+  const anterior = comparar ? snapshotInicioPeriodo(jogoId, periodo)! : null;
+  const antes = new Map((anterior?.entradas ?? []).map((e) => [e.contaId, e]));
   return atual.entradas.slice(0, TAMANHO_TOP).map((entrada) => {
     const conta = contaPorId.get(entrada.contaId)!;
     const jogador = jogadorPorId.get(conta.jogadorId)!;
     const velha = antes.get(entrada.contaId);
     // Quem estava fora do top no início do período conta como "novo".
-    const novo = !velha || velha.posicaoBR > TAMANHO_TOP;
+    const novo = comparar && (!velha || velha.posicaoBR > TAMANHO_TOP);
     return {
       conta,
       jogador,
@@ -60,6 +81,7 @@ export function rankingDoJogo(jogoId: JogoId, periodo: Periodo): LinhaRanking[] 
       variacaoPosicao: velha ? velha.posicaoBR - entrada.posicaoBR : 0,
       variacaoElo: velha ? entrada.elo - velha.elo : 0,
       novo,
+      semHistorico: !comparar,
       posicaoAnterior: velha ? velha.posicaoBR : null,
     };
   });
@@ -71,14 +93,14 @@ export function destaquesDoRanking(linhas: LinhaRanking[]): Destaques {
 
 /** Quantos brasileiros aparecem na coleta mais recente do jogo. */
 export function totalRastreado(jogoId: JogoId): number {
-  return snapshotAtual(jogoId).entradas.length;
+  return snapshotAtual(jogoId)?.entradas.length ?? 0;
 }
 
 /** Até `max` pontos de ELO da conta entre o início do período e agora. */
 export function serieDaConta(contaId: string, jogoId: JogoId, periodo: Periodo, max = 32): number[] {
   const lista = snapshotsDoJogo(jogoId);
   const inicio = snapshotInicioPeriodo(jogoId, periodo);
-  const janela = lista.slice(lista.indexOf(inicio));
+  const janela = inicio ? lista.slice(lista.indexOf(inicio)) : [];
   const pontos: number[] = [];
   for (const s of janela) {
     const e = s.entradas.find((x) => x.contaId === contaId);
@@ -107,6 +129,7 @@ export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
     variacaoPosicao: l.variacaoPosicao,
     variacaoElo: l.variacaoElo,
     novo: l.novo,
+    semHistorico: l.semHistorico,
     serie: serieDaConta(l.conta.id, l.conta.jogoId, periodo),
   };
 }
@@ -123,7 +146,7 @@ export function rankingPorPeriodo(jogoId: JogoId): Record<Periodo, LinhaVisivel[
 /** Destaques somando todos os jogos: quem mais subiu, caiu e ganhou ELO, e as estreias. */
 export function destaquesGerais(periodo: Periodo) {
   const todas = JOGOS.flatMap((j) => rankingVisivel(j.id, periodo));
-  const veteranos = todas.filter((l) => !l.novo);
+  const veteranos = todas.filter((l) => !l.novo && !l.semHistorico);
   const ordenar = (f: (l: LinhaVisivel) => number) => veteranos.slice().sort((a, b) => f(b) - f(a));
   const alta = ordenar((l) => l.variacaoPosicao)[0];
   const queda = ordenar((l) => -l.variacaoPosicao)[0];
@@ -155,7 +178,6 @@ export interface PerfilConta {
   /** ELO dos últimos 30 dias, um ponto por coleta. */
   historico: { coletadoEm: string; elo: number }[];
   variacao30d: number | null;
-  partidas: ReturnType<typeof partidasFicticias>;
 }
 
 export function perfilDaConta(conta: Conta): PerfilConta {
@@ -166,8 +188,9 @@ export function perfilDaConta(conta: Conta): PerfilConta {
     const e = s.entradas.find((x) => x.contaId === conta.id);
     if (e) pontos.push({ coletadoEm: s.coletadoEm, elo: e.elo, posicao: e.posicaoBR });
   }
-  const atual = lista[lista.length - 1].entradas.find((x) => x.contaId === conta.id) ?? null;
-  const historico = pontos.filter((p) => p.coletadoEm >= inicio.coletadoEm).map(({ coletadoEm, elo }) => ({ coletadoEm, elo }));
+  const atual = lista[lista.length - 1]?.entradas.find((x) => x.contaId === conta.id) ?? null;
+  const desde = inicio?.coletadoEm ?? "";
+  const historico = pontos.filter((p) => p.coletadoEm >= desde).map(({ coletadoEm, elo }) => ({ coletadoEm, elo }));
   return {
     conta,
     atual,
@@ -175,10 +198,15 @@ export function perfilDaConta(conta: Conta): PerfilConta {
     picoElo: pontos.length ? Math.max(...pontos.map((p) => p.elo)) : null,
     historico,
     variacao30d: historico.length > 1 && atual ? atual.elo - historico[0].elo : null,
-    partidas: partidasFicticias(conta),
   };
 }
 
-export function dataDaColeta(jogoId: JogoId): Date {
-  return new Date(snapshotAtual(jogoId).coletadoEm);
+export function dataDaColeta(jogoId: JogoId): Date | null {
+  const s = snapshotAtual(jogoId);
+  return s ? new Date(s.coletadoEm) : null;
+}
+
+/** Jogos que já têm pelo menos uma coleta. */
+export function jogosComDados(): JogoId[] {
+  return JOGOS.filter((j) => snapshotAtual(j.id)).map((j) => j.id);
 }
