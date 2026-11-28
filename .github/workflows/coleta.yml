@@ -45,18 +45,7 @@ jobs:
         run: |
           git config user.name "top-br-coleta"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados
-          if git diff --cached --quiet; then
-            echo "Nada mudou."
-            echo "mudou=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git commit -q -m "Coleta de rankings $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3 4; do
-            git pull -q --rebase origin main && git push -q origin HEAD:main && break
-            sleep $((i * 5))
-          done
-          echo "mudou=true" >> "$GITHUB_OUTPUT"
+          bash scripts/gravar-dados.sh
       # Commits feitos com o GITHUB_TOKEN não disparam outros workflows,
       # então a publicação do site é chamada explicitamente.
       - name: Publicar o site
