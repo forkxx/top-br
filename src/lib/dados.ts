@@ -46,7 +46,7 @@ function lerSnapshots(jogo: JogoId): SnapshotColetado[] {
 
 const BRUTOS = Object.fromEntries(JOGOS_IDS.map((j) => [j, lerSnapshots(j)])) as Record<JogoId, SnapshotColetado[]>;
 
-/** Foto genérica de "sem avatar" das fontes conta como sem foto (o site mostra as iniciais). */
+/** Foto genérica de "sem avatar" das fontes conta como sem foto (o site mostra o ícone de interrogação). */
 const foto = (url: string | null) => (url && !url.includes("missing_avatar") ? url : null);
 
 const chave = (jogo: JogoId, idExterno: string) => `${jogo}:${idExterno.toLowerCase()}`;

@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { corDoAvatar, iniciais } from "@/lib/formato";
 
 /**
  * Avatar do jogador. Recebe a URL da foto (quando a fonte fornecer) e cai
- * nas iniciais se não houver foto ou se ela não carregar.
+ * no ícone de interrogação se não houver foto ou se ela não carregar.
  */
 export function Avatar({
   nome,
@@ -32,15 +31,16 @@ export function Avatar({
   const comFoto = Boolean(fotoUrl) && !falhou;
   return (
     <span
-      className={`avatar ${className}`}
-      style={{ width: tamanho, height: tamanho, fontSize: Math.round(tamanho * 0.42), background: corDoAvatar(nome) }}
+      className={`avatar${comFoto ? "" : " avatar-vazio"} ${className}`}
+      style={{ width: tamanho, height: tamanho, fontSize: Math.round(tamanho * 0.5) }}
+      title={comFoto ? undefined : `${nome} sem foto`}
       aria-hidden="true"
     >
       {comFoto ? (
         // eslint-disable-next-line @next/next/no-img-element -- foto externa vinda da fonte de dados
         <img ref={img} src={fotoUrl!} alt="" width={tamanho} height={tamanho} loading="lazy" onError={() => setFalhou(true)} />
       ) : (
-        iniciais(nome)
+        "?"
       )}
       {uf ? <span className="uf">{uf}</span> : null}
     </span>

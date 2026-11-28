@@ -61,7 +61,7 @@ export interface JogadorCurado {
   slug?: string;
   /** Sigla do estado, opcional. */
   uf?: string;
-  /** Foto opcional. Sem ela, o site usa a foto da fonte (se houver) ou as iniciais. */
+  /** Foto opcional. Sem ela, o site usa a foto da fonte (se houver) ou o ícone de interrogação. */
   fotoUrl?: string;
   contas: ContaCurada[];
 }

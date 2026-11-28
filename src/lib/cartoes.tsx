@@ -5,7 +5,7 @@
 
 import type { ReactNode } from "react";
 import { corDaFaccao } from "./faccoes";
-import { comSinal, corDoAvatar, diaMes, iniciais } from "./formato";
+import { comSinal, diaMes } from "./formato";
 import { buscarJogo, infoPeriodo } from "./jogos";
 import { MARCA } from "./marca";
 import { fonteDoJogo } from "./dados";
@@ -58,8 +58,8 @@ function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; 
   );
 }
 
-/** Avatar do cartão: foto quando houver (já conferida em fotos-cartao.ts), senão as iniciais. */
-function AvatarCartao({ nome, fotoUrl: url, tamanho, uf }: { nome: string; fotoUrl: string | null; tamanho: number; uf?: string }) {
+/** Avatar do cartão: foto quando houver (já conferida em fotos-cartao.ts), senão o ícone de interrogação. */
+function AvatarCartao({ fotoUrl: url, tamanho, uf }: { nome: string; fotoUrl: string | null; tamanho: number; uf?: string }) {
   const fotoUrl = fotoPronta(url);
   return (
     <div style={{ display: "flex", position: "relative", width: tamanho, height: tamanho, flexShrink: 0 }}>
@@ -73,15 +73,16 @@ function AvatarCartao({ nome, fotoUrl: url, tamanho, uf }: { nome: string; fotoU
             width: tamanho,
             height: tamanho,
             borderRadius: tamanho,
-            background: corDoAvatar(nome),
-            color: "#0b120e",
+            background: "#16251d",
+            border: `${Math.max(1, Math.round(tamanho * 0.025))}px solid #2b3d33`,
+            color: "#9fb0a6",
             alignItems: "center",
             justifyContent: "center",
             fontFamily: "Barlow",
-            fontSize: tamanho * 0.44,
+            fontSize: tamanho * 0.52,
           }}
         >
-          {iniciais(nome)}
+          ?
         </div>
       )}
       {uf ? (

@@ -110,8 +110,9 @@ h2 .chip-jogo, h3 .chip-jogo { font-size: 0.6em; position: relative; top: -0.12e
 .jogos-jogador { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .jogos-jogador > span { display: inline-flex; align-items: center; gap: 4px; }
 
-/* Avatar com iniciais (ou foto) e sigla do estado */
+/* Avatar com foto (ou ícone de interrogação) e sigla do estado */
 .avatar { position: relative; flex: none; display: inline-grid; place-items: center; border-radius: 50%; color: #0b120e; font-family: var(--fonte-titulo); font-weight: 700; line-height: 1; }
+.avatar-vazio { background: var(--esq); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
 .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .avatar .uf { position: absolute; right: -9px; bottom: -4px; font: 700 8px/1 var(--fonte-texto); letter-spacing: 0.02em; background: var(--ink); color: var(--bg); border: 2px solid var(--bg); border-radius: 999px; padding: 2px 4px; }
 

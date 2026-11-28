@@ -1,7 +1,7 @@
 // Fotos dos cartões. O gerador de imagem (Satori) busca cada <img> pela internet durante o
 // build, e uma foto fora do ar ou num formato que ele não lê derrubaria a publicação.
 // Por isso as fotos de um jogo são conferidas antes: só entram as que respondem com PNG ou
-// JPEG de verdade, já embutidas no cartão; as outras viram iniciais.
+// JPEG de verdade, já embutidas no cartão; as outras viram o ícone de interrogação.
 
 import { CONTAS, JOGADORES } from "./dados";
 import type { JogoId } from "./tipos";

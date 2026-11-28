@@ -32,7 +32,7 @@ export interface Jogador {
   pais: "BR";
   /** Sigla do estado (UF), vinda da lista curada; vazia quando não informada. */
   uf: string;
-  /** Foto do jogador, quando a fonte fornecer. Sem foto, o avatar mostra as iniciais. */
+  /** Foto do jogador, quando a fonte fornecer. Sem foto, o avatar mostra o ícone de interrogação. */
   fotoUrl: string | null;
   verificado: boolean;
 }
