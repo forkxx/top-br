@@ -21,10 +21,10 @@
     "entradas": 216
   },
   "aom": {
-    "ultimaTentativa": "2026-11-28T20:38:33.459Z",
-    "ultimoSucesso": null,
-    "falhasSeguidas": 1,
-    "ultimoErro": "404 em https://aoe-api.worldsedgelink.com/community/leaderboard/getLeaderBoard2?leaderboard_id=1&title=athens&sortBy=1&start=1&count=200",
-    "entradas": 0
+    "ultimaTentativa": "2026-11-28T20:39:27.919Z",
+    "ultimoSucesso": "2026-11-28T20:39:27.919Z",
+    "falhasSeguidas": 0,
+    "ultimoErro": null,
+    "entradas": 416
   }
 }

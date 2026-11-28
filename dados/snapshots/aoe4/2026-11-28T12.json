@@ -1,0 +1,19 @@
+{
+  "jogo": "aoe4",
+  "modo": "rm_solo",
+  "temporada": "14",
+  "coletadoEm": "2026-11-28T12:00:00.000Z",
+  "fonte": "aoe4world",
+  "reconstruido": true,
+  "entradas": [
+    {"idExterno":"21680681","nick":"⚠","elo":1826,"posicaoMundial":null,"vitorias":35,"derrotas":0,"pais":"br","faccao":"Scots","avatar":"https://avatars.akamai.steamstatic.com/ff215795b769c991f786e8b9df8110787687f2cc_medium.jpg"},
+    {"idExterno":"22671670","nick":"No Meta","elo":1651,"posicaoMundial":null,"vitorias":53,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://static.aoe4world.com/assets/steam/missing_avatar-e242b35d00203aa906f62c1c86d27eefce0320fc9d02de64338abfa732303652.jpg"},
+    {"idExterno":"19026876","nick":"mateus111","elo":1605,"posicaoMundial":null,"vitorias":113,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://static.aoe4world.com/assets/steam/missing_avatar-e242b35d00203aa906f62c1c86d27eefce0320fc9d02de64338abfa732303652.jpg"},
+    {"idExterno":"21601223","nick":"Seoi Zero","elo":1468,"posicaoMundial":null,"vitorias":85,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://static.aoe4world.com/assets/steam/missing_avatar-e242b35d00203aa906f62c1c86d27eefce0320fc9d02de64338abfa732303652.jpg"},
+    {"idExterno":"24055684","nick":"Mouse Hunter","elo":1439,"posicaoMundial":null,"vitorias":32,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://static.aoe4world.com/assets/steam/missing_avatar-e242b35d00203aa906f62c1c86d27eefce0320fc9d02de64338abfa732303652.jpg"},
+    {"idExterno":"265770","nick":"Oling","elo":1420,"posicaoMundial":null,"vitorias":68,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://static.aoe4world.com/assets/steam/missing_avatar-e242b35d00203aa906f62c1c86d27eefce0320fc9d02de64338abfa732303652.jpg"},
+    {"idExterno":"25996369","nick":"Irn-Bru","elo":1411,"posicaoMundial":null,"vitorias":71,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://static.aoe4world.com/assets/steam/missing_avatar-e242b35d00203aa906f62c1c86d27eefce0320fc9d02de64338abfa732303652.jpg"},
+    {"idExterno":"22684116","nick":"UNiTY | SuncheiSer","elo":1365,"posicaoMundial":null,"vitorias":99,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://static.aoe4world.com/assets/steam/missing_avatar-e242b35d00203aa906f62c1c86d27eefce0320fc9d02de64338abfa732303652.jpg"},
+    {"idExterno":"6345821","nick":"legacy","elo":1289,"posicaoMundial":null,"vitorias":140,"derrotas":0,"pais":"br","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg"}
+  ]
+}
