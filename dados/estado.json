@@ -26,5 +26,12 @@
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 415
+  },
+  "sc2": {
+    "ultimaTentativa": "2026-11-28T23:54:34.127Z",
+    "ultimoSucesso": "2026-11-28T23:54:34.127Z",
+    "falhasSeguidas": 0,
+    "ultimoErro": null,
+    "entradas": 9
   }
 }
