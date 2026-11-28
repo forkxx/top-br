@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Jogo, LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
+import { Contador } from "./Contador";
 import { SeloFaccao } from "./SeloFaccao";
 import { VariacaoElo, VariacaoPosicao } from "./Variacao";
 
@@ -16,7 +17,7 @@ export function Podio({ jogo, linhas }: { jogo: Jogo; linhas: LinhaVisivel[] }) 
             {l.nick}
           </Link>
           {l.faccao ? <SeloFaccao nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
-          <div className="podio-elo num">{l.elo}</div>
+          <Contador className="podio-elo num" valor={l.elo} />
           <div className="podio-var">
             <VariacaoPosicao linha={l} />
             {l.novo || l.semHistorico ? null : <VariacaoElo valor={l.variacaoElo} />}

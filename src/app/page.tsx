@@ -11,6 +11,8 @@ import { comSinal } from "@/lib/formato";
 import { JOGOS, buscarJogo, infoPeriodo } from "@/lib/jogos";
 import { dataDaColeta, destaquesGerais, rankingVisivel } from "@/lib/ranking";
 import { ChipJogo } from "@/components/ChipJogo";
+import { FaixaMudancas } from "@/components/FaixaMudancas";
+import { mudancasGerais } from "@/lib/mudancas";
 
 export default function Inicio() {
   const semana = infoPeriodo("7d");
@@ -59,6 +61,7 @@ export default function Inicio() {
         <SeletorJogo href={(id) => hrefRanking(id)} />
         {coleta ? <AtualizadoHa iso={coleta.toISOString()} /> : null}
       </Cabecalho>
+      <FaixaMudancas mudancas={mudancasGerais()} comJogo />
       <main>
         <section className="band" aria-labelledby="semana">
           <div className="wrap">
@@ -86,7 +89,7 @@ export default function Inicio() {
                   {linhas.length === 0 ? <p className="meta">Sem dados ainda: a primeira coleta deste jogo não deu certo.</p> : null}
                   <ol>
                     {linhas.slice(0, 5).map((l) => (
-                      <li key={l.id}>
+                      <li key={l.id} className={l.posicao === 1 ? "linha-lider" : undefined}>
                         <b>{l.posicao}</b>
                         <Avatar nome={l.nick} fotoUrl={l.fotoUrl} tamanho={28} />
                         <span className="cj-nick">

@@ -3,7 +3,10 @@ import { PERIODOS, PERIODO_PADRAO } from "@/lib/jogos";
 import { fonteDoJogo } from "@/lib/dados";
 import { dataDaColeta, rankingPorPeriodo, temHistorico, totalRastreado } from "@/lib/ranking";
 import type { Jogo, JogoId, Periodo } from "@/lib/tipos";
+import { mudancasDoJogo } from "@/lib/mudancas";
 import { AtualizadoHa } from "./AtualizadoHa";
+import { Contador } from "./Contador";
+import { FaixaMudancas } from "./FaixaMudancas";
 import { Cabecalho } from "./Cabecalho";
 import { RankingInterativo } from "./RankingInterativo";
 import { SeletorJogo } from "./SeletorJogo";
@@ -13,9 +16,15 @@ export function hrefRanking(jogoId: JogoId, periodo: Periodo = PERIODO_PADRAO) {
   return periodo === PERIODO_PADRAO ? `/ranking/${jogoId}/` : `/ranking/${jogoId}/${periodo}/`;
 }
 
-/** Variáveis CSS com a cor de identidade do jogo. */
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+/** Variáveis CSS com a cor de identidade do jogo (e o ícone usado no fundo temático). */
 export function estiloDoJogo(jogo: Jogo): CSSProperties {
-  return { "--jogo": jogo.cor, "--jogo-texto": jogo.corTexto } as CSSProperties;
+  return {
+    "--jogo": jogo.cor,
+    "--jogo-texto": jogo.corTexto,
+    "--jogo-icone": `url("${BASE}/icones/jogos/${jogo.id}.webp")`,
+  } as CSSProperties;
 }
 
 export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo }) {
@@ -39,16 +48,19 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
           </div>
           <div>
             <dt>ELO do líder</dt>
-            <dd className="num">{lider?.elo ?? "–"}</dd>
+            <dd className="num">{lider ? <Contador valor={lider.elo} /> : "–"}</dd>
           </div>
           <div>
             <dt>Brasileiros rastreados</dt>
-            <dd className="num">{totalRastreado(jogo.id)}</dd>
+            <dd className="num">
+              <Contador valor={totalRastreado(jogo.id)} />
+            </dd>
           </div>
         </dl>
         {coleta ? <AtualizadoHa iso={coleta.toISOString()} /> : null}
       </Cabecalho>
-      <main className="band" id="ranking">
+      <FaixaMudancas mudancas={mudancasDoJogo(jogo.id)} />
+      <main className="band fundo-jogo" id="ranking" data-jogo={jogo.id}>
         {lider ? (
           <RankingInterativo
             jogo={jogo}

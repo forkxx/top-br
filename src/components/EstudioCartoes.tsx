@@ -2,7 +2,17 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FORMATOS, MODELOS, ehModelo, urlCartao, urlCartaoJogador, type ModeloCartao } from "@/lib/cartoes-config";
+import {
+  CARTA,
+  FORMATOS,
+  MODELOS,
+  MODELOS_DE_JOGADOR,
+  ehModelo,
+  urlCarta,
+  urlCartao,
+  urlCartaoJogador,
+  type ModeloCartao,
+} from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
 import type { JogoId, Periodo } from "@/lib/tipos";
 import { IconeJogo } from "./IconeJogo";
@@ -128,12 +138,18 @@ export function EstudioCartoes({
     setModelo(estado.modelo);
     setJogador(estado.jogador);
     setCopiado("");
-    const extra = estado.modelo === "jogador" ? `&jogador=${estado.jogador}` : "";
+    const extra = MODELOS_DE_JOGADOR.includes(estado.modelo) ? `&jogador=${estado.jogador}` : "";
     window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
   };
 
-  const ehJogador = modelo === "jogador";
-  const legenda = (ehJogador ? legendas[`${jogo}|${periodo}|jogador|${jogador}`] : legendas[`${jogo}|${periodo}|${modelo}`]) ?? "";
+  const ehJogador = MODELOS_DE_JOGADOR.includes(modelo);
+  const ehCarta = modelo === "carta";
+  const legenda =
+    (ehCarta
+      ? legendas[`${jogo}|carta|${jogador}`]
+      : ehJogador
+        ? legendas[`${jogo}|${periodo}|jogador|${jogador}`]
+        : legendas[`${jogo}|${periodo}|${modelo}`]) ?? "";
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(legenda);
@@ -152,12 +168,14 @@ export function EstudioCartoes({
           valor={jogo}
           aoMudar={(v) => atualizar({ jogo: v })}
         />
-        <Opcoes
-          legenda="Período"
-          opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
-          valor={periodo}
-          aoMudar={(v) => atualizar({ periodo: v })}
-        />
+        {ehCarta ? null : (
+          <Opcoes
+            legenda="Período"
+            opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
+            valor={periodo}
+            aoMudar={(v) => atualizar({ periodo: v })}
+          />
+        )}
         <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} />
         {ehJogador ? (
           <label className="campo">
@@ -178,7 +196,20 @@ export function EstudioCartoes({
           </button>
         </div>
       </div>
-      {ehJogador ? (
+      {ehCarta ? (
+        <div className="previas so-feed carta">
+          <Previa
+            key={`carta-${jogo}-${jogador}`}
+            src={urlCarta(jogo, jogador)}
+            largura={CARTA.largura}
+            altura={CARTA.altura}
+            rotulo="Carta do jogador 4:5"
+            medida={`${CARTA.largura}×${CARTA.altura}`}
+            arquivo={`topbr-carta-${jogo}-${jogador}.png`}
+            classe="feed"
+          />
+        </div>
+      ) : ehJogador ? (
         <div className="previas so-feed">
           <Previa
             key={`${jogo}-${periodo}-${jogador}`}

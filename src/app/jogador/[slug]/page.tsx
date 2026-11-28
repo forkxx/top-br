@@ -12,6 +12,9 @@ import { comSinal, taxaVitoria } from "@/lib/formato";
 import { buscarJogo } from "@/lib/jogos";
 import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta } from "@/lib/ranking";
 import { ChipJogo } from "@/components/ChipJogo";
+import { CartaJogador } from "@/components/CartaJogador";
+import { Contador } from "@/components/Contador";
+import { jogadoresComCartao, urlCarta } from "@/lib/cartoes";
 
 export function generateStaticParams() {
   return JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
@@ -29,6 +32,10 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
   if (contas.length === 0) notFound();
   const perfis = contas.map(perfilDaConta);
   const nomes = contas.map((c) => buscarJogo(c.jogoId)!.nome);
+  // A carta em PNG sai para quem está no top de cada jogo (o mesmo grupo do estúdio).
+  const comCarta = new Set(
+    contas.flatMap((c) => jogadoresComCartao(c.jogoId).filter((x) => x.slug === jogador.slug).map(() => `${c.jogoId}|${jogador.slug}`)),
+  );
 
   return (
     <>
@@ -48,7 +55,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
           const a = p.atual;
           return (
             <section
-              className="band conta"
+              className="band conta fundo-jogo"
               id={jogo.id}
               key={p.conta.id}
               aria-labelledby={`t-${jogo.id}`}
@@ -72,16 +79,18 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                 </div>
                 {a ? (
                   <div className="stats">
-                    {[
-                      [a.elo, "ELO atual"],
-                      [`#${a.posicaoBR}`, "Posição no Brasil"],
-                      [`#${p.melhorPosicao}`, "Melhor posição BR"],
-                      [p.picoElo, "Pico de ELO"],
-                      [a.posicaoMundial ? `#${a.posicaoMundial}` : "–", "Posição mundial"],
-                      [`${taxaVitoria(a.vitorias, a.derrotas)}%`, `${a.vitorias} V · ${a.derrotas} D`],
-                    ].map(([valor, rotulo]) => (
-                      <div className="stat" key={String(rotulo)}>
-                        <b>{valor}</b>
+                    {(
+                      [
+                        [a.elo, "", "", "ELO atual"],
+                        [a.posicaoBR, "#", "", "Posição no Brasil"],
+                        [p.melhorPosicao, "#", "", "Melhor posição BR"],
+                        [p.picoElo, "", "", "Pico de ELO"],
+                        [a.posicaoMundial, "#", "", "Posição mundial"],
+                        [taxaVitoria(a.vitorias, a.derrotas), "", "%", `${a.vitorias} V · ${a.derrotas} D`],
+                      ] as [number | null, string, string, string][]
+                    ).map(([valor, prefixo, sufixo, rotulo]) => (
+                      <div className="stat" key={rotulo}>
+                        <b>{valor === null ? "–" : <Contador valor={valor} prefixo={prefixo} sufixo={sufixo} />}</b>
                         <span>{rotulo}</span>
                       </div>
                     ))}
@@ -101,6 +110,29 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                       <GraficoElo pontos={p.historico.map((h) => h.elo)} />
                     </div>
                   </div>
+                  {a ? (
+                    <div className="pcarta">
+                      <CartaJogador
+                        jogo={jogo}
+                        nick={p.conta.nickNoJogo}
+                        fotoUrl={jogador.fotoUrl}
+                        uf={jogador.uf}
+                        faccao={p.conta.faccaoPrincipal}
+                        corFaccao={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
+                        atual={a}
+                      />
+                      {comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
+                        <div className="acoes carta-acoes">
+                          <a className="btn" href={urlCarta(jogo.id, jogador.slug)} download={`topbr-carta-${jogo.id}-${jogador.slug}.png`}>
+                            Baixar carta (PNG)
+                          </a>
+                          <Link className="btn" href={`/cartoes?jogo=${jogo.id}&modelo=carta&jogador=${jogador.slug}`}>
+                            Abrir no estúdio
+                          </Link>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
                 <div className="acoes">
                   <Link className="btn" href={hrefRanking(jogo.id)}>

@@ -5,7 +5,7 @@
 
 import type { ReactNode } from "react";
 import { corDaFaccao } from "./faccoes";
-import { comSinal, diaMes } from "./formato";
+import { comSinal, diaMes, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo } from "./jogos";
 import { MARCA } from "./marca";
 import { fonteDoJogo } from "./dados";
@@ -16,7 +16,8 @@ import { dataDaColeta, destaquesDoRanking, rankingDoJogo, serieDaConta } from ".
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
 export * from "./cartoes-config";
-import { FORMATOS, type FormatoCartao, type ModeloRanking } from "./cartoes-config";
+import { CARTA, FORMATOS, type FormatoCartao, type ModeloRanking } from "./cartoes-config";
+import { misturar, tierDaCarta } from "./carta";
 
 /**
  * As fontes dos cartões só cobrem o alfabeto latino. Um caractere fora disso (emoji, cirílico,
@@ -205,8 +206,20 @@ function ListaCurta({
       {linhas.map((l) => {
         const serie = serieDaConta(l.conta.id, l.conta.jogoId, periodo, 24);
         const subiu = serie.length > 1 && serie[serie.length - 1] >= serie[0];
+        const lider = l.atual.posicaoBR === 1;
+        // O líder ganha uma faixa com brilho dourado, para se destacar no print.
+        const brilho = lider
+          ? {
+              background: `linear-gradient(90deg, ${rgba("#ffd60a", 0.34)} 0%, ${rgba("#e0a21b", 0.16)} 45%, rgba(255,214,10,0) 100%)`,
+              border: `${Math.max(1, 2 * s)}px solid ${rgba("#ffd60a", 0.55)}`,
+              borderRadius: 14 * s,
+              margin: `${-6 * s}px ${-14 * s}px`,
+              padding: `${6 * s}px ${14 * s}px`,
+              width: largura + 28 * s,
+            }
+          : { width: largura };
         return (
-          <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: 16 * s, fontSize: 32 * s, width: largura }}>
+          <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: 16 * s, fontSize: 32 * s, ...brilho }}>
             <div style={{ display: "flex", width: 52 * s, fontFamily: "Barlow", fontSize: 46 * s, color: AMARELO }}>
               {l.atual.posicaoBR}
             </div>
@@ -679,4 +692,171 @@ export function legendaCartaoJogador(jogoId: JogoId, periodo: Periodo, slug: str
         l.variacaoPosicao ? ` e ${l.variacaoPosicao > 0 ? "subiu" : "caiu"} ${Math.abs(l.variacaoPosicao)} posições` : ""
       }`;
   return `${l.conta.nickNoJogo} está em #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ELO: ${variacao}${aviso}.`;
+}
+
+/** Carta colecionável do jogador: moldura (ouro, prata, bronze ou a cor do jogo), retrato, ELO grande e facção. */
+export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }) {
+  const jogo = buscarJogo(jogoId)!;
+  const achada = linhaDoJogador(jogoId, "7d", slug);
+  if (!achada) return null;
+  const l = paraCartao(achada);
+  const { largura, altura } = CARTA;
+  const tier = tierDaCarta(l.atual.posicaoBR, jogo.cor, jogo.corTexto);
+  const icone = iconeJogoCartao(jogoId);
+  const a = l.atual;
+  const fotoUrl = fotoPronta(l.jogador.fotoUrl);
+  const retrato = 520;
+  const stats: [string, string][] = [
+    [a.posicaoMundial ? `#${a.posicaoMundial}` : "–", "MUNDIAL"],
+    [`${a.vitorias}-${a.derrotas}`, "V-D"],
+    [`${taxaVitoria(a.vitorias, a.derrotas)}%`, "VITÓRIAS"],
+  ];
+  return (
+    <div
+      style={{
+        width: largura,
+        height: altura,
+        display: "flex",
+        padding: 26,
+        background: `linear-gradient(160deg, ${tier.claro} 0%, ${tier.cor} 38%, ${tier.escuro} 100%)`,
+        fontFamily: "Inter",
+        color: "#fff",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          borderRadius: 36,
+          border: `4px solid ${rgba("#ffffff", 0.35)}`,
+          background: `linear-gradient(180deg, ${misturar(jogo.cor, ESCURO, 0.45)} 0%, ${ESCURO} 46%, #040a07 100%)`,
+          padding: "40px 52px 36px",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        {icone ? (
+          // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+          <img src={icone} width={560} height={560} alt="" style={{ position: "absolute", right: -150, top: 330, opacity: 0.08 }} />
+        ) : null}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minWidth: 150,
+              height: 104,
+              padding: "0 26px",
+              borderRadius: 24,
+              background: `linear-gradient(160deg, ${tier.claro}, ${tier.cor})`,
+              color: tier.texto,
+              fontFamily: "Barlow",
+              fontSize: 76,
+            }}
+          >
+            {`#${a.posicaoBR}`}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            {icone ? (
+              // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+              <img src={icone} width={92} height={92} alt="" />
+            ) : null}
+            <ChipJogo jogo={jogo} s={1.3} />
+          </div>
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 30 }}>
+          <div
+            style={{
+              display: "flex",
+              width: retrato + 24,
+              height: retrato + 24,
+              borderRadius: 48,
+              padding: 12,
+              background: `linear-gradient(160deg, ${tier.claro}, ${tier.escuro})`,
+            }}
+          >
+            {fotoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo ImageResponse
+              <img src={fotoUrl} width={retrato} height={retrato} alt="" style={{ borderRadius: 38, objectFit: "cover" }} />
+            ) : (
+              <div
+                style={{
+                  display: "flex",
+                  width: retrato,
+                  height: retrato,
+                  borderRadius: 38,
+                  background: `linear-gradient(180deg, #1b2b22, #0b1510)`,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#6f8579",
+                  fontFamily: "Barlow",
+                  fontSize: 300,
+                }}
+              >
+                ?
+              </div>
+            )}
+          </div>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            marginTop: 26,
+            fontFamily: "Barlow",
+            fontSize: caber(l.conta.nickNoJogo, 880, 112),
+            lineHeight: 1,
+            textAlign: "center",
+          }}
+        >
+          {l.conta.nickNoJogo}
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, marginTop: 14, fontSize: 28, color: CLARO }}>
+          {l.conta.faccaoPrincipal ? <SeloFaccaoCartao jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={28} /> : null}
+          <div style={{ display: "flex" }}>{`Brasil${l.jogador.uf ? ` · ${l.jogador.uf}` : ""}`}</div>
+        </div>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: "auto" }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 36, color: tier.claro, letterSpacing: 3 }}>ELO</div>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 190, lineHeight: 0.86, color: "#fff" }}>{`${a.elo}`}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingBottom: 8 }}>
+            {stats.map(([v, r]) => (
+              <div key={r} style={{ display: "flex", alignItems: "baseline", justifyContent: "flex-end", gap: 14 }}>
+                <div style={{ display: "flex", fontSize: 22, color: CLARO, letterSpacing: 2 }}>{r}</div>
+                <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 52, lineHeight: 1 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginTop: 26,
+            paddingTop: 18,
+            borderTop: `2px solid ${rgba("#ffffff", 0.2)}`,
+            fontSize: 22,
+            color: CLARO,
+          }}
+        >
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32, color: "#fff" }}>
+            {`${MARCA.site.toUpperCase()} · ${MARCA.assinatura.toUpperCase()}`}
+          </div>
+          <div style={{ display: "flex" }}>{rodapeTexto(jogo)}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function legendaCarta(jogoId: JogoId, slug: string): string {
+  const jogo = buscarJogo(jogoId)!;
+  const l = linhaDoJogador(jogoId, "7d", slug);
+  if (!l) return "";
+  const f = l.conta.faccaoPrincipal ? ` jogando de ${l.conta.faccaoPrincipal}` : "";
+  return `Carta de ${l.conta.nickNoJogo}: #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ELO${f}.`;
 }

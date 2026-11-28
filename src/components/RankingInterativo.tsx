@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import type { Jogo, LinhaVisivel, Periodo } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
 import { Destaques } from "./Destaques";
@@ -23,6 +23,29 @@ export interface PeriodoInfo {
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+/** Rótulo do filtro para quem a fonte não informa raça, civilização ou deus. */
+const SEM_INFO = "Sem informação";
+
+/** Opções do filtro: as facções presentes no top, da mais jogada para a menos, e "Sem informação" no fim. */
+function opcoesFaccao(linhas: LinhaVisivel[]) {
+  const contagem = new Map<string, { n: number; cor: string }>();
+  for (const l of linhas) {
+    const atual = contagem.get(l.faccao);
+    contagem.set(l.faccao, { n: (atual?.n ?? 0) + 1, cor: l.corFaccao });
+  }
+  return [...contagem.entries()]
+    .map(([id, { n, cor }]) => ({ id, n, cor }))
+    .sort((a, b) => (a.id === "" ? 1 : b.id === "" ? -1 : b.n - a.n || a.id.localeCompare(b.id, "pt-BR")));
+}
+
+const semInscricao = () => () => {};
+
+function lerFiltroDaUrl(): string | null {
+  const v = new URLSearchParams(window.location.search).get("faccao");
+  if (v === null) return null;
+  return v === SEM_INFO ? "" : v;
+}
+
 /**
  * Ranking com troca de período sem recarregar. Ao trocar, cada linha sai da
  * posição que tinha no início do período e desliza até a posição atual.
@@ -39,11 +62,36 @@ export function RankingInterativo({
   periodoInicial: Periodo;
 }) {
   const [periodo, setPeriodo] = useState<Periodo>(periodoInicial);
+  // null = todas as facções; "" = jogadores sem a informação na fonte.
+  // Antes de qualquer clique vale o filtro do endereço (?faccao=Orc), lido só no navegador
+  // para o HTML estático bater com a primeira renderização.
+  const daUrl = useSyncExternalStore(semInscricao, lerFiltroDaUrl, () => null);
+  const [escolhida, setFaccao] = useState<string | null | undefined>(undefined);
+  const faccao = escolhida === undefined ? daUrl : escolhida;
   const animar = useRef(false);
   const corpo = useRef<HTMLTableSectionElement>(null);
   const podio = useRef<HTMLDivElement>(null);
   const linhas = dados[periodo];
   const info = periodos.find((p) => p.id === periodo)!;
+  const opcoes = useMemo(() => opcoesFaccao(dados[periodoInicial]), [dados, periodoInicial]);
+  const filtrando = faccao !== null && opcoes.some((o) => o.id === faccao);
+
+  // No celular a lista de facções rola de lado: traz a opção escolhida para a vista.
+  const filtroEl = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const caixa = filtroEl.current;
+    const botao = caixa?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!caixa || !botao) return;
+    const esq = botao.getBoundingClientRect().left - caixa.getBoundingClientRect().left + caixa.scrollLeft;
+    if (esq < caixa.scrollLeft || esq + botao.offsetWidth > caixa.scrollLeft + caixa.clientWidth) caixa.scrollLeft = esq - 12;
+  }, [faccao]);
+
+  const busca = (f: string | null) => (f === null ? "" : `?faccao=${encodeURIComponent(f === "" ? SEM_INFO : f)}`);
+
+  const filtrar = (f: string | null) => {
+    setFaccao(f);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${busca(f)}${window.location.hash}`);
+  };
 
   const trocar = (e: MouseEvent<HTMLAnchorElement>, p: PeriodoInfo) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -51,13 +99,15 @@ export function RankingInterativo({
     if (p.id === periodo) return;
     animar.current = true;
     setPeriodo(p.id);
-    window.history.replaceState(window.history.state, "", `${BASE}${p.href}`);
+    window.history.replaceState(window.history.state, "", `${BASE}${p.href}${busca(filtrando ? faccao : null)}`);
   };
 
   useLayoutEffect(() => {
     if (!animar.current) return;
     animar.current = false;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Com filtro, as posições da tabela não são contíguas: troca sem deslizar.
+    if (corpo.current?.dataset.filtro) return;
     const trs = Array.from(corpo.current?.querySelectorAll<HTMLTableRowElement>("tr[data-pos]") ?? []);
     if (trs.length) {
       const altura = trs[0].getBoundingClientRect().height;
@@ -88,7 +138,8 @@ export function RankingInterativo({
     });
   }, [periodo]);
 
-  const resto = linhas.slice(3);
+  const resto = filtrando ? linhas.filter((l) => l.faccao === faccao) : linhas.slice(3);
+  const nomeFiltro = faccao === "" ? SEM_INFO : faccao;
 
   return (
     <div className="wrap main">
@@ -108,9 +159,42 @@ export function RankingInterativo({
             ? `Sem dados ainda para comparar ${info.texto}: o histórico de coletas ainda não cobre esse período.`
             : `Setas e variações ${info.texto}.`}
         </p>
-        <div ref={podio}>
-          <Podio jogo={jogo} linhas={linhas.slice(0, 3)} />
-        </div>
+        {opcoes.length > 1 ? (
+          <div className="filtro-faccao" role="group" aria-label={`Filtrar por ${jogo.rotuloFaccao.toLowerCase()}`}>
+            <span className="filtro-rotulo">{jogo.rotuloFaccao}</span>
+            <div className="filtro-opcoes" ref={filtroEl}>
+              <button type="button" aria-pressed={!filtrando} onClick={() => filtrar(null)}>
+                Todas
+              </button>
+              {opcoes.map((o) => (
+                <button
+                  key={o.id || "sem"}
+                  type="button"
+                  aria-pressed={filtrando && faccao === o.id}
+                  onClick={() => filtrar(o.id)}
+                  style={{ "--cf": o.id ? o.cor : "var(--muted)" } as CSSProperties}
+                >
+                  <i aria-hidden="true" />
+                  {o.id || SEM_INFO}
+                  <small>{o.n}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {filtrando ? (
+          <p className="meta filtro-resumo" aria-live="polite">
+            {resto.length === 1 ? "1 jogador" : `${resto.length} jogadores`} do top {linhas.length}{" "}
+            {faccao === "" ? "sem raça, civilização ou deus informado pela fonte" : `com ${jogo.rotuloFaccao.toLowerCase()} ${nomeFiltro}`}.{" "}
+            <button type="button" className="link" onClick={() => filtrar(null)}>
+              Ver todos
+            </button>
+          </p>
+        ) : (
+          <div ref={podio}>
+            <Podio jogo={jogo} linhas={linhas.slice(0, 3)} />
+          </div>
+        )}
         <table className="tabela-ranking">
           <thead>
             <tr>
@@ -131,9 +215,14 @@ export function RankingInterativo({
               </th>
             </tr>
           </thead>
-          <tbody ref={corpo}>
-            {resto.map((l) => (
-              <tr key={l.id} data-pos={l.posicao} data-ant={l.posicaoAnterior ?? ""}>
+          <tbody ref={corpo} data-filtro={filtrando ? "1" : undefined}>
+            {resto.map((l, i) => (
+              <tr
+                key={l.id}
+                data-pos={l.posicao}
+                data-ant={l.posicaoAnterior ?? ""}
+                className={l.posicao === 1 || (filtrando && i === 0) ? "linha-lider" : undefined}
+              >
                 <td className="pos">{l.posicao}</td>
                 <td>
                   <VariacaoPosicao linha={l} />

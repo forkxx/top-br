@@ -1,0 +1,79 @@
+import type { CSSProperties } from "react";
+import { tierDaCarta } from "@/lib/carta";
+import { taxaVitoria } from "@/lib/formato";
+import type { EntradaRanking, Jogo } from "@/lib/tipos";
+import { Avatar } from "./Avatar";
+import { ChipJogo } from "./ChipJogo";
+import { Contador } from "./Contador";
+import { SeloFaccao } from "./SeloFaccao";
+
+/** Carta colecionável do jogador no perfil. A mesma carta sai em PNG no estúdio de cartões. */
+export function CartaJogador({
+  jogo,
+  nick,
+  fotoUrl,
+  uf,
+  faccao,
+  corFaccao,
+  atual,
+}: {
+  jogo: Jogo;
+  nick: string;
+  fotoUrl: string | null;
+  uf: string;
+  faccao: string;
+  corFaccao: string;
+  atual: EntradaRanking;
+}) {
+  const tier = tierDaCarta(atual.posicaoBR, jogo.cor, jogo.corTexto);
+  const estilo = {
+    "--t-claro": tier.claro,
+    "--t-cor": tier.cor,
+    "--t-escuro": tier.escuro,
+    "--t-texto": tier.texto,
+  } as CSSProperties;
+  return (
+    <figure className={`carta carta-${tier.id}`} style={estilo} aria-label={`Carta de ${nick}`}>
+      <div className="carta-in">
+        <div className="carta-topo">
+          <span className="carta-pos" title={tier.nome ? `Moldura ${tier.nome.toLowerCase()}` : undefined}>
+            #{atual.posicaoBR}
+            <small>BR</small>
+          </span>
+          <ChipJogo jogo={jogo} comCor />
+        </div>
+        <div className="carta-retrato">
+          <Avatar nome={nick} fotoUrl={fotoUrl} tamanho={150} className="carta-avatar" />
+        </div>
+        <figcaption className="carta-nick">{nick}</figcaption>
+        <div className="carta-sub">
+          {faccao ? <SeloFaccao nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+          <span>Brasil{uf ? ` · ${uf}` : ""}</span>
+        </div>
+        <div className="carta-base">
+          <div className="carta-elo">
+            <small>ELO</small>
+            <Contador valor={atual.elo} className="num" />
+          </div>
+          <dl className="carta-stats">
+            <div>
+              <dt>Mundial</dt>
+              <dd>{atual.posicaoMundial ? `#${atual.posicaoMundial}` : "–"}</dd>
+            </div>
+            <div>
+              <dt>V-D</dt>
+              <dd>
+                {atual.vitorias}-{atual.derrotas}
+              </dd>
+            </div>
+            <div>
+              <dt>Vitórias</dt>
+              <dd>{taxaVitoria(atual.vitorias, atual.derrotas)}%</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="carta-marca">Top BR</div>
+      </div>
+    </figure>
+  );
+}

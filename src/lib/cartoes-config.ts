@@ -3,8 +3,10 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "top10" | "subiu" | "caiu" | "lider" | "jogador";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador">;
+export type ModeloCartao = "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta";
+export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta">;
+/** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
+export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal" | "youtube";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
@@ -13,10 +15,16 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "caiu", rotulo: "Quem caiu" },
   { id: "lider", rotulo: "Líder do Brasil" },
   { id: "jogador", rotulo: "Destaque do jogador" },
+  { id: "carta", rotulo: "Carta do jogador" },
 ];
 
-/** Modelos de ranking, que saem nos quatro formatos. O do jogador sai só no feed. */
-export const MODELOS_RANKING = MODELOS.filter((m): m is { id: ModeloRanking; rotulo: string } => m.id !== "jogador");
+/** Modelos de ranking, que saem nos quatro formatos. Os de jogador saem num formato só. */
+export const MODELOS_RANKING = MODELOS.filter(
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id),
+);
+
+/** Carta colecionável do jogador: retrato 4:5, que cabe inteira no feed. */
+export const CARTA = { largura: 1080, altura: 1350 };
 
 export const FORMATOS: { id: FormatoCartao; rotulo: string; medida: string; largura: number; altura: number }[] = [
   { id: "stories", rotulo: "Stories 9:16", medida: "1080×1920", largura: 1080, altura: 1920 },
@@ -45,4 +53,9 @@ export function urlCartao(jogo: JogoId, periodo: Periodo, modelo: ModeloCartao, 
 
 export function urlCartaoJogador(jogo: JogoId, periodo: Periodo, slug: string) {
   return `${BASE}/cartoes/jogador/${jogo}/${periodo}/${slug}.png`;
+}
+
+/** Carta colecionável: não depende do período, mostra a situação atual. */
+export function urlCarta(jogo: JogoId, slug: string) {
+  return `${BASE}/cartoes/carta/${jogo}/${slug}.png`;
 }

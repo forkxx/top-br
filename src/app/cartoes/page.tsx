@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Cabecalho } from "@/components/Cabecalho";
 import { EstudioCartoes, EsqueletoEstudio } from "@/components/EstudioCartoes";
-import { MODELOS_RANKING, jogadoresComCartao, legendaCartao, legendaCartaoJogador } from "@/lib/cartoes";
+import { MODELOS_RANKING, jogadoresComCartao, legendaCarta, legendaCartao, legendaCartaoJogador } from "@/lib/cartoes";
 import { JOGOS, PERIODOS } from "@/lib/jogos";
 import type { JogoId } from "@/lib/tipos";
 
@@ -13,6 +13,7 @@ export default function Page() {
   const jogadores = {} as Record<JogoId, { slug: string; nick: string; posicao: number }[]>;
   for (const j of JOGOS) {
     jogadores[j.id] = jogadoresComCartao(j.id);
+    for (const x of jogadores[j.id]) legendas[`${j.id}|carta|${x.slug}`] = legendaCarta(j.id, x.slug);
     for (const p of PERIODOS) {
       for (const m of MODELOS_RANKING) legendas[`${j.id}|${p.id}|${m.id}`] = legendaCartao(j.id, p.id, m.id);
       for (const x of jogadores[j.id]) legendas[`${j.id}|${p.id}|jogador|${x.slug}`] = legendaCartaoJogador(j.id, p.id, x.slug);
@@ -22,7 +23,7 @@ export default function Page() {
     <>
       <Cabecalho
         titulo="Estúdio de cartões"
-        lead="Escolha o jogo, o período e o modelo. Cada cartão sai em PNG para stories (9:16), feed (1:1), vídeo horizontal (16:9) e thumbnail do YouTube (1280×720), com legenda pronta para copiar."
+        lead="Escolha o jogo, o período e o modelo. Cada cartão sai em PNG para stories (9:16), feed (1:1), vídeo horizontal (16:9) e thumbnail do YouTube (1280×720), mais a carta colecionável de cada jogador, com legenda pronta para copiar."
       />
       <main className="band cards">
         <div className="wrap">
