@@ -1,0 +1,30 @@
+{
+  "aoe4": {
+    "ultimaTentativa": "2026-11-28T20:36:02.599Z",
+    "ultimoSucesso": "2026-11-28T20:36:02.599Z",
+    "falhasSeguidas": 0,
+    "ultimoErro": null,
+    "entradas": 100
+  },
+  "aoe2": {
+    "ultimaTentativa": "2026-11-28T20:36:22.740Z",
+    "ultimoSucesso": "2026-11-28T20:36:22.740Z",
+    "falhasSeguidas": 0,
+    "ultimoErro": null,
+    "entradas": 199
+  },
+  "wc3": {
+    "ultimaTentativa": "2026-11-28T20:36:51.871Z",
+    "ultimoSucesso": "2026-11-28T20:36:51.871Z",
+    "falhasSeguidas": 0,
+    "ultimoErro": null,
+    "entradas": 216
+  },
+  "aom": {
+    "ultimaTentativa": "2026-11-28T20:38:33.459Z",
+    "ultimoSucesso": null,
+    "falhasSeguidas": 1,
+    "ultimoErro": "404 em https://aoe-api.worldsedgelink.com/community/leaderboard/getLeaderBoard2?leaderboard_id=1&title=athens&sortBy=1&start=1&count=200",
+    "entradas": 0
+  }
+}
