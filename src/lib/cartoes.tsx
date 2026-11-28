@@ -32,7 +32,7 @@ export function ehFormato(f: string): f is FormatoCartao {
 }
 
 export function urlCartao(jogo: JogoId, periodo: Periodo, modelo: ModeloCartao, formato: FormatoCartao) {
-  return `/cartoes/imagem/${jogo}/${periodo}/${modelo}/${formato}`;
+  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/cartoes/imagem/${jogo}/${periodo}/${modelo}/${formato}.png`;
 }
 
 const VERDE = "#0a5a32";

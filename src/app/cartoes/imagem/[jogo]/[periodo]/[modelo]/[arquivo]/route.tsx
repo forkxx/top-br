@@ -11,17 +11,21 @@ const fontes = [
   { name: "Inter", data: readFileSync(join(pasta, "inter-latin-700-normal.woff")), weight: 700 as const },
 ].map((f) => ({ ...f, style: "normal" as const }));
 
+// Necessário no export estático: cada cartão vira um arquivo PNG no build.
+export const dynamic = "force-static";
+
 export function generateStaticParams() {
   return JOGOS.flatMap((j) =>
     PERIODOS.flatMap((p) =>
-      MODELOS.flatMap((m) => FORMATOS.map((f) => ({ jogo: j.id, periodo: p.id, modelo: m.id, formato: f.id }))),
+      MODELOS.flatMap((m) => FORMATOS.map((f) => ({ jogo: j.id, periodo: p.id, modelo: m.id, arquivo: `${f.id}.png` }))),
     ),
   );
 }
 
-export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato]">) {
-  const { jogo, periodo, modelo, formato } = await params;
-  if (!ehJogoId(jogo) || !ehPeriodo(periodo) || !ehModelo(modelo) || !ehFormato(formato)) {
+export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imagem/[jogo]/[periodo]/[modelo]/[arquivo]">) {
+  const { jogo, periodo, modelo, arquivo } = await params;
+  const formato = arquivo.replace(/\.png$/, "");
+  if (!ehJogoId(jogo) || !ehPeriodo(periodo) || !ehModelo(modelo) || !arquivo.endsWith(".png") || !ehFormato(formato)) {
     return new Response("Cartão não encontrado", { status: 404 });
   }
   const dim = FORMATOS.find((f) => f.id === formato)!;

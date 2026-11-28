@@ -13,7 +13,15 @@ npm run build   # build de produção
 npm run lint
 ```
 
-Requer Node.js 20 ou mais recente.
+Requer Node.js 20 ou mais recente. O build gera o site estático em `out/`.
+
+## Publicação no GitHub Pages
+
+O workflow `.github/workflows/pages.yml` roda lint e build em todo pull request e, a cada push no `main`, publica `out/` no GitHub Pages. Em Settings > Pages, a fonte precisa estar como **GitHub Actions**. Como o site fica em `https://<usuário>.github.io/top-br/`, o workflow define `NEXT_PUBLIC_BASE_PATH=/top-br`. Para testar localmente com o mesmo caminho:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/top-br npm run build
+```
 
 ## Páginas
 
@@ -25,7 +33,7 @@ Requer Node.js 20 ou mais recente.
 | `/jogador/[slug]` | Perfil: ELO, posição BR e mundial, melhor posição, pico, gráfico de 30 dias e últimas partidas em cada jogo |
 | `/jogadores` | Lista de todos os jogadores acompanhados |
 | `/cartoes` | Estúdio de cartões: escolhe jogo, período e modelo, baixa o PNG e copia a legenda |
-| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato]` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `feed` 1080×1080 ou `stories` 1080×1920) |
+| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `feed` 1080×1080 ou `stories` 1080×1920) |
 | `/sobre` | Como o ranking funciona, fontes previstas e regra de nacionalidade |
 
 ## Estrutura
@@ -47,4 +55,4 @@ As variações seguem a documentação inicial: variação de posição = posiç
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components), React 19 e TypeScript, sem banco por enquanto. Todas as páginas e cartões são pré-renderizados no build.
+Next.js 16 (App Router, export estático), React 19 e TypeScript, sem banco por enquanto. Todas as páginas e cartões são gerados no build, então o site roda em qualquer hospedagem estática.
