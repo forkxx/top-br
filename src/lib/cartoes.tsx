@@ -212,6 +212,7 @@ function ListaCurta({
   grafico = true,
   colunas = 1,
   espaco = 1,
+  marcar = false,
 }: {
   linhas: LinhaRanking[];
   s: number;
@@ -222,6 +223,8 @@ function ListaCurta({
   colunas?: number;
   /** Multiplica o espaço entre as linhas. */
   espaco?: number;
+  /** Põe um tracejado pequeno em cada linha, para o Max colar o @ do jogador (stories). */
+  marcar?: boolean;
 }) {
   if (colunas > 1) {
     const vao = 56 * s;
@@ -238,6 +241,7 @@ function ListaCurta({
             largura={larguraColuna}
             grafico={grafico}
             espaco={espaco}
+            marcar={marcar}
           />
         ))}
       </div>
@@ -267,10 +271,34 @@ function ListaCurta({
               {l.atual.posicaoBR}
             </div>
             <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} tamanho={48 * s} />
-            <div style={{ display: "flex", alignItems: "center", gap: 10 * s, flexGrow: 1, flexShrink: 1, flexBasis: 0, overflow: "hidden" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10 * s,
+                // Com o tracejado, o nick fica do tamanho natural e o tracejado ocupa o resto até o gráfico.
+                ...(marcar ? { flexGrow: 0, flexShrink: 1, flexBasis: "auto" } : { flexGrow: 1, flexShrink: 1, flexBasis: 0 }),
+                overflow: "hidden",
+              }}
+            >
               {faccao ? <IconeFaccaoCartao jogoId={l.conta.jogoId} faccao={faccao} tamanho={40 * s} /> : null}
               <div style={{ display: "flex", fontWeight: 500, overflow: "hidden", whiteSpace: "nowrap" }}>{l.conta.nickNoJogo}</div>
             </div>
+            {marcar ? (
+              <div
+                style={{
+                  display: "flex",
+                  flexGrow: 1,
+                  flexShrink: 0,
+                  minWidth: 64 * s,
+                  maxWidth: 260 * s,
+                  marginLeft: "auto",
+                  height: 38 * s,
+                  border: "2px dashed rgba(255,255,255,.28)",
+                  borderRadius: 10 * s,
+                }}
+              />
+            ) : null}
             {grafico ? <MiniGrafico pontos={serie} largura={96 * s} altura={34 * s} cor={subiu ? SOBE : CAI} /> : null}
             <div style={{ display: "flex", width: 96 * s, justifyContent: "flex-end", fontFamily: "Barlow", fontSize: 42 * s }}>
               {l.atual.elo}
@@ -281,30 +309,6 @@ function ListaCurta({
           </div>
         );
       })}
-    </div>
-  );
-}
-
-/** Área livre no stories para o Max colar as marcações (@) dos jogadores. */
-function EspacoMarcacao({ largura, altura, s }: { largura: number; altura: number; s: number }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        width: largura,
-        height: altura,
-        flexShrink: 0,
-        border: "2px dashed rgba(255,255,255,.22)",
-        borderRadius: 28 * s,
-        background: "rgba(255,255,255,.035)",
-        padding: `${14 * s}px ${22 * s}px`,
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 10 * s, fontFamily: "Barlow", fontSize: 24 * s, color: "rgba(207,232,217,.6)", letterSpacing: 2 }}>
-        <div style={{ display: "flex", color: AMARELO, fontFamily: "Inter", fontWeight: 700, fontSize: 26 * s }}>@</div>
-        MARCADOS NO POST
-      </div>
     </div>
   );
 }
@@ -524,26 +528,26 @@ interface Disposicao {
   grafico: boolean;
   /** Ajustes do cartão do top: escala da lista, colunas, espaço entre linhas e tamanho do título. */
   top: { sl: number; colunas: number; espaco: number; titulo: number };
-  /** Altura da área livre para marcar os jogadores (só no stories); 0 para não ter. */
-  marcacao: number;
+  /** Tracejado em cada linha da lista para marcar (@) os jogadores. Só no stories. */
+  marcar: boolean;
 }
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
   feed: {
     paisagem: false, s: 1, sl: 0.9, padding: "56px 72px 44px", px: 72, tamanhoTitulo: 84, nTop: 15, nOutros: 2, fracaoLista: 1, grafico: true,
-    top: { sl: 0.84, colunas: 1, espaco: 0.55, titulo: 72 }, marcacao: 0,
+    top: { sl: 0.84, colunas: 1, espaco: 0.55, titulo: 72 }, marcar: false,
   },
   stories: {
     paisagem: false, s: 1.25, sl: 1.3, padding: "130px 80px 110px", px: 80, tamanhoTitulo: 124, nTop: 15, nOutros: 4, fracaoLista: 1, grafico: true,
-    top: { sl: 1.12, colunas: 1, espaco: 0.75, titulo: 112 }, marcacao: 170,
+    top: { sl: 1.14, colunas: 1, espaco: 0.95, titulo: 112 }, marcar: true,
   },
   horizontal: {
     paisagem: true, s: 1.1, sl: 1.02, padding: "72px 96px 56px", px: 96, tamanhoTitulo: 150, nTop: 15, nOutros: 5, fracaoLista: 0.56, grafico: true,
-    top: { sl: 1.12, colunas: 2, espaco: 1.25, titulo: 110 }, marcacao: 0,
+    top: { sl: 1.12, colunas: 2, espaco: 1.25, titulo: 110 }, marcar: false,
   },
   youtube: {
     paisagem: true, s: 0.8, sl: 1.05, padding: "46px 60px 36px", px: 60, tamanhoTitulo: 100, nTop: 15, nOutros: 3, fracaoLista: 0.54, grafico: false,
-    top: { sl: 0.86, colunas: 2, espaco: 0.7, titulo: 72 }, marcacao: 0,
+    top: { sl: 0.86, colunas: 2, espaco: 0.7, titulo: 72 }, marcar: false,
   },
 };
 
@@ -646,6 +650,7 @@ export function elementoCartao({
         grafico={D.grafico}
         colunas={ehTop ? D.top.colunas : 1}
         espaco={ehTop ? D.top.espaco : 1}
+        marcar={D.marcar}
       />
     </div>
   ) : null;
@@ -691,7 +696,6 @@ export function elementoCartao({
             {heroi}
             {blocoLista}
           </div>
-          {D.marcacao ? <EspacoMarcacao largura={util} altura={D.marcacao} s={s} /> : null}
         </div>
       )}
     </Moldura>
