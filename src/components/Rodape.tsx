@@ -1,9 +1,14 @@
 import Link from "next/link";
 import { JOGOS } from "@/lib/jogos";
-import { MARCA } from "@/lib/marca";
+import { COLETA_MANUAL_URL, MARCA } from "@/lib/marca";
+import { dataDaColeta } from "@/lib/ranking";
+import { AtualizadoHa } from "./AtualizadoHa";
 import { ChipJogo } from "./ChipJogo";
 
 export function Rodape() {
+  const ultima = JOGOS.map((j) => dataDaColeta(j.id))
+    .filter((d): d is Date => d !== null)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
   return (
     <footer className="band" id="sobre">
       <div className="wrap fcols">
@@ -44,6 +49,18 @@ export function Rodape() {
         </span>
         <span>
           Um projeto de <b>{MARCA.autor}</b> · cobertura de RTS brasileiro
+        </span>
+        <span className="sincronizar">
+          {ultima ? <AtualizadoHa iso={ultima.toISOString()} /> : null}
+          <a
+            href={COLETA_MANUAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Abre o GitHub Actions: clique em Run workflow para coletar todos os jogos e republicar o site. Só funciona para quem administra o repositório."
+          >
+            Sincronizar agora ↗
+          </a>
+          <small>só administradores · leva uns 5 min</small>
         </span>
       </div>
     </footer>

@@ -306,6 +306,11 @@ footer a { color: #fff; }
 .logo-pe { display: inline-flex; align-items: center; gap: 8px; font: 700 24px var(--fonte-titulo); color: #fff; letter-spacing: 0.03em; }
 .logo-pe i { width: 24px; height: 24px; border-radius: 6px; background: var(--yellow); color: #0a5a32; display: grid; place-items: center; font-style: normal; font-size: 13px; }
 .assinatura b { color: var(--yellow); }
+.sincronizar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; opacity: 0.75; }
+.sincronizar a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.sincronizar a:hover { opacity: 1; color: var(--yellow); }
+.sincronizar .atualizado { margin-top: 0; }
+.sincronizar small { font-size: 12px; opacity: 0.8; }
 
 /* 1 · Líder com brilho dourado (linha da tabela, top 5 da home e degrau do pódio) */
 :root { --ouro: #e0a21b; --ouro-claro: #ffd60a; }

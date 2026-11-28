@@ -5,3 +5,8 @@ export const MARCA = {
   autor: "Max",
   assinatura: "por Max",
 };
+
+// Página do workflow de coleta no GitHub Actions. O botão "Run workflow" dela
+// só funciona para quem tem permissão de escrita no repositório.
+export const COLETA_MANUAL_URL = "https://github.com/forkxx/top-br/actions/workflows/coleta.yml";
+
