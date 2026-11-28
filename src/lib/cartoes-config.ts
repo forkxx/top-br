@@ -10,7 +10,7 @@ export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal" | "youtube";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
-  { id: "top10", rotulo: "Top 10" },
+  { id: "top10", rotulo: "Top 15" },
   { id: "subiu", rotulo: "Quem subiu" },
   { id: "caiu", rotulo: "Quem caiu" },
   { id: "lider", rotulo: "Líder do Brasil" },

@@ -6,7 +6,7 @@ import type { Jogo, LinhaVisivel, Periodo } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
 import { Destaques } from "./Destaques";
 import { Podio } from "./Podio";
-import { SeloFaccao } from "./SeloFaccao";
+import { IconeFaccao, SeloFaccao } from "./SeloFaccao";
 import { Sparkline } from "./Sparkline";
 import { VariacaoElo, VariacaoPosicao } from "./Variacao";
 
@@ -159,7 +159,7 @@ export function RankingInterativo({
             ? `Sem dados ainda para comparar ${info.texto}: o histórico de coletas ainda não cobre esse período.`
             : `Setas e variações ${info.texto}.`}
         </p>
-        {opcoes.length > 1 ? (
+        {jogo.mostraFaccao && opcoes.length > 1 ? (
           <div className="filtro-faccao" role="group" aria-label={`Filtrar por ${jogo.rotuloFaccao.toLowerCase()}`}>
             <span className="filtro-rotulo">{jogo.rotuloFaccao}</span>
             <div className="filtro-opcoes" ref={filtroEl}>
@@ -174,7 +174,7 @@ export function RankingInterativo({
                   onClick={() => filtrar(o.id)}
                   style={{ "--cf": o.id ? o.cor : "var(--muted)" } as CSSProperties}
                 >
-                  <i aria-hidden="true" />
+                  {o.id ? <IconeFaccao nome={o.id} className="filtro-img" /> : <i aria-hidden="true" />}
                   {o.id || SEM_INFO}
                   <small>{o.n}</small>
                 </button>

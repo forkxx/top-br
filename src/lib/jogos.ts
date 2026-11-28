@@ -10,6 +10,7 @@ export const JOGOS: Jogo[] = [
     modo: "Reforged · 1v1",
     fonte: "W3Champions",
     rotuloFaccao: "Raça",
+    mostraFaccao: true,
     faccoes: ["Humano", "Orc", "Elfo Noturno", "Morto-vivo", "Aleatório"],
     mapas: ["Concealed Hill", "Echo Isles", "Terenas Stand", "Amazonia"],
   },

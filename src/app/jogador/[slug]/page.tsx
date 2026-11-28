@@ -7,7 +7,7 @@ import { GraficoElo } from "@/components/GraficoElo";
 import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { SeloFaccao } from "@/components/SeloFaccao";
 import { JOGADORES } from "@/lib/dados";
-import { corDaFaccao } from "@/lib/faccoes";
+import { corDaFaccao, faccaoVisivel } from "@/lib/faccoes";
 import { comSinal, taxaVitoria } from "@/lib/formato";
 import { buscarJogo } from "@/lib/jogos";
 import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta } from "@/lib/ranking";
@@ -67,7 +67,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                     <ChipJogo jogo={jogo} /> {jogo.nome}
                   </h2>
                   <span className="meta conta-meta">
-                    {p.conta.faccaoPrincipal ? (
+                    {faccaoVisivel(jogo.id, p.conta.faccaoPrincipal) ? (
                       <SeloFaccao
                         nome={p.conta.faccaoPrincipal}
                         cor={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
@@ -117,7 +117,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                         nick={p.conta.nickNoJogo}
                         fotoUrl={jogador.fotoUrl}
                         uf={jogador.uf}
-                        faccao={p.conta.faccaoPrincipal}
+                        faccao={faccaoVisivel(jogo.id, p.conta.faccaoPrincipal)}
                         corFaccao={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
                         atual={a}
                       />

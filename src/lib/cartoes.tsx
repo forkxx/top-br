@@ -4,13 +4,14 @@
 // e estilos inline, por isso não usa as classes do site.
 
 import type { ReactNode } from "react";
-import { corDaFaccao } from "./faccoes";
+import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo } from "./jogos";
 import { MARCA } from "./marca";
 import { fonteDoJogo } from "./dados";
 import { fotoPronta } from "./fotos-cartao";
 import { ICONES_FACCAO } from "./icones-faccao";
+import { iconeFaccaoCartao } from "./icones-faccao-cartao";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { dataDaColeta, destaquesDoRanking, rankingDoJogo, serieDaConta } from "./ranking";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
@@ -110,7 +111,26 @@ function AvatarCartao({ fotoUrl: url, tamanho, uf }: { nome: string; fotoUrl: st
   );
 }
 
-function SeloFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
+/** Ícone da raça no cartão: a imagem enviada, ou o desenho de reserva se ela não abrir. */
+function IconeFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
+  const img = iconeFaccaoCartao(faccao);
+  if (img) {
+    // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+    return <img src={img} width={tamanho} height={tamanho} alt="" style={{ width: tamanho, height: tamanho, flexShrink: 0 }} />;
+  }
+  const cor = corDaFaccao(jogoId, faccao);
+  if (ICONES_FACCAO[faccao]) {
+    return (
+      <svg width={tamanho * 0.8} height={tamanho * 0.8} viewBox="0 0 16 16">
+        <path d={ICONES_FACCAO[faccao]} fill={cor} fillRule="evenodd" />
+      </svg>
+    );
+  }
+  return <div style={{ display: "flex", width: tamanho * 0.55, height: tamanho * 0.55, borderRadius: 99, background: cor }} />;
+}
+
+function SeloFaccaoCartao({ jogoId, faccao: bruta, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
+  const faccao = faccaoVisivel(jogoId, bruta);
   if (!faccao) return null;
   const cor = corDaFaccao(jogoId, faccao);
   return (
@@ -127,13 +147,9 @@ function SeloFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao:
         padding: `${tamanho * 0.18}px ${tamanho * 0.6}px`,
       }}
     >
-      {ICONES_FACCAO[faccao] ? (
-        <svg width={tamanho * 0.85} height={tamanho * 0.85} viewBox="0 0 16 16">
-          <path d={ICONES_FACCAO[faccao]} fill={cor} fillRule="evenodd" />
-        </svg>
-      ) : (
-        <div style={{ display: "flex", width: tamanho * 0.55, height: tamanho * 0.55, borderRadius: 99, background: cor }} />
-      )}
+      <div style={{ display: "flex", margin: `${-tamanho * 0.3}px 0 ${-tamanho * 0.3}px ${-tamanho * 0.4}px` }}>
+        <IconeFaccaoCartao jogoId={jogoId} faccao={faccao} tamanho={tamanho * 1.3} />
+      </div>
       {faccao}
     </div>
   );
@@ -194,15 +210,41 @@ function ListaCurta({
   periodo,
   largura,
   grafico = true,
+  colunas = 1,
+  espaco = 1,
 }: {
   linhas: LinhaRanking[];
   s: number;
   periodo: Periodo;
   largura: number;
   grafico?: boolean;
+  /** Divide a lista em colunas lado a lado (a 1ª coluna fica com a sobra). */
+  colunas?: number;
+  /** Multiplica o espaço entre as linhas. */
+  espaco?: number;
 }) {
+  if (colunas > 1) {
+    const vao = 56 * s;
+    const porColuna = Math.ceil(linhas.length / colunas);
+    const larguraColuna = Math.floor((largura - vao * (colunas - 1)) / colunas);
+    return (
+      <div style={{ display: "flex", gap: vao, width: largura, alignItems: "flex-start" }}>
+        {Array.from({ length: colunas }, (_, i) => (
+          <ListaCurta
+            key={i}
+            linhas={linhas.slice(i * porColuna, (i + 1) * porColuna)}
+            s={s}
+            periodo={periodo}
+            largura={larguraColuna}
+            grafico={grafico}
+            espaco={espaco}
+          />
+        ))}
+      </div>
+    );
+  }
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 * s, width: largura }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 * s * espaco, width: largura }}>
       {linhas.map((l) => {
         const serie = serieDaConta(l.conta.id, l.conta.jogoId, periodo, 24);
         const subiu = serie.length > 1 && serie[serie.length - 1] >= serie[0];
@@ -218,14 +260,16 @@ function ListaCurta({
               width: largura + 28 * s,
             }
           : { width: largura };
+        const faccao = faccaoVisivel(l.conta.jogoId, l.conta.faccaoPrincipal);
         return (
           <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: 16 * s, fontSize: 32 * s, ...brilho }}>
             <div style={{ display: "flex", width: 52 * s, fontFamily: "Barlow", fontSize: 46 * s, color: AMARELO }}>
               {l.atual.posicaoBR}
             </div>
             <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} tamanho={48 * s} />
-            <div style={{ display: "flex", flexGrow: 1, flexShrink: 1, flexBasis: 0, fontWeight: 500, overflow: "hidden" }}>
-              {l.conta.nickNoJogo}
+            <div style={{ display: "flex", alignItems: "center", gap: 10 * s, flexGrow: 1, flexShrink: 1, flexBasis: 0, overflow: "hidden" }}>
+              {faccao ? <IconeFaccaoCartao jogoId={l.conta.jogoId} faccao={faccao} tamanho={40 * s} /> : null}
+              <div style={{ display: "flex", fontWeight: 500, overflow: "hidden", whiteSpace: "nowrap" }}>{l.conta.nickNoJogo}</div>
             </div>
             {grafico ? <MiniGrafico pontos={serie} largura={96 * s} altura={34 * s} cor={subiu ? SOBE : CAI} /> : null}
             <div style={{ display: "flex", width: 96 * s, justifyContent: "flex-end", fontFamily: "Barlow", fontSize: 42 * s }}>
@@ -237,6 +281,30 @@ function ListaCurta({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** Área livre no stories para o Max colar as marcações (@) dos jogadores. */
+function EspacoMarcacao({ largura, altura, s }: { largura: number; altura: number; s: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: largura,
+        height: altura,
+        flexShrink: 0,
+        border: "2px dashed rgba(255,255,255,.22)",
+        borderRadius: 28 * s,
+        background: "rgba(255,255,255,.035)",
+        padding: `${14 * s}px ${22 * s}px`,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 10 * s, fontFamily: "Barlow", fontSize: 24 * s, color: "rgba(207,232,217,.6)", letterSpacing: 2 }}>
+        <div style={{ display: "flex", color: AMARELO, fontFamily: "Inter", fontWeight: 700, fontSize: 26 * s }}>@</div>
+        MARCADOS NO POST
+      </div>
     </div>
   );
 }
@@ -454,13 +522,29 @@ interface Disposicao {
   fracaoLista: number;
   /** Mostra o mini gráfico nas linhas da lista. */
   grafico: boolean;
+  /** Ajustes do cartão do top: escala da lista, colunas, espaço entre linhas e tamanho do título. */
+  top: { sl: number; colunas: number; espaco: number; titulo: number };
+  /** Altura da área livre para marcar os jogadores (só no stories); 0 para não ter. */
+  marcacao: number;
 }
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
-  feed: { paisagem: false, s: 1, sl: 0.9, padding: "62px 72px 48px", px: 72, tamanhoTitulo: 84, nTop: 10, nOutros: 2, fracaoLista: 1, grafico: true },
-  stories: { paisagem: false, s: 1.25, sl: 1.3, padding: "130px 80px 110px", px: 80, tamanhoTitulo: 124, nTop: 10, nOutros: 4, fracaoLista: 1, grafico: true },
-  horizontal: { paisagem: true, s: 1.1, sl: 1.02, padding: "72px 96px 56px", px: 96, tamanhoTitulo: 150, nTop: 10, nOutros: 5, fracaoLista: 0.56, grafico: true },
-  youtube: { paisagem: true, s: 0.8, sl: 1.05, padding: "46px 60px 36px", px: 60, tamanhoTitulo: 100, nTop: 5, nOutros: 3, fracaoLista: 0.54, grafico: false },
+  feed: {
+    paisagem: false, s: 1, sl: 0.9, padding: "56px 72px 44px", px: 72, tamanhoTitulo: 84, nTop: 15, nOutros: 2, fracaoLista: 1, grafico: true,
+    top: { sl: 0.84, colunas: 1, espaco: 0.55, titulo: 72 }, marcacao: 0,
+  },
+  stories: {
+    paisagem: false, s: 1.25, sl: 1.3, padding: "130px 80px 110px", px: 80, tamanhoTitulo: 124, nTop: 15, nOutros: 4, fracaoLista: 1, grafico: true,
+    top: { sl: 1.12, colunas: 1, espaco: 0.75, titulo: 112 }, marcacao: 170,
+  },
+  horizontal: {
+    paisagem: true, s: 1.1, sl: 1.02, padding: "72px 96px 56px", px: 96, tamanhoTitulo: 150, nTop: 15, nOutros: 5, fracaoLista: 0.56, grafico: true,
+    top: { sl: 1.12, colunas: 2, espaco: 1.25, titulo: 110 }, marcacao: 0,
+  },
+  youtube: {
+    paisagem: true, s: 0.8, sl: 1.05, padding: "46px 60px 36px", px: 60, tamanhoTitulo: 100, nTop: 15, nOutros: 3, fracaoLista: 0.54, grafico: false,
+    top: { sl: 0.86, colunas: 2, espaco: 0.7, titulo: 72 }, marcacao: 0,
+  },
 };
 
 /** Elemento do cartão de ranking para o ImageResponse. */
@@ -492,8 +576,8 @@ export function elementoCartao({
   let lista: { rotulo?: string; linhas: LinhaRanking[] } | null = null;
 
   if (modelo === "top10") {
-    titulo = `Top ${D.nTop} BR ${info.curto}`;
-    if (D.paisagem) {
+    titulo = `Top ${Math.min(D.nTop, linhas.length)} BR ${info.curto}`;
+    if (D.paisagem && D.top.colunas === 1) {
       const l = destaques.lider!;
       heroi = <Lider l={l} s={sl * 0.7} largura={larguraHeroi} texto={`Nº 1 do Brasil${noMundo(l)}`} />;
     }
@@ -538,17 +622,45 @@ export function elementoCartao({
     lista = { rotulo: "NA COLA", linhas: linhas.slice(1, D.paisagem ? 1 + D.nOutros : formato === "stories" ? 6 : 4) };
   }
 
+  const ehTop = modelo === "top10";
+  // Cartão do top em colunas (horizontal e YouTube): sem herói, lista na largura toda.
+  const empilhado = !D.paisagem || (ehTop && D.top.colunas > 1);
+  const larguraBloco = empilhado ? util : larguraLista;
+  const escalaLista = ehTop
+    ? D.top.sl
+    : D.paisagem
+      ? sl * 0.95
+      : formato === "stories"
+        ? sl
+        : sl * (lista?.rotulo ? 0.95 : 1);
   const blocoLista = lista ? (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 * s, width: larguraLista }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 * s, width: larguraBloco }}>
       {lista.rotulo ? (
         <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO }}>{lista.rotulo}</div>
       ) : null}
-      <ListaCurta linhas={lista.linhas} s={D.paisagem ? sl * 0.95 : formato === "stories" ? sl : sl * (lista.rotulo ? 0.95 : 1)} periodo={periodo} largura={larguraLista} grafico={D.grafico} />
+      <ListaCurta
+        linhas={lista.linhas}
+        s={escalaLista}
+        periodo={periodo}
+        largura={larguraBloco}
+        grafico={D.grafico}
+        colunas={ehTop ? D.top.colunas : 1}
+        espaco={ehTop ? D.top.espaco : 1}
+      />
     </div>
   ) : null;
 
+  const tamanhoTitulo = ehTop ? D.top.titulo : D.tamanhoTitulo;
   const tituloEl = (
-    <div style={{ display: "flex", fontFamily: "Barlow", fontSize: D.tamanhoTitulo, lineHeight: 0.95, margin: `${22 * s}px 0 ${30 * s}px` }}>
+    <div
+      style={{
+        display: "flex",
+        fontFamily: "Barlow",
+        fontSize: tamanhoTitulo,
+        lineHeight: 0.95,
+        margin: ehTop ? `${16 * s}px 0 ${22 * s}px` : `${22 * s}px 0 ${30 * s}px`,
+      }}
+    >
       {titulo}
     </div>
   );
@@ -556,7 +668,7 @@ export function elementoCartao({
   return (
     <Moldura jogo={jogo} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
       <Cabeca jogo={jogo} s={s} direita={info.rotulo.toUpperCase()} />
-      {D.paisagem ? (
+      {!empilhado ? (
         <div style={{ display: "flex", flex: 1, gap: 60 * s, alignItems: "stretch" }}>
           <div style={{ display: "flex", flexDirection: "column", width: larguraHeroi, justifyContent: "center" }}>
             {tituloEl}
@@ -567,10 +679,19 @@ export function elementoCartao({
       ) : (
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           {tituloEl}
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 44 * s, justifyContent: formato === "stories" ? "center" : "flex-start" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              flex: 1,
+              gap: 44 * s,
+              justifyContent: formato === "stories" || (D.paisagem && ehTop) ? "center" : "flex-start",
+            }}
+          >
             {heroi}
             {blocoLista}
           </div>
+          {D.marcacao ? <EspacoMarcacao largura={util} altura={D.marcacao} s={s} /> : null}
         </div>
       )}
     </Moldura>
@@ -653,11 +774,9 @@ export function legendaCartao(jogoId: JogoId, periodo: Periodo, modelo: ModeloRa
   const aviso = "";
   if (linhas.length === 0) return `Ainda não há dados de ${jogo.nome}.`;
   if (modelo === "top10") {
-    const lista = linhas
-      .slice(0, 10)
-      .map((l) => `${l.atual.posicaoBR}. ${l.conta.nickNoJogo} (${l.atual.elo})`)
-      .join("\n");
-    return `Top 10 brasileiro de ${jogo.nome} ${info.curto}${aviso}:\n${lista}`;
+    const top = linhas.slice(0, 15);
+    const lista = top.map((l) => `${l.atual.posicaoBR}. ${l.conta.nickNoJogo} (${l.atual.elo})`).join("\n");
+    return `Top ${top.length} brasileiro de ${jogo.nome} ${info.curto}${aviso}:\n${lista}`;
   }
   if ((modelo === "subiu" || modelo === "caiu") && linhas[0].semHistorico) {
     return `O ranking BR de ${jogo.nome} ainda não tem histórico para comparar ${info.texto}.`;
@@ -857,6 +976,7 @@ export function legendaCarta(jogoId: JogoId, slug: string): string {
   const jogo = buscarJogo(jogoId)!;
   const l = linhaDoJogador(jogoId, "7d", slug);
   if (!l) return "";
-  const f = l.conta.faccaoPrincipal ? ` jogando de ${l.conta.faccaoPrincipal}` : "";
+  const fv = faccaoVisivel(jogoId, l.conta.faccaoPrincipal);
+  const f = fv ? ` jogando de ${fv}` : "";
   return `Carta de ${l.conta.nickNoJogo}: #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ELO${f}.`;
 }

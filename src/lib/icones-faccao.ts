@@ -1,6 +1,23 @@
-// Ícones próprios (desenhados para o site, sem arte dos jogos) para as raças do Warcraft III.
-// Desenho em 16×16, preenchido com a cor da facção. Usados no selo do site e nos cartões.
-// As outras facções (civilizações e deuses) continuam com o ponto colorido.
+// Ícones das raças do Warcraft III. O principal é a imagem enviada pelo Max, em
+// public/icones/racas (96 px, fundo transparente), usada no site e nos cartões.
+// Os desenhos em 16×16 abaixo ficam de reserva, caso a imagem não carregue.
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+/** Nome do arquivo de cada raça em public/icones/racas. */
+export const ARQUIVOS_FACCAO: Record<string, string> = {
+  Humano: "humano",
+  Orc: "orc",
+  "Elfo Noturno": "elfo-noturno",
+  "Morto-vivo": "morto-vivo",
+  Aleatório: "aleatorio",
+};
+
+/** URL da imagem da raça, já com o basePath do GitHub Pages; null se a raça não tiver imagem. */
+export function urlIconeFaccao(nome: string): string | null {
+  const arq = ARQUIVOS_FACCAO[nome];
+  return arq ? `${BASE}/icones/racas/${arq}.png` : null;
+}
 
 const circulo = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 

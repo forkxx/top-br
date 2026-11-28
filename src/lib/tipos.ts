@@ -20,6 +20,8 @@ export interface Jogo {
   fonte: string;
   /** Como a comunidade chama a escolha do jogador: raça, deus, civilização. */
   rotuloFaccao: string;
+  /** Mostra a facção (raça) no site e nos cartões. Só no Warcraft III; nos outros jogos ela segue coletada, mas fica oculta. */
+  mostraFaccao?: boolean;
   faccoes: string[];
   mapas: string[];
 }

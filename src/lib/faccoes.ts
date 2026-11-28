@@ -28,6 +28,11 @@ const PANTEOES: [string, string[]][] = [
 ];
 const DEUSES = new Map(PANTEOES.flatMap(([cor, deuses]) => deuses.map((d) => [d, cor] as const)));
 
+/** A facção a exibir: a coletada nos jogos que mostram facção (só o WC3), vazia nos demais. */
+export function faccaoVisivel(jogoId: JogoId, faccao: string): string {
+  return JOGOS.find((j) => j.id === jogoId)?.mostraFaccao ? faccao : "";
+}
+
 export function corDaFaccao(jogoId: JogoId, faccao: string): string {
   if (FIXAS[faccao]) return FIXAS[faccao];
   if (jogoId === "aom" && DEUSES.has(faccao)) return DEUSES.get(faccao)!;

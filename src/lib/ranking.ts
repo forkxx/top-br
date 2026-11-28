@@ -5,7 +5,7 @@
 
 import { CONTAS, JOGADORES, infoDoSnapshot, snapshotsDoJogo } from "./dados";
 import { destaquesDoRanking as calcularDestaques } from "./destaques";
-import { corDaFaccao } from "./faccoes";
+import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { JOGOS, PERIODOS, infoPeriodo } from "./jogos";
 import type {
   Conta,
@@ -120,7 +120,7 @@ export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
     verificado: l.jogador.verificado,
     uf: l.jogador.uf,
     fotoUrl: l.jogador.fotoUrl,
-    faccao: l.conta.faccaoPrincipal,
+    faccao: faccaoVisivel(l.conta.jogoId, l.conta.faccaoPrincipal),
     corFaccao: corDaFaccao(l.conta.jogoId, l.conta.faccaoPrincipal),
     posicao: l.atual.posicaoBR,
     posicaoAnterior: l.posicaoAnterior,
