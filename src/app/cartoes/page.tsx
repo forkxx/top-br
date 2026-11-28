@@ -1,27 +1,33 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Cabecalho } from "@/components/Cabecalho";
-import { EstudioCartoes } from "@/components/EstudioCartoes";
-import { MODELOS, legendaCartao } from "@/lib/cartoes";
+import { EstudioCartoes, EsqueletoEstudio } from "@/components/EstudioCartoes";
+import { MODELOS_RANKING, jogadoresComCartao, legendaCartao, legendaCartaoJogador } from "@/lib/cartoes";
 import { JOGOS, PERIODOS } from "@/lib/jogos";
+import type { JogoId } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Estúdio de cartões" };
 
 export default function Page() {
   const legendas: Record<string, string> = {};
-  for (const j of JOGOS)
-    for (const p of PERIODOS)
-      for (const m of MODELOS) legendas[`${j.id}|${p.id}|${m.id}`] = legendaCartao(j.id, p.id, m.id);
+  const jogadores = {} as Record<JogoId, { slug: string; nick: string; posicao: number }[]>;
+  for (const j of JOGOS) {
+    jogadores[j.id] = jogadoresComCartao(j.id);
+    for (const p of PERIODOS) {
+      for (const m of MODELOS_RANKING) legendas[`${j.id}|${p.id}|${m.id}`] = legendaCartao(j.id, p.id, m.id);
+      for (const x of jogadores[j.id]) legendas[`${j.id}|${p.id}|jogador|${x.slug}`] = legendaCartaoJogador(j.id, p.id, x.slug);
+    }
+  }
   return (
     <>
       <Cabecalho
         titulo="Estúdio de cartões"
-        lead="Escolha o jogo, o período e o modelo. Cada cartão sai em PNG para feed (1080×1080) e stories (1080×1920), com legenda pronta para copiar."
+        lead="Escolha o jogo, o período e o modelo. Cada cartão sai em PNG para stories (9:16), feed (1:1), vídeo horizontal (16:9) e thumbnail do YouTube (1280×720), com legenda pronta para copiar."
       />
       <main className="band cards">
         <div className="wrap">
-          <Suspense fallback={<p className="meta">Carregando o estúdio…</p>}>
-            <EstudioCartoes legendas={legendas} />
+          <Suspense fallback={<EsqueletoEstudio />}>
+            <EstudioCartoes legendas={legendas} jogadores={jogadores} />
           </Suspense>
         </div>
       </main>

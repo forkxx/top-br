@@ -1,58 +1,62 @@
-import Link from "next/link";
-import { dataHora } from "@/lib/formato";
-import { PERIODOS, PERIODO_PADRAO, infoPeriodo } from "@/lib/jogos";
-import { dataDaColeta, destaquesDoRanking, rankingDoJogo } from "@/lib/ranking";
+import type { CSSProperties } from "react";
+import { PERIODOS, PERIODO_PADRAO } from "@/lib/jogos";
+import { dataDaColeta, rankingPorPeriodo, totalRastreado } from "@/lib/ranking";
 import type { Jogo, JogoId, Periodo } from "@/lib/tipos";
+import { AtualizadoHa } from "./AtualizadoHa";
 import { Cabecalho } from "./Cabecalho";
-import { Destaques } from "./Destaques";
+import { RankingInterativo } from "./RankingInterativo";
 import { SeletorJogo } from "./SeletorJogo";
-import { TabelaRanking } from "./TabelaRanking";
 
 export function hrefRanking(jogoId: JogoId, periodo: Periodo = PERIODO_PADRAO) {
-  return periodo === PERIODO_PADRAO ? `/ranking/${jogoId}` : `/ranking/${jogoId}/${periodo}`;
+  return periodo === PERIODO_PADRAO ? `/ranking/${jogoId}/` : `/ranking/${jogoId}/${periodo}/`;
+}
+
+/** Variáveis CSS com a cor de identidade do jogo. */
+export function estiloDoJogo(jogo: Jogo): CSSProperties {
+  return { "--jogo": jogo.cor, "--jogo-texto": jogo.corTexto } as CSSProperties;
 }
 
 export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo }) {
-  const linhas = rankingDoJogo(jogo.id, periodo);
-  const destaques = destaquesDoRanking(linhas);
-  const info = infoPeriodo(periodo);
+  const dados = rankingPorPeriodo(jogo.id);
+  const lider = dados[periodo][0];
+  const coleta = dataDaColeta(jogo.id);
   return (
-    <>
+    <div className="tema-jogo" style={estiloDoJogo(jogo)}>
       <Cabecalho
         titulo={`Os melhores brasileiros de ${jogo.nome}`}
-        lead="Ranking dos jogadores brasileiros por ELO, com quem subiu, quem caiu e cartões prontos para postar."
+        lead={`${jogo.modo}. Ranking dos jogadores brasileiros por ELO, com quem subiu, quem caiu e cartões prontos para postar.`}
       >
         <SeletorJogo ativo={jogo.id} href={(id) => hrefRanking(id, periodo)} />
+        <dl className="numeros">
+          <div>
+            <dt>Líder BR</dt>
+            <dd className="numeros-nick">{lider.nick}</dd>
+          </div>
+          <div>
+            <dt>ELO do líder</dt>
+            <dd className="num">{lider.elo}</dd>
+          </div>
+          <div>
+            <dt>Brasileiros rastreados</dt>
+            <dd className="num">{totalRastreado(jogo.id)}</dd>
+          </div>
+        </dl>
+        <AtualizadoHa iso={coleta.toISOString()} />
       </Cabecalho>
       <main className="band" id="ranking">
-        <div className="wrap main">
-          <div>
-            <div className="bar">
-              <h2>
-                Ranking brasileiro · {jogo.sigla}
-              </h2>
-              <nav className="seg" aria-label="Período da variação">
-                {PERIODOS.map((p) => (
-                  <Link key={p.id} href={hrefRanking(jogo.id, p.id)} aria-current={p.id === periodo ? "page" : undefined}>
-                    {p.rotulo}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-            <TabelaRanking jogo={jogo} linhas={linhas} />
-            <p className="meta">
-              {jogo.modo}. Variações {info.texto}. Fonte prevista: {jogo.fonte}. Coleta de exemplo em{" "}
-              {dataHora(dataDaColeta(jogo.id))} (horário de Brasília). ✔ = nacionalidade verificada.
-            </p>
-            <div className="acoes">
-              <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=${periodo}`}>
-                Gerar cartões deste ranking
-              </Link>
-            </div>
-          </div>
-          <Destaques destaques={destaques} jogoId={jogo.id} />
+        <RankingInterativo
+          jogo={jogo}
+          dados={dados}
+          periodoInicial={periodo}
+          periodos={PERIODOS.map((p) => ({ id: p.id, rotulo: p.rotulo, texto: p.texto, naJanela: p.naJanela, href: hrefRanking(jogo.id, p.id) }))}
+        />
+        <div className="wrap">
+          <p className="meta">
+            Fonte prevista: {jogo.fonte} (ainda não verificada). Dados fictícios. Coleta a cada 6 horas. ✔ = nacionalidade
+            verificada. Estados (UF) também são fictícios.
+          </p>
         </div>
       </main>
-    </>
+    </div>
   );
 }

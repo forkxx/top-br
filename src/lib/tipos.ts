@@ -11,6 +11,10 @@ export interface Jogo {
   id: JogoId;
   sigla: string;
   nome: string;
+  /** Cor de identidade do jogo (fundos, bordas e traços). */
+  cor: string;
+  /** Cor do texto escrito sobre `cor`. */
+  corTexto: string;
   /** Edição e modo acompanhados, ex.: "Reforged · 1v1". */
   modo: string;
   /** Fonte de dados prevista (ainda não verificada). */
@@ -27,6 +31,10 @@ export interface Jogador {
   slug: string;
   nick: string;
   pais: "BR";
+  /** Sigla do estado (UF). Fictícia por enquanto. */
+  uf: string;
+  /** Foto do jogador, quando a fonte fornecer. Sem foto, o avatar mostra as iniciais. */
+  fotoUrl: string | null;
   verificado: boolean;
 }
 
@@ -69,12 +77,46 @@ export interface LinhaRanking {
   variacaoElo: number;
   /** Não estava no ranking no início do período. */
   novo: boolean;
+  /** Posição BR no início do período (null se não estava no ranking). */
+  posicaoAnterior: number | null;
 }
 
-export interface Destaques {
-  maiorAlta: LinhaRanking | null;
-  maiorQueda: LinhaRanking | null;
-  maisElo: LinhaRanking | null;
-  estreante: LinhaRanking | null;
-  lider: LinhaRanking;
+/**
+ * Linha do ranking pronta para o navegador: só dados simples, sem depender
+ * do módulo de dados. É o que o ranking interativo e os destaques recebem.
+ */
+export interface LinhaVisivel {
+  id: string;
+  jogoId: JogoId;
+  slug: string;
+  nick: string;
+  verificado: boolean;
+  uf: string;
+  fotoUrl: string | null;
+  faccao: string;
+  corFaccao: string;
+  posicao: number;
+  posicaoAnterior: number | null;
+  elo: number;
+  mundial: number;
+  variacaoPosicao: number;
+  variacaoElo: number;
+  novo: boolean;
+  /** ELO ao longo do período, do mais antigo ao atual (para o mini gráfico). */
+  serie: number[];
+}
+
+/** O mínimo que o cálculo de destaques precisa de uma linha. */
+export interface ComVariacao {
+  novo: boolean;
+  variacaoPosicao: number;
+  variacaoElo: number;
+}
+
+export interface Destaques<T extends ComVariacao = LinhaRanking> {
+  maiorAlta: T | null;
+  maiorQueda: T | null;
+  maisElo: T | null;
+  estreante: T | null;
+  lider: T;
 }

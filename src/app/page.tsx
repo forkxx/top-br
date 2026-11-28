@@ -1,17 +1,51 @@
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
+import { AtualizadoHa } from "@/components/AtualizadoHa";
 import { Cabecalho } from "@/components/Cabecalho";
-import { itensDestaque } from "@/components/Destaques";
-import { hrefRanking } from "@/components/PaginaRanking";
+import { CartaoDestaque, itensDestaque, type ItemDestaque } from "@/components/Destaques";
+import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { SeletorJogo } from "@/components/SeletorJogo";
+import { Sparkline } from "@/components/Sparkline";
 import { VariacaoPosicao } from "@/components/Variacao";
-import { JOGOS } from "@/lib/jogos";
-import { destaquesDoRanking, rankingDoJogo } from "@/lib/ranking";
+import { comSinal } from "@/lib/formato";
+import { JOGOS, buscarJogo, infoPeriodo } from "@/lib/jogos";
+import { dataDaColeta, destaquesGerais, rankingVisivel } from "@/lib/ranking";
 
 export default function Inicio() {
-  const porJogo = JOGOS.map((jogo) => {
-    const linhas = rankingDoJogo(jogo.id, "7d");
-    return { jogo, linhas, destaques: destaquesDoRanking(linhas) };
-  });
+  const semana = infoPeriodo("7d");
+  const porJogo = JOGOS.map((jogo) => ({ jogo, linhas: rankingVisivel(jogo.id, "7d") }));
+  const geral = destaquesGerais("7d");
+  const coleta = new Date(Math.max(...JOGOS.map((j) => dataDaColeta(j.id).getTime())));
+  const itensGerais: ItemDestaque[] = [
+    {
+      tipo: "alta",
+      titulo: "Maior subida",
+      linha: geral.maiorAlta,
+      valor: geral.maiorAlta ? `▲ ${geral.maiorAlta.variacaoPosicao}` : "",
+      texto: geral.maiorAlta ? `posições na semana, agora #${geral.maiorAlta.posicao}` : "",
+      vazio: "Ninguém subiu na semana",
+    },
+    {
+      tipo: "queda",
+      titulo: "Maior queda",
+      linha: geral.maiorQueda,
+      valor: geral.maiorQueda ? `▼ ${-geral.maiorQueda.variacaoPosicao}` : "",
+      texto: geral.maiorQueda ? `posições na semana, agora #${geral.maiorQueda.posicao}` : "",
+      vazio: "Ninguém caiu na semana",
+    },
+    {
+      tipo: "elo",
+      titulo: "Mais ELO ganho",
+      linha: geral.maisElo,
+      valor: geral.maisElo ? comSinal(geral.maisElo.variacaoElo) : "",
+      texto: geral.maisElo ? `de ELO na semana, agora com ${geral.maisElo.elo}` : "",
+      vazio: "Ninguém ganhou ELO na semana",
+    },
+    ...geral.estreantes.slice(0, 3).map(
+      (l): ItemDestaque => ({ tipo: "novo", titulo: "Novo no top", linha: l, valor: `#${l.posicao}`, texto: "na estreia", vazio: "" }),
+    ),
+  ];
+
   return (
     <>
       <Cabecalho
@@ -19,31 +53,43 @@ export default function Inicio() {
         lead="Ranking dos jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II e Age of Empires IV, com quem subiu, quem caiu e cartões prontos para postar."
       >
         <SeletorJogo href={(id) => hrefRanking(id)} />
+        <AtualizadoHa iso={coleta.toISOString()} />
       </Cabecalho>
       <main>
-        <section className="band" aria-labelledby="top3">
+        <section className="band" aria-labelledby="semana">
           <div className="wrap">
-            <h2 id="top3">Top 5 de cada jogo</h2>
-            <p className="meta" style={{ fontSize: 15, margin: "6px 0 18px" }}>
-              Setas mostram a variação de posição nos últimos 7 dias.
-            </p>
+            <h2 id="semana">Destaques da semana</h2>
+            <p className="meta intro">Somando os quatro jogos, {semana.texto}.</p>
+            <div className="pauta">
+              {itensGerais.map((item, i) => {
+                const j = item.linha ? buscarJogo(item.linha.jogoId)! : undefined;
+                return <CartaoDestaque key={i} item={item} jogo={j} />;
+              })}
+            </div>
+          </div>
+        </section>
+        <section className="band superficie" aria-labelledby="top5">
+          <div className="wrap">
+            <h2 id="top5">Top 5 de cada jogo</h2>
+            <p className="meta intro">Setas e mini gráficos mostram a semana.</p>
             <div className="grade-jogos">
               {porJogo.map(({ jogo, linhas }) => (
-                <article className="cartao-jogo" key={jogo.id}>
+                <article className="cartao-jogo" key={jogo.id} style={estiloDoJogo(jogo)}>
                   <div>
-                    <div className="meta">{jogo.modo}</div>
+                    <span className="chip-jogo">{jogo.sigla}</span>
                     <h3>{jogo.nome}</h3>
                   </div>
                   <ol>
                     {linhas.slice(0, 5).map((l) => (
-                      <li key={l.conta.id}>
-                        <b>{l.atual.posicaoBR}</b>
-                        <span>
-                          <Link href={`/jogador/${l.jogador.slug}#${jogo.id}`}>{l.conta.nickNoJogo}</Link>
+                      <li key={l.id}>
+                        <b>{l.posicao}</b>
+                        <Avatar nome={l.nick} fotoUrl={l.fotoUrl} tamanho={28} />
+                        <span className="cj-nick">
+                          <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
                         </span>
-                        <span>
-                          {l.atual.elo} <VariacaoPosicao linha={l} />
-                        </span>
+                        <Sparkline pontos={l.serie} largura={48} altura={18} />
+                        <span className="cj-elo num">{l.elo}</span>
+                        <VariacaoPosicao linha={l} />
                       </li>
                     ))}
                   </ol>
@@ -59,30 +105,16 @@ export default function Inicio() {
         </section>
         <section className="band cards" aria-labelledby="pauta">
           <div className="wrap">
-            <h2 id="pauta">Pauta rápida da semana</h2>
-            <p className="meta" style={{ fontSize: 15, margin: "6px 0 0" }}>
-              Os destaques dos últimos 7 dias em cada jogo, prontos para virar post.
-            </p>
-            {porJogo.map(({ jogo, destaques }) => (
-              <div key={jogo.id} style={{ marginTop: 24 }}>
-                <h3>{jogo.nome}</h3>
+            <h2 id="pauta">Destaques da semana por jogo</h2>
+            <p className="meta intro">Prontos para virar post.</p>
+            {porJogo.map(({ jogo, linhas }) => (
+              <div key={jogo.id} className="pauta-jogo" style={estiloDoJogo(jogo)}>
+                <h3>
+                  <span className="chip-jogo">{jogo.sigla}</span> {jogo.nome}
+                </h3>
                 <div className="pauta">
-                  {itensDestaque(destaques).map((item) => (
-                    <div className="hl" key={item.titulo}>
-                      <small>{item.titulo}</small>
-                      {item.linha ? (
-                        <>
-                          <strong>
-                            <Link href={`/jogador/${item.linha.jogador.slug}#${jogo.id}`}>
-                              {item.linha.conta.nickNoJogo}
-                            </Link>
-                          </strong>
-                          <p>{item.texto}</p>
-                        </>
-                      ) : (
-                        <p>{item.vazio}</p>
-                      )}
-                    </div>
+                  {itensDestaque(linhas, semana.naJanela).map((item) => (
+                    <CartaoDestaque key={item.tipo} item={item} />
                   ))}
                 </div>
               </div>

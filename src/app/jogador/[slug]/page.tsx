@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Avatar } from "@/components/Avatar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { GraficoElo } from "@/components/GraficoElo";
-import { hrefRanking } from "@/components/PaginaRanking";
+import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
+import { SeloFaccao } from "@/components/SeloFaccao";
 import { JOGADORES } from "@/lib/dados-ficticios";
-import { comSinal, iniciais, taxaVitoria } from "@/lib/formato";
+import { corDaFaccao } from "@/lib/faccoes";
+import { comSinal, taxaVitoria } from "@/lib/formato";
 import { buscarJogo } from "@/lib/jogos";
 import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta } from "@/lib/ranking";
 
@@ -30,11 +33,10 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
     <>
       <Cabecalho titulo={jogador.nick}>
         <div className="ph" style={{ marginBottom: 0 }}>
-          <div className="av" aria-hidden="true" style={{ background: "var(--yellow)", color: "#0a5a32" }}>
-            {iniciais(jogador.nick)}
-          </div>
+          <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} />
           <p className="lead" style={{ margin: 0 }}>
-            Brasil{jogador.verificado ? " · nacionalidade verificada" : " · nacionalidade não verificada"} · joga{" "}
+            Brasil · {jogador.uf}
+            {jogador.verificado ? " · nacionalidade verificada" : " · nacionalidade não verificada"} · joga{" "}
             {nomes.join(", ")} · perfil fictício
           </p>
         </div>
@@ -44,12 +46,25 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
           const jogo = buscarJogo(p.conta.jogoId)!;
           const a = p.atual;
           return (
-            <section className="band conta" id={jogo.id} key={p.conta.id} aria-labelledby={`t-${jogo.id}`}>
+            <section
+              className="band conta"
+              id={jogo.id}
+              key={p.conta.id}
+              aria-labelledby={`t-${jogo.id}`}
+              style={estiloDoJogo(jogo)}
+            >
               <div className="wrap">
                 <div className="conta-titulo">
-                  <h2 id={`t-${jogo.id}`}>{jogo.nome}</h2>
-                  <span className="meta">
-                    {jogo.modo} · {jogo.rotuloFaccao} principal: {p.conta.faccaoPrincipal} · conta {p.conta.idExterno}
+                  <h2 id={`t-${jogo.id}`}>
+                    <span className="chip-jogo">{jogo.sigla}</span> {jogo.nome}
+                  </h2>
+                  <span className="meta conta-meta">
+                    <SeloFaccao
+                      nome={p.conta.faccaoPrincipal}
+                      cor={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
+                      rotulo={jogo.rotuloFaccao}
+                    />
+                    {jogo.modo} · conta {p.conta.idExterno}
                   </span>
                 </div>
                 {a ? (
@@ -108,6 +123,11 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                   <Link className="btn" href={hrefRanking(jogo.id)}>
                     Ranking de {jogo.sigla}
                   </Link>
+                  {a ? (
+                    <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=7d&modelo=jogador&jogador=${jogador.slug}`}>
+                      Cartão de destaque do jogador
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             </section>

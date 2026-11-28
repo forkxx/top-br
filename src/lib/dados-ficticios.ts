@@ -43,11 +43,17 @@ function slugDe(nick: string) {
   return nick.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
+// Estados fictícios, sorteados pelo nick, só para mostrar o selo de UF.
+const UFS = ["SP", "SP", "SP", "RJ", "RJ", "MG", "MG", "RS", "PR", "SC", "BA", "PE", "CE", "DF", "GO", "PA", "AM", "ES"];
+
 export const JOGADORES: Jogador[] = NICKS.map((nick, i) => ({
   id: `j${i + 1}`,
   slug: slugDe(nick),
   nick,
   pais: "BR",
+  uf: UFS[hashTexto(nick + "uf") % UFS.length],
+  // Quando a fonte real trouxer a foto, ela entra aqui e o avatar passa a usá-la.
+  fotoUrl: null,
   verificado: hashTexto(nick) % 3 !== 0,
 }));
 

@@ -39,9 +39,9 @@ export function GraficoElo({ pontos }: { pontos: number[] }) {
           hoje
         </text>
       </g>
-      <path d={area} fill="var(--yellow)" opacity=".28" />
-      <path d={linha} fill="none" stroke="var(--up)" strokeWidth="3" strokeLinejoin="round" />
-      <circle cx={X(pontos.length - 1)} cy={Y(ultimo)} r="5" fill="var(--yellow)" stroke="var(--hdr)" strokeWidth="2" />
+      <path d={area} fill="var(--jogo, var(--yellow))" opacity=".22" />
+      <path d={linha} fill="none" stroke="var(--jogo, var(--up))" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx={X(pontos.length - 1)} cy={Y(ultimo)} r="5" fill="var(--jogo, var(--yellow))" stroke="var(--hdr)" strokeWidth="2" />
       <text x={X(pontos.length - 1) + 10} y={Y(ultimo) + 5} fontSize="15" fontWeight="700" fill="var(--ink)">
         {ultimo}
       </text>

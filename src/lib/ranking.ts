@@ -4,8 +4,20 @@
 // o snapshot mais próximo do início da janela escolhida.
 
 import { CONTAS, JOGADORES, partidasFicticias, snapshotsDoJogo } from "./dados-ficticios";
-import { JOGOS, infoPeriodo } from "./jogos";
-import type { Conta, Destaques, EntradaRanking, Jogador, JogoId, LinhaRanking, Periodo, Snapshot } from "./tipos";
+import { destaquesDoRanking as calcularDestaques } from "./destaques";
+import { corDaFaccao } from "./faccoes";
+import { JOGOS, PERIODOS, infoPeriodo } from "./jogos";
+import type {
+  Conta,
+  Destaques,
+  EntradaRanking,
+  Jogador,
+  JogoId,
+  LinhaRanking,
+  LinhaVisivel,
+  Periodo,
+  Snapshot,
+} from "./tipos";
 
 /** Quantos jogadores o ranking mostra (pergunta em aberto: 20, 50 ou 100). */
 export const TAMANHO_TOP = 50;
@@ -48,23 +60,79 @@ export function rankingDoJogo(jogoId: JogoId, periodo: Periodo): LinhaRanking[] 
       variacaoPosicao: velha ? velha.posicaoBR - entrada.posicaoBR : 0,
       variacaoElo: velha ? entrada.elo - velha.elo : 0,
       novo,
+      posicaoAnterior: velha ? velha.posicaoBR : null,
     };
   });
 }
 
 export function destaquesDoRanking(linhas: LinhaRanking[]): Destaques {
-  const veteranos = linhas.filter((l) => !l.novo);
-  const maior = (f: (l: LinhaRanking) => number) =>
-    veteranos.reduce<LinhaRanking | null>((m, l) => (m === null || f(l) > f(m) ? l : m), null);
-  const maiorAlta = maior((l) => l.variacaoPosicao);
-  const maiorQueda = maior((l) => -l.variacaoPosicao);
-  const maisElo = maior((l) => l.variacaoElo);
+  return calcularDestaques(linhas);
+}
+
+/** Quantos brasileiros aparecem na coleta mais recente do jogo. */
+export function totalRastreado(jogoId: JogoId): number {
+  return snapshotAtual(jogoId).entradas.length;
+}
+
+/** Até `max` pontos de ELO da conta entre o início do período e agora. */
+export function serieDaConta(contaId: string, jogoId: JogoId, periodo: Periodo, max = 32): number[] {
+  const lista = snapshotsDoJogo(jogoId);
+  const inicio = snapshotInicioPeriodo(jogoId, periodo);
+  const janela = lista.slice(lista.indexOf(inicio));
+  const pontos: number[] = [];
+  for (const s of janela) {
+    const e = s.entradas.find((x) => x.contaId === contaId);
+    if (e) pontos.push(e.elo);
+  }
+  if (pontos.length <= max) return pontos;
+  // Reduz mantendo o primeiro e o último ponto.
+  return Array.from({ length: max }, (_, i) => pontos[Math.round((i * (pontos.length - 1)) / (max - 1))]);
+}
+
+export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
   return {
-    maiorAlta: maiorAlta && maiorAlta.variacaoPosicao > 0 ? maiorAlta : null,
-    maiorQueda: maiorQueda && maiorQueda.variacaoPosicao < 0 ? maiorQueda : null,
-    maisElo: maisElo && maisElo.variacaoElo > 0 ? maisElo : null,
-    estreante: linhas.find((l) => l.novo) ?? null,
-    lider: linhas[0],
+    id: l.conta.id,
+    jogoId: l.conta.jogoId,
+    slug: l.jogador.slug,
+    nick: l.conta.nickNoJogo,
+    verificado: l.jogador.verificado,
+    uf: l.jogador.uf,
+    fotoUrl: l.jogador.fotoUrl,
+    faccao: l.conta.faccaoPrincipal,
+    corFaccao: corDaFaccao(l.conta.jogoId, l.conta.faccaoPrincipal),
+    posicao: l.atual.posicaoBR,
+    posicaoAnterior: l.posicaoAnterior,
+    elo: l.atual.elo,
+    mundial: l.atual.posicaoMundial,
+    variacaoPosicao: l.variacaoPosicao,
+    variacaoElo: l.variacaoElo,
+    novo: l.novo,
+    serie: serieDaConta(l.conta.id, l.conta.jogoId, periodo),
+  };
+}
+
+export function rankingVisivel(jogoId: JogoId, periodo: Periodo): LinhaVisivel[] {
+  return rankingDoJogo(jogoId, periodo).map((l) => paraVisivel(l, periodo));
+}
+
+/** O ranking do jogo nos três períodos, para trocar de período sem recarregar. */
+export function rankingPorPeriodo(jogoId: JogoId): Record<Periodo, LinhaVisivel[]> {
+  return Object.fromEntries(PERIODOS.map((p) => [p.id, rankingVisivel(jogoId, p.id)])) as Record<Periodo, LinhaVisivel[]>;
+}
+
+/** Destaques somando todos os jogos: quem mais subiu, caiu e ganhou ELO, e as estreias. */
+export function destaquesGerais(periodo: Periodo) {
+  const todas = JOGOS.flatMap((j) => rankingVisivel(j.id, periodo));
+  const veteranos = todas.filter((l) => !l.novo);
+  const ordenar = (f: (l: LinhaVisivel) => number) => veteranos.slice().sort((a, b) => f(b) - f(a));
+  const alta = ordenar((l) => l.variacaoPosicao)[0];
+  const queda = ordenar((l) => -l.variacaoPosicao)[0];
+  const elo = ordenar((l) => l.variacaoElo)[0];
+  return {
+    maiorAlta: alta && alta.variacaoPosicao > 0 ? alta : null,
+    maiorQueda: queda && queda.variacaoPosicao < 0 ? queda : null,
+    maisElo: elo && elo.variacaoElo > 0 ? elo : null,
+    estreantes: todas.filter((l) => l.novo).sort((a, b) => a.posicao - b.posicao),
   };
 }
 

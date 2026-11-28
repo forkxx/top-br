@@ -27,13 +27,14 @@ NEXT_PUBLIC_BASE_PATH=/top-br npm run build
 
 | Rota | O que mostra |
 | --- | --- |
-| `/` | Top 5 de cada jogo e a pauta da semana (maior alta, maior queda, mais ELO, estreante) |
-| `/ranking/[jogo]` | Ranking brasileiro do jogo, variações de 7 dias (`wc3`, `aom`, `aoe2`, `aoe4`) |
-| `/ranking/[jogo]/[periodo]` | O mesmo ranking com período `24h`, `7d` ou `30d` |
+| `/` | Destaques da semana somando os jogos, top 5 de cada jogo com mini gráfico e destaques da semana por jogo |
+| `/ranking/[jogo]` | Ranking brasileiro do jogo (`wc3`, `aom`, `aoe2`, `aoe4`): números do topo, pódio do top 3, setas, mini gráfico de ELO, selo de raça/civilização e destaques do período |
+| `/ranking/[jogo]/[periodo]` | O mesmo ranking aberto em `24h`, `7d` ou `30d`. O filtro troca o período sem recarregar e as linhas deslizam da posição antiga para a atual |
 | `/jogador/[slug]` | Perfil: ELO, posição BR e mundial, melhor posição, pico, gráfico de 30 dias e últimas partidas em cada jogo |
 | `/jogadores` | Lista de todos os jogadores acompanhados |
 | `/cartoes` | Estúdio de cartões: escolhe jogo, período e modelo, baixa o PNG e copia a legenda |
-| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `feed` 1080×1080 ou `stories` 1080×1920) |
+| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `stories` 1080×1920, `feed` 1080×1080, `horizontal` 1920×1080 ou `youtube` 1280×720) |
+| `/cartoes/jogador/[jogo]/[periodo]/[slug].png` | Cartão quadrado de destaque do jogador (ELO grande, variação e mini gráfico) |
 | `/sobre` | Como o ranking funciona, fontes previstas e regra de nacionalidade |
 
 ## Estrutura
@@ -47,11 +48,20 @@ src/
     jogos.ts            os quatro jogos e os períodos
     dados-ficticios.ts  gerador determinístico dos dados de exemplo
     ranking.ts          ranking e variações calculados a partir dos snapshots
+    destaques.ts        cálculo dos destaques (roda no servidor e no navegador)
+    faccoes.ts          cores dos selos de raça, deus e civilização
+    marca.ts            marca e assinatura do Max (rodapé e cartões)
     cartoes.tsx         layout dos cartões (ImageResponse) e legendas
 assets/fonts/           fontes usadas nos PNGs (Barlow Condensed e Inter, licença OFL)
 ```
 
 As variações seguem a documentação inicial: variação de posição = posição anterior − posição atual (positivo = subiu), variação de ELO = ELO atual − ELO anterior, sempre contra o snapshot mais próximo do início da janela. Para ligar uma fonte real, basta trocar `dados-ficticios.ts` por um adaptador por jogo que produza os mesmos `Snapshot`s.
+
+## Visual
+
+- Cada jogo tem uma cor de identidade (`cor` em `src/lib/jogos.ts`), aplicada pela variável CSS `--jogo`.
+- O avatar (`src/components/Avatar.tsx`) recebe `fotoUrl`: quando a fonte trouxer a foto, basta preencher `Jogador.fotoUrl`; sem foto ou se ela falhar, mostra as iniciais. A sigla do estado vem de `Jogador.uf` (fictícia por enquanto).
+- As animações respeitam `prefers-reduced-motion`.
 
 ## Stack
 

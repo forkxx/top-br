@@ -1,10 +1,12 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { FORMATOS, MODELOS, ehModelo, urlCartao, type ModeloCartao } from "@/lib/cartoes";
+import { useEffect, useRef, useState } from "react";
+import { FORMATOS, MODELOS, ehModelo, urlCartao, urlCartaoJogador, type ModeloCartao } from "@/lib/cartoes";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
 import type { JogoId, Periodo } from "@/lib/tipos";
+
+type JogadorCartao = { slug: string; nick: string; posicao: number };
 
 function Opcoes<T extends string>({
   legenda,
@@ -31,26 +33,105 @@ function Opcoes<T extends string>({
   );
 }
 
-export function EstudioCartoes({ legendas }: { legendas: Record<string, string> }) {
+/** Prévia de um cartão, com esqueleto enquanto o PNG carrega. */
+function Previa({
+  src,
+  largura,
+  altura,
+  rotulo,
+  medida,
+  arquivo,
+  classe,
+}: {
+  src: string;
+  largura: number;
+  altura: number;
+  rotulo: string;
+  medida: string;
+  arquivo: string;
+  classe: string;
+}) {
+  const [pronto, setPronto] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // A imagem pode ter carregado antes de o React assumir a página.
+    if (img.current?.complete && img.current.naturalWidth > 0) setPronto(true);
+  }, [src]);
+  return (
+    <div className={`previa ${classe}`}>
+      <div className={`previa-moldura${pronto ? " pronta" : ""}`} style={{ aspectRatio: `${largura} / ${altura}` }}>
+        {pronto ? null : <span className="esq previa-esq" aria-hidden="true" />}
+        {/* eslint-disable-next-line @next/next/no-img-element -- a imagem já é o PNG final */}
+        <img ref={img} src={src} width={largura} height={altura} alt={`Prévia do cartão ${rotulo}`} onLoad={() => setPronto(true)} />
+      </div>
+      <p>
+        <b>{rotulo}</b> · {medida}
+      </p>
+      <a className="btn" href={src} download={arquivo}>
+        Baixar PNG
+      </a>
+    </div>
+  );
+}
+
+export function EsqueletoEstudio() {
+  return (
+    <div className="estudio" role="status" aria-label="Carregando o estúdio">
+      <div className="controles" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="esq-grupo">
+            <i className="esq esq-rotulo" />
+            <i className="esq esq-botoes" />
+          </div>
+        ))}
+        <i className="esq esq-legenda" />
+      </div>
+      <div className="previas" aria-hidden="true">
+        <i className="esq previa-esq solta" style={{ aspectRatio: "1" }} />
+        <i className="esq previa-esq solta story" style={{ aspectRatio: "9 / 16" }} />
+      </div>
+    </div>
+  );
+}
+
+export function EstudioCartoes({
+  legendas,
+  jogadores,
+}: {
+  legendas: Record<string, string>;
+  jogadores: Record<JogoId, JogadorCartao[]>;
+}) {
   const busca = useSearchParams();
   const j = busca.get("jogo") ?? "";
   const p = busca.get("periodo") ?? "";
   const m = busca.get("modelo") ?? "";
-  const [jogo, setJogo] = useState<JogoId>(ehJogoId(j) ? j : JOGOS[0].id);
+  const jg = busca.get("jogador") ?? "";
+  const jogoInicial: JogoId = ehJogoId(j) ? j : JOGOS[0].id;
+  const [jogo, setJogo] = useState<JogoId>(jogoInicial);
   const [periodo, setPeriodo] = useState<Periodo>(ehPeriodo(p) ? p : PERIODO_PADRAO);
   const [modelo, setModelo] = useState<ModeloCartao>(ehModelo(m) ? m : "top10");
+  const [jogador, setJogador] = useState<string>(
+    jogadores[jogoInicial].some((x) => x.slug === jg) ? jg : jogadores[jogoInicial][0]?.slug ?? "",
+  );
   const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
 
-  const atualizar = (novo: { jogo?: JogoId; periodo?: Periodo; modelo?: ModeloCartao }) => {
-    const estado = { jogo, periodo, modelo, ...novo };
-    if (novo.jogo) setJogo(novo.jogo);
-    if (novo.periodo) setPeriodo(novo.periodo);
-    if (novo.modelo) setModelo(novo.modelo);
+  const atualizar = (novo: { jogo?: JogoId; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string }) => {
+    const estado = { jogo, periodo, modelo, jogador, ...novo };
+    // Ao trocar de jogo, mantém o jogador se ele também estiver no novo ranking.
+    if (novo.jogo && !jogadores[novo.jogo].some((x) => x.slug === estado.jogador)) {
+      estado.jogador = jogadores[novo.jogo][0]?.slug ?? "";
+    }
+    setJogo(estado.jogo);
+    setPeriodo(estado.periodo);
+    setModelo(estado.modelo);
+    setJogador(estado.jogador);
     setCopiado("");
-    window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}`);
+    const extra = estado.modelo === "jogador" ? `&jogador=${estado.jogador}` : "";
+    window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
   };
 
-  const legenda = legendas[`${jogo}|${periodo}|${modelo}`] ?? "";
+  const ehJogador = modelo === "jogador";
+  const legenda = (ehJogador ? legendas[`${jogo}|${periodo}|jogador|${jogador}`] : legendas[`${jogo}|${periodo}|${modelo}`]) ?? "";
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(legenda);
@@ -76,6 +157,18 @@ export function EstudioCartoes({ legendas }: { legendas: Record<string, string> 
           aoMudar={(v) => atualizar({ periodo: v })}
         />
         <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} />
+        {ehJogador ? (
+          <label className="campo">
+            <span>Jogador</span>
+            <select value={jogador} onChange={(e) => atualizar({ jogador: e.target.value })}>
+              {jogadores[jogo].map((x) => (
+                <option key={x.slug} value={x.slug}>
+                  {`#${x.posicao} ${x.nick}`}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <div className="legenda">
           <p style={{ whiteSpace: "pre-line" }}>{legenda}</p>
           <button className="btn" type="button" onClick={copiar}>
@@ -83,21 +176,38 @@ export function EstudioCartoes({ legendas }: { legendas: Record<string, string> 
           </button>
         </div>
       </div>
-      <div className="previas">
-        {FORMATOS.map((f) => {
-          const src = urlCartao(jogo, periodo, modelo, f.id);
-          return (
-            <div className={`previa${f.id === "stories" ? " story" : ""}`} key={f.id}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- a imagem já é o PNG final */}
-              <img src={src} width={f.largura} height={f.altura} alt={`Prévia do cartão ${f.rotulo}`} />
-              <p>{f.rotulo}</p>
-              <a className="btn" href={src} download={`topbr-${jogo}-${periodo}-${modelo}-${f.id}.png`}>
-                Baixar PNG
-              </a>
-            </div>
-          );
-        })}
-      </div>
+      {ehJogador ? (
+        <div className="previas so-feed">
+          <Previa
+            key={`${jogo}-${periodo}-${jogador}`}
+            src={urlCartaoJogador(jogo, periodo, jogador)}
+            largura={1080}
+            altura={1080}
+            rotulo="Destaque do jogador 1:1"
+            medida="1080×1080"
+            arquivo={`topbr-${jogo}-${periodo}-${jogador}.png`}
+            classe="feed"
+          />
+        </div>
+      ) : (
+        <div className="previas">
+          {FORMATOS.map((f) => {
+            const src = urlCartao(jogo, periodo, modelo, f.id);
+            return (
+              <Previa
+                key={src}
+                src={src}
+                largura={f.largura}
+                altura={f.altura}
+                rotulo={f.rotulo}
+                medida={f.medida}
+                arquivo={`topbr-${jogo}-${periodo}-${modelo}-${f.id}.png`}
+                classe={f.id}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,67 +1,106 @@
 import Link from "next/link";
+import { destaquesDoRanking } from "@/lib/destaques";
 import { comSinal } from "@/lib/formato";
-import type { Destaques as TDestaques, LinhaRanking } from "@/lib/tipos";
+import type { LinhaVisivel } from "@/lib/tipos";
+import { Avatar } from "./Avatar";
 
-interface Item {
+export type TipoDestaque = "alta" | "queda" | "elo" | "novo" | "lider";
+
+export interface ItemDestaque {
+  tipo: TipoDestaque;
   titulo: string;
-  linha: LinhaRanking | null;
+  linha: LinhaVisivel | null;
+  /** Número grande do cartão, ex.: "▲ 7" ou "+84". */
+  valor: string;
   texto: string;
   vazio: string;
 }
 
-export function itensDestaque(d: TDestaques): Item[] {
+export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDestaque[] {
+  const d = destaquesDoRanking(linhas);
   return [
     {
-      titulo: "Maior alta",
+      tipo: "alta",
+      titulo: "Maior subida",
       linha: d.maiorAlta,
-      texto: d.maiorAlta ? `subiu ${d.maiorAlta.variacaoPosicao} posições e está em #${d.maiorAlta.atual.posicaoBR}` : "",
-      vazio: "ninguém subiu no período",
+      valor: d.maiorAlta ? `▲ ${d.maiorAlta.variacaoPosicao}` : "",
+      texto: d.maiorAlta ? `posições ${naJanela}, agora #${d.maiorAlta.posicao}` : "",
+      vazio: "Ninguém subiu no período",
     },
     {
+      tipo: "queda",
       titulo: "Maior queda",
       linha: d.maiorQueda,
-      texto: d.maiorQueda ? `caiu ${-d.maiorQueda.variacaoPosicao} posições, agora #${d.maiorQueda.atual.posicaoBR}` : "",
-      vazio: "ninguém caiu no período",
+      valor: d.maiorQueda ? `▼ ${-d.maiorQueda.variacaoPosicao}` : "",
+      texto: d.maiorQueda ? `posições ${naJanela}, agora #${d.maiorQueda.posicao}` : "",
+      vazio: "Ninguém caiu no período",
     },
     {
+      tipo: "elo",
       titulo: "Mais ELO ganho",
       linha: d.maisElo,
-      texto: d.maisElo ? `${comSinal(d.maisElo.variacaoElo)} pontos, agora com ${d.maisElo.atual.elo}` : "",
-      vazio: "ninguém ganhou ELO no período",
+      valor: d.maisElo ? comSinal(d.maisElo.variacaoElo) : "",
+      texto: d.maisElo ? `de ELO ${naJanela}, agora com ${d.maisElo.elo}` : "",
+      vazio: "Ninguém ganhou ELO no período",
     },
     d.estreante
       ? {
-          titulo: "Estreia no ranking",
+          tipo: "novo",
+          titulo: "Novo no top",
           linha: d.estreante,
-          texto: `entrou direto em #${d.estreante.atual.posicaoBR}`,
+          valor: `#${d.estreante.posicao}`,
+          texto: "entrou direto nessa posição",
           vazio: "",
         }
       : {
-          titulo: "Líder",
-          linha: d.lider,
-          texto: `#1 com ${d.lider.atual.elo} de ELO`,
-          vazio: "",
+          tipo: "novo",
+          titulo: "Novo no top",
+          linha: null,
+          valor: "",
+          texto: "",
+          vazio: "Nenhuma estreia no período",
         },
   ];
 }
 
-export function Destaques({ destaques, jogoId }: { destaques: TDestaques; jogoId: string }) {
+/** Cartão de um destaque. `sigla` e `cor` aparecem nos destaques gerais, que misturam jogos. */
+export function CartaoDestaque({ item, jogo }: { item: ItemDestaque; jogo?: { sigla: string; cor: string; corTexto: string } }) {
+  const l = item.linha;
   return (
-    <aside className="side" aria-label="Destaques do período">
-      {itensDestaque(destaques).map((item) => (
-        <div className="hl" key={item.titulo}>
-          <small>{item.titulo}</small>
-          {item.linha ? (
-            <>
-              <strong>
-                <Link href={`/jogador/${item.linha.jogador.slug}#${jogoId}`}>{item.linha.conta.nickNoJogo}</Link>
-              </strong>
-              <p>{item.texto}</p>
-            </>
-          ) : (
-            <p>{item.vazio}</p>
-          )}
+    <div className={`hl hl-${item.tipo}`}>
+      <div className="hl-topo">
+        <small>{item.titulo}</small>
+        {jogo ? (
+          <span className="chip-jogo" style={{ background: jogo.cor, color: jogo.corTexto }}>
+            {jogo.sigla}
+          </span>
+        ) : null}
+      </div>
+      {l ? (
+        <div className="hl-corpo">
+          <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={44} />
+          <div>
+            <strong>
+              <Link href={`/jogador/${l.slug}#${l.jogoId}`}>{l.nick}</Link>
+            </strong>
+            <p>
+              <b className="hl-valor">{item.valor}</b> {item.texto}
+            </p>
+          </div>
         </div>
+      ) : (
+        <p className="hl-vazio">{item.vazio}</p>
+      )}
+    </div>
+  );
+}
+
+export function Destaques({ linhas, naJanela, titulo }: { linhas: LinhaVisivel[]; naJanela: string; titulo?: string }) {
+  return (
+    <aside className="side" aria-label={titulo ?? "Destaques do período"}>
+      {titulo ? <h3 className="side-titulo">{titulo}</h3> : null}
+      {itensDestaque(linhas, naJanela).map((item) => (
+        <CartaoDestaque item={item} key={item.tipo} />
       ))}
     </aside>
   );
