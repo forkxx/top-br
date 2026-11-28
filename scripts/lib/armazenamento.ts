@@ -1,0 +1,97 @@
+// Leitura e gravação da pasta `dados/`.
+
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { JogoId } from "../../src/lib/tipos.ts";
+import type { EstadoColeta, ListaCurada, SnapshotColetado } from "../../src/lib/tipos-coleta.ts";
+
+export const PASTA_DADOS = join(process.cwd(), "dados");
+const ARQ_ESTADO = join(PASTA_DADOS, "estado.json");
+const ARQ_LISTA = join(PASTA_DADOS, "jogadores.json");
+
+/** Snapshots mais velhos que isso viram um ponto por dia em `dados/historico/<jogo>.json`. */
+export const DIAS_DE_SNAPSHOTS = 35;
+
+function lerJson<T>(arquivo: string, padrao: T): T {
+  if (!existsSync(arquivo)) return padrao;
+  return JSON.parse(readFileSync(arquivo, "utf8")) as T;
+}
+
+function gravarJson(arquivo: string, dados: unknown) {
+  writeFileSync(arquivo, JSON.stringify(dados, null, 2) + "\n");
+}
+
+export function lerLista(): ListaCurada {
+  return lerJson<ListaCurada>(ARQ_LISTA, { regra: "pais", jogadores: [], excluir: [] });
+}
+
+/** Contas da lista curada de um jogo (as que a coleta precisa buscar mesmo sem bandeira BR). */
+export function contasCuradas(jogo: JogoId): string[] {
+  return lerLista().jogadores.flatMap((j) => j.contas.filter((c) => c.jogo === jogo).map((c) => c.idExterno));
+}
+
+export function lerEstado(): EstadoColeta {
+  return lerJson<EstadoColeta>(ARQ_ESTADO, {});
+}
+
+export function gravarEstado(estado: EstadoColeta) {
+  gravarJson(ARQ_ESTADO, estado);
+}
+
+export function pastaSnapshots(jogo: JogoId) {
+  return join(PASTA_DADOS, "snapshots", jogo);
+}
+
+export function nomeDoSnapshot(coletadoEm: string) {
+  return `${coletadoEm.slice(0, 13)}.json`;
+}
+
+/** Grava um snapshot. Uma entrada por linha, para os diffs no git ficarem legíveis. */
+export function gravarSnapshot(s: SnapshotColetado) {
+  const pasta = pastaSnapshots(s.jogo);
+  mkdirSync(pasta, { recursive: true });
+  const { entradas, ...cabecalho } = s;
+  const corpo = JSON.stringify(cabecalho, null, 2).replace(/\n}$/, "");
+  const linhas = entradas.map((e) => "    " + JSON.stringify(e)).join(",\n");
+  writeFileSync(join(pasta, nomeDoSnapshot(s.coletadoEm)), `${corpo},\n  "entradas": [\n${linhas}\n  ]\n}\n`);
+}
+
+export function listarSnapshots(jogo: JogoId): string[] {
+  const pasta = pastaSnapshots(jogo);
+  if (!existsSync(pasta)) return [];
+  return readdirSync(pasta).filter((f) => f.endsWith(".json")).sort();
+}
+
+export function lerSnapshot(jogo: JogoId, arquivo: string): SnapshotColetado {
+  return JSON.parse(readFileSync(join(pastaSnapshots(jogo), arquivo), "utf8")) as SnapshotColetado;
+}
+
+/** Um ponto por dia e por conta: [elo, posição mundial, vitórias, derrotas]. */
+interface Historico {
+  jogo: JogoId;
+  dias: Record<string, Record<string, [number, number | null, number, number]>>;
+}
+
+/**
+ * Snapshots com mais de DIAS_DE_SNAPSHOTS dias saem da pasta de snapshots e viram um ponto por dia
+ * em `dados/historico/<jogo>.json` (fica o último snapshot de cada dia). Assim o repositório não incha.
+ */
+export function compactar(jogo: JogoId, agora = new Date()) {
+  const limite = new Date(agora.getTime() - DIAS_DE_SNAPSHOTS * 86_400_000).toISOString().slice(0, 13);
+  const velhos = listarSnapshots(jogo).filter((f) => f.slice(0, 13) < limite);
+  if (velhos.length === 0) return 0;
+  const pasta = join(PASTA_DADOS, "historico");
+  mkdirSync(pasta, { recursive: true });
+  const arquivo = join(pasta, `${jogo}.json`);
+  const historico = lerJson<Historico>(arquivo, { jogo, dias: {} });
+  for (const f of velhos) {
+    const s = lerSnapshot(jogo, f);
+    // Os arquivos estão em ordem, então o último de cada dia sobrescreve os anteriores.
+    historico.dias[f.slice(0, 10)] = Object.fromEntries(
+      s.entradas.map((e) => [e.idExterno, [e.elo, e.posicaoMundial, e.vitorias, e.derrotas]]),
+    );
+    rmSync(join(pastaSnapshots(jogo), f));
+  }
+  gravarJson(arquivo, historico);
+  return velhos.length;
+}

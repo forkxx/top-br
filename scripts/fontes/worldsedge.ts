@@ -1,0 +1,96 @@
+// API comunitária da World's Edge (aoe-api.worldsedgelink.com), a mesma que o jogo usa.
+// Não é documentada oficialmente; a referência é o wiki do LibreMatch
+// (https://librematch.github.io/wiki/reference). O ranking não filtra por país, então a
+// coleta lê o topo do ranking mundial e filtra os brasileiros aqui. Contas da lista curada
+// que estiverem abaixo do corte são buscadas uma a uma com GetPersonalStat.
+
+import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
+import { buscarJson, validar } from "../lib/http.ts";
+import type { ResultadoFonte } from "./tipos.ts";
+
+const BASE = "https://aoe-api.worldsedgelink.com/community/leaderboard";
+const POR_PAGINA = 200;
+
+interface Membro {
+  profile_id: number;
+  alias: string;
+  personal_statgroup_id: number;
+  country?: string;
+}
+
+interface Estatistica {
+  statgroup_id: number;
+  leaderboard_id: number;
+  wins: number;
+  losses: number;
+  rank: number;
+  rating: number;
+}
+
+interface Resposta {
+  result?: { code: number; message: string };
+  statGroups?: { id: number; members: Membro[] }[];
+  leaderboardStats?: Estatistica[];
+  rankTotal?: number;
+}
+
+function juntar(r: Resposta, leaderboardId: number): EntradaColetada[] {
+  const membros = new Map<number, Membro>();
+  for (const g of r.statGroups ?? []) for (const m of g.members ?? []) membros.set(g.id, m);
+  const entradas: EntradaColetada[] = [];
+  for (const s of r.leaderboardStats ?? []) {
+    if (s.leaderboard_id !== leaderboardId) continue;
+    const m = membros.get(s.statgroup_id);
+    if (!m || typeof s.rating !== "number") continue;
+    entradas.push({
+      idExterno: String(m.profile_id),
+      nick: m.alias,
+      elo: s.rating,
+      posicaoMundial: s.rank > 0 ? s.rank : null,
+      vitorias: s.wins ?? 0,
+      derrotas: s.losses ?? 0,
+      pais: m.country ? m.country.toLowerCase() : null,
+      faccao: null,
+      avatar: null,
+    });
+  }
+  return entradas;
+}
+
+export async function coletarWorldsEdge(opcoes: {
+  title: string;
+  leaderboardId: number;
+  /** Quantas posições do topo mundial são lidas por coleta. */
+  topo: number;
+  curadas: string[];
+}): Promise<ResultadoFonte> {
+  const { title, leaderboardId, topo, curadas } = opcoes;
+  const todas: EntradaColetada[] = [];
+  for (let start = 1; start <= topo; start += POR_PAGINA) {
+    const r = await buscarJson<Resposta>(
+      `${BASE}/getLeaderBoard2?leaderboard_id=${leaderboardId}&title=${title}&sortBy=1&start=${start}&count=${POR_PAGINA}`,
+    );
+    validar(r?.result?.code === 0, `getLeaderBoard2 respondeu ${JSON.stringify(r?.result)}`);
+    const pagina = juntar(r, leaderboardId);
+    todas.push(...pagina);
+    if (pagina.length < POR_PAGINA || (r.rankTotal && start + POR_PAGINA > r.rankTotal)) break;
+  }
+  validar(todas.length > 0, "ranking vazio");
+  const brasileiros = todas.filter((e) => e.pais === "br");
+  const vistos = new Set(brasileiros.map((e) => e.idExterno));
+  const porId = new Map(todas.map((e) => [e.idExterno, e]));
+  const faltando: string[] = [];
+  for (const id of curadas) {
+    if (vistos.has(id)) continue;
+    const ja = porId.get(id);
+    if (ja) brasileiros.push(ja);
+    else faltando.push(id);
+  }
+  for (let i = 0; i < faltando.length; i += 50) {
+    const ids = faltando.slice(i, i + 50).map(Number).filter(Number.isFinite);
+    const r = await buscarJson<Resposta>(`${BASE}/GetPersonalStat?title=${title}&profile_ids=${encodeURIComponent(JSON.stringify(ids))}`);
+    brasileiros.push(...juntar(r, leaderboardId));
+  }
+  brasileiros.sort((a, b) => b.elo - a.elo);
+  return { temporada: null, entradas: brasileiros };
+}

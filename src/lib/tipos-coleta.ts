@@ -1,0 +1,79 @@
+// Formato dos arquivos gravados pela coleta (pasta `dados/`).
+// Usado pelos scripts de coleta (scripts/) e pelo site, que lê os JSON no build.
+
+import type { JogoId } from "./tipos";
+
+/** Uma conta como veio da fonte, já no nosso formato. */
+export interface EntradaColetada {
+  /** profile_id (AoE2, AoE4, AoM) ou BattleTag (WC3). */
+  idExterno: string;
+  nick: string;
+  elo: number;
+  /** Posição no ranking mundial da fonte; null quando a fonte não informa. */
+  posicaoMundial: number | null;
+  vitorias: number;
+  derrotas: number;
+  /** País do perfil na fonte, em minúsculas ("br"); null se não informado. */
+  pais: string | null;
+  /** Raça, civilização ou deus mais usado, já em português; null se a fonte não informa. */
+  faccao: string | null;
+  /** URL da foto na fonte; null se não houver. */
+  avatar: string | null;
+}
+
+/** Uma coleta de um jogo: `dados/snapshots/<jogo>/<AAAA-MM-DDTHH>.json`. */
+export interface SnapshotColetado {
+  jogo: JogoId;
+  modo: string;
+  /** Temporada da fonte, quando existir. Variações entre temporadas diferentes não são comparadas. */
+  temporada: string | null;
+  /** ISO 8601 (UTC). */
+  coletadoEm: string;
+  fonte: string;
+  /** true quando o snapshot foi reconstruído depois, a partir do histórico da fonte. */
+  reconstruido?: boolean;
+  entradas: EntradaColetada[];
+}
+
+/** Situação de cada fonte: `dados/estado.json`. */
+export interface EstadoFonte {
+  ultimaTentativa: string;
+  ultimoSucesso: string | null;
+  falhasSeguidas: number;
+  ultimoErro: string | null;
+  entradas: number;
+}
+
+export type EstadoColeta = Partial<Record<JogoId, EstadoFonte>>;
+
+/** Uma conta na lista curada. */
+export interface ContaCurada {
+  jogo: JogoId;
+  /** profile_id (AoE2, AoE4, AoM) ou BattleTag (WC3), exatamente como na fonte. */
+  idExterno: string;
+}
+
+/** Um jogador na lista curada (`dados/jogadores.json`). */
+export interface JogadorCurado {
+  /** Nome exibido no site. */
+  nick: string;
+  /** Opcional: URL do perfil. Padrão: derivado do nick. */
+  slug?: string;
+  /** Sigla do estado, opcional. */
+  uf?: string;
+  /** Foto opcional. Sem ela, o site usa a foto da fonte (se houver) ou as iniciais. */
+  fotoUrl?: string;
+  contas: ContaCurada[];
+}
+
+/** A lista curada inteira (`dados/jogadores.json`). */
+export interface ListaCurada {
+  /**
+   * Quem entra no ranking:
+   * - "pais": todo mundo com país BR no perfil da fonte, mais quem está em `jogadores`, menos `excluir`;
+   * - "lista": só quem está em `jogadores`.
+   */
+  regra: "pais" | "lista";
+  jogadores: JogadorCurado[];
+  excluir: (ContaCurada & { motivo?: string })[];
+}
