@@ -8,7 +8,7 @@ import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { buscarJson, validar } from "../lib/http.ts";
 import type { ResultadoFonte } from "./tipos.ts";
 
-const BASE = "https://aoe-api.worldsedgelink.com/community/leaderboard";
+export const BASE_AOE = "https://aoe-api.worldsedgelink.com/community/leaderboard";
 const POR_PAGINA = 200;
 
 interface Membro {
@@ -63,8 +63,10 @@ export async function coletarWorldsEdge(opcoes: {
   /** Quantas posições do topo mundial são lidas por coleta. */
   topo: number;
   curadas: string[];
+  /** Endereço da API (padrão: o do AoE2). */
+  base?: string;
 }): Promise<ResultadoFonte> {
-  const { title, leaderboardId, topo, curadas } = opcoes;
+  const { title, leaderboardId, topo, curadas, base: BASE = BASE_AOE } = opcoes;
   const todas: EntradaColetada[] = [];
   for (let start = 1; start <= topo; start += POR_PAGINA) {
     const r = await buscarJson<Resposta>(

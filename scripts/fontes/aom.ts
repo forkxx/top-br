@@ -1,13 +1,32 @@
-// Age of Mythology Retold: tentativa pela mesma API da World's Edge.
-// O título "athens" e o leaderboard 1 (Supremacia 1v1) seguem o que a comunidade usa
-// (o aomstats.io numera os rankings assim). Se a chamada falhar, a coleta registra o erro
-// em dados/estado.json e o site mostra o AoM como "sem dados ainda".
+// Age of Mythology Retold. O jogo roda na plataforma da World's Edge, mas o endereço e o
+// título da API não são documentados. A coleta tenta as combinações abaixo, em ordem, e usa a
+// primeira que responder. O leaderboard 1 é a Supremacia 1v1 (mesma numeração do aomstats.io).
+// Se nenhuma funcionar, o erro vai para dados/estado.json e o site mostra "sem dados ainda".
+
+import { BASE_AOE, coletarWorldsEdge } from "./worldsedge.ts";
 import type { Fonte } from "./tipos.ts";
-import { coletarWorldsEdge } from "./worldsedge.ts";
+
+const TENTATIVAS = [
+  { base: "https://athens-live-api.worldsedgelink.com/community/leaderboard", title: "athens" },
+  { base: BASE_AOE, title: "athens" },
+  { base: BASE_AOE, title: "aom" },
+];
 
 export const aom: Fonte = {
   jogo: "aom",
   nome: "API da World's Edge",
   modo: "supremacia_1v1",
-  coletar: (curadas) => coletarWorldsEdge({ title: "athens", leaderboardId: 1, topo: 3000, curadas }),
+  async coletar(curadas) {
+    const erros: string[] = [];
+    for (const t of TENTATIVAS) {
+      try {
+        const r = await coletarWorldsEdge({ ...t, leaderboardId: 1, topo: 3000, curadas });
+        console.log(`  AoM respondeu em ${t.base} (title=${t.title})`);
+        return r;
+      } catch (erro) {
+        erros.push(`${t.base} title=${t.title}: ${(erro as Error).message}`);
+      }
+    }
+    throw new Error(`nenhum endereço da API do AoM respondeu:\n${erros.join("\n")}`);
+  },
 };

@@ -42,6 +42,8 @@ export const CIVS_AOE4: Record<string, string> = {
   macedonian_dynasty: "Dinastia Macedônica",
   sengoku_daimyo: "Daimyo Sengoku",
   tughlaq_dynasty: "Dinastia Tughlaq",
+  vikings: "Vikings",
+  scots: "Escoceses",
 };
 
 interface JogadorLeaderboard {
@@ -113,7 +115,9 @@ async function civPrincipal(profileId: string): Promise<string | null> {
   const p = await buscarJson<{ modes?: Record<string, { civilizations?: { civilization: string; pick_rate: number; games_count: number }[] }> }>(
     `${BASE}/players/${profileId}`,
   );
-  const civs = p.modes?.rm_solo?.civilizations ?? [];
+  // O ranqueado solo primeiro; sem partidas nele, usa o ELO 1v1 ou a partida rápida 1v1.
+  const modos = p.modes ?? {};
+  const civs = [modos.rm_solo, modos.rm_1v1_elo, modos.qm_1v1].map((m) => m?.civilizations ?? []).find((c) => c.length > 0) ?? [];
   if (civs.length === 0) return null;
   const top = civs.slice().sort((a, b) => b.games_count - a.games_count || b.pick_rate - a.pick_rate)[0];
   return CIVS_AOE4[top.civilization] ?? nomeLegivel(top.civilization);
