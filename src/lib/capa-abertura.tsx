@@ -11,10 +11,8 @@ import {
   IconeFaccaoCartao,
   LogoMarca,
   NickComSombra,
-  OrnamentosCantos,
   RatingBrilhante,
   caber,
-  metalico,
   paraCartao,
   rgba,
 } from "./cartoes";
@@ -63,7 +61,6 @@ function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; 
   const t = tierDaCarta(4, jogo.cor, jogo.corTexto);
   const ouro = tierDaCarta(1, jogo.cor, jogo.corTexto);
   const k = w / 300;
-  const borda = Math.round(12 * k);
   const raio = Math.round(30 * k);
   const pad = Math.round(15 * k);
   const fotoUrl = fotoPronta(l.jogador.fotoUrl);
@@ -78,10 +75,9 @@ function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; 
           display: "flex",
           width: w,
           height: h,
-          padding: borda,
+          // Moldura minimalista: sem borda metálica, só a sombra e um brilho na cor do jogo.
           borderRadius: raio,
-          background: metalico(t),
-          boxShadow: `0 ${Math.round(18 * k)}px ${Math.round(40 * k)}px rgba(0,0,0,.6), 0 0 ${Math.round(30 * k)}px ${rgba(t.cor, 0.55)}`,
+          boxShadow: `0 ${Math.round(18 * k)}px ${Math.round(40 * k)}px rgba(0,0,0,.6), 0 0 ${Math.round(40 * k)}px ${rgba(jogo.cor, 0.45)}`,
         }}
       >
         <div
@@ -90,8 +86,7 @@ function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; 
             flexDirection: "column",
             alignItems: "center",
             flex: 1,
-            borderRadius: raio - borda,
-            border: `${Math.max(2, Math.round(3 * k))}px solid ${rgba(t.escuro, 0.9)}`,
+            borderRadius: raio,
             boxShadow: `inset 0 0 ${Math.round(40 * k)}px ${rgba(t.claro, 0.3)}`,
             background: `linear-gradient(180deg, ${misturar(jogo.cor, ESCURO, 0.4)} 0%, ${ESCURO} 52%, #040a07 100%)`,
             padding: `${pad}px ${pad}px ${Math.round(pad * 1.1)}px`,
@@ -178,7 +173,6 @@ function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; 
           </div>
         </div>
       </div>
-      <OrnamentosCantos t={t} tamanho={22 * k} x={borda / 2 + raio * 0.3} y={borda / 2 + raio * 0.3} largura={w - borda - raio * 0.6} altura={h - borda - raio * 0.6} />
     </div>
   );
 }
