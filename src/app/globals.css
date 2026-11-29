@@ -310,22 +310,59 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .prosa td { white-space: normal; }
 
 /* Rodapé */
-footer { background: var(--hdr); color: #d7ecdf; font-size: 14px; }
+footer { background: var(--hdr); color: #d7ecdf; font-size: 14px; position: relative; }
 footer a { color: #fff; }
-.fcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.fcols h3 { color: #fff; font-size: 20px; margin-bottom: 6px; text-transform: uppercase; }
+.rodape { padding-top: calc(clamp(24px, 4vw, 56px) + 6px); }
+/* 15 · Faixa verde e amarela no alto do rodapé */
+.faixa-bandeira { position: absolute; inset: 0 0 auto; height: 6px; background: linear-gradient(90deg, #009c3b 0 50%, #ffdf00 50% 100%); }
+.rodape-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; margin-bottom: 26px; }
+.contador-br { margin: 6px 0 0; font-size: 15px; }
+.contador-br b { color: var(--yellow); font-variant-numeric: tabular-nums; }
+.voltar-topo { font: 600 13px var(--fonte-texto); color: #fff; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.voltar-topo:hover, .voltar-topo:focus-visible { background: var(--yellow); color: #14210f; border-color: var(--yellow); }
+.fcols { display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr; gap: 24px 32px; }
+.fcols h3 { color: #fff; font-size: 17px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
 .fcols p { margin: 0; }
-.fontes { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
-.fontes .chip-jogo { min-width: 3.4em; text-align: center; }
+.fcols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.links-rodape a, .links-jogos a { text-decoration: none; opacity: 0.88; }
+.links-rodape a:hover, .links-jogos a:hover { opacity: 1; color: var(--yellow); text-decoration: underline; text-underline-offset: 3px; }
+.links-jogos a { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.links-jogos .icone-jogo { flex-shrink: 0; }
+.so-estreito { display: none; }
+/* 9 · Fontes em uma linha, com ponto de status */
+.fontes-linha { display: flex !important; flex-wrap: wrap; gap: 6px !important; margin-bottom: 10px !important; }
+.fonte-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 3px 10px; cursor: help; }
+.fonte-chip i { width: 8px; height: 8px; border-radius: 50%; background: #9fb0a6; }
+.fonte-ok i { background: #3ddc7a; box-shadow: 0 0 0 3px rgba(61, 220, 122, 0.25); }
+.fonte-atraso i { background: #ffd60a; box-shadow: 0 0 0 3px rgba(255, 214, 10, 0.25); }
+.fonte-falha i { background: #ff6070; box-shadow: 0 0 0 3px rgba(255, 96, 112, 0.25); }
+.aviso-fontes { font-size: 13px; opacity: 0.85; }
+.logo-pe { display: inline-flex; align-items: center; gap: 8px; font: 700 26px var(--fonte-titulo); color: #fff; letter-spacing: 0.03em; }
+.logo-pe svg { width: 26px; height: 26px; flex-shrink: 0; }
 .assinatura { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
-.logo-pe { display: inline-flex; align-items: center; gap: 8px; font: 700 24px var(--fonte-titulo); color: #fff; letter-spacing: 0.03em; }
-.logo-pe svg { width: 24px; height: 24px; flex-shrink: 0; }
 .assinatura b { color: var(--yellow); }
-.sincronizar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; opacity: 0.75; }
-.sincronizar a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.sincronizar a:hover { opacity: 1; color: var(--yellow); }
+.sincronizar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; }
 .sincronizar .atualizado { margin-top: 0; }
-.sincronizar small { font-size: 12px; opacity: 0.8; }
+.sincronizar-admin { display: inline-flex; gap: 8px; align-items: center; opacity: 0.8; }
+.sincronizar-admin a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.sincronizar-admin a:hover { color: var(--yellow); }
+.sincronizar-admin small { font-size: 12px; opacity: 0.8; }
+@media (max-width: 900px) {
+  .fcols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Celular: versão enxuta, jogos em chips de sigla e Ajuda/Projeto lado a lado */
+@media (max-width: 600px) {
+  .fcols { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 20px 16px; }
+  .fcols > :nth-child(1), .fcols > :nth-child(2) { grid-column: 1 / -1; }
+  .links-jogos { display: flex !important; flex-wrap: wrap; gap: 6px !important; }
+  .links-jogos a { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 4px 10px 4px 6px; opacity: 1; }
+  .so-largo { display: none; }
+  .so-estreito { display: inline; }
+  .rodape-topo { margin-bottom: 20px; }
+  .logo-pe { font-size: 22px; }
+  .logo-pe svg { width: 22px; height: 22px; }
+  .assinatura { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+}
 
 /* 1 · Líder com brilho dourado (linha da tabela, top 5 da home e degrau do pódio) */
 :root { --ouro: #e0a21b; --ouro-claro: #ffd60a; }
@@ -471,7 +508,7 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
   .chips-periodo .chip { padding: 6px 10px; }
   .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .numeros div:first-child { grid-column: 1 / -1; }
-  .grade-jogos, .fcols, .previas, .previas.carta, .previas.jogador { grid-template-columns: minmax(0, 1fr); }
+  .grade-jogos, .previas, .previas.carta, .previas.jogador { grid-template-columns: minmax(0, 1fr); }
   .jog-txt { max-width: 38vw; }
   .filtro-faccao { flex-direction: column; align-items: stretch; gap: 6px; }
   .faixa-rotulo { padding-left: 16px; font-size: 12px; }

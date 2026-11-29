@@ -1,67 +1,127 @@
 import Link from "next/link";
+import { CONTAS, ESTADO } from "@/lib/dados";
 import { JOGOS } from "@/lib/jogos";
-import { COLETA_MANUAL_URL, MARCA, MARCA_CARTAO } from "@/lib/marca";
-import { dataDaColeta } from "@/lib/ranking";
-import { AtualizadoHa } from "./AtualizadoHa";
-import { ChipJogo } from "./ChipJogo";
+import { MARCA, MARCA_CARTAO } from "@/lib/marca";
+import { dataDaColeta, jogosComDados, snapshotAtual } from "@/lib/ranking";
+import { IconeJogo } from "./IconeJogo";
 import { LogoIcone } from "./LogoIcone";
+import { AtualizadoLocal } from "./rodape/AtualizadoLocal";
+import { SincronizarAdmin } from "./rodape/SincronizarAdmin";
+import { StatusFontes, type FonteStatus } from "./rodape/StatusFontes";
+import { VoltarTopo } from "./rodape/VoltarTopo";
+
+/** Situação de cada fonte, a partir de dados/estado.json (ou da data da última coleta, se faltar). */
+function statusDasFontes(): FonteStatus[] {
+  const grupos = new Map<string, FonteStatus>();
+  for (const j of JOGOS) {
+    const estado = ESTADO[j.id];
+    const sucesso = estado ? estado.ultimoSucesso : (dataDaColeta(j.id)?.toISOString() ?? null);
+    const nome = j.fonte.replace(/^API da /, "");
+    const g = grupos.get(nome);
+    if (!g) {
+      grupos.set(nome, { nome, jogos: j.sigla, ultimoSucesso: sucesso, falhas: estado?.falhasSeguidas ?? 0 });
+    } else {
+      g.jogos += ` · ${j.sigla}`;
+      g.falhas = Math.max(g.falhas, estado?.falhasSeguidas ?? 0);
+      // Vale a coleta mais antiga do grupo: se um jogo da fonte atrasou, a fonte atrasou.
+      if (!sucesso || !g.ultimoSucesso) g.ultimoSucesso = null;
+      else if (sucesso < g.ultimoSucesso) g.ultimoSucesso = sucesso;
+    }
+  }
+  return [...grupos.values()];
+}
+
+/** Brasileiros diferentes na coleta mais recente de cada jogo (contas do mesmo jogador contam uma vez). */
+function contarBrasileiros() {
+  const jogadorDaConta = new Map(CONTAS.map((c) => [c.id, c.jogadorId]));
+  const jogadores = new Set<string>();
+  const jogos = jogosComDados();
+  for (const id of jogos) {
+    for (const e of snapshotAtual(id)?.entradas ?? []) jogadores.add(jogadorDaConta.get(e.contaId) ?? e.contaId);
+  }
+  return { jogadores: jogadores.size, jogos: jogos.length };
+}
 
 export function Rodape() {
   const ultima = JOGOS.map((j) => dataDaColeta(j.id))
     .filter((d): d is Date => d !== null)
     .sort((a, b) => b.getTime() - a.getTime())[0];
+  const total = contarBrasileiros();
+  const fmt = new Intl.NumberFormat("pt-BR");
   return (
-    <footer className="band" id="sobre">
-      <div className="wrap fcols">
+    <footer className="band rodape" id="sobre">
+      <div className="faixa-bandeira" aria-hidden="true" />
+      <div className="wrap rodape-topo">
         <div>
-          <h3>{MARCA.site}</h3>
-          <p>
-            Ranking da comunidade brasileira de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II.
-          </p>
+          <span className="logo-pe">
+            <LogoIcone />
+            {MARCA_CARTAO}
+          </span>
+          {total.jogadores > 0 ? (
+            <p className="contador-br">
+              Rastreando <b>{fmt.format(total.jogadores)}</b> brasileiros em <b>{total.jogos}</b>{" "}
+              {total.jogos === 1 ? "jogo" : "jogos"}
+            </p>
+          ) : null}
         </div>
-        <div>
-          <h3>Fonte dos dados</h3>
-          <ul className="fontes">
+        <VoltarTopo />
+      </div>
+      <div className="wrap fcols">
+        <nav aria-label="Rankings por jogo">
+          <h3>Rankings</h3>
+          <ul className="links-jogos">
             {JOGOS.map((j) => (
               <li key={j.id}>
-<ChipJogo jogo={j} comCor />{" "}
-                {j.fonte}
+                <Link href={`/ranking/${j.id}`}>
+                  <IconeJogo id={j.id} tamanho={22} />
+                  <span className="so-largo">{j.nome}</span>
+                  <span className="so-estreito">{j.sigla}</span>
+                </Link>
               </li>
             ))}
           </ul>
-          <p>
-            Dados públicos dos ladders, coletados a cada 6 horas. Nenhuma fonte é oficial da Microsoft ou da
-            Blizzard.{" "}
-            <Link href="/sobre">Saiba mais</Link>.
-          </p>
-        </div>
+        </nav>
         <div>
-          <h3>Seu nome aqui?</h3>
-          <p>
-            Jogador brasileiro fora da lista ou quer sair dela? Os pedidos de inclusão, correção e remoção vão chegar
-            em breve. <Link href="/sobre#pedidos">Como vai funcionar</Link>.
+          <h3>Fontes</h3>
+          <StatusFontes fontes={statusDasFontes()} />
+          <p className="aviso-fontes">
+            Dados públicos dos ladders, coletados a cada 6 horas. Nenhuma fonte é oficial da Microsoft ou da
+            Blizzard. <Link href="/sobre">Saiba mais</Link>.
           </p>
         </div>
+        <nav aria-label="Ajuda">
+          <h3>Ajuda</h3>
+          <ul className="links-rodape">
+            <li>
+              <Link href="/sobre">Como o ranking funciona</Link>
+            </li>
+            <li>
+              <Link href="/sobre#pedidos">Incluir, corrigir ou remover um jogador</Link>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="Projeto">
+          <h3>Projeto</h3>
+          <ul className="links-rodape">
+            <li>
+              <Link href="/jogadores">Todos os jogadores</Link>
+            </li>
+            <li>
+              <Link href="/cartoes">Cartões para redes sociais</Link>
+            </li>
+            <li>
+              <Link href="/sobre">Sobre o Top BR</Link>
+            </li>
+          </ul>
+        </nav>
       </div>
       <div className="wrap assinatura">
-        <span className="logo-pe">
-          <LogoIcone />
-          {MARCA_CARTAO}
-        </span>
         <span>
           Um projeto de <b>{MARCA.autor}</b> · cobertura de RTS brasileiro
         </span>
         <span className="sincronizar">
-          {ultima ? <AtualizadoHa iso={ultima.toISOString()} /> : null}
-          <a
-            href={COLETA_MANUAL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Abre o GitHub Actions: clique em Run workflow para coletar todos os jogos e republicar o site. Só funciona para quem administra o repositório."
-          >
-            Sincronizar agora ↗
-          </a>
-          <small>só administradores · leva uns 5 min</small>
+          {ultima ? <AtualizadoLocal iso={ultima.toISOString()} /> : null}
+          <SincronizarAdmin />
         </span>
       </div>
     </footer>
