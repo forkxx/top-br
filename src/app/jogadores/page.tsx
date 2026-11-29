@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { JOGADORES, LISTA } from "@/lib/dados";
@@ -28,8 +29,8 @@ export default function Page() {
               : "Entram só as contas da lista curada do Top BR."}
           </p>
           <ul className="lista-jogadores">
-            {jogadores.map(({ jogador, contas }) => (
-              <li key={jogador.id}>
+            {jogadores.map(({ jogador, contas }, i) => (
+              <li key={jogador.id} className="entrada" style={{ "--i": i } as CSSProperties}>
                 <Link href={`/jogador/${jogador.slug}`}>
                   <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={44} />
                   <span>

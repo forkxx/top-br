@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AtualizadoHa } from "@/components/AtualizadoHa";
 import { Cabecalho } from "@/components/Cabecalho";
@@ -7,7 +8,7 @@ import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { SeletorJogo } from "@/components/SeletorJogo";
 import { Sparkline } from "@/components/Sparkline";
 import { VariacaoPosicao } from "@/components/Variacao";
-import { comSinal } from "@/lib/formato";
+import { comSeta } from "@/lib/formato";
 import { JOGOS, buscarJogo, infoPeriodo, rotuloRating } from "@/lib/jogos";
 import { dataDaColeta, destaquesGerais, rankingVisivel } from "@/lib/ranking";
 import { ChipJogo } from "@/components/ChipJogo";
@@ -44,7 +45,7 @@ export default function Inicio() {
       // Mistura jogos: o rótulo segue o jogo de quem ganhou (MMR no WC3 e no SC2, ELO nos demais).
       titulo: geral.maisElo ? `Mais ${rotuloRating(geral.maisElo.jogoId)} ganho` : "Mais pontos ganhos",
       linha: geral.maisElo,
-      valor: geral.maisElo ? comSinal(geral.maisElo.variacaoElo) : "",
+      valor: geral.maisElo ? comSeta(geral.maisElo.variacaoElo) : "",
       texto: geral.maisElo ? `de ${rotuloRating(geral.maisElo.jogoId)} na semana, agora com ${geral.maisElo.elo}` : "",
       vazio: vazioSemana("Ninguém ganhou pontos na semana"),
     },
@@ -71,7 +72,7 @@ export default function Inicio() {
             <div className="pauta">
               {itensGerais.map((item, i) => {
                 const j = item.linha ? buscarJogo(item.linha.jogoId)! : undefined;
-                return <CartaoDestaque key={i} item={item} jogo={j} />;
+                return <CartaoDestaque key={i} item={item} jogo={j} indice={i} />;
               })}
             </div>
           </div>
@@ -81,8 +82,8 @@ export default function Inicio() {
             <h2 id="top5">Top 5 de cada jogo</h2>
             <p className="meta intro">Setas e mini gráficos mostram a semana.</p>
             <div className="grade-jogos">
-              {porJogo.map(({ jogo, linhas }) => (
-                <article className="cartao-jogo" key={jogo.id} style={estiloDoJogo(jogo)}>
+              {porJogo.map(({ jogo, linhas }, i) => (
+                <article className="cartao-jogo entrada" key={jogo.id} style={{ ...estiloDoJogo(jogo), "--i": i } as CSSProperties}>
                   <div>
                     <ChipJogo jogo={jogo} />
                     <h3>{jogo.nome}</h3>
@@ -92,7 +93,7 @@ export default function Inicio() {
                     {linhas.slice(0, 5).map((l) => (
                       <li key={l.id} className={l.posicao === 1 ? "linha-lider" : undefined}>
                         <b>{l.posicao}</b>
-                        <Avatar nome={l.nick} fotoUrl={l.fotoUrl} tamanho={28} />
+                        <Avatar nome={l.nick} fotoUrl={l.fotoUrl} tamanho={28} posicao={l.posicao} />
                         <span className="cj-nick">
                           <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
                         </span>
@@ -122,8 +123,8 @@ export default function Inicio() {
                   <ChipJogo jogo={jogo} /> {jogo.nome}
                 </h3>
                 <div className="pauta">
-                  {itensDestaque(linhas, semana.naJanela).map((item) => (
-                    <CartaoDestaque key={item.tipo} item={item} />
+                  {itensDestaque(linhas, semana.naJanela).map((item, i) => (
+                    <CartaoDestaque key={item.tipo} item={item} indice={i} />
                   ))}
                 </div>
               </div>

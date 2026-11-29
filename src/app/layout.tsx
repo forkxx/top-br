@@ -7,6 +7,9 @@ const barlow = localFont({
   src: [
     { path: "./fonts/barlow-condensed-latin-600-normal.woff2", weight: "600" },
     { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "700" },
+    // 800 e 800 itálico: títulos com cara de placar de transmissão.
+    { path: "./fonts/barlow-condensed-latin-800-normal.woff2", weight: "800" },
+    { path: "./fonts/barlow-condensed-latin-800-italic.woff2", weight: "800", style: "italic" },
   ],
   variable: "--font-barlow",
   display: "swap",

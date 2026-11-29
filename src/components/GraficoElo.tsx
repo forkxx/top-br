@@ -1,4 +1,4 @@
-import { comSinal } from "@/lib/formato";
+import { comSeta } from "@/lib/formato";
 
 const W = 640;
 const H = 280;
@@ -46,7 +46,7 @@ export function GraficoElo({ pontos, rotulo = "ELO" }: { pontos: number[]; rotul
         {ultimo}
       </text>
       <text x={M.l + 8} y={M.t + 14} fontSize="13" fontWeight="600" fill={diff >= 0 ? "var(--up)" : "var(--down)"}>
-        {comSinal(diff)} em 30 dias
+        {comSeta(diff)} em 30 dias
       </text>
     </svg>
   );

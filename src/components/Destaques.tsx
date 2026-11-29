@@ -1,6 +1,7 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { destaquesDoRanking } from "@/lib/destaques";
-import { comSinal } from "@/lib/formato";
+import { comSeta } from "@/lib/formato";
 import { rotuloRating } from "@/lib/jogos";
 import type { Jogo, LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
@@ -43,7 +44,7 @@ export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDes
       tipo: "elo",
       titulo: `Mais ${rating} ganho`,
       linha: d.maisElo,
-      valor: d.maisElo ? comSinal(d.maisElo.variacaoElo) : "",
+      valor: d.maisElo ? comSeta(d.maisElo.variacaoElo) : "",
       texto: d.maisElo ? `de ${rating} ${naJanela}, agora com ${d.maisElo.elo}` : "",
       vazio: `Ninguém ganhou ${rating} no período`,
     },
@@ -69,10 +70,19 @@ export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDes
 }
 
 /** Cartão de um destaque. `sigla` e `cor` aparecem nos destaques gerais, que misturam jogos. */
-export function CartaoDestaque({ item, jogo }: { item: ItemDestaque; jogo?: Pick<Jogo, "id" | "sigla" | "cor" | "corTexto"> }) {
+export function CartaoDestaque({
+  item,
+  jogo,
+  indice,
+}: {
+  item: ItemDestaque;
+  jogo?: Pick<Jogo, "id" | "sigla" | "cor" | "corTexto">;
+  /** Ordem na cascata de entrada. */
+  indice?: number;
+}) {
   const l = item.linha;
   return (
-    <div className={`hl hl-${item.tipo}`}>
+    <div className={`hl hl-${item.tipo} entrada`} style={{ "--i": indice ?? 0 } as CSSProperties}>
       <div className="hl-topo">
         <small>{item.titulo}</small>
         {jogo ? (
@@ -102,8 +112,8 @@ export function Destaques({ linhas, naJanela, titulo }: { linhas: LinhaVisivel[]
   return (
     <aside className="side" aria-label={titulo ?? "Destaques do período"}>
       {titulo ? <h3 className="side-titulo">{titulo}</h3> : null}
-      {itensDestaque(linhas, naJanela).map((item) => (
-        <CartaoDestaque item={item} key={item.tipo} />
+      {itensDestaque(linhas, naJanela).map((item, i) => (
+        <CartaoDestaque item={item} key={item.tipo} indice={i + 3} />
       ))}
     </aside>
   );

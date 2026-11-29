@@ -39,10 +39,13 @@ body {
 a { color: inherit; }
 h1, h2, h3 { font-family: var(--fonte-titulo); line-height: 1.02; letter-spacing: 0.005em; margin: 0; font-weight: 700; }
 h1, h2 { text-transform: uppercase; }
-h1 { font-size: clamp(36px, 5.4vw, 60px); text-wrap: balance; }
-h2 { font-size: clamp(28px, 3.4vw, 40px); }
+/* 10 · Títulos com cara de placar: Barlow Condensed 800, o h1 em itálico */
+h1 { font-size: clamp(38px, 5.8vw, 66px); font-weight: 800; font-style: italic; letter-spacing: -0.01em; line-height: 0.96; text-wrap: balance; }
+.hdr h1 { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.25); }
+h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: 0; }
 h3 { font-size: 22px; }
-.num, .pos, .elo, table, .numeros dd, .stat b, .podio-elo { font-variant-numeric: tabular-nums lining-nums; }
+/* Números tabulares em tudo que é placar: as colunas alinham dígito por dígito */
+.num, .pos, .elo, table, td, .var, .numeros dd, .stat b, .podio-elo, .cj-elo, .hl-valor, .chip small, .games-n, .cartao-jogo li b { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .band { padding: clamp(24px, 4vw, 56px) max(5vw, 16px); }
@@ -70,14 +73,18 @@ h3 { font-size: 22px; }
 .lead { color: #d7ecdf; max-width: 62ch; margin: 10px 0 22px; }
 .sample { display: inline-block; background: var(--yellow); color: #1b1b00; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 3px 10px; margin-bottom: 14px; }
 
-/* Seletor de jogo: cada botão com a cor do seu jogo */
-.games { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.games a { --c: var(--yellow); --ct: #14210f; text-decoration: none; border-radius: 12px; padding: 12px 16px 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-top: 5px solid var(--c); color: #fff; min-height: 44px; transition: background 0.15s; }
-.games a:hover { background: rgba(255, 255, 255, 0.14); }
-.games a b { display: block; font: 700 28px var(--fonte-titulo); text-transform: uppercase; }
-.games a span { font-size: 13px; color: #d7ecdf; }
-.games a[aria-current="page"] { background: var(--c); color: var(--ct); border-color: var(--c); }
-.games a[aria-current="page"] span { color: inherit; opacity: 0.85; }
+/* 17 · Seletor de jogo em chips: ícone, sigla, nome e contador de brasileiros */
+.games { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.games a { --c: var(--yellow); --ct: #14210f; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; border-radius: 999px; padding: 6px 8px 6px 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: inset 0 -3px 0 var(--c), 0 2px 8px rgba(0, 0, 0, 0.12); color: #fff; min-height: 44px; transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
+.games a:hover { background: rgba(255, 255, 255, 0.15); }
+.games .icone-jogo { width: 34px; height: 34px; margin: 0; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
+.games-txt { display: flex; flex-direction: column; line-height: 1; }
+.games a b { font: 800 22px/1 var(--fonte-titulo); text-transform: uppercase; letter-spacing: 0.02em; }
+.games-txt span { font-size: 12px; color: #d7ecdf; margin-top: 2px; }
+.games-n { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); color: #fff; font: 700 13px/1 var(--fonte-texto); }
+.games a[aria-current="page"] { background: var(--c); color: var(--ct); border-color: var(--c); box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 45%, transparent); }
+.games a[aria-current="page"] .games-txt span { color: inherit; opacity: 0.85; }
+.games a[aria-current="page"] .games-n { background: color-mix(in srgb, var(--ct) 18%, transparent); color: inherit; }
 
 /* Números grandes do topo da página do jogo */
 .numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0 14px; }
@@ -92,10 +99,6 @@ h3 { font-size: 22px; }
 
 /* Seletor de período */
 .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--surface); }
-.seg a, .seg button { all: unset; cursor: pointer; padding: 8px 16px; border-radius: 7px; font-weight: 700; font-size: 14px; min-height: 28px; color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; transition: background 0.15s, color 0.15s; }
-.seg [aria-current="page"], .seg [aria-pressed="true"] { background: var(--jogo); color: var(--jogo-texto); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
-.seg a:focus-visible, .seg button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .legenda-periodo { margin: 0 0 18px; }
 
 /* Chips de jogo */
@@ -106,7 +109,6 @@ h2 .chip-jogo, h3 .chip-jogo { font-size: 0.6em; position: relative; top: -0.12e
 .chip-jogo .icone-jogo { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
 .titulo-com-icone { display: flex; align-items: center; gap: clamp(12px, 2vw, 20px); }
 .icone-titulo { width: clamp(56px, 8vw, 88px); height: clamp(56px, 8vw, 88px); margin: 0; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)); }
-.games .icone-jogo { float: right; width: 44px; height: 44px; margin: 0 0 0 8px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
 .jogos-jogador { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .jogos-jogador > span { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -187,7 +189,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .hl strong a { text-decoration: none; }
 .hl p { margin: 0; font-size: 14px; }
 .hl-valor { font: 700 20px var(--fonte-titulo); font-variant-numeric: tabular-nums; }
-.hl-alta .hl-valor { color: var(--up); }
+.hl-alta .hl-valor, .hl-elo .hl-valor { color: var(--up); }
 .hl-queda .hl-valor { color: var(--down); }
 .hl-novo .hl-valor { color: var(--blue); }
 .hl-vazio { color: var(--muted); }
@@ -451,7 +453,13 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
   .hide-m { display: none; }
 }
 @media (max-width: 600px) {
-  .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games { gap: 6px; }
+  .games a { gap: 7px; padding: 5px 6px; }
+  .games .icone-jogo { width: 26px; height: 26px; }
+  .games a b { font-size: 18px; }
+  .games-txt span { display: none; }
+  .games-n { min-width: 24px; height: 22px; padding: 0 6px; font-size: 12px; }
+  .chips-periodo .chip { padding: 6px 10px; }
   .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .numeros div:first-child { grid-column: 1 / -1; }
   .grade-jogos, .fcols, .previas, .previas.carta, .previas.jogador { grid-template-columns: minmax(0, 1fr); }
@@ -483,4 +491,150 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
 @keyframes brilho {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
+}
+
+/* ───────── Leva de melhorias visuais: 4, 10, 11, 13, 14, 17 e 18 ───────── */
+
+/* 11 · Elevação e cantos padronizados */
+:root {
+  --raio-s: 8px;
+  --raio: 12px;
+  --raio-l: 16px;
+  --sombra-cor: light-dark(rgba(14, 26, 20, 0.09), rgba(0, 0, 0, 0.45));
+  --sombra-1: 0 1px 2px var(--sombra-cor), 0 4px 14px var(--sombra-cor);
+  --sombra-2: 0 2px 4px var(--sombra-cor), 0 12px 30px var(--sombra-cor);
+  --borda-suave: light-dark(rgba(14, 26, 20, 0.08), rgba(255, 255, 255, 0.07));
+}
+.degrau, .hl, .cartao-jogo, .fig, .lista-jogadores a, .legenda, .tabela-card {
+  border-color: var(--borda-suave);
+  box-shadow: var(--sombra-1);
+}
+.hl, .fig, .lista-jogadores a, .legenda, .tabela-card { border-radius: var(--raio); }
+.degrau, .cartao-jogo { border-radius: var(--raio-l); }
+.cartao-jogo { border-top: 6px solid var(--jogo); }
+.hl { border-left-width: 4px; }
+.numeros div { border-radius: var(--raio); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); }
+.degrau-1 { box-shadow: var(--sombra-2), 0 8px 28px color-mix(in srgb, var(--ouro-claro) 30%, transparent); }
+.tabela-card { border: 1px solid var(--borda-suave); background: var(--bg); padding: 4px 10px 6px; overflow: hidden; }
+.tabela-card td:last-child, .tabela-card th:last-child { padding-right: 6px; }
+.tabela-card tbody tr:last-child td { border-bottom: 0; }
+.tabela-card th { border-bottom-color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.fundo-jogo .tabela-card { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .hl, .cartao-jogo, .lista-jogadores a { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .hl:hover, .cartao-jogo:hover, .lista-jogadores a:hover { transform: translateY(-2px); box-shadow: var(--sombra-2); }
+  .games a:hover { transform: translateY(-1px); }
+}
+
+/* 4 · Variação no mesmo padrão em todo o site: ▲ verde e ▼ vermelha com o valor */
+.var.var-elo { font-size: 13px; }
+.var.same.var-elo { padding: 2px 6px; }
+td.num .var { justify-content: flex-end; }
+.podio-var .var { font-size: 14px; }
+.var-titulo { margin-left: 10px; font-family: var(--fonte-texto); text-transform: none; vertical-align: middle; position: relative; top: -0.1em; }
+.var-titulo .var { font-size: 15px; }
+
+/* 14 · Moldura do avatar pela posição: ouro, prata e bronze no top 3 */
+:root {
+  --prata: #b8c4cc;
+  --prata-claro: #eef3f6;
+  --bronze: #b0703c;
+  --bronze-claro: #e8a46b;
+}
+.avatar.moldura { --anel-w: 3px; --anel-gap: 2px; box-shadow: 0 0 calc(var(--anel-w) * 4) color-mix(in srgb, var(--anel-brilho) 55%, transparent); }
+.avatar.moldura-1 { --anel: var(--ouro); --anel-brilho: var(--ouro-claro); }
+.avatar.moldura-2 { --anel: var(--prata); --anel-brilho: var(--prata-claro); }
+.avatar.moldura-3 { --anel: var(--bronze); --anel-brilho: var(--bronze-claro); }
+/* Anel metálico (degradê cônico) separado da foto por uma folga */
+.avatar.moldura::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * (var(--anel-w) + var(--anel-gap)));
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 210deg, var(--anel-brilho), var(--anel) 25%, var(--anel-brilho) 50%, var(--anel) 75%, var(--anel-brilho));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--anel-w)), #000 calc(100% - var(--anel-w) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--anel-w)), #000 calc(100% - var(--anel-w) + 0.5px));
+}
+.degrau .avatar.moldura, .ph .avatar.moldura { --anel-w: 4px; --anel-gap: 3px; }
+.degrau-1 .avatar.moldura { --anel-w: 5px; box-shadow: 0 0 26px color-mix(in srgb, var(--anel-brilho) 75%, transparent); }
+.avatar.moldura .uf { z-index: 1; }
+
+/* 17 · Chips clicáveis com contador (período e raça) */
+.chips { display: flex; gap: 6px; }
+.chip { all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; min-height: 34px; text-decoration: none; box-shadow: 0 1px 2px var(--sombra-cor); transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.chip small { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700; }
+.chip:hover { border-color: var(--jogo); }
+.chip[aria-current="page"], .chip[aria-pressed="true"] { background: var(--jogo); border-color: var(--jogo); color: var(--jogo-texto); box-shadow: 0 4px 12px color-mix(in srgb, var(--jogo) 35%, transparent); }
+.chip[aria-current="page"] small, .chip[aria-pressed="true"] small { background: color-mix(in srgb, var(--jogo-texto) 18%, transparent); color: inherit; opacity: 1; }
+.chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.chips-periodo { flex-wrap: wrap; }
+.filtro-opcoes button.chip { padding: 6px 11px; }
+.filtro-opcoes button.chip:hover { border-color: var(--cf); }
+.filtro-opcoes button.chip small { background: var(--surface); }
+
+/* 18 · Cabeçalho temático por jogo: cor, ícone grande e um padrão abstrato próprio */
+.tema-jogo .hdr {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 90% at 88% 20%, color-mix(in srgb, var(--jogo) 55%, transparent), transparent 70%),
+    linear-gradient(115deg, var(--hdr) 0%, color-mix(in srgb, var(--jogo) 38%, var(--hdr)) 58%, color-mix(in srgb, var(--jogo) 70%, #050a07) 120%);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+.tema-jogo .hdr > .wrap { position: relative; z-index: 1; }
+.tema-jogo .hdr::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--padrao);
+  -webkit-mask-image: linear-gradient(100deg, transparent 15%, #000 70%);
+  mask-image: linear-gradient(100deg, transparent 15%, #000 70%);
+}
+.tema-jogo .hdr::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: max(-4vw, -60px);
+  top: 50%;
+  width: clamp(240px, 42vw, 560px);
+  aspect-ratio: 1;
+  transform: translateY(-46%) rotate(-8deg);
+  background: var(--jogo-icone) center / contain no-repeat;
+  opacity: 0.16;
+  filter: saturate(1.1) drop-shadow(0 20px 40px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+/* Um padrão por jogo, desenhado só com gradientes (sem arte oficial) */
+.tema-jogo[data-jogo="wc3"] { --padrao: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 22px), radial-gradient(circle at 80% 30%, rgba(186, 150, 255, 0.25), transparent 45%); }
+.tema-jogo[data-jogo="aom"] { --padrao: repeating-conic-gradient(from 0deg at 85% 15%, rgba(255, 230, 150, 0.12) 0deg 6deg, transparent 6deg 18deg); }
+.tema-jogo[data-jogo="aoe2"] { --padrao: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 1.5px, transparent 1.5px 28px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 0 1.5px, transparent 1.5px 28px); }
+.tema-jogo[data-jogo="aoe4"] { --padrao: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 25%, transparent 25%) 0 0 / 36px 36px, linear-gradient(225deg, rgba(255, 255, 255, 0.07) 25%, transparent 25%) 0 0 / 36px 36px; }
+.tema-jogo[data-jogo="sc2"] { --padrao: radial-gradient(circle, rgba(140, 255, 245, 0.22) 1.4px, transparent 1.8px) 0 0 / 18px 18px, linear-gradient(0deg, transparent 49.5%, rgba(140, 255, 245, 0.06) 50%, transparent 50.5%) 0 0 / 100% 72px; }
+.tema-jogo .hdr .icone-titulo { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 22px color-mix(in srgb, var(--jogo) 60%, transparent)); }
+.tema-jogo .hdr .lead { color: #eef6f1; }
+.tema-jogo .numeros div { background: rgba(0, 0, 0, 0.24); backdrop-filter: blur(4px); }
+@media (max-width: 600px) {
+  .tema-jogo .hdr::after { width: 260px; right: -70px; top: 80px; transform: rotate(-8deg); opacity: 0.12; }
+}
+
+/* 13 · Entrada em cascata ao abrir a página (some com "reduzir movimento") */
+@media (prefers-reduced-motion: no-preference) {
+  .entrada { animation: entrada 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(min(var(--i, 0), 16) * 35ms + 40ms); }
+  .degrau.entrada { animation-name: entrada-degrau; animation-duration: 0.6s; animation-delay: calc(var(--i, 0) * 110ms + 40ms); }
+}
+@keyframes entrada {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes entrada-degrau {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+/* No celular a tabela usa toda a largura: o cartão some para não espremer as colunas */
+@media (max-width: 600px) {
+  .tabela-card, .fundo-jogo .tabela-card { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible; }
 }

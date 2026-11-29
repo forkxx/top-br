@@ -32,3 +32,10 @@ export function taxaVitoria(v: number, d: number): number {
   return v + d === 0 ? 0 : Math.round((v / (v + d)) * 100);
 }
 
+
+/** "▲ 84", "▼ 12" ou "0": o padrão de variação do site (seta verde para cima, vermelha para baixo). */
+export function comSeta(n: number): string {
+  if (n > 0) return `▲ ${n}`;
+  if (n < 0) return `▼ ${Math.abs(n)}`;
+  return "0";
+}

@@ -1,4 +1,3 @@
-import { comSinal } from "@/lib/formato";
 import type { ComVariacao } from "@/lib/tipos";
 
 function Seta({ paraBaixo }: { paraBaixo?: boolean }) {
@@ -40,6 +39,25 @@ export function VariacaoPosicao({ linha }: { linha: Pick<ComVariacao, "novo" | "
   );
 }
 
-export function VariacaoElo({ valor }: { valor: number }) {
-  return <span className={`num ${valor > 0 ? "up" : valor < 0 ? "down" : "same"}`}>{comSinal(valor)}</span>;
+/** Variação de ELO/MMR no mesmo padrão das posições: ▲ verde com o valor, ▼ vermelha, traço se não mudou. */
+export function VariacaoElo({ valor, rotulo = "pontos" }: { valor: number; rotulo?: string }) {
+  if (valor > 0)
+    return (
+      <span className="var up var-elo" aria-label={`ganhou ${valor} ${rotulo}`}>
+        <Seta />
+        {valor}
+      </span>
+    );
+  if (valor < 0)
+    return (
+      <span className="var down var-elo" aria-label={`perdeu ${-valor} ${rotulo}`}>
+        <Seta paraBaixo />
+        {-valor}
+      </span>
+    );
+  return (
+    <span className="var same var-elo" aria-label={`sem variação de ${rotulo}`}>
+      –
+    </span>
+  );
 }

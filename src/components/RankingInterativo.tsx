@@ -38,6 +38,14 @@ function opcoesFaccao(linhas: LinhaVisivel[]) {
     .sort((a, b) => (a.id === "" ? 1 : b.id === "" ? -1 : b.n - a.n || a.id.localeCompare(b.id, "pt-BR")));
 }
 
+/** Filtro de raça só nos jogos em que a raça importa no ranking (WC3 e SC2). */
+const JOGOS_COM_FILTRO_RACA = new Set(["wc3", "sc2"]);
+
+/** Quantos jogadores mudaram de posição (ou estrearam) no período: o contador do chip. */
+function mudancasNoPeriodo(linhas: LinhaVisivel[]) {
+  return linhas.filter((l) => !l.semHistorico && (l.novo || l.variacaoPosicao !== 0)).length;
+}
+
 const semInscricao = () => () => {};
 
 function lerFiltroDaUrl(): string | null {
@@ -69,6 +77,9 @@ export function RankingInterativo({
   const [escolhida, setFaccao] = useState<string | null | undefined>(undefined);
   const faccao = escolhida === undefined ? daUrl : escolhida;
   const animar = useRef(false);
+  // A entrada em cascata vale só para a abertura da página; depois de trocar o período,
+  // as linhas deslizam pela animação própria da troca.
+  const [cascata, setCascata] = useState(true);
   const corpo = useRef<HTMLTableSectionElement>(null);
   const podio = useRef<HTMLDivElement>(null);
   const linhas = dados[periodo];
@@ -98,6 +109,7 @@ export function RankingInterativo({
     e.preventDefault();
     if (p.id === periodo) return;
     animar.current = true;
+    setCascata(false);
     setPeriodo(p.id);
     window.history.replaceState(window.history.state, "", `${BASE}${p.href}${busca(filtrando ? faccao : null)}`);
   };
@@ -146,12 +158,24 @@ export function RankingInterativo({
       <div>
         <div className="bar">
           <h2>Ranking brasileiro · {jogo.sigla}</h2>
-          <nav className="seg" aria-label="Período da variação">
-            {periodos.map((p) => (
-              <a key={p.id} href={`${BASE}${p.href}`} aria-current={p.id === periodo ? "page" : undefined} onClick={(e) => trocar(e, p)}>
-                {p.rotulo}
-              </a>
-            ))}
+          <nav className="chips chips-periodo" aria-label="Período da variação">
+            {periodos.map((p) => {
+              const n = p.semHistorico ? null : mudancasNoPeriodo(dados[p.id]);
+              return (
+                <a
+                  key={p.id}
+                  className="chip"
+                  href={`${BASE}${p.href}`}
+                  aria-current={p.id === periodo ? "page" : undefined}
+                  onClick={(e) => trocar(e, p)}
+                  title={n === null ? "Sem dados ainda para este período" : `${n} ${n === 1 ? "jogador mudou" : "jogadores mudaram"} de posição ${p.texto}`}
+                >
+                  {p.rotulo}
+                  <small aria-hidden="true">{n === null ? "–" : n}</small>
+                  {n === null ? null : <span className="sr-only">, {n} mudanças</span>}
+                </a>
+              );
+            })}
           </nav>
         </div>
         <p className="meta legenda-periodo" aria-live="polite">
@@ -159,17 +183,19 @@ export function RankingInterativo({
             ? `Sem dados ainda para comparar ${info.texto}: o histórico de coletas ainda não cobre esse período.`
             : `Setas e variações ${info.texto}.`}
         </p>
-        {jogo.mostraFaccao && opcoes.length > 1 ? (
+        {jogo.mostraFaccao && JOGOS_COM_FILTRO_RACA.has(jogo.id) && opcoes.length > 1 ? (
           <div className="filtro-faccao" role="group" aria-label={`Filtrar por ${jogo.rotuloFaccao.toLowerCase()}`}>
             <span className="filtro-rotulo">{jogo.rotuloFaccao}</span>
-            <div className="filtro-opcoes" ref={filtroEl}>
-              <button type="button" aria-pressed={!filtrando} onClick={() => filtrar(null)}>
+            <div className="filtro-opcoes chips" ref={filtroEl}>
+              <button type="button" className="chip" aria-pressed={!filtrando} onClick={() => filtrar(null)}>
                 Todas
+                <small>{dados[periodoInicial].length}</small>
               </button>
               {opcoes.map((o) => (
                 <button
                   key={o.id || "sem"}
                   type="button"
+                  className="chip"
                   aria-pressed={filtrando && faccao === o.id}
                   onClick={() => filtrar(o.id)}
                   style={{ "--cf": o.id ? o.cor : "var(--muted)" } as CSSProperties}
@@ -192,77 +218,82 @@ export function RankingInterativo({
           </p>
         ) : (
           <div ref={podio}>
-            <Podio jogo={jogo} linhas={linhas.slice(0, 3)} />
+            <Podio jogo={jogo} linhas={linhas.slice(0, 3)} cascata={cascata} />
           </div>
         )}
-        <table className="tabela-ranking">
-          <thead>
-            <tr>
-              <th scope="col">#</th>
-              <th scope="col">Var.</th>
-              <th scope="col">Jogador</th>
-              <th scope="col" className="hide-s">
-                Tendência
-              </th>
-              <th scope="col" className="num">
-                {jogo.rating}
-              </th>
-              <th scope="col" className="num">
-                Var. {jogo.rating}
-              </th>
-              <th scope="col" className="num hide-m">
-                Mundial
-              </th>
-            </tr>
-          </thead>
-          <tbody ref={corpo} data-filtro={filtrando ? "1" : undefined}>
-            {resto.map((l, i) => (
-              <tr
-                key={l.id}
-                data-pos={l.posicao}
-                data-ant={l.posicaoAnterior ?? ""}
-                className={l.posicao === 1 || (filtrando && i === 0) ? "linha-lider" : undefined}
-              >
-                <td className="pos">{l.posicao}</td>
-                <td>
-                  <VariacaoPosicao linha={l} />
-                </td>
-                <td className="jog">
-                  <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} />
-                  <span className="jog-txt">
-                    <span className="nick">
-                      <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
-                      {l.verificado ? (
-                        <span className="selo" title="Nacionalidade verificada" aria-label="verificado">
-                          ✔
-                        </span>
-                      ) : null}
-                      {l.perfilExterno ? (
-                        <a
-                          className="externo"
-                          href={l.perfilExterno.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={`Ver no ${l.perfilExterno.site}`}
-                        >
-                          <span aria-hidden="true">↗</span>
-                          <span className="sr-only">Ver {l.nick} no {l.perfilExterno.site} (abre em nova aba)</span>
-                        </a>
-                      ) : null}
-                    </span>
-                    {l.faccao ? <SeloFaccao jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
-                  </span>
-                </td>
-                <td className="hide-s">
-                  <Sparkline pontos={l.serie} rotulo={jogo.rating} />
-                </td>
-                <td className="num elo">{l.elo}</td>
-                <td className="num">{l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>
-                <td className="num hide-m civ">{l.mundial ? `#${l.mundial}` : "–"}</td>
+        <div className="tabela-card">
+          <table className="tabela-ranking">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Var.</th>
+                <th scope="col">Jogador</th>
+                <th scope="col" className="hide-s">
+                  Tendência
+                </th>
+                <th scope="col" className="num">
+                  {jogo.rating}
+                </th>
+                <th scope="col" className="num">
+                  Var. {jogo.rating}
+                </th>
+                <th scope="col" className="num hide-m">
+                  Mundial
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody ref={corpo} data-filtro={filtrando ? "1" : undefined}>
+              {resto.map((l, i) => (
+                <tr
+                  key={l.id}
+                  data-pos={l.posicao}
+                  data-ant={l.posicaoAnterior ?? ""}
+                  className={[l.posicao === 1 || (filtrando && i === 0) ? "linha-lider" : "", cascata ? "entrada" : ""].join(" ").trim() || undefined}
+                  style={cascata ? ({ "--i": i } as CSSProperties) : undefined}
+                >
+                  <td className="pos">{l.posicao}</td>
+                  <td>
+                    <VariacaoPosicao linha={l} />
+                  </td>
+                  <td>
+                    <div className="jog">
+                      <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={l.posicao} />
+                      <span className="jog-txt">
+                        <span className="nick">
+                          <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
+                          {l.verificado ? (
+                            <span className="selo" title="Nacionalidade verificada" aria-label="verificado">
+                              ✔
+                            </span>
+                          ) : null}
+                          {l.perfilExterno ? (
+                            <a
+                              className="externo"
+                              href={l.perfilExterno.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={`Ver no ${l.perfilExterno.site}`}
+                            >
+                              <span aria-hidden="true">↗</span>
+                              <span className="sr-only">Ver {l.nick} no {l.perfilExterno.site} (abre em nova aba)</span>
+                            </a>
+                          ) : null}
+                        </span>
+                        {l.faccao ? <SeloFaccao jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="hide-s">
+                    <Sparkline pontos={l.serie} rotulo={jogo.rating} />
+                  </td>
+                  <td className="num elo">{l.elo}</td>
+                  <td className="num">{l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>
+                  <td className="num hide-m civ">{l.mundial ? `#${l.mundial}` : "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <div className="acoes">
           <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=${periodo}`}>
             Gerar cartões deste ranking

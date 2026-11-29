@@ -8,7 +8,8 @@ import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { SeloFaccao } from "@/components/SeloFaccao";
 import { JOGADORES } from "@/lib/dados";
 import { corDaFaccao, faccaoVisivel } from "@/lib/faccoes";
-import { comSinal, taxaVitoria } from "@/lib/formato";
+import { taxaVitoria } from "@/lib/formato";
+import { VariacaoElo } from "@/components/Variacao";
 import { buscarJogo } from "@/lib/jogos";
 import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta } from "@/lib/ranking";
 import { ChipJogo } from "@/components/ChipJogo";
@@ -34,6 +35,9 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
   if (contas.length === 0) notFound();
   const perfis = contas.map(perfilDaConta);
   const nomes = contas.map((c) => buscarJogo(c.jogoId)!.nome);
+  // Moldura do avatar pela melhor posição atual no Brasil entre os jogos do jogador.
+  const posicoes = perfis.map((p) => p.atual?.posicaoBR).filter((n): n is number => typeof n === "number" && n > 0);
+  const melhorPosicao = posicoes.length ? Math.min(...posicoes) : null;
   // A carta em PNG sai para quem está no top de cada jogo (o mesmo grupo do estúdio).
   const comCarta = new Set(
     contas.flatMap((c) => jogadoresComCartao(c.jogoId).filter((x) => x.slug === jogador.slug).map(() => `${c.jogoId}|${jogador.slug}`)),
@@ -43,7 +47,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
     <>
       <Cabecalho titulo={jogador.nick}>
         <div className="ph" style={{ marginBottom: 0 }}>
-          <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} />
+          <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} posicao={melhorPosicao} />
           <p className="lead" style={{ margin: 0 }}>
             Brasil{jogador.uf ? ` · ${jogador.uf}` : ""}
             {jogador.verificado
@@ -112,8 +116,8 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                     <h3 style={{ marginBottom: 10 }}>
                       {jogo.rating} nos últimos 30 dias
                       {p.variacao30d !== null ? (
-                        <span className={p.variacao30d >= 0 ? "up" : "down"} style={{ fontSize: 18, marginLeft: 8 }}>
-                          {comSinal(p.variacao30d)}
+                        <span className="var-titulo">
+                          <VariacaoElo valor={p.variacao30d} rotulo={jogo.rating} />
                         </span>
                       ) : null}
                     </h3>

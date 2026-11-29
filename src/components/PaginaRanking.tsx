@@ -34,7 +34,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
   const fonte = fonteDoJogo(jogo.id) ?? jogo.fonte;
   const semHistorico = PERIODOS.filter((p) => !temHistorico(jogo.id, p.id)).map((p) => p.id);
   return (
-    <div className="tema-jogo" style={estiloDoJogo(jogo)}>
+    <div className="tema-jogo" data-jogo={jogo.id} style={estiloDoJogo(jogo)}>
       <Cabecalho
         titulo={`Os melhores brasileiros de ${jogo.nome}`}
         icone={<IconeJogo id={jogo.id} className="icone-titulo" />}
