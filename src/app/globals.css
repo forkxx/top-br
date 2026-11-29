@@ -169,6 +169,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .civ { color: var(--muted); font-size: 14px; }
 .elo { font: 700 22px var(--fonte-titulo); }
 .selo { color: var(--blue); font-size: 12px; margin-left: 4px; }
+.nick a.externo { margin-left: 6px; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1; padding: 4px 2px; flex: none; }
+.nick a.externo:hover { color: var(--ink); text-decoration: none; }
 
 /* Destaques */
 .side { display: grid; gap: 12px; }
@@ -196,6 +198,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .btn.forte { background: var(--yellow); border-color: var(--yellow); color: #14210f; }
 .btn.forte:hover { background: #ffe14d; color: #14210f; }
+.btn.link-externo { border-style: dashed; font-weight: 500; }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
 /* Início */

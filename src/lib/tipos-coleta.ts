@@ -7,6 +7,8 @@ import type { JogoId } from "./tipos";
 export interface EntradaColetada {
   /** profile_id (AoE2, AoE4, AoM), BattleTag (WC3) ou id do SC2Pulse (SC2: personagem ou "pro-<id>"). */
   idExterno: string;
+  /** Id usado na URL do perfil na fonte, quando difere de `idExterno` (SC2: id do personagem do profissional). */
+  idPerfil?: string;
   nick: string;
   elo: number;
   /** Posição no ranking mundial da fonte; null quando a fonte não informa. */

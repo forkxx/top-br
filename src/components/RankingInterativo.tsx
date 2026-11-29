@@ -237,6 +237,18 @@ export function RankingInterativo({
                           ✔
                         </span>
                       ) : null}
+                      {l.perfilExterno ? (
+                        <a
+                          className="externo"
+                          href={l.perfilExterno.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Ver no ${l.perfilExterno.site}`}
+                        >
+                          <span aria-hidden="true">↗</span>
+                          <span className="sr-only">Ver {l.nick} no {l.perfilExterno.site} (abre em nova aba)</span>
+                        </a>
+                      ) : null}
                     </span>
                     {l.faccao ? <SeloFaccao nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                   </span>

@@ -137,7 +137,7 @@ for (const [k, { jogo, e }] of ultima) {
   }
   const contaId = `${jogo}-${slugDe(e.idExterno)}`;
   contaPorChave.set(k, contaId);
-  CONTAS.push({ id: contaId, jogadorId, jogoId: jogo, idExterno: e.idExterno, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" });
+  CONTAS.push({ id: contaId, jogadorId, jogoId: jogo, idExterno: e.idExterno, idPerfil: e.idPerfil ?? null, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" });
 }
 
 export interface InfoSnapshot {

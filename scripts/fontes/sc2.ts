@@ -64,6 +64,7 @@ function entradaDe(t: Time, idExterno: string, nick: string, pais: string | null
   const liga = t.league?.type ?? t.leagueType;
   return {
     idExterno,
+    idPerfil: String(m.character.id),
     nick,
     elo: t.rating,
     posicaoMundial: t.globalRank ?? null,

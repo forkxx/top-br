@@ -7,6 +7,7 @@ import { CONTAS, JOGADORES, infoDoSnapshot, snapshotsDoJogo } from "./dados";
 import { destaquesDoRanking as calcularDestaques } from "./destaques";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { JOGOS, PERIODOS, infoPeriodo } from "./jogos";
+import { linksDaConta } from "./perfis-externos";
 import type {
   Conta,
   Destaques,
@@ -130,6 +131,7 @@ export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
     variacaoElo: l.variacaoElo,
     novo: l.novo,
     semHistorico: l.semHistorico,
+    perfilExterno: linksDaConta(l.conta)[0] ?? null,
     serie: serieDaConta(l.conta.id, l.conta.jogoId, periodo),
   };
 }

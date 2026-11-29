@@ -45,6 +45,8 @@ export interface Conta {
   jogoId: JogoId;
   /** BattleTag (WC3), profile_id (AoE2, AoE4, AoM) ou id do SC2Pulse (SC2). */
   idExterno: string;
+  /** Id da URL do perfil na fonte, quando difere de `idExterno` (SC2: personagem); null se não houver. */
+  idPerfil: string | null;
   nickNoJogo: string;
   /** Raça, civilização ou deus mais usado; vazio quando a fonte não informa. */
   faccaoPrincipal: string;
@@ -108,6 +110,8 @@ export interface LinhaVisivel {
   variacaoElo: number;
   novo: boolean;
   semHistorico: boolean;
+  /** Perfil do jogador no site de referência do jogo; null se não houver id que sirva. */
+  perfilExterno: { site: string; url: string } | null;
   /** ELO ao longo do período, do mais antigo ao atual (para o mini gráfico). */
   serie: number[];
 }

@@ -15,6 +15,8 @@ import { ChipJogo } from "@/components/ChipJogo";
 import { CartaJogador } from "@/components/CartaJogador";
 import { Contador } from "@/components/Contador";
 import { jogadoresComCartao, urlCarta } from "@/lib/cartoes";
+import { LinksExternos } from "@/components/LinksExternos";
+import { linksDaConta } from "@/lib/perfis-externos";
 
 export function generateStaticParams() {
   return JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
@@ -143,6 +145,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                       Cartão de destaque do jogador
                     </Link>
                   ) : null}
+                  <LinksExternos links={linksDaConta(p.conta)} />
                 </div>
               </div>
             </section>
