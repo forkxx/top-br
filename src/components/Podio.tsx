@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { Jogo, LinhaVisivel } from "@/lib/tipos";
+import { racaAvatar } from "@/lib/faccoes";
 import { Avatar } from "./Avatar";
 import { Contador } from "./Contador";
 import { IconeRaca } from "./SeloFaccao";
@@ -19,9 +20,9 @@ export function Podio({ jogo, linhas, cascata = true }: { jogo: Jogo; linhas: Li
           // Na cascata o 1º aparece primeiro, depois o 2º e o 3º.
           style={cascata ? ({ "--i": l.posicao - 1 } as CSSProperties) : undefined}
         >
-          <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={l.posicao === 1 ? 76 : 60} posicao={l.posicao} />
+          <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={l.posicao === 1 ? 76 : 60} posicao={l.posicao} raca={racaAvatar(jogo.id, l)} />
           <span className="podio-nome">
-            {l.faccao ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+            {l.faccao && !racaAvatar(jogo.id, l) ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
             <Link className="podio-nick" href={`/jogador/${l.slug}#${jogo.id}`}>
               {l.nick}
             </Link>

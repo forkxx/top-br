@@ -8,6 +8,7 @@ import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { SeletorJogo } from "@/components/SeletorJogo";
 import { Sparkline } from "@/components/Sparkline";
 import { VariacaoPosicao } from "@/components/Variacao";
+import { racaAvatar } from "@/lib/faccoes";
 import { comSeta } from "@/lib/formato";
 import { JOGOS, buscarJogo, infoPeriodo, rotuloRating } from "@/lib/jogos";
 import { dataDaColeta, destaquesGerais, rankingVisivel } from "@/lib/ranking";
@@ -93,7 +94,7 @@ export default function Inicio() {
                     {linhas.slice(0, 5).map((l) => (
                       <li key={l.id} className={l.posicao === 1 ? "linha-lider" : undefined}>
                         <b>{l.posicao}</b>
-                        <Avatar nome={l.nick} fotoUrl={l.fotoUrl} tamanho={28} posicao={l.posicao} />
+                        <Avatar nome={l.nick} fotoUrl={l.fotoUrl} tamanho={28} posicao={l.posicao} raca={racaAvatar(jogo.id, l)} />
                         <span className="cj-nick">
                           <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
                         </span>

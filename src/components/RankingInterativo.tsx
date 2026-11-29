@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import type { Jogo, LinhaVisivel, Periodo } from "@/lib/tipos";
+import { racaAvatar } from "@/lib/faccoes";
 import { Avatar } from "./Avatar";
 import { Destaques } from "./Destaques";
 import { Podio } from "./Podio";
@@ -282,10 +283,10 @@ export function RankingInterativo({
                   <td>{l.principal ? <span className="same">–</span> : <VariacaoPosicao linha={l} />}</td>
                   <td>
                     <div className="jog">
-                      <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={l.principal ? undefined : l.posicao} />
+                      <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={l.principal ? undefined : l.posicao} raca={racaAvatar(jogo.id, l)} />
                       <span className="jog-txt">
                         <span className="nick">
-                          {l.faccao ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+                          {l.faccao && !racaAvatar(jogo.id, l) ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                           <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
                           {l.principal ? (
                             <span

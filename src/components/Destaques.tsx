@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { destaquesDoRanking } from "@/lib/destaques";
 import { comSeta } from "@/lib/formato";
+import { racaAvatar } from "@/lib/faccoes";
 import { rotuloRating } from "@/lib/jogos";
 import type { Jogo, LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
@@ -91,7 +92,7 @@ export function CartaoDestaque({
       </div>
       {l ? (
         <div className="hl-corpo">
-          <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={44} />
+          <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={44} raca={racaAvatar(l.jogoId, l)} />
           <div>
             <strong>
               <Link href={`/jogador/${l.slug}#${l.jogoId}`}>{l.nick}</Link>

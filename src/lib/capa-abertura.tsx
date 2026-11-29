@@ -9,6 +9,9 @@ import {
   CLARO,
   ESCURO,
   IconeFaccaoCartao,
+  racaAoLadoDoNick,
+  racaNoAvatar,
+  SemFoto,
   LogoMarca,
   NickComSombra,
   RatingBrilhante,
@@ -65,7 +68,8 @@ function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; 
   const pad = Math.round(15 * k);
   const fotoUrl = fotoPronta(l.jogador.fotoUrl);
   const retrato = Math.round(w * 0.5);
-  const faccao = faccaoVisivel(jogo.id, l.conta.faccaoPrincipal);
+  // No SC2 sem foto, a raça já está no retrato e sai do lado do nick.
+  const faccao = faccaoVisivel(jogo.id, racaAoLadoDoNick(l));
   const icone = iconeJogoCartao(jogo.id);
   const nick = l.conta.nickNoJogo;
   return (
@@ -139,7 +143,7 @@ function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; 
                   fontSize: retrato * 0.62,
                 }}
               >
-                ?
+                <SemFoto jogoId={jogo.id} raca={racaNoAvatar(l)} tamanho={retrato} />
               </div>
             )}
           </div>

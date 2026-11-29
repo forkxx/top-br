@@ -4,6 +4,7 @@ import { taxaVitoria } from "@/lib/formato";
 import { MARCA_CARTAO } from "@/lib/marca";
 import { LogoIcone } from "./LogoIcone";
 import type { EntradaRanking, Jogo } from "@/lib/tipos";
+import { racaAvatar } from "@/lib/faccoes";
 import { Avatar } from "./Avatar";
 import { ChipJogo } from "./ChipJogo";
 import { Contador } from "./Contador";
@@ -47,10 +48,10 @@ export function CartaJogador({
           <ChipJogo jogo={jogo} comCor />
         </div>
         <div className="carta-retrato">
-          <Avatar nome={nick} fotoUrl={fotoUrl} tamanho={150} className="carta-avatar" />
+          <Avatar nome={nick} fotoUrl={fotoUrl} tamanho={150} className="carta-avatar" raca={racaAvatar(jogo.id, { faccao, fotoUrl })} />
         </div>
         <figcaption className="carta-nick">
-          {faccao ? <IconeRaca jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+          {faccao && !racaAvatar(jogo.id, { faccao, fotoUrl }) ? <IconeRaca jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
           <span>{nick}</span>
         </figcaption>
         <div className="carta-sub">

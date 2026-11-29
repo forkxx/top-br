@@ -37,6 +37,14 @@ export function faccaoVisivel(jogoId: JogoId, faccao: string): string {
   return JOGOS.find((j) => j.id === jogoId)?.mostraFaccao ? faccao : "";
 }
 
+/**
+ * No StarCraft II quem não tem foto ganha o ícone da raça no avatar, no lugar do "?" (e o ícone
+ * pequeno ao lado do nick sai para não repetir). Devolve a raça, ou "" nos outros casos.
+ */
+export function racaNoLugarDaFoto(jogoId: JogoId, faccao: string, fotoUrl: string | null | undefined): string {
+  return jogoId === "sc2" && !fotoUrl ? faccaoVisivel(jogoId, faccao) : "";
+}
+
 export function corDaFaccao(jogoId: JogoId, faccao: string): string {
   if (FIXAS[faccao]) return FIXAS[faccao];
   if (jogoId === "aom" && DEUSES.has(faccao)) return DEUSES.get(faccao)!;
@@ -45,4 +53,10 @@ export function corDaFaccao(jogoId: JogoId, faccao: string): string {
   // Fora da lista do jogo: cor estável a partir do nome.
   if (i < 0) i = [...faccao].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   return PALETA[i % PALETA.length];
+}
+
+/** Props de `raca` do Avatar a partir de uma linha do site (faccao já filtrada por faccaoVisivel). */
+export function racaAvatar(jogoId: JogoId, l: { faccao: string; fotoUrl: string | null | undefined }) {
+  const nome = racaNoLugarDaFoto(jogoId, l.faccao, l.fotoUrl);
+  return nome ? { jogoId, nome } : null;
 }

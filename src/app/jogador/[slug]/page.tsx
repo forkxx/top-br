@@ -7,7 +7,7 @@ import { GraficoElo } from "@/components/GraficoElo";
 import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { IconeRaca } from "@/components/SeloFaccao";
 import { JOGADORES } from "@/lib/dados";
-import { corDaFaccao, faccaoVisivel } from "@/lib/faccoes";
+import { corDaFaccao, faccaoVisivel, racaAvatar } from "@/lib/faccoes";
 import { taxaVitoria } from "@/lib/formato";
 import { VariacaoElo } from "@/components/Variacao";
 import { buscarJogo } from "@/lib/jogos";
@@ -38,6 +38,9 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
   // Moldura do avatar pela melhor posição atual no Brasil entre os jogos do jogador.
   const posicoes = perfis.map((p) => p.atual?.posicaoBR).filter((n): n is number => typeof n === "number" && n > 0);
   const melhorPosicao = posicoes.length ? Math.min(...posicoes) : null;
+  // Sem foto e só com conta no SC2: o avatar mostra a raça da conta, no lugar do "?".
+  const racaDoAvatar =
+    contas.length === 1 ? racaAvatar(contas[0].jogoId, { faccao: faccaoVisivel(contas[0].jogoId, contas[0].faccaoPrincipal), fotoUrl: jogador.fotoUrl }) : null;
   // A carta em PNG sai para quem está no top de cada jogo (o mesmo grupo do estúdio).
   const comCarta = new Set(
     contas.flatMap((c) => jogadoresComCartao(c.jogoId).filter((x) => x.slug === jogador.slug).map(() => `${c.jogoId}|${jogador.slug}`)),
@@ -47,7 +50,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
     <>
       <Cabecalho titulo={jogador.nick}>
         <div className="ph" style={{ marginBottom: 0 }}>
-          <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} posicao={melhorPosicao} />
+          <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} posicao={melhorPosicao} raca={racaDoAvatar} />
           <p className="lead" style={{ margin: 0 }}>
             Brasil{jogador.uf ? ` · ${jogador.uf}` : ""}
             {jogador.verificado
