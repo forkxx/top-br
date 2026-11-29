@@ -299,6 +299,16 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .previa-esq { position: absolute; inset: 0; border-radius: 0; }
 .previa-esq.solta { position: static; display: block; width: 100%; border-radius: 14px; }
 .previa.stories { max-width: 300px; }
+/* Cartões de jogador gerados no navegador (CartaoGerado.tsx). */
+.previa-moldura .gerando { position: absolute; inset: auto 0 12px; text-align: center; font-size: 13px; color: var(--muted); }
+.previa-moldura .gerando.erro { inset: 0; display: grid; place-items: center; padding: 16px; }
+.previa button.btn:disabled { opacity: 0.6; cursor: progress; }
+.gerado { flex-basis: 100%; display: grid; gap: 8px; justify-items: start; }
+.gerado img { display: block; width: 100%; max-width: 300px; height: auto; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.gerado-feed img { max-width: 360px; }
+.gerado .acoes { margin-top: 4px; }
+.gerado .meta { margin: 0; font-size: 13px; }
+.carta-acoes .gerado { justify-items: center; }
 .previa p { font-size: 14px; color: var(--muted); margin: 10px 0 8px; }
 .previa p b { color: var(--ink); }
 .legenda { margin-top: 4px; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 14px 16px; font-size: 15px; }

@@ -15,14 +15,13 @@ import {
   ehModeloGeral,
   urlAbertura,
   urlCapa,
-  urlCarta,
   urlCartao,
-  urlCartaoJogador,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
-import { API_FILA_PEDIDOS, URL_FILA_PEDIDOS, urlPedirCartao } from "@/lib/marca";
+import { API_FILA_PEDIDOS, urlPedirCartao } from "@/lib/marca";
 import type { JogoId, Periodo } from "@/lib/tipos";
+import { PreviaGerada, useLegendaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
 import type { DadosAnimacao } from "@/lib/animacao";
@@ -142,9 +141,9 @@ export function EstudioCartoes({
   const [jogador, setJogador] = useState<string>(
     jogadores[jogoInicial].some((x) => x.slug === jg) ? jg : jogadores[jogoInicial][0]?.slug ?? "",
   );
-  // Jogador pedido pela URL (vindo do perfil) que ainda não tem cartão gerado.
-  const [pedido, setPedido] = useState<string>(
-    MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoInicial].some((x) => x.slug === jg) ? jg : "",
+  // Jogador pedido pela URL que não está no ranking (top 100) do jogo agora.
+  const [foraDoTop, setForaDoTop] = useState<boolean>(
+    MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoInicial].some((x) => x.slug === jg),
   );
   const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
   const [naFila, setNaFila] = useState<number | null>(null);
@@ -169,13 +168,15 @@ export function EstudioCartoes({
     setModelo(estado.modelo);
     setJogador(estado.jogador);
     setCopiado("");
-    if (novo.jogo || novo.jogador) setPedido("");
+    if (novo.jogo || novo.jogador) setForaDoTop(false);
     const extra = MODELOS_DE_JOGADOR.includes(estado.modelo) ? `&jogador=${estado.jogador}` : "";
     window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
   };
 
   const ehJogador = MODELOS_DE_JOGADOR.includes(modelo);
   const ehCarta = modelo === "carta";
+  // Cartões de jogador: gerados na hora no navegador, para qualquer jogador do ranking.
+  const legendaJogador = useLegendaGerada(jogo, jogador, periodo, ehCarta ? "carta" : "feed", ehJogador && !foraDoTop);
   const ehCapa = modelo === "capa";
   const ehAbertura = modelo === "abertura";
   const ehAnimacao = modelo === "animacao";
@@ -186,10 +187,8 @@ export function EstudioCartoes({
       ? legendas[`${jogo}|${periodo}|animacao`]
       : ehCapa
       ? legendas[`${jogo}|capa`]
-      : ehCarta
-      ? legendas[`${jogo}|carta|${jogador}`]
       : ehJogador
-        ? legendas[`${jogo}|${periodo}|jogador|${jogador}`]
+        ? legendaJogador
         : legendas[`${jogoEscolhido}|${periodo}|${modelo}`]) ?? "";
   const copiar = async () => {
     try {
@@ -233,11 +232,12 @@ export function EstudioCartoes({
                 </option>
               ))}
             </select>
-            {!pedido ? (
-              <a className="pedir" href={urlPedirCartao(jogo)} target="_blank" rel="noopener noreferrer">
-                Não achou o seu? Pedir cartão{naFila ? ` (${naFila} na fila)` : ""}
+            <small className="pedir">
+              Todos do top {jogadores[jogo].length} do ranking. Precisa de um link fixo do PNG?{" "}
+              <a href={urlPedirCartao(jogo)} target="_blank" rel="noopener noreferrer">
+                Pedir cartão pré-gerado{naFila ? ` (${naFila} na fila)` : ""}
               </a>
-            ) : null}
+            </small>
           </label>
         ) : null}
         <div className="legenda">
@@ -279,31 +279,24 @@ export function EstudioCartoes({
             />
           ))}
         </div>
-      ) : ehJogador && (pedido || jogadores[jogo].length === 0) ? (
+      ) : ehJogador && (foraDoTop || jogadores[jogo].length === 0) ? (
         <div className="previas">
           <div className="pedido-cartao">
             <p className="meta">
-              {pedido
-                ? "O cartão deste jogador ainda não foi gerado. Peça pelo botão: quando o pedido for aprovado, ele fica pronto em uns 5 minutos."
-                : "Ainda não há cartão de jogador neste jogo. Peça o seu: quando o pedido for aprovado, ele fica pronto em uns 5 minutos."}
+              {foraDoTop
+                ? "Este jogador não está no top do ranking deste jogo agora. Os cartões de jogador saem para quem está no ranking."
+                : "Ainda não há jogadores no ranking deste jogo."}
             </p>
-            <div className="acoes">
-              <a className="btn forte" href={urlPedirCartao(jogo, pedido || undefined)} target="_blank" rel="noopener noreferrer">
-                {pedido ? "Pedir este cartão" : "Pedir meu cartão"}
-              </a>
-              {naFila ? (
-                <a className="btn" href={URL_FILA_PEDIDOS} target="_blank" rel="noopener noreferrer">
-                  {naFila === 1 ? "1 pedido na fila" : `${naFila} pedidos na fila`}
-                </a>
-              ) : null}
-            </div>
           </div>
         </div>
       ) : ehCarta ? (
         <div className="previas so-feed carta">
-          <Previa
+          <PreviaGerada
             key={`carta-${jogo}-${jogador}`}
-            src={urlCarta(jogo, jogador)}
+            jogo={jogo}
+            slug={jogador}
+            periodo="7d"
+            modelo="carta"
             largura={CARTA.largura}
             altura={CARTA.altura}
             rotulo="Carta do jogador 4:5"
@@ -317,9 +310,12 @@ export function EstudioCartoes({
           {[...FORMATOS_JOGADOR].reverse().map((f) => {
             const fmt = f.id === "stories" ? "stories" : "feed";
             return (
-              <Previa
+              <PreviaGerada
                 key={`${jogo}-${periodo}-${jogador}-${fmt}`}
-                src={urlCartaoJogador(jogo, periodo, jogador, fmt)}
+                jogo={jogo}
+                slug={jogador}
+                periodo={periodo}
+                modelo={fmt}
                 largura={f.largura}
                 altura={f.altura}
                 rotulo={`Destaque do jogador ${fmt === "stories" ? "9:16" : "1:1"}`}

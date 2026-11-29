@@ -47,9 +47,15 @@ Regras de uso: User-Agent genérico do projeto (`top-br-coleta/1.0`), pausa entr
 
 **Histórico.** Snapshots com mais de 35 dias viram um ponto por dia em `dados/historico/<jogo>.json`, para o repositório não crescer demais. As variações só aparecem quando existe uma coleta perto do início do período (folga de 6 h no 24 h e de 12 h no 7 e 30 dias) e da mesma temporada; antes disso o site mostra "–" (sem dados ainda). Para o AoE4, `scripts/reconstruir-aoe4.ts` preenche os 30 dias anteriores à primeira coleta com o `rating_history` do perfil de cada conta no aoe4world (um horário só ganha snapshot se pelo menos 60% das contas tiverem rating nele) (marque "Preencher os 30 dias anteriores do AoE4" ao disparar o workflow; só precisa rodar uma vez).
 
-### Cartões de jogador sob demanda: `dados/cartoes-jogador.json`
+### Cartões de jogador: gerados no navegador
 
-Os cartões de ranking (top 15, quem subiu, quem caiu, líder) saem sempre. Os de jogador (destaque no feed e no stories e carta colecionável) saem só para quem estiver na lista: são 7 PNGs por jogador, e gerar para todo mundo deixava o build com quase uma hora. Lista vazia = desligado (o estúdio mostra um aviso). Para ligar, inclua `{ "jogo": "sc2", "slug": "master-sc2" }` (o slug é o final da URL do perfil) e salve na `main`; tire depois de usar.
+Os cartões de ranking (top 15, quem subiu, quem caiu, líder, capas) saem no build. Os de jogador (destaque no feed e no stories e carta colecionável) são gerados **na hora, no navegador**, para qualquer jogador do top 100 de cada jogo: no perfil (botões "Baixar stories" e "Baixar carta") e no Estúdio de cartões (modelos Destaque do jogador e Carta do jogador).
+
+- O desenho é o mesmo dos PNGs do build (`src/lib/cartoes-desenho.tsx`, desenhado pelo Satori). Ele não lê dados nem arquivos: pergunta tudo a `src/lib/recursos-cartao.ts`, que no build é preenchido por `recursos-servidor.ts` e no navegador por `gerador-cartao.ts`.
+- O navegador só baixa o gerador quando alguém pede um cartão: o JSON do jogo (`/cartoes/dados/<jogo>.json`, ranking dos 3 períodos, séries e ícones), as fotos já conferidas no build (`/cartoes/dados/<jogo>-fotos.json`, só se o jogador tiver foto) e as fontes (`/cartoes/gerador/`). Nada é buscado fora do site.
+- O PNG é feito pelo próprio navegador (SVG desenhado num canvas). Se o navegador não deixar, cai no resvg em WebAssembly (`/cartoes/gerador/resvg.wasm`, ~1,4 MB, só baixado nesse caso).
+
+**Cartão pré-gerado com link fixo (opcional): `dados/cartoes-jogador.json`.** Quem estiver na lista também ganha os PNGs no build, com URL fixa (7 PNGs por jogador; tire da lista depois de usar para o build continuar rápido). Inclua `{ "jogo": "sc2", "slug": "master-sc2" }` (o slug é o final da URL do perfil) e salve na `main`. A fila de pedidos por issues (rótulo `pedido-cartao`, workflow `pedido-cartao.yml`) liga e desliga itens dessa lista.
 
 ### Quem entra no ranking: `dados/jogadores.json`
 

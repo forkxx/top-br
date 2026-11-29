@@ -9,10 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "2.4.1",
     "gifenc": "^1.0.3",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "satori": "0.29.0"
   },
   "devDependencies": {
     "@types/node": "^20",

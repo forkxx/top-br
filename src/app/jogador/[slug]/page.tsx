@@ -11,14 +11,13 @@ import { corDaFaccao, faccaoVisivel, racaAvatar } from "@/lib/faccoes";
 import { taxaVitoria } from "@/lib/formato";
 import { VariacaoElo } from "@/components/Variacao";
 import { buscarJogo } from "@/lib/jogos";
-import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta } from "@/lib/ranking";
+import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta, rankingDoJogo } from "@/lib/ranking";
 import { ChipJogo } from "@/components/ChipJogo";
 import { CartaJogador } from "@/components/CartaJogador";
 import { Contador } from "@/components/Contador";
-import { jogadoresComCartao, urlCarta, urlCartaoJogador } from "@/lib/cartoes";
+import { GerarCartaoPerfil } from "@/components/CartaoGerado";
 import { LinksExternos } from "@/components/LinksExternos";
 import { linksDaConta } from "@/lib/perfis-externos";
-import { urlPedirCartao } from "@/lib/marca";
 import { linhaDoTempo } from "@/lib/linha-tempo";
 import { LinhaDoTempo } from "@/components/LinhaDoTempo";
 
@@ -44,9 +43,9 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
   // Sem foto e só com conta no SC2: o avatar mostra a raça da conta, no lugar do "?".
   const racaDoAvatar =
     contas.length === 1 ? racaAvatar(contas[0].jogoId, { faccao: faccaoVisivel(contas[0].jogoId, contas[0].faccaoPrincipal), fotoUrl: jogador.fotoUrl }) : null;
-  // A carta em PNG sai para quem está no top de cada jogo (o mesmo grupo do estúdio).
+  // Os cartões de jogador (gerados no navegador) saem para quem está no ranking (top 100) de cada jogo.
   const comCarta = new Set(
-    contas.flatMap((c) => jogadoresComCartao(c.jogoId).filter((x) => x.slug === jogador.slug).map(() => `${c.jogoId}|${jogador.slug}`)),
+    contas.filter((c) => rankingDoJogo(c.jogoId, "7d").some((l) => l.conta.id === c.id)).map((c) => `${c.jogoId}|${jogador.slug}`),
   );
 
   return (
@@ -183,9 +182,13 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                       />
                       {comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
                         <div className="acoes carta-acoes">
-                          <a className="btn" href={urlCarta(jogo.id, jogador.slug)} download={`topbr-carta-${jogo.id}-${jogador.slug}.png`}>
-                            Baixar carta (PNG)
-                          </a>
+                          <GerarCartaoPerfil
+                            jogo={jogo.id}
+                            slug={jogador.slug}
+                            modelo="carta"
+                            rotulo="Baixar carta (PNG)"
+                            arquivo={`topbr-carta-${jogo.id}-${jogador.slug}.png`}
+                          />
                           <Link className="btn" href={`/cartoes?jogo=${jogo.id}&modelo=carta&jogador=${jogador.slug}`}>
                             Abrir no estúdio
                           </Link>
@@ -199,24 +202,19 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                   <Link className="btn" href={hrefRanking(jogo.id)}>
                     Ranking de {jogo.sigla}
                   </Link>
-                  {a ? (
+                  {a && comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
                     <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=7d&modelo=jogador&jogador=${jogador.slug}`}>
                       Cartão de destaque do jogador
                     </Link>
                   ) : null}
                   {a && comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
-                    <a
-                      className="btn"
-                      href={urlCartaoJogador(jogo.id, "7d", jogador.slug, "stories")}
-                      download={`topbr-${jogo.id}-7d-${jogador.slug}-stories.png`}
-                    >
-                      Baixar stories (PNG)
-                    </a>
-                  ) : null}
-                  {a && !comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
-                    <a className="btn" href={urlPedirCartao(jogo.id, jogador.slug, p.conta.nickNoJogo)} target="_blank" rel="noopener noreferrer">
-                      Pedir meu cartão
-                    </a>
+                    <GerarCartaoPerfil
+                      jogo={jogo.id}
+                      slug={jogador.slug}
+                      modelo="stories"
+                      rotulo="Baixar stories (PNG)"
+                      arquivo={`topbr-${jogo.id}-7d-${jogador.slug}-stories.png`}
+                    />
                   ) : null}
                   <LinksExternos links={linksDaConta(p.conta)} />
                 </div>
