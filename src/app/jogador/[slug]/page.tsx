@@ -114,6 +114,41 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                     ))}
                   </div>
                 ) : null}
+                {a?.outrasRacas?.length && faccaoVisivel(jogo.id, p.conta.faccaoPrincipal) ? (
+                  <div className="racas">
+                    <h3 className="racas-titulo">
+                      Raças que joga <span className="meta">· cada raça tem o próprio {jogo.rating}; contam as com 20 partidas ou mais</span>
+                    </h3>
+                    <ul className="racas-lista">
+                      {[
+                        { faccao: p.conta.faccaoPrincipal, elo: a.elo, vitorias: a.vitorias, derrotas: a.derrotas, principal: true },
+                        ...a.outrasRacas.map((r) => ({ ...r, principal: false })),
+                      ].map((r) => (
+                        <li
+                          key={r.faccao}
+                          className={r.principal ? "raca-item principal" : "raca-item"}
+                          style={{ "--cf": corDaFaccao(jogo.id, r.faccao) } as React.CSSProperties}
+                        >
+                          <IconeRaca jogoId={jogo.id} nome={r.faccao} cor={corDaFaccao(jogo.id, r.faccao)} rotulo={jogo.rotuloFaccao} />
+                          <span className="raca-info">
+                            <span className="raca-nome">
+                              {r.faccao}
+                              {r.principal ? <small className="raca-tag">Principal</small> : null}
+                            </span>
+                            <span className="raca-vd">
+                              {r.vitorias} V · {r.derrotas} D
+                              {r.vitorias + r.derrotas > 0 ? ` · ${taxaVitoria(r.vitorias, r.derrotas)}%` : ""}
+                            </span>
+                          </span>
+                          <b className="raca-elo">
+                            {r.elo}
+                            <small>{jogo.rating}</small>
+                          </b>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 <div className="pgrid">
                   <div>
                     <h3 style={{ marginBottom: 10 }}>
