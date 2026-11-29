@@ -1,6 +1,6 @@
 # Marca Top BR
 
-Logo "chevron triplo": três chevrons empilhados em ouro (#f2c94c), prata (#c0c8d0) e bronze (#cd7f32), com o texto TOP (claro) e BR (dourado) em Barlow Condensed 700.
+Logo "chevron triplo": três chevrons empilhados em ouro (#f2c94c), prata (#c0c8d0) e bronze (#cd7f32), com gradiente metálico de dois tons e sombra deslocada, com o texto TOP (claro) e BR (dourado) em Barlow Condensed 700.
 
 | Arquivo | Uso |
 | --- | --- |

@@ -18,10 +18,13 @@ export const EDITAR_CARTOES_URL = "https://github.com/forkxx/top-br/edit/main/da
 
 /**
  * Ícone da marca: três chevrons empilhados (ouro, prata e bronze), viewBox 48 × 48,
- * traço 6 com pontas arredondadas. Os arquivos para uso fora do site ficam em `marca/`.
+ * traço 6 com pontas arredondadas, gradiente metálico de dois tons e sombra deslocada. Os arquivos para uso fora do site ficam em `marca/`.
  */
 export const LOGO_CHEVRONS = [
-  { d: "M8 18l16-12 16 12", cor: "#f2c94c" },
-  { d: "M8 30l16-12 16 12", cor: "#c0c8d0" },
-  { d: "M8 42l16-12 16 12", cor: "#cd7f32" },
+  { d: "M8 18l16-12 16 12", cor: "#f2c94c", claro: "#ffe28a", escuro: "#c8941e" },
+  { d: "M8 30l16-12 16 12", cor: "#c0c8d0", claro: "#eef2f6", escuro: "#8e99a4" },
+  { d: "M8 42l16-12 16 12", cor: "#cd7f32", claro: "#e8a066", escuro: "#9a5520" },
 ] as const;
+
+/** Sombra dos chevrons: cópia escura deslocada para baixo e para a direita (unidades do viewBox 48). */
+export const LOGO_SOMBRA = { dx: 1.2, dy: 2.4, cor: "rgba(0,0,0,0.35)" } as const;

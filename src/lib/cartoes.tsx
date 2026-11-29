@@ -9,7 +9,7 @@ import { FONTES_CARTAO } from "./fontes-cartao";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo, rotuloRating } from "./jogos";
-import { LOGO_CHEVRONS, MARCA_CARTAO } from "./marca";
+import { LOGO_CHEVRONS, LOGO_SOMBRA, MARCA_CARTAO } from "./marca";
 import { CARTOES_DE_JOGADOR, fonteDoJogo } from "./dados";
 import { fotoPronta } from "./fotos-cartao";
 import { ICONES_FACCAO } from "./icones-faccao";
@@ -61,20 +61,30 @@ function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; 
   );
 }
 
-/** Ícone da marca (chevron triplo) na assinatura "TOP BR BY FORKXX" dos cartões. */
+/** Ícone da marca (chevron triplo com metal e sombra) na assinatura "TOP BR BY FORKXX" dos cartões. */
 function LogoMarca({ tamanho }: { tamanho: number }) {
+  const traco = { fill: "none", strokeWidth: 6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
+      <defs>
+        {LOGO_CHEVRONS.map((c, i) => (
+          <linearGradient key={c.d} id={`logo-metal-${i}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={c.claro} />
+            <stop offset="1" stopColor={c.escuro} />
+          </linearGradient>
+        ))}
+      </defs>
       {LOGO_CHEVRONS.map((c) => (
         <path
-          key={c.d}
+          key={`s${c.d}`}
           d={c.d}
-          fill="none"
-          stroke={c.cor}
-          strokeWidth={6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          transform={`translate(${LOGO_SOMBRA.dx} ${LOGO_SOMBRA.dy})`}
+          stroke={LOGO_SOMBRA.cor}
+          {...traco}
         />
+      ))}
+      {LOGO_CHEVRONS.map((c, i) => (
+        <path key={c.d} d={c.d} stroke={`url(#logo-metal-${i})`} {...traco} />
       ))}
     </svg>
   );
