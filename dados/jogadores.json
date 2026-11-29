@@ -1,5 +1,8 @@
 {
   "regra": "pais",
   "jogadores": [],
-  "excluir": []
+  "excluir": [
+    { "jogo": "wc3", "idExterno": "Elfinho#21848", "motivo": "não é brasileiro" },
+    { "jogo": "aoe2", "idExterno": "6097615", "motivo": "smurf de Oni.dogao (199170); fica só a conta de ELO maior" }
+  ]
 }
