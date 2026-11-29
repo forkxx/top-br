@@ -20,8 +20,8 @@ import type {
   Snapshot,
 } from "./tipos";
 
-/** Quantos jogadores o ranking mostra (pergunta em aberto: 20, 50 ou 100). */
-export const TAMANHO_TOP = 50;
+/** Quantos jogadores o ranking mostra no máximo (top 100; se a fonte tiver menos brasileiros, mostra todos). */
+export const TAMANHO_TOP = 100;
 
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const jogadorPorId = new Map(JOGADORES.map((j) => [j.id, j]));

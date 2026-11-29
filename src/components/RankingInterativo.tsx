@@ -48,6 +48,9 @@ function mudancasNoPeriodo(linhas: LinhaVisivel[]) {
 
 const semInscricao = () => () => {};
 
+/** Linhas da tabela na abertura da página; o resto do top 100 entra no "Mostrar mais" (página leve no celular). */
+const LINHAS_INICIAIS = 50;
+
 function lerFiltroDaUrl(): string | null {
   const v = new URLSearchParams(window.location.search).get("faccao");
   if (v === null) return null;
@@ -80,6 +83,7 @@ export function RankingInterativo({
   // A entrada em cascata vale só para a abertura da página; depois de trocar o período,
   // as linhas deslizam pela animação própria da troca.
   const [cascata, setCascata] = useState(true);
+  const [tudo, setTudo] = useState(false);
   const corpo = useRef<HTMLTableSectionElement>(null);
   const podio = useRef<HTMLDivElement>(null);
   const linhas = dados[periodo];
@@ -151,6 +155,9 @@ export function RankingInterativo({
   }, [periodo]);
 
   const resto = filtrando ? linhas.filter((l) => l.faccao === faccao) : linhas.slice(3);
+  // Com filtro a lista já é curta: mostra tudo. Sem filtro, os primeiros 50 e o botão para o resto.
+  const cortar = !filtrando && !tudo && linhas.length > LINHAS_INICIAIS;
+  const visiveis = cortar ? resto.slice(0, LINHAS_INICIAIS - 3) : resto;
   const nomeFiltro = faccao === "" ? SEM_INFO : faccao;
 
   return (
@@ -243,7 +250,7 @@ export function RankingInterativo({
               </tr>
             </thead>
             <tbody ref={corpo} data-filtro={filtrando ? "1" : undefined}>
-              {resto.map((l, i) => (
+              {visiveis.map((l, i) => (
                 <tr
                   key={l.id}
                   data-pos={l.posicao}
@@ -294,6 +301,13 @@ export function RankingInterativo({
             </tbody>
           </table>
         </div>
+        {cortar ? (
+          <div className="mostrar-mais">
+            <button type="button" className="btn" onClick={() => setTudo(true)}>
+              Mostrar mais {linhas.length - LINHAS_INICIAIS} (até o #{linhas.length})
+            </button>
+          </div>
+        ) : null}
         <div className="acoes">
           <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=${periodo}`}>
             Gerar cartões deste ranking

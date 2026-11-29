@@ -7,7 +7,7 @@ import { JOGOS } from "@/lib/jogos";
 export const metadata: Metadata = { title: "Sobre" };
 
 const COLETA: Record<JogoId, string> = {
-  aoe4: "Contas com país BR no ranqueado solo (as 100 primeiras) e civilização mais jogada das 50 primeiras",
+  aoe4: "Contas com país BR no ranqueado solo (até as 200 primeiras) e civilização mais jogada das 100 primeiras",
   aoe2: "Brasileiros entre os 5.000 primeiros do mundo no 1v1 Random Map, com a foto da Steam e a civilização mais usada nas partidas 1v1 recentes",
   wc3: "Brasileiros em todas as ligas do ladder 1v1, gateways Europa e América, com a raça de maior MMR e o retrato escolhido no W3Champions",
   aom: "Brasileiros entre os 3.000 primeiros do mundo na Supremacia 1v1, com a foto da Steam e o deus mais usado nas partidas 1v1 recentes",

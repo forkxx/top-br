@@ -211,6 +211,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .btn.forte:hover { background: #ffe14d; color: #14210f; }
 .btn.link-externo { border-style: dashed; font-weight: 500; }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.mostrar-mais { display: flex; justify-content: center; margin-top: 12px; }
+.mostrar-mais .btn { width: 100%; max-width: 360px; text-align: center; box-sizing: border-box; }
 
 /* Início */
 .grade-jogos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }

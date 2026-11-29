@@ -11,10 +11,10 @@ import { buscarJson, validar } from "../lib/http.ts";
 import { nomeLegivel, type Fonte } from "./tipos.ts";
 
 const BASE = "https://aoe4world.com/api/v0";
-/** Páginas de 50 contas BR lidas por coleta. */
-const PAGINAS = 2;
+/** Páginas de 50 contas BR lidas por coleta (até 200, com folga para o top 100 do site). */
+const PAGINAS = 4;
 /** Quantas contas do topo têm a civilização principal consultada no perfil. */
-const TOPO_COM_CIV = 50;
+const TOPO_COM_CIV = 100;
 /** No máximo tantas consultas de perfil por coleta, renovando as mais antigas. */
 const PERFIS_POR_COLETA = 10;
 const DIAS_VALIDADE_CIV = 7;
