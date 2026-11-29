@@ -1,0 +1,4 @@
+{
+  "_leia": "Cartões de jogador (destaque no feed e no stories e carta colecionável) só são gerados para quem estiver em 'jogadores'. Lista vazia = desligado. Cada item: { \"jogo\": \"wc3\" | \"aom\" | \"aoe2\" | \"aoe4\" | \"sc2\", \"slug\": \"o final da URL do perfil, exatamente como aparece (ex.: /jogador/master-sc2/ → master-sc2)\" }. Depois de salvar na main, o site é publicado de novo sozinho. Tire o jogador da lista quando não precisar mais, para o build continuar rápido.",
+  "jogadores": []
+}

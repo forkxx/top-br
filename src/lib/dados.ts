@@ -31,6 +31,16 @@ export const LISTA: ListaCurada = {
   ...lerJson<Partial<ListaCurada>>(join(PASTA, "jogadores.json"), {}),
 };
 
+/**
+ * Cartões de jogador ligados sob demanda (`dados/cartoes-jogador.json`): gerar 7 PNGs para cada jogador
+ * de todos os jogos deixava o build com quase uma hora. Chave "jogo|slug"; lista vazia = desligado.
+ */
+export const CARTOES_DE_JOGADOR = new Set(
+  lerJson<{ jogadores?: { jogo: string; slug: string }[] }>(join(PASTA, "cartoes-jogador.json"), {}).jogadores?.map(
+    (j) => `${j.jogo}|${j.slug.toLowerCase()}`,
+  ) ?? [],
+);
+
 export const ESTADO: EstadoColeta = lerJson<EstadoColeta>(join(PASTA, "estado.json"), {});
 
 function lerSnapshots(jogo: JogoId): SnapshotColetado[] {

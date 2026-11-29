@@ -47,6 +47,10 @@ Regras de uso: User-Agent genérico do projeto (`top-br-coleta/1.0`), pausa entr
 
 **Histórico.** Snapshots com mais de 35 dias viram um ponto por dia em `dados/historico/<jogo>.json`, para o repositório não crescer demais. As variações só aparecem quando existe uma coleta perto do início do período (folga de 6 h no 24 h e de 12 h no 7 e 30 dias) e da mesma temporada; antes disso o site mostra "–" (sem dados ainda). Para o AoE4, `scripts/reconstruir-aoe4.ts` preenche os 30 dias anteriores à primeira coleta com o `rating_history` do perfil de cada conta no aoe4world (um horário só ganha snapshot se pelo menos 60% das contas tiverem rating nele) (marque "Preencher os 30 dias anteriores do AoE4" ao disparar o workflow; só precisa rodar uma vez).
 
+### Cartões de jogador sob demanda: `dados/cartoes-jogador.json`
+
+Os cartões de ranking (top 15, quem subiu, quem caiu, líder) saem sempre. Os de jogador (destaque no feed e no stories e carta colecionável) saem só para quem estiver na lista: são 7 PNGs por jogador, e gerar para todo mundo deixava o build com quase uma hora. Lista vazia = desligado (o estúdio mostra um aviso). Para ligar, inclua `{ "jogo": "sc2", "slug": "master-sc2" }` (o slug é o final da URL do perfil) e salve na `main`; tire depois de usar.
+
 ### Quem entra no ranking: `dados/jogadores.json`
 
 ```json

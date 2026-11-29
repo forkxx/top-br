@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { prepararCamadas, elementoCartaoJogador, jogadoresComCartao } from "@/lib/cartoes";
+import { ARQUIVO_DESLIGADO, prepararCamadas, elementoCartaoJogador, imagemDesligada, jogadoresComCartao, ouDesligado } from "@/lib/cartoes";
 import { FONTES_CARTAO } from "@/lib/fontes-cartao";
 import { prepararFotos } from "@/lib/fotos-cartao";
 import { JOGOS, PERIODOS, ehJogoId, ehPeriodo } from "@/lib/jogos";
@@ -8,13 +8,17 @@ import { JOGOS, PERIODOS, ehJogoId, ehPeriodo } from "@/lib/jogos";
 export const dynamic = "force-static";
 
 export function generateStaticParams() {
-  return JOGOS.flatMap((j) =>
-    PERIODOS.flatMap((p) => jogadoresComCartao(j.id).map((x) => ({ jogo: j.id, periodo: p.id, arquivo: `${x.slug}.png` }))),
+  return ouDesligado(
+    JOGOS.flatMap((j) =>
+      PERIODOS.flatMap((p) => jogadoresComCartao(j.id).map((x) => ({ jogo: j.id, periodo: p.id, arquivo: `${x.slug}.png` }))),
+    ),
+    { jogo: "wc3", periodo: "7d", arquivo: ARQUIVO_DESLIGADO },
   );
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/jogador/[jogo]/[periodo]/stories/[arquivo]">) {
   const { jogo, periodo, arquivo } = await params;
+  if (arquivo === ARQUIVO_DESLIGADO) return imagemDesligada();
   if (!ehJogoId(jogo) || !ehPeriodo(periodo) || !arquivo.endsWith(".png")) {
     return new Response("Cartão não encontrado", { status: 404 });
   }

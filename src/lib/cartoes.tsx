@@ -5,11 +5,12 @@
 
 import { ImageResponse } from "next/og";
 import type { ReactElement, ReactNode } from "react";
+import { FONTES_CARTAO } from "./fontes-cartao";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo, rotuloRating } from "./jogos";
 import { MARCA_CARTAO } from "./marca";
-import { fonteDoJogo } from "./dados";
+import { CARTOES_DE_JOGADOR, fonteDoJogo } from "./dados";
 import { fotoPronta } from "./fotos-cartao";
 import { ICONES_FACCAO } from "./icones-faccao";
 import { iconeFaccaoCartao } from "./icones-faccao-cartao";
@@ -1040,9 +1041,11 @@ export function elementoCartao({
   );
 }
 
-/** Contas que ganham cartão de destaque: todo o top do jogo. */
+/** Jogadores que ganham cartão de destaque e carta: só os ligados em dados/cartoes-jogador.json. */
 export function jogadoresComCartao(jogoId: JogoId) {
-  return rankingDoJogo(jogoId, "7d").map((l) => ({ slug: l.jogador.slug, nick: l.conta.nickNoJogo, posicao: l.atual.posicaoBR }));
+  return rankingDoJogo(jogoId, "7d")
+    .filter((l) => CARTOES_DE_JOGADOR.has(`${jogoId}|${l.jogador.slug}`))
+    .map((l) => ({ slug: l.jogador.slug, nick: l.conta.nickNoJogo, posicao: l.atual.posicaoBR }));
 }
 
 function linhaDoJogador(jogoId: JogoId, periodo: Periodo, slug: string) {
@@ -1728,4 +1731,25 @@ export function legendaCarta(jogoId: JogoId, slug: string): string {
   const fv = faccaoVisivel(jogoId, l.conta.faccaoPrincipal);
   const f = fv ? ` jogando de ${fv}` : "";
   return `Carta de ${l.conta.nickNoJogo}: #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ${jogo.rating}${f}.`;
+}
+
+/**
+ * Com os cartões de jogador desligados (lista vazia), o export estático exige ao menos uma rota em cada
+ * pasta de cartão de jogador: sai só este PNG pequeno avisando que estão desligados.
+ */
+export const ARQUIVO_DESLIGADO = "cartoes-desligados.png";
+
+export function ouDesligado<T>(lista: T[], desligado: T): T[] {
+  return lista.length ? lista : [desligado];
+}
+
+export function imagemDesligada() {
+  return new ImageResponse(
+    (
+      <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", background: "#111", color: "#fff", fontSize: 28 }}>
+        Cartões de jogador desligados
+      </div>
+    ),
+    { width: 600, height: 200, fonts: FONTES_CARTAO },
+  );
 }

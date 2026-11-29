@@ -15,6 +15,7 @@ import {
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
+import { EDITAR_CARTOES_URL } from "@/lib/marca";
 import type { JogoId, Periodo } from "@/lib/tipos";
 import { IconeJogo } from "./IconeJogo";
 
@@ -197,7 +198,18 @@ export function EstudioCartoes({
           </button>
         </div>
       </div>
-      {ehCarta ? (
+      {ehJogador && jogadores[jogo].length === 0 ? (
+        <div className="previas">
+          <p className="meta">
+            Os cartões de jogador estão desligados para este jogo, para o site publicar mais rápido. Para ligar para alguém,
+            inclua o jogo e o slug do jogador (o final da URL /jogador/…/) em{" "}
+            <a href={EDITAR_CARTOES_URL} target="_blank" rel="noopener noreferrer">
+              dados/cartoes-jogador.json
+            </a>{" "}
+            e salve na main; o site é publicado de novo em alguns minutos.
+          </p>
+        </div>
+      ) : ehCarta ? (
         <div className="previas so-feed carta">
           <Previa
             key={`carta-${jogo}-${jogador}`}
