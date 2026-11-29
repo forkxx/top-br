@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { Avatar } from "@/components/Avatar";
+import { Cabecalho } from "@/components/Cabecalho";
+import { ChipJogo } from "@/components/ChipJogo";
+import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
+import { racaAvatar } from "@/lib/faccoes";
+import { dataHora } from "@/lib/formato";
+import { buscarJogo } from "@/lib/jogos";
+import { mundialGeral } from "@/lib/mundial";
+
+export const metadata: Metadata = { title: "Brasil no ranking mundial" };
+
+function Variacao({ v }: { v: number | null }) {
+  if (v === null) return <span className="var same" title="Sem histórico de 7 dias">–</span>;
+  if (v > 0) return <span className="var up" aria-label={`subiu ${v} no mundo`}>▲ {v}</span>;
+  if (v < 0) return <span className="var down" aria-label={`caiu ${-v} no mundo`}>▼ {-v}</span>;
+  return <span className="var same">–</span>;
+}
+
+export default function Page() {
+  const jogos = mundialGeral();
+  const com = jogos.filter((j) => j.temPosicao);
+  const sem = jogos.filter((j) => !j.temPosicao);
+  return (
+    <>
+      <Cabecalho
+        titulo="Brasil no ranking mundial"
+        lead="Onde os brasileiros aparecem no ranking mundial de cada jogo, pela posição que a fonte informa na coleta mais recente."
+      />
+      <main>
+        <section className="band superficie" aria-labelledby="resumo-mundial">
+          <div className="wrap">
+            <h2 id="resumo-mundial">Brasileiros nos tops mundiais</h2>
+            <p className="meta intro">Quantos brasileiros estão em cada faixa do ranking mundial agora.</p>
+            <div className="mundo-resumo">
+              {com.map((m) => {
+                const jogo = buscarJogo(m.jogoId)!;
+                return (
+                  <a key={m.jogoId} className="mundo-resumo-jogo" href={`#mundo-${m.jogoId}`} style={estiloDoJogo(jogo)}>
+                    <ChipJogo jogo={jogo} comCor />
+                    <dl>
+                      {m.faixas.map((f) => (
+                        <div key={f.ate}>
+                          <dt>Top {f.ate}</dt>
+                          <dd className="num">{f.total}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </a>
+                );
+              })}
+            </div>
+            {sem.length ? (
+              <p className="meta" style={{ marginTop: 14 }}>
+                Fora desta página: {sem.map((m) => buscarJogo(m.jogoId)!.nome).join(", ")}. {sem.map((m) => m.nota).join(" ")}
+              </p>
+            ) : null}
+          </div>
+        </section>
+        {com.map((m) => {
+          const jogo = buscarJogo(m.jogoId)!;
+          return (
+            <section key={m.jogoId} id={`mundo-${m.jogoId}`} className="band mundo-jogo" style={estiloDoJogo(jogo)} aria-labelledby={`mt-${m.jogoId}`}>
+              <div className="wrap">
+                <h2 id={`mt-${m.jogoId}`} className="mundo-titulo">
+                  <ChipJogo jogo={jogo} comCor /> {jogo.nome}
+                </h2>
+                <p className="meta intro">
+                  Os {m.linhas.length} brasileiros mais bem colocados no mundo. Variação: posições mundiais ganhas ou perdidas em 7 dias.
+                </p>
+                <div className="tabela-card">
+                  <table className="mundo-tabela">
+                    <thead>
+                      <tr>
+                        <th>Mundo</th>
+                        <th>Jogador</th>
+                        <th className="num">BR</th>
+                        <th className="num">{jogo.rating}</th>
+                        <th className="num">7 dias</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {m.linhas.map(({ linha: l, mundial, variacao7d }, i) => (
+                        <tr key={l.id} className="entrada" style={{ "--i": i } as CSSProperties}>
+                          <td className="pos">#{mundial}</td>
+                          <td>
+                            <span className="mundo-nick">
+                              <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={30} raca={racaAvatar(jogo.id, l)} />
+                              <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
+                            </span>
+                          </td>
+                          <td className="num">#{l.posicao}</td>
+                          <td className="num">{l.elo}</td>
+                          <td className="num">
+                            <Variacao v={variacao7d} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="meta">
+                  {m.nota}
+                  {m.coletadoEm ? ` Coleta de ${dataHora(new Date(m.coletadoEm))}.` : ""}{" "}
+                  <Link href={hrefRanking(jogo.id)}>Ranking BR de {jogo.sigla}</Link>
+                </p>
+              </div>
+            </section>
+          );
+        })}
+      </main>
+    </>
+  );
+}

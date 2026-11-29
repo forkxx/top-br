@@ -238,3 +238,17 @@ export function fonteDoJogo(jogoId: JogoId): string | null {
   const lista = BRUTOS[jogoId];
   return lista.length ? lista[lista.length - 1].fonte : null;
 }
+
+/**
+ * Facção (raça) da conta em cada coleta, direto dos snapshots da fonte atual, sem o filtro de
+ * raça do histórico. Serve à linha do tempo do perfil para mostrar trocas de raça.
+ */
+export function faccoesDaConta(jogoId: JogoId, idExterno: string): { coletadoEm: string; faccao: string | null }[] {
+  const k = idExterno.toLowerCase();
+  const saida: { coletadoEm: string; faccao: string | null }[] = [];
+  for (const s of BRUTOS[jogoId]) {
+    const e = s.entradas.find((x) => x.idExterno.toLowerCase() === k);
+    if (e && entra(jogoId, e)) saida.push({ coletadoEm: s.coletadoEm, faccao: e.faccao });
+  }
+  return saida;
+}

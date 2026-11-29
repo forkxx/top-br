@@ -1,0 +1,424 @@
+"use client";
+
+// Animação do ranking: o top 15 subindo e descendo ao longo do período, desenhado num canvas
+// no navegador. O GIF (gifenc) e o vídeo (MediaRecorder) são gravados sob demanda, sem
+// nenhum arquivo pré-gerado no build. Sem fotos: imagens de outros sites bloqueariam a exportação.
+
+import { GIFEncoder, applyPalette, quantize } from "gifenc";
+import { useEffect, useRef, useState } from "react";
+import type { DadosAnimacao } from "@/lib/animacao";
+
+const TOP = 15;
+const INTRO = 1.2;
+const TRANSICAO = 0.9;
+const PAUSA = 0.3;
+const FINAL = 3;
+const FPS_GIF = 15;
+
+type Formato = "feed" | "stories";
+const FORMATOS: Record<Formato, { largura: number; altura: number; rotulo: string }> = {
+  feed: { largura: 1080, altura: 1080, rotulo: "Feed 1:1" },
+  stories: { largura: 1080, altura: 1920, rotulo: "Stories 9:16" },
+};
+
+const fmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+const dataCurta = (iso: string) => fmt.format(new Date(iso)).replace(",", " às");
+
+const suave = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+function duracao(d: DadosAnimacao) {
+  return INTRO + Math.max(0, d.quadros.length - 1) * (TRANSICAO + PAUSA) + FINAL;
+}
+
+/** Em que ponto da animação estamos: índice do quadro-chave (fracionário durante a transição). */
+function progresso(d: DadosAnimacao, t: number) {
+  const k = d.quadros.length;
+  if (t <= INTRO || k < 2) return 0;
+  let resto = t - INTRO;
+  for (let i = 0; i < k - 1; i++) {
+    if (resto < TRANSICAO) return i + suave(resto / TRANSICAO);
+    resto -= TRANSICAO;
+    if (resto < PAUSA) return i + 1;
+    resto -= PAUSA;
+  }
+  return k - 1;
+}
+
+function fontes() {
+  const css = getComputedStyle(document.documentElement);
+  const titulo = css.getPropertyValue("--font-barlow").trim() || "'Barlow Condensed', 'Arial Narrow', sans-serif";
+  const texto = css.getPropertyValue("--font-inter").trim() || "Inter, system-ui, sans-serif";
+  return { titulo, texto };
+}
+
+/** Espera a fonte dos títulos. Falha ao carregar não impede a animação (o canvas usa a reserva). */
+async function carregarFontes(f: { titulo: string; texto: string }) {
+  const primeira = (lista: string) => lista.split(",")[0].trim();
+  try {
+    await Promise.all([document.fonts.load(`800 40px ${primeira(f.titulo)}`), document.fonts.load(`500 20px ${primeira(f.texto)}`)]);
+  } catch {
+    // segue com o que houver
+  }
+}
+
+function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const CORES_PODIO = ["#f5c542", "#c9d3db", "#d08a52"];
+
+function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: { titulo: string; texto: string }) {
+  const { largura: W, altura: H } = FORMATOS[formato];
+  const story = formato === "stories";
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  // Fundo: verde-escuro do site com um brilho na cor do jogo.
+  ctx.fillStyle = "#0b120e";
+  ctx.fillRect(0, 0, W, H);
+  const brilho = ctx.createRadialGradient(W * 0.85, H * 0.05, 0, W * 0.85, H * 0.05, W * 1.1);
+  brilho.addColorStop(0, d.cor + "99");
+  brilho.addColorStop(1, d.cor + "00");
+  ctx.fillStyle = brilho;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = d.cor;
+  ctx.fillRect(0, 0, W, 12);
+
+  const margem = 60;
+  const p = progresso(d, t);
+  const k = Math.round(p);
+  const fim = t >= duracao(d) - FINAL;
+
+  // Cabeçalho
+  const topo = story ? 150 : 70;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#ffd60a";
+  ctx.font = `800 ${story ? 40 : 30}px ${f.titulo}`;
+  ctx.fillText(`TOP BR · ${d.sigla.toUpperCase()}`, margem, topo);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 ${story ? 104 : 72}px ${f.titulo}`;
+  ctx.fillText(`TOP 15 ${d.rotuloPeriodo.toUpperCase()}`, margem, topo + (story ? 100 : 70));
+  ctx.fillStyle = "rgba(232,240,234,0.75)";
+  ctx.font = `500 ${story ? 34 : 26}px ${f.texto}`;
+  const q0 = d.quadros[0];
+  const qk = d.quadros[k];
+  ctx.fillText(`${d.nome} · de ${dataCurta(q0.em)} a ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, margem, topo + (story ? 160 : 112));
+
+  // Data da coleta mostrada, no canto
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `700 ${story ? 40 : 30}px ${f.titulo}`;
+  ctx.fillText(fim ? "AGORA" : dataCurta(qk.em).toUpperCase(), W - margem, topo);
+  ctx.textAlign = "left";
+
+  // Lista
+  const y0 = story ? 400 : 215;
+  const yFim = story ? H - 200 : H - 85;
+  const altura = (yFim - y0) / TOP;
+  const plate = altura * 0.82;
+  const colPos = margem + (story ? 70 : 54);
+  const i0 = Math.floor(p);
+  const i1 = Math.min(d.quadros.length - 1, i0 + 1);
+  const frac = p - i0;
+  const qa = d.quadros[i0];
+  const qb = d.quadros[i1];
+
+  // Números fixos das posições
+  for (let i = 0; i < TOP; i++) {
+    const y = y0 + i * altura + plate / 2;
+    ctx.fillStyle = i < 3 ? CORES_PODIO[i] : "rgba(232,240,234,0.55)";
+    ctx.font = `800 ${Math.round(plate * 0.62)}px ${f.titulo}`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(i + 1), colPos - 12, y + 2);
+  }
+  ctx.textAlign = "left";
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, y0 - 4, W, yFim - y0 + 4);
+  ctx.clip();
+  const linhas = d.jogadores
+    .map((j) => {
+      const a = qa.pos[j.id];
+      const b = qb.pos[j.id];
+      const pa = a ? Math.min(a[0], TOP + 1.5) : TOP + 1.5;
+      const pb = b ? Math.min(b[0], TOP + 1.5) : TOP + 1.5;
+      const pos = pa + (pb - pa) * frac;
+      const ea = a?.[1] ?? b?.[1] ?? 0;
+      const eb = b?.[1] ?? ea;
+      return { j, pos, elo: Math.round(ea + (eb - ea) * frac), real: frac < 0.5 ? a?.[0] : b?.[0] };
+    })
+    .filter((l) => l.pos < TOP + 1.4)
+    .sort((x, y) => y.pos - x.pos);
+  const xPlaca = colPos;
+  const wPlaca = W - margem - xPlaca;
+  for (const l of linhas) {
+    const y = y0 + (l.pos - 1) * altura;
+    const alfa = Math.max(0, Math.min(1, TOP + 1 - l.pos));
+    ctx.globalAlpha = alfa;
+    retangulo(ctx, xPlaca, y, wPlaca, plate, plate * 0.22);
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fill();
+    ctx.fillStyle = d.cor;
+    retangulo(ctx, xPlaca, y, 8, plate, 4);
+    ctx.fill();
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 ${Math.round(plate * 0.56)}px ${f.titulo}`;
+    const cy = y + plate / 2 + 2;
+    let nick = l.j.nick;
+    const maxNick = wPlaca * 0.55;
+    while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
+    ctx.fillText(nick, xPlaca + 26, cy);
+
+    // Variação em relação ao início do período
+    const inicio = q0.pos[l.j.id]?.[0];
+    const agora = l.real;
+    let rotulo = "";
+    let cor = "rgba(232,240,234,0.55)";
+    if (agora && agora <= TOP && k > 0) {
+      if (!inicio || inicio > TOP) {
+        rotulo = "NOVO";
+        cor = "#86a3ff";
+      } else if (inicio !== agora) {
+        rotulo = inicio > agora ? `▲ ${inicio - agora}` : `▼ ${agora - inicio}`;
+        cor = inicio > agora ? "#3ddc7a" : "#ff6070";
+      } else rotulo = "–";
+    }
+    ctx.textAlign = "right";
+    ctx.font = `700 ${Math.round(plate * 0.58)}px ${f.titulo}`;
+    ctx.fillStyle = "#ffffff";
+    const xElo = xPlaca + wPlaca - (story ? 170 : 140);
+    ctx.fillText(String(l.elo), xElo, cy);
+    ctx.fillStyle = cor;
+    ctx.fillText(rotulo, xPlaca + wPlaca - 22, cy);
+    ctx.textAlign = "left";
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+
+  // Rodapé
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "rgba(232,240,234,0.7)";
+  ctx.font = `500 ${story ? 30 : 22}px ${f.texto}`;
+  ctx.fillText(`${d.rating} · Dados: ${d.fonte}`, margem, H - (story ? 110 : 34));
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 ${story ? 44 : 32}px ${f.titulo}`;
+  ctx.fillText("TOP BR", W - margem, H - (story ? 106 : 32));
+  ctx.restore();
+}
+
+function baixar(blob: Blob, nome: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+function tipoDeVideo(): { mime: string; ext: string } | null {
+  if (typeof MediaRecorder === "undefined") return null;
+  for (const [mime, ext] of [
+    ["video/mp4;codecs=avc1.42E01E", "mp4"],
+    ["video/mp4", "mp4"],
+    ["video/webm;codecs=vp9", "webm"],
+    ["video/webm", "webm"],
+  ] as const) {
+    if (MediaRecorder.isTypeSupported(mime)) return { mime, ext };
+  }
+  return null;
+}
+
+const espera = () => new Promise((r) => setTimeout(r, 0));
+
+export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
+  const [formato, setFormato] = useState<Formato>("feed");
+  const [status, setStatus] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const previa = useRef<HTMLCanvasElement>(null);
+  // O estúdio só existe no navegador (depende da URL), então dá para checar o suporte a vídeo já aqui.
+  const [video] = useState(() => (typeof window === "undefined" ? null : tipoDeVideo()));
+  const { largura, altura } = FORMATOS[formato];
+  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao-${formato}`;
+
+  // Prévia em loop (meia resolução)
+  useEffect(() => {
+    const canvas = previa.current;
+    if (!canvas || dados.indisponivel) return;
+    const ctx = canvas.getContext("2d")!;
+    let quadro = 0;
+    let vivo = true;
+    const f = fontes();
+    const total = duracao(dados);
+    const inicio = performance.now();
+    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    carregarFontes(f).then(() => {
+      const passo = (agora: number) => {
+        if (!vivo) return;
+        const t = reduzir ? total : ((agora - inicio) / 1000) % (total + 0.8);
+        ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+        desenhar(ctx, dados, formato, Math.min(t, total), f);
+        if (!reduzir) quadro = requestAnimationFrame(passo);
+      };
+      quadro = requestAnimationFrame(passo);
+    });
+    return () => {
+      vivo = false;
+      cancelAnimationFrame(quadro);
+    };
+  }, [dados, formato]);
+
+  const gerarGif = async () => {
+    setOcupado(true);
+    try {
+      const f = fontes();
+      await carregarFontes(f);
+      // GIF em meia resolução: fica leve para mandar e o feed amplia sem perder muito.
+      const escala = 0.5;
+      const w = Math.round(largura * escala);
+      const h = Math.round(altura * escala);
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+      const pintar = (t: number) => {
+        ctx.setTransform(escala, 0, 0, escala, 0, 0);
+        desenhar(ctx, dados, formato, t, f);
+        return ctx.getImageData(0, 0, w, h).data;
+      };
+      // Paleta única, tirada do começo, do meio e do fim.
+      const total = duracao(dados);
+      const amostras = [0, total / 2, total].map(pintar);
+      const junta = new Uint8ClampedArray(amostras.reduce((s, a) => s + a.length, 0));
+      let o = 0;
+      for (const a of amostras) {
+        junta.set(a, o);
+        o += a.length;
+      }
+      const paleta = quantize(junta, 256);
+      const gif = GIFEncoder();
+      // Quadros: parado nas pausas (um quadro longo), animado nas transições.
+      const trechos: { t: number; ms: number }[] = [{ t: 0, ms: INTRO * 1000 }];
+      let t = INTRO;
+      for (let i = 0; i < dados.quadros.length - 1; i++) {
+        const n = Math.round(TRANSICAO * FPS_GIF);
+        for (let j = 1; j <= n; j++) trechos.push({ t: t + (j / n) * TRANSICAO - 0.0001, ms: 1000 / FPS_GIF });
+        t += TRANSICAO;
+        trechos.push({ t: t + PAUSA / 2, ms: PAUSA * 1000 });
+        t += PAUSA;
+      }
+      trechos.push({ t: total, ms: FINAL * 1000 });
+      for (let i = 0; i < trechos.length; i++) {
+        const px = pintar(trechos[i].t);
+        gif.writeFrame(applyPalette(px, paleta), w, h, { palette: i === 0 ? paleta : undefined, delay: trechos[i].ms, repeat: 0 });
+        if (i % 4 === 0) {
+          setStatus(`Gerando GIF… ${Math.round((i / trechos.length) * 100)}%`);
+          await espera();
+        }
+      }
+      gif.finish();
+      const blob = new Blob([gif.bytes()], { type: "image/gif" });
+      baixar(blob, `${nomeBase}.gif`);
+      setStatus(`GIF pronto (${(blob.size / 1024 / 1024).toFixed(1)} MB, ${w}×${h}).`);
+    } catch (e) {
+      setStatus(`Não foi possível gerar o GIF: ${(e as Error).message}`);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const gravarVideo = async () => {
+    const tipo = video;
+    if (!tipo) return;
+    setOcupado(true);
+    try {
+      const f = fontes();
+      await carregarFontes(f);
+      const canvas = document.createElement("canvas");
+      canvas.width = largura;
+      canvas.height = altura;
+      const ctx = canvas.getContext("2d")!;
+      desenhar(ctx, dados, formato, 0, f);
+      const stream = canvas.captureStream(30);
+      const gravador = new MediaRecorder(stream, { mimeType: tipo.mime, videoBitsPerSecond: 8_000_000 });
+      const partes: Blob[] = [];
+      gravador.ondataavailable = (e) => e.data.size && partes.push(e.data);
+      const terminou = new Promise<void>((r) => (gravador.onstop = () => r()));
+      const total = duracao(dados);
+      gravador.start();
+      const inicio = performance.now();
+      await new Promise<void>((resolve) => {
+        const passo = (agora: number) => {
+          const t = (agora - inicio) / 1000;
+          desenhar(ctx, dados, formato, Math.min(t, total), f);
+          setStatus(`Gravando vídeo… ${Math.min(100, Math.round((t / total) * 100))}%`);
+          if (t < total + 0.3) requestAnimationFrame(passo);
+          else resolve();
+        };
+        requestAnimationFrame(passo);
+      });
+      gravador.stop();
+      await terminou;
+      stream.getTracks().forEach((tr) => tr.stop());
+      const blob = new Blob(partes, { type: tipo.mime.split(";")[0] });
+      baixar(blob, `${nomeBase}.${tipo.ext}`);
+      setStatus(`Vídeo pronto (${tipo.ext.toUpperCase()}, ${(blob.size / 1024 / 1024).toFixed(1)} MB).`);
+    } catch (e) {
+      setStatus(`Não foi possível gravar o vídeo: ${(e as Error).message}`);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  if (dados.indisponivel) {
+    return (
+      <div className="previas">
+        <p className="meta gif-aviso">{dados.indisponivel}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="previas gif">
+      <div className="previa gif-previa">
+        <div className="gif-formatos opcoes" role="group" aria-label="Formato da animação">
+          {(Object.keys(FORMATOS) as Formato[]).map((id) => (
+            <button key={id} type="button" aria-pressed={id === formato} onClick={() => setFormato(id)} disabled={ocupado}>
+              {FORMATOS[id].rotulo}
+            </button>
+          ))}
+        </div>
+        <div className="previa-moldura pronta" style={{ aspectRatio: `${largura} / ${altura}` }}>
+          <canvas ref={previa} width={largura / 2} height={altura / 2} aria-label={`Prévia da animação do top 15 de ${dados.nome}`} />
+        </div>
+        <p>
+          <b>Animação do top 15</b> · {Math.round(duracao(dados))} s · {dados.quadros.length} coletas
+        </p>
+        <div className="acoes">
+          <button className="btn forte" type="button" onClick={gerarGif} disabled={ocupado}>
+            Baixar GIF
+          </button>
+          {video ? (
+            <button className="btn" type="button" onClick={gravarVideo} disabled={ocupado}>
+              Baixar vídeo ({video.ext.toUpperCase()})
+            </button>
+          ) : null}
+        </div>
+        <p className="meta" role="status" aria-live="polite">
+          {status ||
+            `O GIF sai em ${largura / 2}×${altura / 2}; o vídeo, em ${largura}×${altura}, é gravado em tempo real (uns ${Math.round(duracao(dados))} s).`}
+        </p>
+      </div>
+    </div>
+  );
+}

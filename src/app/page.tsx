@@ -15,6 +15,7 @@ import { dataDaColeta, destaquesGerais, rankingVisivel } from "@/lib/ranking";
 import { ChipJogo } from "@/components/ChipJogo";
 import { FaixaMudancas } from "@/components/FaixaMudancas";
 import { mudancasGerais } from "@/lib/mudancas";
+import { PainelHoje } from "@/components/PainelHoje";
 
 export default function Inicio() {
   const semana = infoPeriodo("7d");
@@ -66,6 +67,7 @@ export default function Inicio() {
       </Cabecalho>
       <FaixaMudancas mudancas={mudancasGerais()} comJogo />
       <main>
+        <PainelHoje />
         <section className="band" aria-labelledby="semana">
           <div className="wrap">
             <h2 id="semana">Destaques da semana</h2>

@@ -3,8 +3,8 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "abertura" | "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura">;
+export type ModeloCartao = "abertura" | "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta" | "animacao";
+export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "animacao">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
@@ -18,11 +18,12 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "lider", rotulo: "Líder do Brasil" },
   { id: "jogador", rotulo: "Destaque do jogador" },
   { id: "carta", rotulo: "Carta do jogador" },
+  { id: "animacao", rotulo: "Animação do top 15 (GIF)" },
 ];
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "animacao",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
