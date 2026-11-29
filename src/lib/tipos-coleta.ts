@@ -21,6 +21,16 @@ export interface EntradaColetada {
   faccao: string | null;
   /** URL da foto na fonte; null se não houver. */
   avatar: string | null;
+  /** WC3: as outras raças da conta com MMR próprio (só as com o mínimo de partidas), da de maior MMR para a menor. */
+  outrasRacas?: OutraRaca[];
+}
+
+/** Uma raça secundária da conta, com o MMR e as partidas dessa raça na temporada. */
+export interface OutraRaca {
+  faccao: string;
+  elo: number;
+  vitorias: number;
+  derrotas: number;
 }
 
 /** Uma coleta de um jogo: `dados/snapshots/<jogo>/<AAAA-MM-DDTHH>.json`. */

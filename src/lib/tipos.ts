@@ -2,6 +2,8 @@
 // Jogo, Jogador, Conta, Snapshot e Entrada do ranking.
 // São preenchidos a partir dos snapshots reais da coleta (src/lib/dados.ts).
 
+import type { OutraRaca } from "./tipos-coleta";
+
 export type JogoId = "wc3" | "aom" | "aoe2" | "aoe4" | "sc2";
 
 export type Periodo = "24h" | "7d" | "30d";
@@ -62,6 +64,8 @@ export interface EntradaRanking {
   elo: number;
   vitorias: number;
   derrotas: number;
+  /** WC3: outras raças da conta, com o MMR de cada uma. */
+  outrasRacas?: OutraRaca[];
 }
 
 export interface Snapshot {
@@ -116,6 +120,8 @@ export interface LinhaVisivel {
   perfilExterno: { site: string; url: string } | null;
   /** ELO ao longo do período, do mais antigo ao atual (para o mini gráfico). */
   serie: number[];
+  /** WC3: outras raças do jogador, para ele aparecer também no filtro de cada uma. */
+  outras?: { faccao: string; cor: string; elo: number }[];
 }
 
 /** O mínimo que o cálculo de destaques precisa de uma linha. */

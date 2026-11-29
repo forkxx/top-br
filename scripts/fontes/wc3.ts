@@ -10,6 +10,21 @@ import type { Fonte } from "./tipos.ts";
 const BASE = "https://website-backend.w3champions.com/api";
 const GATEWAYS = [20, 10];
 const MODO_1V1 = 1;
+// Quem joga com várias raças tem um MMR por raça. Vale o maior MMR entre as raças com pelo
+// menos esse número de partidas na temporada; raça com poucos jogos (MMR ainda instável) só
+// conta se nenhuma outra chegar ao mínimo.
+const MINIMO_PARTIDAS = 20;
+
+/** A entrada da raça principal, com as outras raças firmes (que também passam do mínimo) em `outrasRacas`. */
+function racaPrincipal(racas: EntradaColetada[]): EntradaColetada {
+  const firmes = racas.filter((e) => e.vitorias + e.derrotas >= MINIMO_PARTIDAS);
+  const principal = (firmes.length ? firmes : racas).reduce((a, b) => (b.elo > a.elo ? b : a));
+  const outras = firmes
+    .filter((e) => e !== principal && e.faccao && e.faccao !== principal.faccao)
+    .sort((a, b) => b.elo - a.elo)
+    .map((e) => ({ faccao: e.faccao!, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas }));
+  return outras.length ? { ...principal, outrasRacas: outras } : principal;
+}
 
 const RACAS: Record<number, string> = { 0: "Aleatório", 1: "Humano", 2: "Orc", 4: "Elfo Noturno", 8: "Morto-vivo" };
 
@@ -82,7 +97,7 @@ export const wc3: Fonte = {
   modo: "1v1",
   async coletar(curadas) {
     const temporada = await temporadaAtual();
-    const porConta = new Map<string, EntradaColetada>();
+    const porConta = new Map<string, EntradaColetada[]>();
     for (const [gateway, ids] of await ligas(temporada)) {
       let vaziasSeguidas = 0;
       for (const liga of ids) {
@@ -97,10 +112,9 @@ export const wc3: Fonte = {
           const info = item.playersInfo?.[0];
           if (!info?.battleTag || !item.player || typeof item.player.mmr !== "number") continue;
           const chave = info.battleTag.toLowerCase();
-          const antes = porConta.get(chave);
-          // Quem joga com mais de uma raça aparece mais de uma vez: fica a de maior MMR.
-          if (antes && antes.elo >= item.player.mmr) continue;
-          porConta.set(chave, {
+          // Quem joga com mais de uma raça aparece uma vez por raça; a escolha fica para o fim.
+          if (!porConta.has(chave)) porConta.set(chave, []);
+          porConta.get(chave)!.push({
             idExterno: info.battleTag,
             nick: info.battleTag.split("#")[0],
             elo: item.player.mmr,
@@ -115,7 +129,7 @@ export const wc3: Fonte = {
       }
     }
     validar(porConta.size > 0, "nenhuma conta no ladder");
-    const todas = [...porConta.values()].sort((a, b) => b.elo - a.elo);
+    const todas = [...porConta.values()].map(racaPrincipal).sort((a, b) => b.elo - a.elo);
     todas.forEach((e, i) => (e.posicaoMundial = i + 1));
     const curadasMin = new Set(curadas.map((c) => c.toLowerCase()));
     const entradas = todas.filter((e) => e.pais === "br" || curadasMin.has(e.idExterno.toLowerCase()));

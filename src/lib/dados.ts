@@ -160,6 +160,15 @@ for (const [k, { jogo, e }] of ultima) {
   CONTAS.push({ id: contaId, jogadorId, jogoId: jogo, idExterno: e.idExterno, idPerfil: e.idPerfil ?? null, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" });
 }
 
+// No WC3 cada raça tem o próprio MMR. Se a raça principal da conta mudou, as coletas em que
+// ela aparecia com outra raça ficam de fora do histórico dela, para a variação de ELO não
+// comparar o MMR de uma raça com o de outra.
+function mesmaRaca(jogo: JogoId, e: EntradaColetada) {
+  if (jogo !== "wc3" || !e.faccao) return true;
+  const atual = ultima.get(chave(jogo, e.idExterno))?.e.faccao;
+  return !atual || atual === e.faccao;
+}
+
 export interface InfoSnapshot {
   temporada: string | null;
   reconstruido: boolean;
@@ -172,7 +181,7 @@ const INFO = new Map<string, InfoSnapshot>();
 for (const jogo of JOGOS_IDS) {
   SNAPSHOTS[jogo] = BRUTOS[jogo].map((s, i) => {
     const entradas: EntradaRanking[] = s.entradas
-      .filter((e) => entra(jogo, e))
+      .filter((e) => entra(jogo, e) && mesmaRaca(jogo, e))
       .sort((a, b) => b.elo - a.elo)
       .map((e, pos) => ({
         contaId: contaPorChave.get(chave(jogo, e.idExterno))!,
@@ -181,6 +190,7 @@ for (const jogo of JOGOS_IDS) {
         elo: e.elo,
         vitorias: e.vitorias,
         derrotas: e.derrotas,
+        ...(e.outrasRacas?.length ? { outrasRacas: e.outrasRacas } : {}),
       }));
     const id = `${jogo}-${i}`;
     INFO.set(id, { temporada: s.temporada, reconstruido: !!s.reconstruido, fonte: s.fonte });

@@ -133,6 +133,9 @@ export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
     semHistorico: l.semHistorico,
     perfilExterno: linksDaConta(l.conta)[0] ?? null,
     serie: serieDaConta(l.conta.id, l.conta.jogoId, periodo),
+    ...(l.atual.outrasRacas?.length && faccaoVisivel(l.conta.jogoId, l.conta.faccaoPrincipal)
+      ? { outras: l.atual.outrasRacas.map((r) => ({ faccao: r.faccao, cor: corDaFaccao(l.conta.jogoId, r.faccao), elo: r.elo })) }
+      : {}),
   };
 }
 

@@ -26,12 +26,30 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** Rótulo do filtro para quem a fonte não informa raça, civilização ou deus. */
 const SEM_INFO = "Sem informação";
 
+/** Linha do filtro de raça; `principal` marca quem entra pela raça secundária (e qual é a principal). */
+type LinhaFiltro = LinhaVisivel & { principal?: string };
+
+/**
+ * Quem aparece no filtro de uma facção: quem tem ela como principal e, no WC3, quem também joga
+ * com ela (com o MMR dessa raça), tudo em ordem de MMR.
+ */
+function linhasDaFaccao(linhas: LinhaVisivel[], faccao: string): LinhaFiltro[] {
+  const lista: LinhaFiltro[] = [];
+  for (const l of linhas) {
+    if (l.faccao === faccao) lista.push(l);
+    const outra = faccao ? l.outras?.find((o) => o.faccao === faccao) : undefined;
+    if (outra) lista.push({ ...l, faccao, corFaccao: outra.cor, elo: outra.elo, principal: l.faccao });
+  }
+  return lista.sort((a, b) => b.elo - a.elo || a.posicao - b.posicao);
+}
+
 /** Opções do filtro: as facções presentes no top, da mais jogada para a menos, e "Sem informação" no fim. */
 function opcoesFaccao(linhas: LinhaVisivel[]) {
   const contagem = new Map<string, { n: number; cor: string }>();
+  const contar = (id: string, cor: string) => contagem.set(id, { n: (contagem.get(id)?.n ?? 0) + 1, cor });
   for (const l of linhas) {
-    const atual = contagem.get(l.faccao);
-    contagem.set(l.faccao, { n: (atual?.n ?? 0) + 1, cor: l.corFaccao });
+    contar(l.faccao, l.corFaccao);
+    for (const o of l.outras ?? []) contar(o.faccao, o.cor);
   }
   return [...contagem.entries()]
     .map(([id, { n, cor }]) => ({ id, n, cor }))
@@ -154,7 +172,8 @@ export function RankingInterativo({
     });
   }, [periodo]);
 
-  const resto = filtrando ? linhas.filter((l) => l.faccao === faccao) : linhas.slice(3);
+  const resto: LinhaFiltro[] = filtrando ? linhasDaFaccao(linhas, faccao) : linhas.slice(3);
+  const secundarias = resto.filter((l) => l.principal).length;
   // Com filtro a lista já é curta: mostra tudo. Sem filtro, os primeiros 50 e o botão para o resto.
   const cortar = !filtrando && !tudo && linhas.length > LINHAS_INICIAIS;
   const visiveis = cortar ? resto.slice(0, LINHAS_INICIAIS - 3) : resto;
@@ -218,7 +237,8 @@ export function RankingInterativo({
         {filtrando ? (
           <p className="meta filtro-resumo" aria-live="polite">
             {resto.length === 1 ? "1 jogador" : `${resto.length} jogadores`} do top {linhas.length}{" "}
-            {faccao === "" ? "sem raça, civilização ou deus informado pela fonte" : `com ${jogo.rotuloFaccao.toLowerCase()} ${nomeFiltro}`}.{" "}
+            {faccao === "" ? "sem raça, civilização ou deus informado pela fonte" : `com ${jogo.rotuloFaccao.toLowerCase()} ${nomeFiltro}`}
+            {secundarias ? ` (${secundarias === 1 ? "1 como segunda raça, com o MMR dela" : `${secundarias} como segunda raça, com o MMR dela`})` : ""}.{" "}
             <button type="button" className="link" onClick={() => filtrar(null)}>
               Ver todos
             </button>
@@ -252,23 +272,29 @@ export function RankingInterativo({
             <tbody ref={corpo} data-filtro={filtrando ? "1" : undefined}>
               {visiveis.map((l, i) => (
                 <tr
-                  key={l.id}
-                  data-pos={l.posicao}
+                  key={l.principal ? `${l.id}-${l.faccao}` : l.id}
+                  data-pos={l.principal ? undefined : l.posicao}
                   data-ant={l.posicaoAnterior ?? ""}
                   className={[l.posicao === 1 || (filtrando && i === 0) ? "linha-lider" : "", cascata ? "entrada" : ""].join(" ").trim() || undefined}
                   style={cascata ? ({ "--i": i } as CSSProperties) : undefined}
                 >
-                  <td className="pos">{l.posicao}</td>
-                  <td>
-                    <VariacaoPosicao linha={l} />
-                  </td>
+                  <td className="pos">{l.principal ? <span className="same">–</span> : l.posicao}</td>
+                  <td>{l.principal ? <span className="same">–</span> : <VariacaoPosicao linha={l} />}</td>
                   <td>
                     <div className="jog">
-                      <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={l.posicao} />
+                      <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={l.principal ? undefined : l.posicao} />
                       <span className="jog-txt">
                         <span className="nick">
                           {l.faccao ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                           <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
+                          {l.principal ? (
+                            <span
+                              className="raca-2"
+                              title={`Segunda raça. No ranking geral, ${l.nick} está em #${l.posicao} com ${l.principal}.`}
+                            >
+                              2ª raça
+                            </span>
+                          ) : null}
                           {l.verificado ? (
                             <span className="selo" title="Nacionalidade verificada" aria-label="verificado">
                               ✔
@@ -291,11 +317,11 @@ export function RankingInterativo({
                     </div>
                   </td>
                   <td className="hide-s">
-                    <Sparkline pontos={l.serie} rotulo={jogo.rating} />
+                    <Sparkline pontos={l.principal ? [] : l.serie} rotulo={jogo.rating} />
                   </td>
                   <td className="num elo">{l.elo}</td>
-                  <td className="num">{l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>
-                  <td className="num hide-m civ">{l.mundial ? `#${l.mundial}` : "–"}</td>
+                  <td className="num">{l.principal || l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>
+                  <td className="num hide-m civ">{!l.principal && l.mundial ? `#${l.mundial}` : "–"}</td>
                 </tr>
               ))}
             </tbody>
