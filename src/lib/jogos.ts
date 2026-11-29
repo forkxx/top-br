@@ -9,6 +9,7 @@ export const JOGOS: Jogo[] = [
     corTexto: "#ffffff",
     modo: "Reforged · 1v1",
     fonte: "W3Champions",
+    rating: "MMR",
     rotuloFaccao: "Raça",
     mostraFaccao: true,
     faccoes: ["Humano", "Orc", "Elfo Noturno", "Morto-vivo", "Aleatório"],
@@ -22,6 +23,7 @@ export const JOGOS: Jogo[] = [
     corTexto: "#1a1300",
     modo: "Retold · 1v1",
     fonte: "API da World's Edge",
+    rating: "ELO",
     rotuloFaccao: "Deus",
     faccoes: ["Zeus", "Hades", "Poseidon", "Rá", "Ísis", "Set", "Odin", "Thor", "Loki", "Kronos", "Fuxi"],
     mapas: ["Mediterrâneo", "Oásis", "Anatólia", "Alfheim"],
@@ -34,6 +36,7 @@ export const JOGOS: Jogo[] = [
     corTexto: "#ffffff",
     modo: "Definitive Edition · 1v1",
     fonte: "API da World's Edge",
+    rating: "ELO",
     rotuloFaccao: "Civilização",
     faccoes: ["Francos", "Mongóis", "Britões", "Hunos", "Bizantinos", "Aztecas", "Lituanos", "Godos", "Maias"],
     mapas: ["Arábia", "Arena", "Mar Negro", "Megarandom"],
@@ -46,6 +49,7 @@ export const JOGOS: Jogo[] = [
     corTexto: "#ffffff",
     modo: "Ranqueada 1v1",
     fonte: "aoe4world",
+    rating: "ELO",
     rotuloFaccao: "Civilização",
     faccoes: [
       "Franceses", "Ingleses", "Mongóis", "Rus", "Abássidas", "Otomanos", "Chineses", "Delhi", "Sacro Império",
@@ -62,6 +66,7 @@ export const JOGOS: Jogo[] = [
     corTexto: "#ffffff",
     modo: "Ladder · 1v1",
     fonte: "SC2Pulse",
+    rating: "MMR",
     rotuloFaccao: "Raça",
     // Sem mostraFaccao: a raça é coletada, mas o Max pediu marcadores de raça só no WC3.
     faccoes: ["Terran", "Zerg", "Protoss", "Aleatório"],
@@ -87,6 +92,11 @@ export function ehJogoId(id: string): id is JogoId {
 
 export function ehPeriodo(p: string): p is Periodo {
   return PERIODOS.some((x) => x.id === p);
+}
+
+/** "ELO" ou "MMR", conforme o jogo. */
+export function rotuloRating(id: JogoId) {
+  return buscarJogo(id)?.rating ?? "ELO";
 }
 
 export function infoPeriodo(p: Periodo) {

@@ -205,10 +205,10 @@ export function RankingInterativo({
                 Tendência
               </th>
               <th scope="col" className="num">
-                ELO
+                {jogo.rating}
               </th>
               <th scope="col" className="num">
-                Var. ELO
+                Var. {jogo.rating}
               </th>
               <th scope="col" className="num hide-m">
                 Mundial
@@ -254,7 +254,7 @@ export function RankingInterativo({
                   </span>
                 </td>
                 <td className="hide-s">
-                  <Sparkline pontos={l.serie} />
+                  <Sparkline pontos={l.serie} rotulo={jogo.rating} />
                 </td>
                 <td className="num elo">{l.elo}</td>
                 <td className="num">{l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>

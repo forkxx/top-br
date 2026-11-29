@@ -38,7 +38,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
       <Cabecalho
         titulo={`Os melhores brasileiros de ${jogo.nome}`}
         icone={<IconeJogo id={jogo.id} className="icone-titulo" />}
-        lead={`${jogo.modo}. Ranking dos jogadores brasileiros por ELO, com quem subiu, quem caiu e cartões prontos para postar.`}
+        lead={`${jogo.modo}. Ranking dos jogadores brasileiros por ${jogo.rating}, com quem subiu, quem caiu e cartões prontos para postar.`}
       >
         <SeletorJogo ativo={jogo.id} href={(id) => hrefRanking(id, periodo)} />
         <dl className="numeros">
@@ -47,7 +47,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
             <dd className="numeros-nick">{lider?.nick ?? "–"}</dd>
           </div>
           <div>
-            <dt>ELO do líder</dt>
+            <dt>{jogo.rating} do líder</dt>
             <dd className="num">{lider ? <Contador valor={lider.elo} /> : "–"}</dd>
           </div>
           <div>

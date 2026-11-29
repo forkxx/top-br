@@ -8,7 +8,7 @@ import { SeletorJogo } from "@/components/SeletorJogo";
 import { Sparkline } from "@/components/Sparkline";
 import { VariacaoPosicao } from "@/components/Variacao";
 import { comSinal } from "@/lib/formato";
-import { JOGOS, buscarJogo, infoPeriodo } from "@/lib/jogos";
+import { JOGOS, buscarJogo, infoPeriodo, rotuloRating } from "@/lib/jogos";
 import { dataDaColeta, destaquesGerais, rankingVisivel } from "@/lib/ranking";
 import { ChipJogo } from "@/components/ChipJogo";
 import { FaixaMudancas } from "@/components/FaixaMudancas";
@@ -41,11 +41,12 @@ export default function Inicio() {
     },
     {
       tipo: "elo",
-      titulo: "Mais ELO ganho",
+      // Mistura jogos: o rótulo segue o jogo de quem ganhou (MMR no WC3 e no SC2, ELO nos demais).
+      titulo: geral.maisElo ? `Mais ${rotuloRating(geral.maisElo.jogoId)} ganho` : "Mais pontos ganhos",
       linha: geral.maisElo,
       valor: geral.maisElo ? comSinal(geral.maisElo.variacaoElo) : "",
-      texto: geral.maisElo ? `de ELO na semana, agora com ${geral.maisElo.elo}` : "",
-      vazio: vazioSemana("Ninguém ganhou ELO na semana"),
+      texto: geral.maisElo ? `de ${rotuloRating(geral.maisElo.jogoId)} na semana, agora com ${geral.maisElo.elo}` : "",
+      vazio: vazioSemana("Ninguém ganhou pontos na semana"),
     },
     ...geral.estreantes.slice(0, 3).map(
       (l): ItemDestaque => ({ tipo: "novo", titulo: "Novo no top", linha: l, valor: `#${l.posicao}`, texto: "na estreia", vazio: "" }),
@@ -95,7 +96,7 @@ export default function Inicio() {
                         <span className="cj-nick">
                           <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
                         </span>
-                        <Sparkline pontos={l.serie} largura={48} altura={18} />
+                        <Sparkline pontos={l.serie} largura={48} altura={18} rotulo={jogo.rating} />
                         <span className="cj-elo num">{l.elo}</span>
                         <VariacaoPosicao linha={l} />
                       </li>

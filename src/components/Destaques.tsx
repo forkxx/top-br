@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { destaquesDoRanking } from "@/lib/destaques";
 import { comSinal } from "@/lib/formato";
+import { rotuloRating } from "@/lib/jogos";
 import type { Jogo, LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
 import { ChipJogo } from "./ChipJogo";
@@ -20,6 +21,7 @@ export interface ItemDestaque {
 export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDestaque[] {
   const d = destaquesDoRanking(linhas);
   const semDados = linhas.length === 0 || linhas[0].semHistorico;
+  const rating = linhas[0] ? rotuloRating(linhas[0].jogoId) : "ELO";
   const itens: ItemDestaque[] = [
     {
       tipo: "alta",
@@ -39,11 +41,11 @@ export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDes
     },
     {
       tipo: "elo",
-      titulo: "Mais ELO ganho",
+      titulo: `Mais ${rating} ganho`,
       linha: d.maisElo,
       valor: d.maisElo ? comSinal(d.maisElo.variacaoElo) : "",
-      texto: d.maisElo ? `de ELO ${naJanela}, agora com ${d.maisElo.elo}` : "",
-      vazio: "Ninguém ganhou ELO no período",
+      texto: d.maisElo ? `de ${rating} ${naJanela}, agora com ${d.maisElo.elo}` : "",
+      vazio: `Ninguém ganhou ${rating} no período`,
     },
     d.estreante
       ? {

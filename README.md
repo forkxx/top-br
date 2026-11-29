@@ -1,6 +1,6 @@
 # Top BR
 
-Site com o ranking dos melhores jogadores brasileiros de RTS: Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II. Mostra posição, ELO, variações de posição e de ELO (24 horas, 7 dias e 30 dias) e gera cartões em PNG para feed e stories.
+Site com o ranking dos melhores jogadores brasileiros de RTS: Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II. Mostra posição, rating (MMR no Warcraft III e no StarCraft II, ELO nos demais), variações de posição e de rating (24 horas, 7 dias e 30 dias) e gera cartões em PNG para feed e stories.
 
 Os dados são reais: um workflow do GitHub Actions coleta os rankings a cada 6 horas e grava o histórico em `dados/` (veja [Coleta de dados](#coleta-de-dados)).
 
@@ -84,13 +84,14 @@ node --experimental-strip-types scripts/coletar.ts aoe4   # ou sem argumentos pa
 | Rota | O que mostra |
 | --- | --- |
 | `/` | Destaques da semana somando os jogos, top 5 de cada jogo com mini gráfico e destaques da semana por jogo |
-| `/ranking/[jogo]` | Ranking brasileiro do jogo (`wc3`, `aom`, `aoe2`, `aoe4`, `sc2`): números do topo, pódio do top 3, setas, mini gráfico de ELO, selo de raça/civilização e destaques do período |
+| `/ranking/[jogo]` | Ranking brasileiro do jogo (`wc3`, `aom`, `aoe2`, `aoe4`, `sc2`): números do topo, pódio do top 3, setas, mini gráfico de rating (ELO ou MMR), selo de raça/civilização e destaques do período |
 | `/ranking/[jogo]/[periodo]` | O mesmo ranking aberto em `24h`, `7d` ou `30d`. O filtro troca o período sem recarregar e as linhas deslizam da posição antiga para a atual |
-| `/jogador/[slug]` | Perfil: ELO, posição BR e mundial, melhor posição, pico, gráfico de 30 dias e últimas partidas em cada jogo |
+| `/jogador/[slug]` | Perfil: ELO ou MMR, posição BR e mundial, melhor posição, pico, gráfico de 30 dias e últimas partidas em cada jogo |
 | `/jogadores` | Lista de todos os jogadores acompanhados |
 | `/cartoes` | Estúdio de cartões: escolhe jogo, período e modelo, baixa o PNG e copia a legenda |
 | `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `stories` 1080×1920, `feed` 1080×1080, `horizontal` 1920×1080 ou `youtube` 1280×720) |
-| `/cartoes/jogador/[jogo]/[periodo]/[slug].png` | Cartão quadrado de destaque do jogador (ELO grande, variação e mini gráfico) |
+| `/cartoes/jogador/[jogo]/[periodo]/[slug].png` | Cartão quadrado (1080×1080) de destaque do jogador (ELO ou MMR grande, variação e mini gráfico) |
+| `/cartoes/jogador/[jogo]/[periodo]/stories/[slug].png` | O mesmo destaque no stories (1080×1920), com foto grande e espaço tracejado para o @ do jogador |
 | `/sobre` | Como o ranking funciona, fontes e regra de nacionalidade |
 
 ## Estrutura

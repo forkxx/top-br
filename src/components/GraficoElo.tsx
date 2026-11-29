@@ -4,8 +4,8 @@ const W = 640;
 const H = 280;
 const M = { l: 48, r: 60, t: 22, b: 30 };
 
-/** Gráfico de linha do ELO, desenhado no servidor em SVG. */
-export function GraficoElo({ pontos }: { pontos: number[] }) {
+/** Gráfico de linha do rating (ELO ou MMR), desenhado no servidor em SVG. */
+export function GraficoElo({ pontos, rotulo = "ELO" }: { pontos: number[]; rotulo?: string }) {
   if (pontos.length < 2) {
     return <p className="meta">Ainda não há histórico suficiente para o gráfico.</p>;
   }
@@ -22,7 +22,7 @@ export function GraficoElo({ pontos }: { pontos: number[] }) {
   const ultimo = pontos[pontos.length - 1];
   const diff = ultimo - pontos[0];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`ELO foi de ${pontos[0]} para ${ultimo} em 30 dias`}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${rotulo} foi de ${pontos[0]} para ${ultimo} em 30 dias`}>
       <g fontSize="12" fill="var(--muted)">
         {ticks.map((t) => (
           <g key={t}>

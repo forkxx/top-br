@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   CARTA,
   FORMATOS,
+  FORMATOS_JOGADOR,
   MODELOS,
   MODELOS_DE_JOGADOR,
   ehModelo,
@@ -210,17 +211,22 @@ export function EstudioCartoes({
           />
         </div>
       ) : ehJogador ? (
-        <div className="previas so-feed">
-          <Previa
-            key={`${jogo}-${periodo}-${jogador}`}
-            src={urlCartaoJogador(jogo, periodo, jogador)}
-            largura={1080}
-            altura={1080}
-            rotulo="Destaque do jogador 1:1"
-            medida="1080×1080"
-            arquivo={`topbr-${jogo}-${periodo}-${jogador}.png`}
-            classe="feed"
-          />
+        <div className="previas jogador">
+          {[...FORMATOS_JOGADOR].reverse().map((f) => {
+            const fmt = f.id === "stories" ? "stories" : "feed";
+            return (
+              <Previa
+                key={`${jogo}-${periodo}-${jogador}-${fmt}`}
+                src={urlCartaoJogador(jogo, periodo, jogador, fmt)}
+                largura={f.largura}
+                altura={f.altura}
+                rotulo={`Destaque do jogador ${fmt === "stories" ? "9:16" : "1:1"}`}
+                medida={f.medida}
+                arquivo={`topbr-${jogo}-${periodo}-${jogador}${fmt === "stories" ? "-stories" : ""}.png`}
+                classe={fmt}
+              />
+            );
+          })}
         </div>
       ) : (
         <div className="previas">

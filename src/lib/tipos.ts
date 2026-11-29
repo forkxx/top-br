@@ -18,6 +18,8 @@ export interface Jogo {
   modo: string;
   /** Fonte dos dados, citada no site e nos cartões. */
   fonte: string;
+  /** Nome do rating no jogo: MMR no Warcraft III e no StarCraft II (como nas fontes), ELO nos demais. */
+  rating: "ELO" | "MMR";
   /** Como a comunidade chama a escolha do jogador: raça, deus, civilização. */
   rotuloFaccao: string;
   /** Mostra a facção (raça) no site e nos cartões. Só no Warcraft III; nos outros jogos ela segue coletada, mas fica oculta. */

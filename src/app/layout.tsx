@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s · Top BR",
   },
   description:
-    "Ranking dos melhores jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II, com variações de posição e ELO e cartões para redes sociais.",
+    "Ranking dos melhores jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II, com variações de posição e de ELO/MMR e cartões para redes sociais.",
 };
 
 export const viewport: Viewport = {

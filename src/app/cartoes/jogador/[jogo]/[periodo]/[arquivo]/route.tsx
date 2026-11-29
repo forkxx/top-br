@@ -4,7 +4,8 @@ import { FONTES_CARTAO } from "@/lib/fontes-cartao";
 import { prepararFotos } from "@/lib/fotos-cartao";
 import { JOGOS, PERIODOS, ehJogoId, ehPeriodo } from "@/lib/jogos";
 
-// Um PNG quadrado por jogador, jogo e período, gerado no build.
+// Destaque do jogador no feed (1080×1080), um PNG por jogador, jogo e período, gerado no build.
+// O do stories fica na pasta vizinha stories/[arquivo].
 export const dynamic = "force-static";
 
 export function generateStaticParams() {

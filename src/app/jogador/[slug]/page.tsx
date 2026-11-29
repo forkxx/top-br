@@ -14,7 +14,7 @@ import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta } from "@/lib/rank
 import { ChipJogo } from "@/components/ChipJogo";
 import { CartaJogador } from "@/components/CartaJogador";
 import { Contador } from "@/components/Contador";
-import { jogadoresComCartao, urlCarta } from "@/lib/cartoes";
+import { jogadoresComCartao, urlCarta, urlCartaoJogador } from "@/lib/cartoes";
 import { LinksExternos } from "@/components/LinksExternos";
 import { linksDaConta } from "@/lib/perfis-externos";
 
@@ -83,10 +83,10 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                   <div className="stats">
                     {(
                       [
-                        [a.elo, "", "", "ELO atual"],
+                        [a.elo, "", "", `${jogo.rating} atual`],
                         [a.posicaoBR, "#", "", "Posição no Brasil"],
                         [p.melhorPosicao, "#", "", "Melhor posição BR"],
-                        [p.picoElo, "", "", "Pico de ELO"],
+                        [p.picoElo, "", "", `Pico de ${jogo.rating}`],
                         [a.posicaoMundial, "#", "", "Posição mundial"],
                         [taxaVitoria(a.vitorias, a.derrotas), "", "%", `${a.vitorias} V · ${a.derrotas} D`],
                       ] as [number | null, string, string, string][]
@@ -101,7 +101,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                 <div className="pgrid">
                   <div>
                     <h3 style={{ marginBottom: 10 }}>
-                      ELO nos últimos 30 dias
+                      {jogo.rating} nos últimos 30 dias
                       {p.variacao30d !== null ? (
                         <span className={p.variacao30d >= 0 ? "up" : "down"} style={{ fontSize: 18, marginLeft: 8 }}>
                           {comSinal(p.variacao30d)}
@@ -109,7 +109,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                       ) : null}
                     </h3>
                     <div className="fig">
-                      <GraficoElo pontos={p.historico.map((h) => h.elo)} />
+                      <GraficoElo pontos={p.historico.map((h) => h.elo)} rotulo={jogo.rating} />
                     </div>
                   </div>
                   {a ? (
@@ -144,6 +144,15 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                     <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=7d&modelo=jogador&jogador=${jogador.slug}`}>
                       Cartão de destaque do jogador
                     </Link>
+                  ) : null}
+                  {a && comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
+                    <a
+                      className="btn"
+                      href={urlCartaoJogador(jogo.id, "7d", jogador.slug, "stories")}
+                      download={`topbr-${jogo.id}-7d-${jogador.slug}-stories.png`}
+                    >
+                      Baixar stories (PNG)
+                    </a>
                   ) : null}
                   <LinksExternos links={linksDaConta(p.conta)} />
                 </div>

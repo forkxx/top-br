@@ -27,7 +27,7 @@ export default function Page() {
           <p>
             Um robô no GitHub Actions consulta o ranking 1v1 de cada jogo a cada {HORAS_ENTRE_COLETAS} horas e guarda o
             resultado no repositório do site. O site lê essas coletas e calcula a posição no Brasil e as variações. Só são
-            usados dados públicos dos ladders (nick, ELO, posição, vitórias e derrotas, país e foto do perfil).
+            usados dados públicos dos ladders (nick, rating, posição, vitórias e derrotas, país e foto do perfil).
           </p>
 
           <h2>Como o ranking funciona</h2>
@@ -41,7 +41,9 @@ export default function Page() {
               <b>Variação de posição</b> = posição anterior − posição atual. Positivo significa que o jogador subiu.
             </li>
             <li>
-              <b>Variação de ELO</b> = ELO atual − ELO anterior.
+              <b>Variação de rating</b> = rating atual − rating anterior. O rating é o MMR no Warcraft III e no
+              StarCraft II (como nas fontes, W3Champions e SC2Pulse) e o ELO no Age of Mythology, Age of Empires II e Age
+              of Empires IV.
             </li>
             <li>
               <b>NOVO</b> aparece para quem não estava no ranking no início do período.

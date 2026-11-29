@@ -6,7 +6,7 @@
 import type { ReactNode } from "react";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, taxaVitoria } from "./formato";
-import { buscarJogo, infoPeriodo } from "./jogos";
+import { buscarJogo, infoPeriodo, rotuloRating } from "./jogos";
 import { MARCA } from "./marca";
 import { fonteDoJogo } from "./dados";
 import { fotoPronta } from "./fotos-cartao";
@@ -347,7 +347,7 @@ function Destaque({
         <div style={{ display: "flex", fontSize: 38 * s, color: "#fff", maxWidth: 340 * s }}>{`posições ${periodo}`}</div>
       </div>
       <div style={{ display: "flex", fontSize: 34 * s, marginTop: 18 * s, color: CLARO, width: largura }}>
-        {`Agora #${linha.atual.posicaoBR} do Brasil com ${linha.atual.elo} de ELO (${comSinal(linha.variacaoElo)})`}
+        {`Agora #${linha.atual.posicaoBR} do Brasil com ${linha.atual.elo} de ${rotuloRating(linha.conta.jogoId)} (${comSinal(linha.variacaoElo)})`}
       </div>
     </div>
   );
@@ -371,7 +371,7 @@ function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: st
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 18 * s, fontSize: 38 * s, marginTop: 14 * s }}>
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 64 * s }}>{`${l.atual.elo}`}</div>
-          <div style={{ display: "flex" }}>de ELO</div>
+          <div style={{ display: "flex" }}>{`de ${rotuloRating(l.conta.jogoId)}`}</div>
           <SeloFaccaoCartao jogoId={l.conta.jogoId} faccao={l.conta.faccaoPrincipal} tamanho={26 * s} />
         </div>
         <div style={{ display: "flex", fontSize: 30 * s, marginTop: 10 * s, color: CLARO }}>{texto}</div>
@@ -600,7 +600,7 @@ export function elementoCartao({
             ? `Nº 1 do Brasil${noMundo(l)}`
             : l.novo
               ? `Chegou ao topo ${info.texto}`
-              : `${comSinal(l.variacaoElo)} de ELO ${info.texto}${noMundo(l)}`
+              : `${comSinal(l.variacaoElo)} de ${jogo.rating} ${info.texto}${noMundo(l)}`
         }
       />
     );
@@ -692,17 +692,73 @@ function linhaDoJogador(jogoId: JogoId, periodo: Periodo, slug: string) {
   return rankingDoJogo(jogoId, periodo).find((l) => l.jogador.slug === slug) ?? null;
 }
 
-/** Cartão quadrado de destaque do jogador: ELO grande, variação e mini gráfico. */
-export function elementoCartaoJogador({ jogoId, periodo, slug }: { jogoId: JogoId; periodo: Periodo; slug: string }) {
+/** Texto de "sem histórico" do destaque, em duas linhas para não passar da borda. */
+function SemHistorico({ janela, tamanho, centro }: { janela: string; tamanho: number; centro?: boolean }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: centro ? "center" : "flex-start",
+        fontFamily: "Barlow",
+        fontSize: tamanho,
+        lineHeight: 1.02,
+        color: CLARO,
+      }}
+    >
+      <div style={{ display: "flex" }}>SEM HISTÓRICO</div>
+      <div style={{ display: "flex" }}>{janela.toUpperCase()}</div>
+    </div>
+  );
+}
+
+/** Variação do destaque do jogador: número grande, "de MMR na semana" e posições. */
+function VariacaoDestaque({ l, info, rating, s, centro }: { l: LinhaRanking; info: ReturnType<typeof infoPeriodo>; rating: string; s: number; centro?: boolean }) {
+  const v = l.variacaoElo;
+  const corVar = v > 0 ? SOBE : v < 0 ? CAI : CLARO;
+  if (l.semHistorico) return <SemHistorico janela={info.naJanela} tamanho={56 * s} centro={centro} />;
+  if (l.novo) return <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 72 * s, color: "#86a3ff" }}>NOVO NO TOP</div>;
+  return (
+    <div style={{ display: "flex", flexDirection: centro ? "row" : "column", alignItems: centro ? "center" : "flex-start", gap: (centro ? 28 : 10) * s }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 * s, color: corVar }}>
+        {v !== 0 ? <Triangulo tamanho={56 * s} cor={corVar} paraBaixo={v < 0} /> : null}
+        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 110 * s, lineHeight: 1 }}>{comSinal(v)}</div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 * s }}>
+        <div style={{ display: "flex", fontSize: 30 * s, color: "#fff" }}>{`de ${rating} ${info.naJanela}`}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 * s, fontSize: 30 * s, color: CLARO }}>
+          <Seta linha={l} tamanho={30 * s} />
+          <div style={{ display: "flex" }}>{l.variacaoPosicao === 0 ? "mesma posição" : "posições"}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Formatos do destaque do jogador: quadrado (feed) e 9:16 (stories). */
+export type FormatoJogador = "feed" | "stories";
+
+/** Destaque do jogador: rating (ELO ou MMR) grande, variação e mini gráfico, no feed 1:1 ou no stories 9:16. */
+export function elementoCartaoJogador({
+  jogoId,
+  periodo,
+  slug,
+  formato = "feed",
+}: {
+  jogoId: JogoId;
+  periodo: Periodo;
+  slug: string;
+  formato?: FormatoJogador;
+}) {
   const jogo = buscarJogo(jogoId)!;
   const info = infoPeriodo(periodo);
   const achada = linhaDoJogador(jogoId, periodo, slug);
-  const s = 1;
   if (!achada) return null;
   const l = paraCartao(achada);
   const serie = serieDaConta(l.conta.id, jogoId, periodo, 40);
   const v = l.variacaoElo;
-  const corVar = v > 0 ? SOBE : v < 0 ? CAI : CLARO;
+  if (formato === "stories") return storiesDoJogador(jogo, l, info, serie);
+  const s = 1;
   return (
     <Moldura jogo={jogo} largura={1080} altura={1080} padding="62px 72px 48px" s={s} rodapeDireita={rodapeTexto(jogo)}>
       <Cabeca jogo={jogo} s={s} direita="DESTAQUE" />
@@ -719,32 +775,86 @@ export function elementoCartaoJogador({ jogoId, periodo, slug }: { jogoId: JogoI
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 40, marginTop: 30 }}>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 40, color: AMARELO, letterSpacing: 2 }}>ELO</div>
+        <div style={{ display: "flex", flexDirection: "column", flexShrink: 0 }}>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 40, color: AMARELO, letterSpacing: 2 }}>{jogo.rating}</div>
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 280, lineHeight: 0.86 }}>{l.atual.elo}</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingBottom: 14 }}>
-          {l.semHistorico ? (
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 56, color: CLARO }}>{`SEM HISTÓRICO ${info.naJanela.toUpperCase()}`}</div>
-          ) : l.novo ? (
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 72, color: "#86a3ff" }}>NOVO NO TOP</div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 14, color: corVar }}>
-                {v !== 0 ? <Triangulo tamanho={56} cor={corVar} paraBaixo={v < 0} /> : null}
-                <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 110, lineHeight: 1 }}>{comSinal(v)}</div>
-              </div>
-              <div style={{ display: "flex", fontSize: 30, color: "#fff" }}>{`de ELO ${info.naJanela}`}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 30, color: CLARO }}>
-                <Seta linha={l} tamanho={30} />
-                <div style={{ display: "flex" }}>{l.variacaoPosicao === 0 ? "mesma posição" : "posições"}</div>
-              </div>
-            </div>
-          )}
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, paddingBottom: 14 }}>
+          <VariacaoDestaque l={l} info={info} rating={jogo.rating} s={1} />
         </div>
       </div>
       <div style={{ display: "flex", flex: 1, alignItems: "flex-end" }}>
         <MiniGrafico pontos={serie} largura={936} altura={170} cor={v >= 0 ? SOBE : CAI} area />
+      </div>
+    </Moldura>
+  );
+}
+
+/** Destaque do jogador no stories (1080×1920): foto grande, espaço para o @ e rating no centro. */
+function storiesDoJogador(jogo: Jogo, l: LinhaRanking, info: ReturnType<typeof infoPeriodo>, serie: number[]) {
+  const s = 1.25;
+  const util = 1080 - 2 * 80;
+  const v = l.variacaoElo;
+  const a = l.atual;
+  const foto = 300;
+  const posicoes: [string, string][] = [[`#${a.posicaoBR}`, "NO BRASIL"]];
+  if (a.posicaoMundial) posicoes.push([`#${a.posicaoMundial}`, "NO MUNDO"]);
+  return (
+    <Moldura jogo={jogo} largura={1080} altura={1920} padding="120px 80px 96px" s={s} rodapeDireita={rodapeTexto(jogo)}>
+      <Cabeca jogo={jogo} s={s} direita="DESTAQUE" />
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, alignItems: "center", justifyContent: "space-between", padding: "56px 0 8px" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              padding: 10,
+              borderRadius: 999,
+              background: `linear-gradient(160deg, ${AMARELO} 0%, ${jogo.cor} 100%)`,
+              boxShadow: `0 0 70px ${rgba(jogo.cor, 0.55)}`,
+            }}
+          >
+            <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={foto} />
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 26,
+              fontFamily: "Barlow",
+              fontSize: caber(l.conta.nickNoJogo, util, 140),
+              lineHeight: 1,
+            }}
+          >
+            {l.conta.nickNoJogo}
+          </div>
+          {/* Espaço para o Max colar o @ do jogador no stories. */}
+          <div style={{ display: "flex", width: 460, height: 72, marginTop: 20, border: "3px dashed rgba(255,255,255,.3)", borderRadius: 14 }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 36, marginTop: 30 }}>
+            <SeloFaccaoCartao jogoId={jogo.id} faccao={l.conta.faccaoPrincipal} tamanho={34} />
+            {posicoes.map(([n, r], i) => (
+              <div
+                key={r}
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: 12,
+                  paddingLeft: i ? 36 : 0,
+                  borderLeft: i ? "2px solid rgba(255,255,255,.22)" : "none",
+                }}
+              >
+                <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 64, color: i ? "#fff" : AMARELO, lineHeight: 1 }}>{n}</div>
+                <div style={{ display: "flex", fontSize: 24, color: CLARO, letterSpacing: 2 }}>{r}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 52, color: AMARELO, letterSpacing: 4 }}>{jogo.rating}</div>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 300, lineHeight: 0.86 }}>{a.elo}</div>
+          <div style={{ display: "flex", marginTop: 34 }}>
+            <VariacaoDestaque l={l} info={info} rating={jogo.rating} s={1.1} centro />
+          </div>
+        </div>
+        <MiniGrafico pontos={serie} largura={util} altura={220} cor={v >= 0 ? SOBE : CAI} area />
       </div>
     </Moldura>
   );
@@ -769,7 +879,7 @@ export function legendaCartao(jogoId: JogoId, periodo: Periodo, modelo: ModeloRa
   if (modelo === "subiu") {
     const d = destaques.maiorAlta;
     return d
-      ? `${d.conta.nickNoJogo} foi quem mais subiu no ranking BR de ${jogo.nome} ${info.texto}: ${d.variacaoPosicao} posições, agora em #${d.atual.posicaoBR} com ${d.atual.elo} de ELO${aviso}.`
+      ? `${d.conta.nickNoJogo} foi quem mais subiu no ranking BR de ${jogo.nome} ${info.texto}: ${d.variacaoPosicao} posições, agora em #${d.atual.posicaoBR} com ${d.atual.elo} de ${jogo.rating}${aviso}.`
       : `Ninguém subiu no ranking BR de ${jogo.nome} ${info.texto}${aviso}.`;
   }
   if (modelo === "caiu") {
@@ -779,7 +889,7 @@ export function legendaCartao(jogoId: JogoId, periodo: Periodo, modelo: ModeloRa
       : `Ninguém caiu no ranking BR de ${jogo.nome} ${info.texto}${aviso}.`;
   }
   const l = destaques.lider!;
-  return `${l.conta.nickNoJogo} é o nº 1 do Brasil em ${jogo.nome}, com ${l.atual.elo} de ELO${aviso}.`;
+  return `${l.conta.nickNoJogo} é o nº 1 do Brasil em ${jogo.nome}, com ${l.atual.elo} de ${jogo.rating}${aviso}.`;
 }
 
 export function legendaCartaoJogador(jogoId: JogoId, periodo: Periodo, slug: string): string {
@@ -792,10 +902,10 @@ export function legendaCartaoJogador(jogoId: JogoId, periodo: Periodo, slug: str
     ? "ainda sem histórico para comparar"
     : l.novo
     ? `estreou no top ${info.texto}`
-    : `${comSinal(l.variacaoElo)} de ELO ${info.texto}${
+    : `${comSinal(l.variacaoElo)} de ${jogo.rating} ${info.texto}${
         l.variacaoPosicao ? ` e ${l.variacaoPosicao > 0 ? "subiu" : "caiu"} ${Math.abs(l.variacaoPosicao)} posições` : ""
       }`;
-  return `${l.conta.nickNoJogo} está em #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ELO: ${variacao}${aviso}.`;
+  return `${l.conta.nickNoJogo} está em #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ${jogo.rating}: ${variacao}${aviso}.`;
 }
 
 /** Carta colecionável do jogador: moldura (ouro, prata, bronze ou a cor do jogo), retrato, ELO grande e facção. */
@@ -922,7 +1032,7 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
         </div>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: "auto" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 36, color: tier.claro, letterSpacing: 3 }}>ELO</div>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 36, color: tier.claro, letterSpacing: 3 }}>{jogo.rating}</div>
             <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 190, lineHeight: 0.86, color: "#fff" }}>{`${a.elo}`}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingBottom: 8 }}>
@@ -962,5 +1072,5 @@ export function legendaCarta(jogoId: JogoId, slug: string): string {
   if (!l) return "";
   const fv = faccaoVisivel(jogoId, l.conta.faccaoPrincipal);
   const f = fv ? ` jogando de ${fv}` : "";
-  return `Carta de ${l.conta.nickNoJogo}: #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ELO${f}.`;
+  return `Carta de ${l.conta.nickNoJogo}: #${l.atual.posicaoBR} do Brasil em ${jogo.nome}, com ${l.atual.elo} de ${jogo.rating}${f}.`;
 }

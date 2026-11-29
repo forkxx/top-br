@@ -51,8 +51,13 @@ export function urlCartao(jogo: JogoId, periodo: Periodo, modelo: ModeloCartao, 
   return `${BASE}/cartoes/imagem/${jogo}/${periodo}/${modelo}/${formato}.png`;
 }
 
-export function urlCartaoJogador(jogo: JogoId, periodo: Periodo, slug: string) {
-  return `${BASE}/cartoes/jogador/${jogo}/${periodo}/${slug}.png`;
+/** Formatos do destaque do jogador: o quadrado do feed e o 9:16 do stories. */
+export const FORMATOS_JOGADOR = FORMATOS.filter((f) => f.id === "feed" || f.id === "stories");
+
+export function urlCartaoJogador(jogo: JogoId, periodo: Periodo, slug: string, formato: "feed" | "stories" = "feed") {
+  return formato === "stories"
+    ? `${BASE}/cartoes/jogador/${jogo}/${periodo}/stories/${slug}.png`
+    : `${BASE}/cartoes/jogador/${jogo}/${periodo}/${slug}.png`;
 }
 
 /** Carta colecionável: não depende do período, mostra a situação atual. */

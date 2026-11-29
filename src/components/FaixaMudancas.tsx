@@ -60,7 +60,7 @@ function Item({ m, comJogo, foco }: { m: Mudanca; comJogo: boolean; foco: boolea
     case "elo":
       texto = (
         <>
-          {nome(m.nick, m.slug)} ganhou +{m.valor} de ELO
+          {nome(m.nick, m.slug)} ganhou +{m.valor} de {jogo.rating}
         </>
       );
       break;

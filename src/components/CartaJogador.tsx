@@ -52,7 +52,7 @@ export function CartaJogador({
         </div>
         <div className="carta-base">
           <div className="carta-elo">
-            <small>ELO</small>
+            <small>{jogo.rating}</small>
             <Contador valor={atual.elo} className="num" />
           </div>
           <dl className="carta-stats">
