@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@resvg/resvg-wasm": "2.4.1",
+    "flag-icons": "7.5.0",
     "gifenc": "^1.0.3",
     "next": "16.4.6",
     "react": "19.3.0",

@@ -7,7 +7,7 @@
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { buscarJson, validar } from "../lib/http.ts";
 import { completarPerfis } from "./perfis-worldsedge.ts";
-import type { ResultadoFonte } from "./tipos.ts";
+import { TAMANHO_TOPO_MUNDIAL, type ResultadoFonte } from "./tipos.ts";
 
 export const BASE_AOE = "https://aoe-api.worldsedgelink.com/community/leaderboard";
 const POR_PAGINA = 200;
@@ -104,5 +104,17 @@ export async function coletarWorldsEdge(opcoes: {
   }
   brasileiros.sort((a, b) => b.elo - a.elo);
   await completarPerfis({ jogo, base: BASE, title, entradas: brasileiros, nomes });
-  return { temporada: null, entradas: brasileiros };
+  // Top mundial (qualquer país): as primeiras posições do ranking já lido, com foto e civilização
+  // pelo mesmo cache. Se os perfis falharem, o top sai mesmo assim, sem foto.
+  const topoMundial = todas
+    .filter((e) => e.posicaoMundial !== null)
+    .sort((a, b) => a.posicaoMundial! - b.posicaoMundial!)
+    .slice(0, TAMANHO_TOPO_MUNDIAL)
+    .map((e) => ({ ...e }));
+  try {
+    await completarPerfis({ jogo, base: BASE, title, entradas: topoMundial, nomes });
+  } catch (erro) {
+    console.warn(`  perfis do top mundial não vieram: ${(erro as Error).message}`);
+  }
+  return { temporada: null, entradas: brasileiros, topoMundial: { entradas: topoMundial } };
 }

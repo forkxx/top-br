@@ -12,7 +12,7 @@
 
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { buscarJson, validar } from "../lib/http.ts";
-import type { Fonte } from "./tipos.ts";
+import { TAMANHO_TOPO_MUNDIAL, type Fonte } from "./tipos.ts";
 
 const BASE = "https://sc2pulse.nephest.com/sc2/api";
 const REGIOES = ["US", "EU", "KR"];
@@ -155,3 +155,50 @@ export const sc2pulse: Fonte = {
     return { temporada: String(temporada), entradas };
   },
 };
+
+/**
+ * Top mundial do SC2 para os cartões internacionais (a ladder da CBSC2 só tem brasileiros).
+ * Lê a primeira página de Grão-Mestre 1v1 de cada região (Américas, Europa e Coreia), ordena
+ * pelo MMR e deixa uma conta por jogador (a de maior MMR de cada profissional ou personagem).
+ * O país vem do cadastro de profissionais do SC2Pulse; conta sem cadastro fica sem país.
+ */
+export async function topoMundialSc2Pulse(): Promise<{ temporada: string; entradas: EntradaColetada[] }> {
+  const temporada = await temporadaAtual();
+  const times: Time[] = [];
+  for (const regiao of REGIOES) {
+    const url = `${BASE}/teams?season=${temporada}&queue=LOTV_1V1&teamType=ARRANGED&region=${regiao}&league=GRANDMASTER&sort=-rating`;
+    const pagina: { result: Time[] } = await buscarJson(url, { pausaMs: PAUSA });
+    validar(Array.isArray(pagina?.result), `página do ladder ${regiao} sem lista`);
+    times.push(...pagina.result.filter((t) => typeof t.rating === "number" && t.members?.length === 1));
+  }
+  validar(times.length > 0, "nenhum time de Grão-Mestre lido");
+  times.sort((a, b) => b.rating - a.rating);
+  const vistos = new Set<string>();
+  const topo: Time[] = [];
+  for (const t of times) {
+    const m = t.members[0];
+    const pro = m.proPlayer?.proPlayer?.id;
+    const chave = typeof pro === "number" ? `pro-${pro}` : `c-${m.character.id}`;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    topo.push(t);
+    if (topo.length >= TAMANHO_TOPO_MUNDIAL) break;
+  }
+  const ids = topo.map((t) => t.members[0].proPlayer?.proPlayer?.id).filter((id): id is number => typeof id === "number");
+  const pros = new Map<number, { nickname?: string | null; country?: string | null }>();
+  if (ids.length) {
+    const grupo = await buscarJson<Grupo>(`${BASE}/group?${ids.map((id) => `proPlayerId=${id}`).join("&")}`, { pausaMs: PAUSA });
+    for (const { proPlayer: p } of grupo?.proPlayers ?? []) pros.set(p.id, p);
+  }
+  const entradas = topo.map((t, i) => {
+    const m = t.members[0];
+    const proId = m.proPlayer?.proPlayer?.id;
+    const p = typeof proId === "number" ? pros.get(proId) : undefined;
+    const pais = (p?.country ?? m.proPlayer?.proPlayer?.country ?? null)?.toLowerCase() ?? null;
+    const nick = p?.nickname || m.proNickname || m.proPlayer?.proPlayer?.nickname || nickDoPersonagem(m);
+    const { liga: _liga, ...e } = entradaDe(t, typeof proId === "number" ? `pro-${proId}` : String(m.character.id), nick, pais);
+    void _liga;
+    return { ...e, posicaoMundial: i + 1 };
+  });
+  return { temporada: String(temporada), entradas };
+}

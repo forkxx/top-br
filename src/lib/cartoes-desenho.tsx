@@ -363,6 +363,7 @@ function ListaCurta({
   marcar = false,
   compacto = false,
   vidro = false,
+  lado,
 }: {
   linhas: LinhaRanking[];
   s: number;
@@ -379,6 +380,8 @@ function ListaCurta({
   compacto?: boolean;
   /** Cada linha vira um painel de vidro fosco translúcido sobre o fundo (cartões do top 15). */
   vidro?: boolean;
+  /** O que vai no lugar da seta de variação (no top 15 internacional, a bandeira do país). */
+  lado?: (l: LinhaRanking, tamanho: number) => ReactNode;
 }) {
   if (colunas > 1) {
     const vao = 40 * s;
@@ -398,6 +401,7 @@ function ListaCurta({
             marcar={marcar}
             compacto
             vidro={vidro}
+            lado={lado}
           />
         ))}
       </div>
@@ -466,7 +470,7 @@ function ListaCurta({
               {l.atual.elo}
             </div>
             <div style={{ display: "flex", width: c.seta * s, justifyContent: "flex-end" }}>
-              <Seta linha={l} tamanho={30 * s} />
+              {lado ? lado(l, 30 * s) : <Seta linha={l} tamanho={30 * s} />}
             </div>
           </div>
         );
@@ -484,6 +488,8 @@ interface MedidasPodio {
   degrau: number;
   /** Tracejado para o @ embaixo do nick (stories). */
   marcar?: boolean;
+  /** O que vai no lugar da seta de variação, ao lado do ELO (top 15 internacional: a bandeira). */
+  lado?: (l: LinhaRanking, tamanho: number) => ReactNode;
 }
 
 /**
@@ -560,7 +566,7 @@ function PodioCartao({ linhas, jogo, m }: { linhas: LinhaRanking[]; jogo: Jogo; 
             ) : null}
             <div style={{ display: "flex", alignItems: "center", gap: 14 * s, marginTop: 8 * s, marginBottom: 12 * s }}>
               <div style={{ display: "flex", fontFamily: "Barlow", fontSize: (primeiro ? 44 : 38) * s, lineHeight: 1 }}>{l.atual.elo}</div>
-              <Seta linha={l} tamanho={26 * s} />
+              {m.lado ? m.lado(l, 26 * s) : <Seta linha={l} tamanho={26 * s} />}
             </div>
             <div
               style={{
@@ -840,7 +846,7 @@ export function Moldura({
   );
 }
 
-export function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: string }) {
+export function Cabeca({ jogo, s, direita, rotulo = "RANKING BR" }: { jogo: Jogo; s: number; direita?: string; rotulo?: string }) {
   const icone = recursos().iconeJogo(jogo.id);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 * s }}>
@@ -849,7 +855,7 @@ export function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: 
         <img src={icone} width={84 * s} height={84 * s} alt="" style={{ width: 84 * s, height: 84 * s, margin: `${-18 * s}px 0` }} />
       ) : null}
       <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>
-        {`${jogo.nome.toUpperCase()} · RANKING BR`}
+        {`${jogo.nome.toUpperCase()} · ${rotulo}`}
       </div>
       {direita ? <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, color: CLARO }}>{direita}</div> : null}
     </div>
@@ -867,10 +873,10 @@ function noMundo(l: LinhaRanking) {
 }
 
 /** Cartão para um jogo que ainda não tem coleta. */
-function cartaoSemDados(jogo: Jogo, largura: number, altura: number) {
+export function cartaoSemDados(jogo: Jogo, largura: number, altura: number, opcoes: { rotuloCabeca?: string; rodape?: string } = {}) {
   return (
-    <Moldura jogo={jogo} largura={largura} altura={altura} padding="72px" s={1} rodapeDireita={rodapeTexto(jogo)}>
-      <Cabeca jogo={jogo} s={1} />
+    <Moldura jogo={jogo} largura={largura} altura={altura} padding="72px" s={1} rodapeDireita={opcoes.rodape ?? rodapeTexto(jogo)}>
+      <Cabeca jogo={jogo} s={1} rotulo={opcoes.rotuloCabeca} />
       <div style={{ display: "flex", flex: 1, alignItems: "center", fontFamily: "Barlow", fontSize: 96, lineHeight: 1 }}>
         Sem dados ainda
       </div>
@@ -948,7 +954,19 @@ export function tituloCartao(texto: string, tamanho: number, jogo: Jogo, margem:
   );
 }
 
-function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato: FormatoCartao) {
+/** Trocas do cartão do top 15 para outras listas (o top 15 internacional). */
+export interface OpcoesTop {
+  titulo?: string;
+  /** Texto depois do nome do jogo no cabeçalho (padrão "RANKING BR"). */
+  rotuloCabeca?: string;
+  /** Texto à direita do cabeçalho (padrão: o período). */
+  direita?: string;
+  rodape?: string;
+  /** No lugar da seta de variação de cada jogador. */
+  lado?: (l: LinhaRanking, tamanho: number) => ReactNode;
+}
+
+export function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato: FormatoCartao, opcoes: OpcoesTop = {}) {
   const info = infoPeriodo(periodo);
   const dim = FORMATOS.find((f) => f.id === formato)!;
   const D = DISPOSICAO[formato];
@@ -958,8 +976,14 @@ function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato
   const vao = 60 * s;
   const larguraPodio = T.lado ? Math.floor((util - vao) * T.fracaoPodio) : Math.min(util, Math.round(860 * T.podio.s));
   const larguraLista = T.lado ? util - vao - larguraPodio : util;
-  const titulo = tituloCartao(`Top Ranked ${info.curto}`, T.titulo, jogo, `${16 * s}px 0 ${T.lado ? 34 : 22}px`);
-  const podio = <PodioCartao linhas={linhas.slice(0, 3)} jogo={jogo} m={{ largura: larguraPodio, s: T.podio.s, degrau: T.podio.degrau, marcar: D.marcar }} />;
+  const titulo = tituloCartao(opcoes.titulo ?? `Top Ranked ${info.curto}`, T.titulo, jogo, `${16 * s}px 0 ${T.lado ? 34 : 22}px`);
+  const podio = (
+    <PodioCartao
+      linhas={linhas.slice(0, 3)}
+      jogo={jogo}
+      m={{ largura: larguraPodio, s: T.podio.s, degrau: T.podio.degrau, marcar: D.marcar, lado: opcoes.lado }}
+    />
+  );
   const resto = linhas.slice(3, 15);
   const lista = resto.length ? (
     <ListaCurta
@@ -972,11 +996,12 @@ function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato
       espaco={T.lista.espaco}
       marcar={D.marcar}
       vidro
+      lado={opcoes.lado}
     />
   ) : null;
   return (
-    <Moldura jogo={jogo} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
-      <Cabeca jogo={jogo} s={s} direita={info.rotulo.toUpperCase()} />
+    <Moldura jogo={jogo} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={opcoes.rodape ?? rodapeTexto(jogo)}>
+      <Cabeca jogo={jogo} s={s} direita={opcoes.direita ?? info.rotulo.toUpperCase()} rotulo={opcoes.rotuloCabeca} />
       {T.lado ? (
         <div style={{ display: "flex", flex: 1, gap: vao, alignItems: "stretch" }}>
           <div style={{ display: "flex", flexDirection: "column", width: larguraPodio }}>

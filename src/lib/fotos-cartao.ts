@@ -47,3 +47,9 @@ export async function prepararFotos(jogoId: JogoId) {
 export function fotoPronta(url: string | null): string | null {
   return url ? (resolvidas.get(url) ?? null) : null;
 }
+
+/** Confere (uma vez por build) uma lista de fotos avulsas, como as do top 15 internacional. */
+export async function prepararFotosAvulsas(lista: (string | null)[]) {
+  const urls = [...new Set(lista.filter((u): u is string => !!u))];
+  for (let i = 0; i < urls.length; i += 16) await Promise.all(urls.slice(i, i + 16).map(conferir));
+}

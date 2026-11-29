@@ -47,6 +47,22 @@ export interface SnapshotColetado {
   entradas: EntradaColetada[];
 }
 
+/**
+ * Top mundial de um jogo (todas as nacionalidades), com o país de cada conta como a fonte informa:
+ * `dados/mundial/<jogo>.json`, regravado a cada coleta. Usado pelos cartões "Top 15 internacional".
+ */
+export interface TopoMundialColetado {
+  jogo: JogoId;
+  /** Fonte do top mundial (no SC2 é o SC2Pulse, diferente da fonte do ranking BR). */
+  fonte: string;
+  modo: string;
+  temporada: string | null;
+  /** ISO 8601 (UTC). */
+  coletadoEm: string;
+  /** Contas na ordem do ranking mundial; `posicaoMundial` é a posição nessa lista. */
+  entradas: EntradaColetada[];
+}
+
 /** Situação de cada fonte: `dados/estado.json`. */
 export interface EstadoFonte {
   ultimaTentativa: string;

@@ -3,8 +3,8 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta" | "animacao";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "mundial" | "animacao">;
+export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "lider" | "jogador" | "carta" | "animacao";
+export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
@@ -14,6 +14,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "mundial", rotulo: "Brasil no mundial" },
   { id: "capa", rotulo: "Capa do jogo" },
   { id: "top10", rotulo: "Top 15" },
+  { id: "internacional", rotulo: "Top 15 internacional" },
   { id: "subiu", rotulo: "Quem subiu" },
   { id: "caiu", rotulo: "Quem caiu" },
   { id: "lider", rotulo: "Líder do Brasil" },
@@ -24,7 +25,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "internacional",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
@@ -101,4 +102,9 @@ export function urlAbertura(formato: FormatoAbertura) {
 /** Cartão "Brasil no mundial": brasileiros no top 10, 100, 500 e 1000 mundial de cada jogo. Não depende do jogo nem do período. */
 export function urlMundial(formato: FormatoCartao) {
   return `${BASE}/cartoes/mundial/${formato}.png`;
+}
+
+/** Cartão "Top 15 internacional": o top 15 mundial do jogo, com o país de cada um. Não depende do período. */
+export function urlInternacional(jogo: JogoId, formato: FormatoCartao) {
+  return `${BASE}/cartoes/internacional/${jogo}/${formato}.png`;
 }

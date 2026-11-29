@@ -20,6 +20,8 @@ export interface RecursosCartao {
   iconeFaccao(jogoId: JogoId, nome: string): string | null;
   /** Ícone do jogo embutido (data URI); null = cartão só com o título. */
   iconeJogo(jogoId: JogoId): string | null;
+  /** Bandeira do país (código ISO de 2 letras) embutida (data URI); null = o cartão mostra a sigla. */
+  bandeira(pais: string): string | null;
 }
 
 const vazio: RecursosCartao = {
@@ -30,6 +32,7 @@ const vazio: RecursosCartao = {
   foto: () => null,
   iconeFaccao: () => null,
   iconeJogo: () => null,
+  bandeira: () => null,
 };
 
 let atuais: RecursosCartao = vazio;
