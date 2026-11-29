@@ -104,6 +104,32 @@ for (const jogo of JOGOS_IDS) {
   }
 }
 
+/**
+ * Contas repetidas: o mesmo jogador às vezes aparece com mais de uma conta no mesmo jogo (no SC2,
+ * a ladder da CBSC2 lista uma entrada por conta da Battle.net; nos outros, contas secundárias).
+ * Pedido do Max: fica só a conta de MMR mais alto de cada nick por jogo; as outras saem do ranking,
+ * do histórico e da lista de jogadores. O grupo é o jogador curado (quando houver) ou o nick, sem
+ * diferenciar maiúsculas. Nicks "código de barras" (só l, I, | e 1) ficam de fora da regra, porque
+ * muita gente diferente usa o mesmo.
+ */
+const codigoDeBarras = (nick: string) => /^[lI|1]+$/.test(nick.trim());
+function grupoDaConta(jogo: JogoId, k: string, e: EntradaColetada) {
+  const curado = curadoPorConta.get(k);
+  if (curado !== undefined) return `${jogo}|lista-${curado}`;
+  const nick = e.nick.trim().toLowerCase();
+  if (!nick || codigoDeBarras(e.nick) || nick === "sem nome") return `${jogo}|conta|${k}`;
+  return `${jogo}|nick|${nick}`;
+}
+const melhorDoGrupo = new Map<string, { k: string; elo: number }>();
+for (const [k, { jogo, e }] of ultima) {
+  const g = grupoDaConta(jogo, k, e);
+  const antes = melhorDoGrupo.get(g);
+  if (!antes || e.elo > antes.elo) melhorDoGrupo.set(g, { k, elo: e.elo });
+}
+const repetidas = new Set<string>();
+for (const [k, { jogo, e }] of ultima) if (melhorDoGrupo.get(grupoDaConta(jogo, k, e))?.k !== k) repetidas.add(k);
+for (const k of repetidas) ultima.delete(k);
+
 const usados = new Set<string>();
 function slugLivre(base: string, alternativas: string[]) {
   for (const s of [base, ...alternativas]) {
@@ -181,7 +207,7 @@ const INFO = new Map<string, InfoSnapshot>();
 for (const jogo of JOGOS_IDS) {
   SNAPSHOTS[jogo] = BRUTOS[jogo].map((s, i) => {
     const entradas: EntradaRanking[] = s.entradas
-      .filter((e) => entra(jogo, e) && mesmaRaca(jogo, e))
+      .filter((e) => entra(jogo, e) && !repetidas.has(chave(jogo, e.idExterno)) && mesmaRaca(jogo, e))
       .sort((a, b) => b.elo - a.elo)
       .map((e, pos) => ({
         contaId: contaPorChave.get(chave(jogo, e.idExterno))!,
