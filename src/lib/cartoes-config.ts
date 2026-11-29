@@ -3,13 +3,14 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta">;
+export type ModeloCartao = "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta";
+export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal" | "youtube";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
+  { id: "capa", rotulo: "Capa da semana" },
   { id: "top10", rotulo: "Top 15" },
   { id: "subiu", rotulo: "Quem subiu" },
   { id: "caiu", rotulo: "Quem caiu" },
@@ -18,9 +19,9 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "carta", rotulo: "Carta do jogador" },
 ];
 
-/** Modelos de ranking, que saem nos quatro formatos. Os de jogador saem num formato só. */
+/** Modelos de ranking, que saem nos quatro formatos. Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id),
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa",
 );
 
 /** Carta colecionável do jogador: retrato 4:5, que cabe inteira no feed. */
@@ -63,4 +64,14 @@ export function urlCartaoJogador(jogo: JogoId, periodo: Periodo, slug: string, f
 /** Carta colecionável: não depende do período, mostra a situação atual. */
 export function urlCarta(jogo: JogoId, slug: string) {
   return `${BASE}/cartoes/carta/${jogo}/${slug}.png`;
+}
+
+/** Capa do ranking da semana (top 3 em cartas colecionáveis): feed 4:5 e stories 9:16. */
+export const FORMATOS_CAPA: { id: "feed" | "stories"; rotulo: string; medida: string; largura: number; altura: number }[] = [
+  { id: "stories", rotulo: "Capa stories 9:16", medida: "1080×1920", largura: 1080, altura: 1920 },
+  { id: "feed", rotulo: "Capa feed 4:5", medida: "1080×1350", largura: 1080, altura: 1350 },
+];
+
+export function urlCapa(jogo: JogoId, formato: "feed" | "stories") {
+  return `${BASE}/cartoes/capa/${jogo}/${formato}.png`;
 }

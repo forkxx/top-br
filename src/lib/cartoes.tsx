@@ -1840,3 +1840,238 @@ export function imagemDesligada() {
     { width: 600, height: 200, fonts: FONTES_CARTAO },
   );
 }
+
+// ---------------------------------------------------------------------------------------------
+// Capa semanal (sugestão 4 das capas): três cartas colecionáveis lado a lado com o top 3 do jogo.
+// O líder fica no centro, maior e por cima; o 2º à esquerda e o 3º à direita, levemente inclinados.
+// Usa o ranking de 7 dias e não depende da lista de cartões de jogador.
+
+/** Formatos da capa: retrato 4:5 do feed e 9:16 do stories. */
+export type FormatoCapa = "feed" | "stories";
+
+/** "22/11 a 29/11": a semana que termina na última coleta do jogo. */
+function semanaDaCapa(jogoId: JogoId) {
+  const fim = dataDaColeta(jogoId);
+  if (!fim) return "";
+  const inicio = new Date(fim.getTime() - 7 * 24 * 3600 * 1000);
+  return `${diaMes(inicio)} a ${diaMes(fim)}`;
+}
+
+/** Carta colecionável pequena, de `w`×`h`, no mesmo estilo da carta do jogador (ouro, prata ou bronze). */
+function MiniCarta({ jogo, l, w, h }: { jogo: Jogo; l: LinhaRanking; w: number; h: number }) {
+  const pos = l.atual.posicaoBR;
+  const t = tierDaCarta(pos, jogo.cor, jogo.corTexto);
+  const k = w / 300;
+  const borda = Math.round(12 * k);
+  const raio = Math.round(30 * k);
+  const pad = Math.round(16 * k);
+  const fotoUrl = fotoPronta(l.jogador.fotoUrl);
+  const retrato = Math.round(w * 0.52);
+  const faccao = faccaoVisivel(jogo.id, l.conta.faccaoPrincipal);
+  const icone = iconeJogoCartao(jogo.id);
+  const nick = l.conta.nickNoJogo;
+  return (
+    <div style={{ display: "flex", position: "relative", width: w, height: h }}>
+      <div
+        style={{
+          display: "flex",
+          width: w,
+          height: h,
+          padding: borda,
+          borderRadius: raio,
+          background: metalico(t),
+          boxShadow: `0 ${Math.round(18 * k)}px ${Math.round(40 * k)}px rgba(0,0,0,.55), 0 0 ${Math.round(34 * k)}px ${rgba(t.cor, 0.55)}`,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            flex: 1,
+            borderRadius: raio - borda,
+            border: `${Math.max(2, Math.round(3 * k))}px solid ${rgba(t.escuro, 0.9)}`,
+            boxShadow: `inset 0 0 ${Math.round(40 * k)}px ${rgba(t.claro, 0.3)}`,
+            background: `linear-gradient(180deg, ${misturar(jogo.cor, ESCURO, 0.45)} 0%, ${ESCURO} 50%, #040a07 100%)`,
+            padding: `${pad}px ${pad}px ${Math.round(pad * 1.1)}px`,
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          {/* Marca d'água: a raça no WC3 e no SC2; nos outros jogos, o ícone do jogo. */}
+          {faccao ? (
+            <MarcaDaguaFaccao jogoId={jogo.id} faccao={faccao} tamanho={w * 0.95} estilo={{ right: -w * 0.32, top: h * 0.3 }} />
+          ) : icone ? (
+            // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+            <img src={icone} width={w * 0.85} height={w * 0.85} alt="" style={{ position: "absolute", right: -w * 0.28, top: h * 0.34, opacity: 0.08 }} />
+          ) : null}
+          <div style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                height: 46 * k,
+                padding: `0 ${13 * k}px`,
+                borderRadius: 12 * k,
+                background: `linear-gradient(160deg, ${t.claro}, ${t.cor})`,
+                color: t.texto,
+                fontFamily: "Barlow",
+                fontSize: 36 * k,
+                lineHeight: 1,
+              }}
+            >
+              {`#${pos}`}
+            </div>
+            {faccao ? (
+              <IconeFaccaoCartao jogoId={jogo.id} faccao={faccao} tamanho={46 * k} />
+            ) : icone ? (
+              // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+              <img src={icone} width={46 * k} height={46 * k} alt="" />
+            ) : null}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 10 * k,
+              padding: Math.round(6 * k),
+              borderRadius: 24 * k,
+              background: `linear-gradient(160deg, ${t.claro}, ${t.escuro})`,
+            }}
+          >
+            {fotoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo ImageResponse
+              <img src={fotoUrl} width={retrato} height={retrato} alt="" style={{ borderRadius: 19 * k, objectFit: "cover" }} />
+            ) : (
+              <div
+                style={{
+                  display: "flex",
+                  width: retrato,
+                  height: retrato,
+                  borderRadius: 19 * k,
+                  background: "linear-gradient(180deg, #1b2b22, #0b1510)",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#6f8579",
+                  fontFamily: "Barlow",
+                  fontSize: retrato * 0.62,
+                }}
+              >
+                ?
+              </div>
+            )}
+          </div>
+          <NickComSombra nick={nick} tamanho={caber(nick, w * 0.8, 46 * k)} cor={jogo.cor} estilo={{ marginTop: 12 * k }} />
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "auto", paddingTop: 8 * k }}>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 22 * k, color: t.claro, letterSpacing: 3 * k, marginBottom: 4 * k }}>
+              {jogo.rating}
+            </div>
+            <RatingBrilhante valor={l.atual.elo} tamanho={78 * k} cor={jogo.cor} alinhar="center" />
+          </div>
+        </div>
+      </div>
+      <OrnamentosCantos
+        t={t}
+        tamanho={24 * k}
+        x={borda / 2 + raio * 0.3}
+        y={borda / 2 + raio * 0.3}
+        largura={w - borda - raio * 0.6}
+        altura={h - borda - raio * 0.6}
+      />
+    </div>
+  );
+}
+
+interface DisposicaoCapa {
+  largura: number;
+  altura: number;
+  s: number;
+  padding: string;
+  px: number;
+  titulo: number;
+  /** Largura da carta do líder e das laterais (a altura é 1,52 × a largura). */
+  centro: number;
+  lado: number;
+  /** Quanto as cartas laterais descem em relação à do centro. */
+  desce: number;
+  /** Quanto as cartas laterais avançam sobre a margem, para tamparem menos as do centro. */
+  sangra: number;
+  marcar: boolean;
+}
+
+const DISPOSICAO_CAPA: Record<FormatoCapa, DisposicaoCapa> = {
+  feed: { largura: CARTA.largura, altura: CARTA.altura, s: 1, padding: "56px 60px 44px", px: 60, titulo: 112, centro: 430, lado: 315, desce: 80, sangra: 26, marcar: false },
+  stories: { largura: 1080, altura: 1920, s: 1.25, padding: "130px 70px 110px", px: 70, titulo: 128, centro: 450, lado: 335, desce: 100, sangra: 40, marcar: true },
+};
+
+/** Capa do ranking da semana: título, semana e as três cartas do pódio. */
+export function elementoCapa({ jogoId, formato }: { jogoId: JogoId; formato: FormatoCapa }) {
+  const jogo = buscarJogo(jogoId)!;
+  const D = DISPOSICAO_CAPA[formato];
+  const linhas = rankingDoJogo(jogoId, "7d").map(paraCartao).slice(0, 3);
+  if (linhas.length === 0) return cartaoSemDados(jogo, D.largura, D.altura);
+  const { s } = D;
+  const util = D.largura - 2 * D.px;
+  const hc = Math.round(D.centro * 1.52);
+  const hl = Math.round(D.lado * 1.52);
+  const pilula = D.marcar ? { altura: 58, traco: 4, margem: 50, largura: 240 } : null;
+  // Folga de 20 px em cima e embaixo para o brilho e a inclinação das laterais.
+  const alturaCartas = Math.max(hc, D.desce + hl) + 40;
+  const alturaGrupo = alturaCartas + (pilula ? pilula.altura + pilula.margem : 0);
+  // Halo do líder, contido na área das cartas para não deixar borda reta.
+  const halo = haloRadial(misturar(jogo.cor, "#ffd60a", 0.35), util * 0.5, alturaCartas * 0.5, alturaCartas * 0.5, 0.6);
+  const semana = semanaDaCapa(jogoId);
+  // Ordem de desenho: laterais primeiro, para o líder ficar por cima delas.
+  const cartas = [
+    { l: linhas[1], w: D.lado, h: hl, left: -D.sangra, top: D.desce, giro: -7 },
+    { l: linhas[2], w: D.lado, h: hl, left: util - D.lado + D.sangra, top: D.desce, giro: 7 },
+    { l: linhas[0], w: D.centro, h: hc, left: (util - D.centro) / 2, top: 0, giro: 0 },
+  ].filter((c) => c.l);
+    return (
+    <Moldura jogo={jogo} largura={D.largura} altura={D.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
+      <Cabeca jogo={jogo} s={s} direita="TOP 3 BR" />
+      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+        {tituloCartao("Ranking da semana", D.titulo, jogo, `${26 * s}px 0 ${10 * s}px`)}
+        <div style={{ display: "flex", alignItems: "center", gap: 14 * s, fontFamily: "Barlow", fontSize: 40 * s, color: CLARO, letterSpacing: 1 }}>
+          <div style={{ display: "flex", color: AMARELO }}>{jogo.nome.toUpperCase()}</div>
+          {semana ? <div style={{ display: "flex" }}>{`· ${semana}`}</div> : null}
+        </div>
+        <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <div style={{ display: "flex", position: "relative", width: util, height: alturaGrupo, backgroundImage: halo }}>
+            {cartas.map((c) => (
+              <div
+                key={c.l.conta.id}
+                style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "absolute", left: c.left, top: c.top + 20, width: c.w }}
+              >
+                <div style={{ display: "flex", transform: `rotate(${c.giro}deg)` }}>
+                  <MiniCarta jogo={jogo} l={c.l} w={c.w} h={c.h} />
+                </div>
+              </div>
+            ))}
+            {/* Stories: uma pílula para marcar (@) cada jogador, numa linha abaixo das três cartas. */}
+            {pilula
+              ? cartas.map((c) => (
+                  <EspacoMarcar
+                    key={`marcar-${c.l.conta.id}`}
+                    altura={pilula.altura}
+                    traco={pilula.traco}
+                    largura={pilula.largura}
+                    estilo={{ position: "absolute", left: c.left + c.w / 2 - pilula.largura / 2, top: alturaCartas + pilula.margem }}
+                  />
+                ))
+              : null}
+          </div>
+        </div>
+      </div>
+    </Moldura>
+  );
+}
+
+export function legendaCapa(jogoId: JogoId): string {
+  const jogo = buscarJogo(jogoId)!;
+  const linhas = rankingDoJogo(jogoId, "7d").slice(0, 3);
+  if (!linhas.length) return "";
+  const semana = semanaDaCapa(jogoId);
+  const podio = linhas.map((l) => `${l.atual.posicaoBR}º ${l.conta.nickNoJogo} (${l.atual.elo})`).join(", ");
+  return `Ranking da semana de ${jogo.nome}${semana ? ` (${semana})` : ""}: ${podio}. Top 3 do Brasil em ${jogo.rating}. ${rodapeTexto(jogo)}.`;
+}

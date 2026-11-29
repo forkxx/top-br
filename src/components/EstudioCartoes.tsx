@@ -5,10 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import {
   CARTA,
   FORMATOS,
+  FORMATOS_CAPA,
   FORMATOS_JOGADOR,
   MODELOS,
   MODELOS_DE_JOGADOR,
   ehModelo,
+  urlCapa,
   urlCarta,
   urlCartao,
   urlCartaoJogador,
@@ -146,8 +148,11 @@ export function EstudioCartoes({
 
   const ehJogador = MODELOS_DE_JOGADOR.includes(modelo);
   const ehCarta = modelo === "carta";
+  const ehCapa = modelo === "capa";
   const legenda =
-    (ehCarta
+    (ehCapa
+      ? legendas[`${jogo}|capa`]
+      : ehCarta
       ? legendas[`${jogo}|carta|${jogador}`]
       : ehJogador
         ? legendas[`${jogo}|${periodo}|jogador|${jogador}`]
@@ -170,7 +175,7 @@ export function EstudioCartoes({
           valor={jogo}
           aoMudar={(v) => atualizar({ jogo: v })}
         />
-        {ehCarta ? null : (
+        {ehCarta || ehCapa ? null : (
           <Opcoes
             legenda="Período"
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
@@ -198,7 +203,22 @@ export function EstudioCartoes({
           </button>
         </div>
       </div>
-      {ehJogador && jogadores[jogo].length === 0 ? (
+      {ehCapa ? (
+        <div className="previas">
+          {FORMATOS_CAPA.map((f) => (
+            <Previa
+              key={`capa-${jogo}-${f.id}`}
+              src={urlCapa(jogo, f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-${jogo}-capa-semana-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
+      ) : ehJogador && jogadores[jogo].length === 0 ? (
         <div className="previas">
           <p className="meta">
             Os cartões de jogador estão desligados para este jogo, para o site publicar mais rápido. Para ligar para alguém,
