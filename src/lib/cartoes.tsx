@@ -1065,6 +1065,30 @@ function RatingBrilhante({ valor, tamanho, cor, alinhar = "flex-start" }: { valo
   );
 }
 
+/**
+ * Nick com sombra longa nos cartões individuais: cópias do texto deslocadas em diagonal, primeiro na
+ * cor do jogo (clareada) e depois uma escura. O Satori não desenha text-shadow múltiplo, por isso as
+ * camadas são cópias posicionadas atrás do texto.
+ */
+function NickComSombra({ nick, tamanho, cor, estilo = {} }: { nick: string; tamanho: number; cor: string; estilo?: Record<string, number | string> }) {
+  const p = Math.max(3, Math.round(tamanho * 0.04));
+  const camadas: [number, string][] = [
+    [p * 2, "rgba(0,0,0,.45)"],
+    [p, misturar(cor, "#ffffff", 0.25)],
+  ];
+  const base = { display: "flex", fontFamily: "Barlow", fontSize: tamanho, lineHeight: 1, whiteSpace: "nowrap" as const };
+  return (
+    <div style={{ display: "flex", position: "relative", ...estilo }}>
+      {camadas.map(([d, c]) => (
+        <div key={d} style={{ ...base, position: "absolute", left: d, top: d, color: c }}>
+          {nick}
+        </div>
+      ))}
+      <div style={{ ...base, position: "relative", color: "#fff" }}>{nick}</div>
+    </div>
+  );
+}
+
 /** (Ideia 10) Ícone da raça grande e translúcido ao fundo. Só no WC3 (faccaoVisivel); nos outros jogos não aparece nada. */
 function MarcaDaguaFaccao({ jogoId, faccao, tamanho, estilo }: { jogoId: JogoId; faccao: string; tamanho: number; estilo: Record<string, number | string> }) {
   const f = faccaoVisivel(jogoId, faccao);
@@ -1072,7 +1096,7 @@ function MarcaDaguaFaccao({ jogoId, faccao, tamanho, estilo }: { jogoId: JogoId;
   if (!img) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
-    <img src={img} width={tamanho} height={tamanho} alt="" style={{ position: "absolute", width: tamanho, height: tamanho, opacity: 0.11, ...estilo }} />
+    <img src={img} width={tamanho} height={tamanho} alt="" style={{ position: "absolute", width: tamanho, height: tamanho, opacity: 0.16, ...estilo }} />
   );
 }
 
@@ -1265,9 +1289,7 @@ export function elementoCartaoJogador({
       <div style={{ display: "flex", alignItems: "center", gap: 30, marginTop: 34 }}>
         <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={150} />
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: caber(l.conta.nickNoJogo, 660, 96), lineHeight: 1 }}>
-            {l.conta.nickNoJogo}
-          </div>
+          <NickComSombra nick={l.conta.nickNoJogo} tamanho={caber(l.conta.nickNoJogo, 640, 96)} cor={jogo.cor} />
           <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: CLARO }}>
             <SeloFaccaoCartao jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={24} />
             <div style={{ display: "flex" }}>{`#${l.atual.posicaoBR} do Brasil${noMundo(l)}`}</div>
@@ -1323,17 +1345,12 @@ function storiesDoJogador(jogo: Jogo, l: LinhaRanking, info: ReturnType<typeof i
           >
             <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={foto} />
           </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 24,
-              fontFamily: "Barlow",
-              fontSize: caber(l.conta.nickNoJogo, util, grade ? 120 : 136),
-              lineHeight: 1,
-            }}
-          >
-            {l.conta.nickNoJogo}
-          </div>
+          <NickComSombra
+            nick={l.conta.nickNoJogo}
+            tamanho={caber(l.conta.nickNoJogo, util - 20, grade ? 120 : 136)}
+            cor={jogo.cor}
+            estilo={{ marginTop: 24 }}
+          />
           {/* Espaço para o Max colar o @ do jogador no stories. */}
           <div style={{ display: "flex", width: 460, height: 72, marginTop: 18, border: "3px dashed rgba(255,255,255,.3)", borderRadius: 14 }} />
           <div style={{ display: "flex", alignItems: "center", gap: 36, marginTop: 26 }}>
@@ -1537,18 +1554,8 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
             )}
           </div>
         </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: 26,
-            fontFamily: "Barlow",
-            fontSize: caber(l.conta.nickNoJogo, 880, 112),
-            lineHeight: 1,
-            textAlign: "center",
-          }}
-        >
-          {l.conta.nickNoJogo}
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 26 }}>
+          <NickComSombra nick={l.conta.nickNoJogo} tamanho={caber(l.conta.nickNoJogo, 860, 112)} cor={jogo.cor} />
         </div>
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, marginTop: 14, fontSize: 28, color: CLARO }}>
           {l.conta.faccaoPrincipal ? <SeloFaccaoCartao jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={28} /> : null}
