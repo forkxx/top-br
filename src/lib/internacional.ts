@@ -26,9 +26,10 @@ export function topoMundial(jogoId: JogoId): TopoMundialColetado | null {
   return cache.get(jogoId) ?? null;
 }
 
-const nomesPaises = new Intl.DisplayNames(["pt-BR"], { type: "region" });
+// Os posts internacionais saem em inglês (pedido do Max), então os países também.
+const nomesPaises = new Intl.DisplayNames(["en"], { type: "region" });
 
-/** Nome do país em português ("Alemanha"); a sigla em maiúsculas se o código não for reconhecido. */
+/** Nome do país em inglês ("Germany"); a sigla em maiúsculas se o código não for reconhecido. */
 export function nomeDoPais(pais: string): string {
   const codigo = pais.toUpperCase();
   try {
