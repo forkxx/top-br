@@ -1,0 +1,18 @@
+{
+  "jogo": "sc2",
+  "modo": "1v1",
+  "temporada": "69",
+  "coletadoEm": "2026-11-29T01:39:10.539Z",
+  "fonte": "SC2Pulse",
+  "entradas": [
+    {"idExterno":"pro-275","idPerfil":"340323629","nick":"TheZergLord","elo":5336,"posicaoMundial":384,"vitorias":0,"derrotas":1,"pais":"br","faccao":"Zerg","avatar":null,"liga":"Mestre"},
+    {"idExterno":"pro-474","idPerfil":"340934395","nick":"MasTeR","elo":5742,"posicaoMundial":145,"vitorias":12,"derrotas":5,"pais":"br","faccao":"Protoss","avatar":null,"liga":"Mestre"},
+    {"idExterno":"pro-518123","idPerfil":"813632","nick":"INexorable","elo":5620,"posicaoMundial":194,"vitorias":2,"derrotas":0,"pais":"br","faccao":"Terran","avatar":null,"liga":"Mestre"},
+    {"idExterno":"pro-463","idPerfil":"3590255","nick":"Filho","elo":4915,"posicaoMundial":1019,"vitorias":26,"derrotas":10,"pais":"br","faccao":"Protoss","avatar":null,"liga":"Grão-Mestre"},
+    {"idExterno":"pro-480","idPerfil":"58038","nick":"YanXII","elo":5085,"posicaoMundial":685,"vitorias":21,"derrotas":20,"pais":"br","faccao":"Terran","avatar":null,"liga":"Grão-Mestre"},
+    {"idExterno":"pro-524","idPerfil":"9498040","nick":"Sefirofe","elo":4872,"posicaoMundial":1107,"vitorias":17,"derrotas":8,"pais":"br","faccao":"Protoss","avatar":null,"liga":"Mestre"},
+    {"idExterno":"pro-518210","idPerfil":"108795","nick":"elivolts","elo":4606,"posicaoMundial":1920,"vitorias":0,"derrotas":2,"pais":"br","faccao":"Terran","avatar":null,"liga":"Mestre"},
+    {"idExterno":"pro-517467","idPerfil":"2743770","nick":"Dortao","elo":3522,"posicaoMundial":11858,"vitorias":95,"derrotas":92,"pais":"br","faccao":"Terran","avatar":null,"liga":"Diamante"},
+    {"idExterno":"pro-517504","idPerfil":"340796947","nick":"CanalRipper","elo":3289,"posicaoMundial":17257,"vitorias":12,"derrotas":11,"pais":"br","faccao":"Protoss","avatar":null,"liga":"Diamante"}
+  ]
+}
