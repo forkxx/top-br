@@ -19,12 +19,24 @@ import { CARTA, FORMATOS, type FormatoCartao, type ModeloRanking } from "./carto
 import { misturar, tierDaCarta, type TierCarta } from "./carta";
 
 /**
- * As fontes dos cartões só cobrem o alfabeto latino. Um caractere fora disso (emoji, cirílico,
- * chinês) faria o gerador de imagem baixar fontes extras da internet no build, e uma falha
- * derrubaria a publicação. Nos cartões, esses caracteres saem do nick.
+ * As fontes dos cartões (subconjunto "latin") só desenham o ASCII e o Latin-1 (U+00A0 a U+00FF).
+ * Um caractere fora disso (emoji, cirílico, chinês, e até letras latinas estendidas como "ǃ")
+ * faz o gerador de imagem tentar outra fonte no build, e isso já derrubou a publicação.
+ * Nos cartões, letras com acento fora do Latin-1 viram a letra base ("ğ" vira "g"), algumas
+ * têm troca direta ("ł" vira "l", "ǃ" vira "!") e o resto sai do nick.
  */
+const FORA_DA_FONTE = /[^\u0020-\u007e\u00a0-\u00ff]/u;
+const TROCAS: Record<string, string> = { "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ħ": "h", "Ħ": "H", "ı": "i", "ǃ": "!", "ǀ": "|", "œ": "oe", "Œ": "OE" };
+
+function letraNaFonte(c: string) {
+  if (!FORA_DA_FONTE.test(c)) return c;
+  if (TROCAS[c]) return TROCAS[c];
+  const base = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return base && !FORA_DA_FONTE.test(base) ? base : "";
+}
+
 export function nickDoCartao(nick: string) {
-  const limpo = nick.replace(/[^\u0020-\u007e\u00a0-\u024f]/gu, "").replace(/\s+/g, " ").trim();
+  const limpo = Array.from(nick, letraNaFonte).join("").replace(/\s+/g, " ").trim();
   return limpo || "Jogador";
 }
 

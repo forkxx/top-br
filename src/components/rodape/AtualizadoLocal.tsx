@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { dataHora } from "@/lib/formato";
+import { COLETA_MANUAL_URL } from "@/lib/marca";
 
 function relativo(ms: number) {
   const min = Math.max(0, Math.round(ms / 60_000));
@@ -24,10 +25,10 @@ export function AtualizadoLocal({ iso }: { iso: string }) {
   const data = new Date(iso);
   if (agora === null) {
     return (
-      <span className="atualizado">
+      <a className="atualizado" href={COLETA_MANUAL_URL} target="_blank" rel="noopener noreferrer" title="Clique para atualizar agora no GitHub (Run workflow)">
         <i aria-hidden="true" />
         <time dateTime={iso}>Atualizado em {dataHora(data)}</time>
-      </span>
+      </a>
     );
   }
   const mesmoDia = new Date(agora).toDateString() === data.toDateString();
@@ -35,12 +36,18 @@ export function AtualizadoLocal({ iso }: { iso: string }) {
   const dia = mesmoDia ? "" : `${data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} `;
   const fuso = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return (
-    <span className="atualizado" title={`Última coleta: ${data.toLocaleString("pt-BR")} (seu fuso: ${fuso})`}>
+    <a
+      className="atualizado"
+      href={COLETA_MANUAL_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`Última coleta: ${data.toLocaleString("pt-BR")} (seu fuso: ${fuso}). Clique para atualizar agora no GitHub (Run workflow)`}
+    >
       <i aria-hidden="true" />
       <time dateTime={iso}>
         Atualizado {relativo(agora - data.getTime())} · {dia}
         {hora}
       </time>
-    </span>
+    </a>
   );
 }
