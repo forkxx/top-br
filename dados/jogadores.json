@@ -3,6 +3,10 @@
   "jogadores": [],
   "excluir": [
     { "jogo": "wc3", "idExterno": "Elfinho#21848", "motivo": "não é brasileiro" },
-    { "jogo": "aoe2", "idExterno": "6097615", "motivo": "smurf de Oni.dogao (199170); fica só a conta de ELO maior" }
+    { "jogo": "aoe2", "idExterno": "6097615", "motivo": "smurf de Oni.dogao (199170); fica só a conta de ELO maior" },
+    { "jogo": "aom", "idExterno": "1075892894", "motivo": "GDM_Zapata: conta extra de Zapata (1074941723); fica só a conta de ELO maior" },
+    { "jogo": "aom", "idExterno": "1073749124", "motivo": "Zapata_BR: conta extra de Zapata (1074941723); fica só a conta de ELO maior" },
+    { "jogo": "aom", "idExterno": "1076288607", "motivo": "ZapataAoM: conta extra de Zapata (1074941723); fica só a conta de ELO maior" },
+    { "jogo": "aom", "idExterno": "1075711479", "motivo": "Zapata_PE: conta extra de Zapata (1074941723); fica só a conta de ELO maior" }
   ]
 }
