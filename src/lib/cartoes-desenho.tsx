@@ -23,7 +23,7 @@ import { misturar, tierDaCarta, type TierCarta } from "./carta";
  * chinês) faria o gerador de imagem baixar fontes extras da internet no build, e uma falha
  * derrubaria a publicação. Nos cartões, esses caracteres saem do nick.
  */
-function nickDoCartao(nick: string) {
+export function nickDoCartao(nick: string) {
   const limpo = nick.replace(/[^\u0020-\u007e\u00a0-\u024f]/gu, "").replace(/\s+/g, " ").trim();
   return limpo || "Jogador";
 }
