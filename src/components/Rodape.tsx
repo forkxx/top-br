@@ -4,6 +4,7 @@ import { COLETA_MANUAL_URL, MARCA, MARCA_CARTAO } from "@/lib/marca";
 import { dataDaColeta } from "@/lib/ranking";
 import { AtualizadoHa } from "./AtualizadoHa";
 import { ChipJogo } from "./ChipJogo";
+import { LogoIcone } from "./LogoIcone";
 
 export function Rodape() {
   const ultima = JOGOS.map((j) => dataDaColeta(j.id))
@@ -44,7 +45,7 @@ export function Rodape() {
       </div>
       <div className="wrap assinatura">
         <span className="logo-pe">
-          <i aria-hidden="true">▲</i>
+          <LogoIcone />
           {MARCA_CARTAO}
         </span>
         <span>

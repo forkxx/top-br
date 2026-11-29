@@ -66,7 +66,8 @@ h3 { font-size: 22px; }
 }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-bottom: 28px; }
 .logo { font: 700 28px var(--fonte-titulo); display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; text-transform: uppercase; letter-spacing: 0.02em; }
-.logo i { width: 30px; height: 30px; border-radius: 7px; background: var(--yellow); display: grid; place-items: center; color: #0a5a32; font-style: normal; font-size: 18px; }
+.logo svg { width: 30px; height: 30px; flex-shrink: 0; }
+.logo b { color: #f2c94c; font-weight: inherit; }
 .nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .nav a { color: #e3f3e9; text-decoration: none; font-weight: 500; padding: 8px 0; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--yellow); }
@@ -310,7 +311,7 @@ footer a { color: #fff; }
 .fontes .chip-jogo { min-width: 3.4em; text-align: center; }
 .assinatura { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
 .logo-pe { display: inline-flex; align-items: center; gap: 8px; font: 700 24px var(--fonte-titulo); color: #fff; letter-spacing: 0.03em; }
-.logo-pe i { width: 24px; height: 24px; border-radius: 6px; background: var(--yellow); color: #0a5a32; display: grid; place-items: center; font-style: normal; font-size: 13px; }
+.logo-pe svg { width: 24px; height: 24px; flex-shrink: 0; }
 .assinatura b { color: var(--yellow); }
 .sincronizar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; opacity: 0.75; }
 .sincronizar a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -434,7 +435,8 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
 .carta-stats div { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
 .carta-stats dt { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9fb0a6; }
 .carta-stats dd { margin: 0; font: 700 18px/1.1 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
-.carta-marca { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.18); font: 700 12px/1 var(--fonte-titulo); letter-spacing: 0.12em; text-transform: uppercase; color: #cfe8d9; }
+.carta-marca { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.18); font: 700 12px/1 var(--fonte-titulo); letter-spacing: 0.12em; text-transform: uppercase; color: #cfe8d9; display: flex; align-items: center; gap: 6px; }
+.carta-marca svg { width: 14px; height: 14px; flex-shrink: 0; }
 .carta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.22) 48%, transparent 62%); background-size: 260% 100%; background-position: 140% 0; }
 @media (prefers-reduced-motion: no-preference) {
   .carta { transition: transform 0.3s ease, box-shadow 0.3s ease; }

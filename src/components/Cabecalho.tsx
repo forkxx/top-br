@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoIcone } from "./LogoIcone";
 import { Navegacao } from "./Navegacao";
 
 export function Cabecalho({
@@ -19,7 +20,10 @@ export function Cabecalho({
       <div className="wrap">
         <div className="top">
           <Link className="logo" href="/">
-            <i aria-hidden="true">▲</i>Top BR
+            <LogoIcone />
+            <span>
+              Top <b>BR</b>
+            </span>
           </Link>
           <Navegacao />
         </div>

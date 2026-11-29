@@ -9,7 +9,7 @@ import { FONTES_CARTAO } from "./fontes-cartao";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo, rotuloRating } from "./jogos";
-import { MARCA_CARTAO } from "./marca";
+import { LOGO_CHEVRONS, MARCA_CARTAO } from "./marca";
 import { CARTOES_DE_JOGADOR, fonteDoJogo } from "./dados";
 import { fotoPronta } from "./fotos-cartao";
 import { ICONES_FACCAO } from "./icones-faccao";
@@ -37,7 +37,6 @@ function paraCartao(l: LinhaRanking): LinhaRanking {
   return { ...l, conta: { ...l.conta, nickNoJogo: nick }, jogador: { ...l.jogador, nick } };
 }
 
-const VERDE = "#0b4a2b";
 const ESCURO = "#06140c";
 const AMARELO = "#ffd60a";
 const SOBE = "#5dfc9a";
@@ -58,6 +57,25 @@ function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; 
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 10 10">
       <path d={paraBaixo ? "M0.5 1.5 L9.5 1.5 L5 9 Z" : "M5 1 L9.5 8.5 L0.5 8.5 Z"} fill={cor} />
+    </svg>
+  );
+}
+
+/** Ícone da marca (chevron triplo) na assinatura "TOP BR BY FORKXX" dos cartões. */
+function LogoMarca({ tamanho }: { tamanho: number }) {
+  return (
+    <svg width={tamanho} height={tamanho} viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
+      {LOGO_CHEVRONS.map((c) => (
+        <path
+          key={c.d}
+          d={c.d}
+          fill="none"
+          stroke={c.cor}
+          strokeWidth={6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
     </svg>
   );
 }
@@ -816,19 +834,7 @@ function Moldura({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12 * s }}>
-          <div
-            style={{
-              display: "flex",
-              width: 36 * s,
-              height: 36 * s,
-              borderRadius: 8 * s,
-              background: AMARELO,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Triangulo tamanho={22 * s} cor={VERDE} />
-          </div>
+          <LogoMarca tamanho={36 * s} />
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32 * s, color: "#fff" }}>
             {MARCA_CARTAO}
           </div>
@@ -1792,8 +1798,11 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
             color: CLARO,
           }}
         >
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32, color: "#fff" }}>
-            {MARCA_CARTAO}
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <LogoMarca tamanho={36} />
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32, color: "#fff" }}>
+              {MARCA_CARTAO}
+            </div>
           </div>
           <div style={{ display: "flex" }}>{rodapeTexto(jogo)}</div>
         </div>
