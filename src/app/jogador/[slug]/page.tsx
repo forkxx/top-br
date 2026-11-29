@@ -19,6 +19,8 @@ import { jogadoresComCartao, urlCarta, urlCartaoJogador } from "@/lib/cartoes";
 import { LinksExternos } from "@/components/LinksExternos";
 import { linksDaConta } from "@/lib/perfis-externos";
 import { urlPedirCartao } from "@/lib/marca";
+import { linhaDoTempo } from "@/lib/linha-tempo";
+import { LinhaDoTempo } from "@/components/LinhaDoTempo";
 
 export function generateStaticParams() {
   return JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
@@ -67,6 +69,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
         {perfis.map((p) => {
           const jogo = buscarJogo(p.conta.jogoId)!;
           const a = p.atual;
+          const tempo = linhaDoTempo(p.conta);
           return (
             <section
               className="band conta fundo-jogo"
@@ -191,6 +194,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                     </div>
                   ) : null}
                 </div>
+                <LinhaDoTempo marcos={tempo.marcos} desde={tempo.desde} rotulo={jogo.rating} />
                 <div className="acoes">
                   <Link className="btn" href={hrefRanking(jogo.id)}>
                     Ranking de {jogo.sigla}
