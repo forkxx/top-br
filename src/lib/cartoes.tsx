@@ -206,6 +206,31 @@ function MiniGrafico({ pontos, largura, altura, cor, area }: { pontos: number[];
   );
 }
 
+/** Folga lateral, em px na escala 1, entre a borda do painel de vidro e o conteúdo da linha. */
+const VIDRO_PX = 16;
+
+/**
+ * Painel de vidro fosco de uma linha do ranking. O Satori não tem backdrop-filter, então o vidro é
+ * imitado só com camadas baratas (sem desfoque nem sombra): um véu branco translúcido em degradê,
+ * mais leitoso à esquerda, um reflexo fino no topo e uma borda clara. O fundo do jogo, que já vem
+ * desfocado, aparece através dele. O véu é leve para o texto branco manter o contraste.
+ */
+function estiloVidro(s: number, largura: number) {
+  return {
+    width: largura,
+    padding: `${4 * s}px ${VIDRO_PX * s}px`,
+    borderRadius: 16 * s,
+    border: `${Math.max(1, 1.5 * s)}px solid rgba(255,255,255,0.2)`,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundImage: [
+      // Reflexo: faixa clara colada ao topo do painel.
+      "linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 38%)",
+      // Fosco: véu leitoso que se dissolve para a direita.
+      "linear-gradient(100deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 55%, rgba(255,255,255,0.07) 100%)",
+    ].join(", "),
+  };
+}
+
 function ListaCurta({
   linhas,
   s,
@@ -216,6 +241,7 @@ function ListaCurta({
   espaco = 1,
   marcar = false,
   compacto = false,
+  vidro = false,
 }: {
   linhas: LinhaRanking[];
   s: number;
@@ -230,6 +256,8 @@ function ListaCurta({
   marcar?: boolean;
   /** Linhas mais justas (colunas lado a lado): o nick encolhe para caber inteiro. */
   compacto?: boolean;
+  /** Cada linha vira um painel de vidro fosco translúcido sobre o fundo (cartões do top 15). */
+  vidro?: boolean;
 }) {
   if (colunas > 1) {
     const vao = 40 * s;
@@ -248,13 +276,16 @@ function ListaCurta({
             espaco={espaco}
             marcar={marcar}
             compacto
+            vidro={vidro}
           />
         ))}
       </div>
     );
   }
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 * s * espaco, width: largura }}>
+    // No vidro, os painéis já separam as linhas: o vão entre elas fica fixo e pequeno, e os números
+    // ganham altura de linha 1, para a lista ocupar o mesmo espaço de antes mesmo com a borda.
+    <div style={{ display: "flex", flexDirection: "column", gap: vidro ? 6 * s : 10 * s * espaco, width: largura }}>
       {linhas.map((l) => {
         const serie = serieDaConta(l.conta.id, l.conta.jogoId, periodo, 24);
         const subiu = serie.length > 1 && serie[serie.length - 1] >= serie[0];
@@ -269,16 +300,18 @@ function ListaCurta({
               padding: `${6 * s}px ${14 * s}px`,
               width: largura + 28 * s,
             }
-          : { width: largura };
+          : vidro
+            ? estiloVidro(s, largura)
+            : { width: largura };
         const faccao = faccaoVisivel(l.conta.jogoId, l.conta.faccaoPrincipal);
         // Modo compacto: colunas mais estreitas e o nick encolhe (Inter ≈ 0,6 em por letra, com folga) até caber.
         const c = compacto
           ? { gap: 10, pos: 44, elo: 84, seta: 66 }
           : { gap: 16, pos: 52, elo: 96, seta: 78 };
-        const sobraNick = largura - (c.pos + 48 + c.elo + c.seta + (faccao ? 50 : 0) + c.gap * 4 + (grafico ? 96 + 16 : 0)) * s;
+        const sobraNick = largura - (vidro ? 2 * VIDRO_PX * s : 0) - (c.pos + 48 + c.elo + c.seta + (faccao ? 50 : 0) + c.gap * 4 + (grafico ? 96 + 16 : 0)) * s;
         const fonteNick = compacto ? Math.min(32 * s, Math.floor(sobraNick / (l.conta.nickNoJogo.length * 0.6))) : 32 * s;
         return (
-          <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: c.gap * s, fontSize: 32 * s, ...brilho }}>
+          <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: c.gap * s, fontSize: 32 * s, ...(vidro ? { lineHeight: 1 } : {}), ...brilho }}>
             <div style={{ display: "flex", width: c.pos * s, fontFamily: "Barlow", fontSize: 46 * s, color: AMARELO }}>
               {l.atual.posicaoBR}
             </div>
@@ -843,9 +876,9 @@ interface DisposicaoTop {
 
 const DISPOSICAO_TOP: Record<FormatoCartao, DisposicaoTop> = {
   feed: { titulo: 64, podio: { s: 0.88, degrau: 112 }, lista: { sl: 0.86, colunas: 2, espaco: 0.62, grafico: false }, lado: false, fracaoPodio: 1 },
-  stories: { titulo: 104, podio: { s: 1.12, degrau: 168 }, lista: { sl: 1.04, colunas: 1, espaco: 0.72, grafico: true }, lado: false, fracaoPodio: 1 },
-  horizontal: { titulo: 100, podio: { s: 1.3, degrau: 250 }, lista: { sl: 0.98, colunas: 1, espaco: 0.95, grafico: true }, lado: true, fracaoPodio: 0.46 },
-  youtube: { titulo: 62, podio: { s: 0.88, degrau: 150 }, lista: { sl: 0.72, colunas: 1, espaco: 0.7, grafico: false }, lado: true, fracaoPodio: 0.46 },
+  stories: { titulo: 104, podio: { s: 1.12, degrau: 168 }, lista: { sl: 1.0, colunas: 1, espaco: 0.72, grafico: true }, lado: false, fracaoPodio: 1 },
+  horizontal: { titulo: 100, podio: { s: 1.3, degrau: 250 }, lista: { sl: 0.94, colunas: 1, espaco: 0.95, grafico: true }, lado: true, fracaoPodio: 0.46 },
+  youtube: { titulo: 62, podio: { s: 0.88, degrau: 150 }, lista: { sl: 0.68, colunas: 1, espaco: 0.7, grafico: false }, lado: true, fracaoPodio: 0.46 },
 };
 
 function tituloCartao(texto: string, tamanho: number, jogo: Jogo, margem: string) {
@@ -889,6 +922,7 @@ function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato
       colunas={T.lista.colunas}
       espaco={T.lista.espaco}
       marcar={D.marcar}
+      vidro
     />
   ) : null;
   return (
@@ -905,7 +939,7 @@ function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato
       ) : (
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           {titulo}
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: (formato === "stories" ? 40 : 28) * s }}>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: (formato === "stories" ? 24 : 28) * s }}>
             <div style={{ display: "flex", justifyContent: "center", borderBottom: "2px solid rgba(255,255,255,.14)" }}>{podio}</div>
             {lista}
           </div>
