@@ -2,16 +2,25 @@
 // bandeira de cada jogador. Mesmo desenho do cartão do top 15 brasileiro (cartaoTop): pódio do
 // top 3 e lista do 4º ao 15º, com a bandeira no lugar da seta de variação. Os dados vêm de
 // dados/mundial/<jogo>.json (coleta); sem país na fonte, o jogador sai sem bandeira.
+// Os textos deste cartão e da legenda são em inglês, para o público internacional (pedido do Max).
 
 import { AMARELO, ESCURO, cartaoSemDados, cartaoTop, paraCartao } from "./cartoes";
 import { recursos } from "./recursos-cartao";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
-import { diaMes } from "./formato";
 import { nomeDoPais, topoMundial } from "./internacional";
 import { buscarJogo } from "./jogos";
 import type { JogoId, LinhaRanking } from "./tipos";
 
-const ROTULO_CABECA = "RANKING MUNDIAL";
+const ROTULO_CABECA = "WORLD RANKING";
+
+const dataEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Sao_Paulo" });
+/** "Nov 29" */
+const diaMesEn = (iso: string) => dataEn.format(new Date(iso));
+
+/** Nome da fonte em inglês. */
+function fonteEn(fonte: string) {
+  return fonte.replace("API da World's Edge", "World's Edge API");
+}
 
 /** As contas do top mundial no formato das linhas do ranking, para reaproveitar o desenho do top 15. */
 export function linhasInternacionais(jogoId: JogoId): (LinhaRanking & { pais: string | null })[] {
@@ -77,26 +86,26 @@ function Bandeira({ pais, tamanho }: { pais: string | null; tamanho: number }) {
 function rodape(jogoId: JogoId) {
   const t = topoMundial(jogoId);
   const jogo = buscarJogo(jogoId)!;
-  const fonte = t?.fonte ?? jogo.fonte;
-  return `Dados: ${fonte}${t ? ` · ${diaMes(new Date(t.coletadoEm))}` : ""}`;
+  const fonte = fonteEn(t?.fonte ?? jogo.fonte);
+  return `Data: ${fonte}${t ? ` · ${diaMesEn(t.coletadoEm)}` : ""}`;
 }
 
 export function elementoInternacional({ jogoId, formato }: { jogoId: JogoId; formato: FormatoCartao }) {
   const jogo = buscarJogo(jogoId)!;
   const dim = FORMATOS.find((f) => f.id === formato)!;
   const linhas = linhasInternacionais(jogoId);
-  if (!linhas.length) return cartaoSemDados(jogo, dim.largura, dim.altura, { rotuloCabeca: ROTULO_CABECA, rodape: rodape(jogoId) });
+  if (!linhas.length) return cartaoSemDados(jogo, dim.largura, dim.altura, { rotuloCabeca: ROTULO_CABECA, rodape: rodape(jogoId), texto: "No data yet" });
   const paises = new Map(linhas.map((l) => [l.conta.id, l.pais]));
   return cartaoTop(jogo, linhas, "7d", formato, {
-    titulo: "Top 15 mundial",
+    titulo: "World Top 15",
     rotuloCabeca: ROTULO_CABECA,
-    direita: "INTERNACIONAL",
+    direita: "INTERNATIONAL",
     rodape: rodape(jogoId),
     lado: (l, tamanho) => <Bandeira pais={paises.get(l.conta.id) ?? null} tamanho={tamanho} />,
   });
 }
 
-/** Legenda para copiar: a lista com o país de cada um, e quantos países aparecem. */
+/** Legenda para copiar (em inglês): a lista com o país de cada um, e quantos países aparecem. */
 export function legendaInternacional(jogoId: JogoId): string {
   const t = topoMundial(jogoId);
   const jogo = buscarJogo(jogoId)!;
@@ -107,11 +116,11 @@ export function legendaInternacional(jogoId: JogoId): string {
   for (const e of top) if (e.pais) contagem.set(e.pais, (contagem.get(e.pais) ?? 0) + 1);
   const paises = [...contagem.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${nomeDoPais(p)} ${n}`);
   const br = top.filter((e) => e.pais === "br").length;
-  const partes = [`Top 15 mundial de ${jogo.nome} (${diaMes(new Date(t.coletadoEm))}).`, ...linhas];
-  if (paises.length) partes.push(`Países no top 15: ${paises.join(", ")}.`);
-  partes.push(br ? `Brasileiros no top 15 mundial: ${br}.` : "Nenhum brasileiro no top 15 mundial agora.");
+  const partes = [`${jogo.nome} World Top 15 (${diaMesEn(t.coletadoEm)}).`, ...linhas];
+  if (paises.length) partes.push(`Countries in the top 15: ${paises.join(", ")}.`);
+  partes.push(br ? `Brazilians in the world top 15: ${br}.` : "No Brazilians in the world top 15 right now.");
   const semPais = top.length - top.filter((e) => e.pais).length;
-  if (semPais) partes.push(`${semPais} sem país informado na fonte.`);
-  partes.push(`Dados: ${t.fonte}.`);
+  if (semPais) partes.push(`${semPais} without a country listed on the source.`);
+  partes.push(`Data: ${fonteEn(t.fonte)}.`);
   return partes.join("\n");
 }

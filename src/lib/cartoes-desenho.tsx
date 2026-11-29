@@ -873,12 +873,12 @@ function noMundo(l: LinhaRanking) {
 }
 
 /** Cartão para um jogo que ainda não tem coleta. */
-export function cartaoSemDados(jogo: Jogo, largura: number, altura: number, opcoes: { rotuloCabeca?: string; rodape?: string } = {}) {
+export function cartaoSemDados(jogo: Jogo, largura: number, altura: number, opcoes: { rotuloCabeca?: string; rodape?: string; texto?: string } = {}) {
   return (
     <Moldura jogo={jogo} largura={largura} altura={altura} padding="72px" s={1} rodapeDireita={opcoes.rodape ?? rodapeTexto(jogo)}>
       <Cabeca jogo={jogo} s={1} rotulo={opcoes.rotuloCabeca} />
       <div style={{ display: "flex", flex: 1, alignItems: "center", fontFamily: "Barlow", fontSize: 96, lineHeight: 1 }}>
-        Sem dados ainda
+        {opcoes.texto ?? "Sem dados ainda"}
       </div>
     </Moldura>
   );
