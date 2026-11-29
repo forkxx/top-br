@@ -117,7 +117,7 @@ export function Rodape() {
       </div>
       <div className="wrap assinatura">
         <span>
-          Um projeto de <b>{MARCA.autor}</b> · cobertura de RTS brasileiro
+          Um projeto de <b>{MARCA.autor}</b>
         </span>
         <span className="sincronizar">
           {ultima ? <AtualizadoLocal iso={ultima.toISOString()} /> : null}

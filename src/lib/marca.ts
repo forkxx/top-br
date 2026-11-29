@@ -1,7 +1,7 @@
 // Marca e créditos usados no rodapé do site e nos cartões.
 export const MARCA = {
   site: "Top BR",
-  autor: "Max",
+  autor: "Forkxx",
   /** Assinatura que aparece nos cartões e no rodapé do site. */
   assinatura: "by forkxx",
 };
