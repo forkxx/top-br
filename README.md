@@ -93,7 +93,7 @@ node --experimental-strip-types scripts/coletar.ts aoe4   # ou sem argumentos pa
 | `/jogador/[slug]` | Perfil: ELO ou MMR, posição BR e mundial, melhor posição, pico, gráfico de 30 dias e últimas partidas em cada jogo |
 | `/jogadores` | Lista de todos os jogadores acompanhados |
 | `/cartoes` | Estúdio de cartões: escolhe jogo, período e modelo, baixa o PNG e copia a legenda |
-| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `stories` 1080×1920, `feed` 1080×1080, `horizontal` 1920×1080 ou `youtube` 1280×720) |
+| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `stories` 1080×1920, `feed` 1080×1080 ou `horizontal` 1920×1080) |
 | `/cartoes/jogador/[jogo]/[periodo]/[slug].png` | Cartão quadrado (1080×1080) de destaque do jogador (ELO ou MMR grande, variação e mini gráfico) |
 | `/cartoes/jogador/[jogo]/[periodo]/stories/[slug].png` | O mesmo destaque no stories (1080×1920), com foto grande e espaço tracejado para o @ do jogador |
 | `/sobre` | Como o ranking funciona, fontes e regra de nacionalidade |

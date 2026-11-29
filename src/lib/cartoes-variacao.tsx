@@ -154,7 +154,6 @@ const DISPOSICAO: Record<FormatoCartao, DisposicaoVariacao> = {
   stories: { s: 1.25, padding: "130px 80px 110px", px: 80, titulo: 112, heroi: 1.0, lista: 1.06, n: 10, colunas: 1, lado: false, marcar: true },
   feed: { s: 1, padding: "56px 72px 44px", px: 72, titulo: 66, heroi: 0.8, lista: 0.84, n: 9, colunas: 2, lado: false, marcar: false },
   horizontal: { s: 1.1, padding: "72px 96px 56px", px: 96, titulo: 104, heroi: 1.12, lista: 1.0, n: 10, colunas: 1, lado: true, marcar: false },
-  youtube: { s: 0.8, padding: "46px 60px 36px", px: 60, titulo: 74, heroi: 0.86, lista: 0.82, n: 6, colunas: 1, lado: true, marcar: false },
 };
 
 /* ------------------------------------------------------------------ */
