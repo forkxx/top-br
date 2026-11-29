@@ -962,7 +962,7 @@ function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato
   const vao = 60 * s;
   const larguraPodio = T.lado ? Math.floor((util - vao) * T.fracaoPodio) : Math.min(util, Math.round(860 * T.podio.s));
   const larguraLista = T.lado ? util - vao - larguraPodio : util;
-  const titulo = tituloCartao(`Top ${Math.min(15, linhas.length)} BR ${info.curto}`, T.titulo, jogo, `${16 * s}px 0 ${T.lado ? 34 : 22}px`);
+  const titulo = tituloCartao(`Top Ranked ${info.curto}`, T.titulo, jogo, `${16 * s}px 0 ${T.lado ? 34 : 22}px`);
   const podio = <PodioCartao linhas={linhas.slice(0, 3)} jogo={jogo} m={{ largura: larguraPodio, s: T.podio.s, degrau: T.podio.degrau, marcar: D.marcar }} />;
   const resto = linhas.slice(3, 15);
   const lista = resto.length ? (
