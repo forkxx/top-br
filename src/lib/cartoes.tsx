@@ -934,7 +934,7 @@ interface DisposicaoTop {
 const DISPOSICAO_TOP: Record<FormatoCartao, DisposicaoTop> = {
   feed: { titulo: 64, podio: { s: 0.88, degrau: 112 }, lista: { sl: 0.86, colunas: 2, espaco: 0.62, grafico: false }, lado: false, fracaoPodio: 1 },
   stories: { titulo: 104, podio: { s: 1.12, degrau: 168 }, lista: { sl: 1.0, colunas: 1, espaco: 0.72, grafico: false }, lado: false, fracaoPodio: 1 },
-  horizontal: { titulo: 100, podio: { s: 1.3, degrau: 250 }, lista: { sl: 0.94, colunas: 1, espaco: 0.95, grafico: true }, lado: true, fracaoPodio: 0.46 },
+  horizontal: { titulo: 100, podio: { s: 1.3, degrau: 250 }, lista: { sl: 0.94, colunas: 1, espaco: 0.95, grafico: false }, lado: true, fracaoPodio: 0.46 },
   youtube: { titulo: 62, podio: { s: 0.88, degrau: 150 }, lista: { sl: 0.68, colunas: 1, espaco: 0.7, grafico: false }, lado: true, fracaoPodio: 0.46 },
 };
 
