@@ -7,6 +7,7 @@ import { legendaAbertura } from "@/lib/capa-abertura";
 import { TODOS, legendaVariacao } from "@/lib/cartoes-variacao";
 import { JOGOS, PERIODOS } from "@/lib/jogos";
 import type { JogoId } from "@/lib/tipos";
+import { todasAnimacoes, type DadosAnimacao } from "@/lib/animacao";
 
 export const metadata: Metadata = { title: "Estúdio de cartões" };
 
@@ -25,16 +26,36 @@ export default function Page() {
     }
   }
   for (const p of PERIODOS) for (const m of MODELOS_GERAIS) legendas[`${TODOS}|${p.id}|${m}`] = legendaVariacao(TODOS, p.id, m);
+  const animacoes = todasAnimacoes();
+  for (const [k, a] of Object.entries(animacoes)) legendas[`${k}|animacao`] = legendaAnimacao(a);
   return (
     <>
       <Cabecalho titulo="Estúdio de cartões" />
       <main className="band cards">
         <div className="wrap">
           <Suspense fallback={<EsqueletoEstudio />}>
-            <EstudioCartoes legendas={legendas} jogadores={jogadores} />
+            <EstudioCartoes legendas={legendas} jogadores={jogadores} animacoes={animacoes} />
           </Suspense>
         </div>
       </main>
     </>
   );
+}
+
+/** Legenda da animação: quem mais subiu e caiu no top 15 entre a primeira e a última coleta do período. */
+function legendaAnimacao(a: DadosAnimacao): string {
+  if (a.indisponivel) return "";
+  const q0 = a.quadros[0];
+  const q1 = a.quadros[a.quadros.length - 1];
+  const mov = a.jogadores
+    .map((j) => ({ nick: j.nick, antes: q0.pos[j.id]?.[0], agora: q1.pos[j.id]?.[0] }))
+    .filter((m): m is { nick: string; antes: number; agora: number } => !!m.antes && !!m.agora && m.agora <= 15)
+    .map((m) => ({ ...m, d: m.antes - m.agora }));
+  const alta = mov.filter((m) => m.d > 0).sort((x, y) => y.d - x.d)[0];
+  const queda = mov.filter((m) => m.d < 0).sort((x, y) => x.d - y.d)[0];
+  const partes = [`O sobe e desce do top 15 brasileiro de ${a.nome} ${a.rotuloPeriodo}.`];
+  if (alta) partes.push(`Maior subida: ${alta.nick}, de #${alta.antes} para #${alta.agora}.`);
+  if (queda) partes.push(`Maior queda: ${queda.nick}, de #${queda.antes} para #${queda.agora}.`);
+  partes.push(`Dados: ${a.fonte}.`);
+  return partes.join("\n");
 }

@@ -24,6 +24,8 @@ import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogo
 import { API_FILA_PEDIDOS, URL_FILA_PEDIDOS, urlPedirCartao } from "@/lib/marca";
 import type { JogoId, Periodo } from "@/lib/tipos";
 import { IconeJogo } from "./IconeJogo";
+import { GeradorGif } from "./GeradorGif";
+import type { DadosAnimacao } from "@/lib/animacao";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
 /** Jogo escolhido no estúdio: um jogo, ou "todos" (só nos modelos gerais: quem subiu e quem caiu). */
@@ -119,9 +121,11 @@ export function EsqueletoEstudio() {
 export function EstudioCartoes({
   legendas,
   jogadores,
+  animacoes,
 }: {
   legendas: Record<string, string>;
   jogadores: Record<JogoId, JogadorCartao[]>;
+  animacoes: Record<string, DadosAnimacao>;
 }) {
   const busca = useSearchParams();
   const j = busca.get("jogo") ?? "";
@@ -174,9 +178,12 @@ export function EstudioCartoes({
   const ehCarta = modelo === "carta";
   const ehCapa = modelo === "capa";
   const ehAbertura = modelo === "abertura";
+  const ehAnimacao = modelo === "animacao";
   const legenda =
     (ehAbertura
       ? legendas["abertura"]
+      : ehAnimacao
+      ? legendas[`${jogo}|${periodo}|animacao`]
       : ehCapa
       ? legendas[`${jogo}|capa`]
       : ehCarta
@@ -240,7 +247,9 @@ export function EstudioCartoes({
           </button>
         </div>
       </div>
-      {ehAbertura ? (
+      {ehAnimacao ? (
+        <GeradorGif key={`${jogo}-${periodo}`} dados={animacoes[`${jogo}|${periodo}`]} />
+      ) : ehAbertura ? (
         <div className="previas">
           {FORMATOS_ABERTURA.map((f) => (
             <Previa
