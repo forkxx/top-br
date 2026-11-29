@@ -338,76 +338,46 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, alignItems: "center", justifyContent: "center" }}>
           <Leque util={util} ls={ls} />
-          {/* Stories: uma pílula para marcar (@) o líder de cada jogo, alinhada à carta dele. */}
-          {stories ? <Marcar util={util} ls={ls} /> : null}
         </div>
         <div style={{ display: "flex", flexDirection: "column", padding: "0 10px" }}>
           <div
             style={{
               display: "flex",
-              flexDirection: stories ? "column" : "row",
               justifyContent: "space-between",
-              alignItems: stories ? "flex-start" : "center",
+              alignItems: "center",
               gap: 10 * s,
               borderTop: "2px solid rgba(255,255,255,.22)",
               paddingTop: 16 * s,
-              fontSize: (stories ? 22 : 19) * s,
-              color: CLARO,
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 12 * s }}>
               <LogoMarca tamanho={36 * s} />
               <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32 * s, color: "#fff" }}>{MARCA_CARTAO}</div>
             </div>
-            <div style={{ display: "flex" }}>{fontes()}</div>
+            {/* Chamada para o carrossel: os slides de cada jogo vêm depois desta capa. */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12 * s,
+                padding: `${8 * s}px ${14 * s}px ${8 * s}px ${22 * s}px`,
+                borderRadius: 999,
+                background: AMARELO,
+                color: ESCURO,
+                fontFamily: "Barlow",
+                fontSize: 30 * s,
+                letterSpacing: 1,
+                boxShadow: `0 0 ${30 * s}px rgba(255,214,10,.45)`,
+              }}
+            >
+              DESLIZE PARA VER
+              <svg width={34 * s} height={34 * s} viewBox="0 0 24 24">
+                <path d="M4 12 H18 M12 5 L19 12 L12 19" fill="none" stroke={ESCURO} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-// Cores do gradiente do Instagram, as mesmas do espaço de marcar dos outros cartões.
-const IG = ["#fa7e1e", "#d62976", "#962fbf"];
-
-/** Linha de pílulas com contorno no gradiente do Instagram, uma sob cada carta. */
-function Marcar({ util, ls }: { util: number; ls: { jogo: Jogo; l: LinhaRanking }[] }) {
-  const pos = posicoes(ls.length, util);
-  const larg = 150;
-  const alt = 50;
-  return (
-    <div style={{ display: "flex", position: "relative", width: util, height: alt, marginTop: 10 }}>
-      {pos.map((p, i) => (
-        <div
-          key={i}
-          style={{
-            display: "flex",
-            position: "absolute",
-            left: p.cx - larg / 2,
-            top: 0,
-            width: larg,
-            height: alt,
-            padding: 4,
-            borderRadius: 999,
-            backgroundImage: `linear-gradient(90deg, ${IG[0]}, ${IG[1]}, ${IG[2]})`,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flex: 1,
-              alignItems: "center",
-              paddingLeft: 12,
-              borderRadius: 999,
-              background: "#07130d",
-              fontSize: 24,
-              color: "rgba(255,255,255,.35)",
-            }}
-          >
-            @
-          </div>
-        </div>
-      ))}
     </div>
   );
 }
