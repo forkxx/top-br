@@ -47,14 +47,6 @@ function fimDaSemana() {
   return ds.length ? new Date(Math.max(...ds.map((d) => d.getTime()))) : null;
 }
 
-/** Número da semana no calendário ISO (a semana começa na segunda). */
-function numeroSemana(d: Date) {
-  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-  const ano = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t.getTime() - ano.getTime()) / 86400000 + 1) / 7);
-}
-
 function semanaTexto() {
   const fim = fimDaSemana();
   return fim ? `${diaMes(new Date(fim.getTime() - 7 * 86400000))} a ${diaMes(fim)}` : "";
@@ -156,9 +148,12 @@ function CartaLider({ jogo, l, w, h }: { jogo: Jogo; l: LinhaRanking; w: number;
               </div>
             )}
           </div>
-          <NickComSombra nick={nick} tamanho={caber(nick, w * 0.8, 44 * k)} cor={jogo.cor} estilo={{ marginTop: 11 * k }} />
+          {/* Raça ao lado do nick, só no WC3 e no SC2 (faccaoVisivel). */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 * k, marginTop: 11 * k, maxWidth: w * 0.86 }}>
+            {faccao ? <IconeFaccaoCartao jogoId={jogo.id} faccao={faccao} tamanho={34 * k} /> : null}
+            <NickComSombra nick={nick} tamanho={caber(nick, w * (faccao ? 0.66 : 0.8), 44 * k)} cor={jogo.cor} />
+          </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6 * k, marginTop: 6 * k, fontFamily: "Barlow", fontSize: 17 * k, letterSpacing: 2 * k, color: t.claro }}>
-            {faccao ? <IconeFaccaoCartao jogoId={jogo.id} faccao={faccao} tamanho={22 * k} /> : null}
             {jogo.nome.toUpperCase()}
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "auto", paddingTop: 6 * k }}>
@@ -325,15 +320,13 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
         <div style={{ display: "flex", flexDirection: "column", padding: "0 10px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 * s }}>
             <LogoMarca tamanho={52 * s} />
-            <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TOP BR · RANKING BR DE RTS</div>
-            {fim ? <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, color: CLARO }}>{`SEMANA ${numeroSemana(fim)}`}</div> : null}
+            <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TOP BR</div>
           </div>
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: (stories ? 128 : 112) * (stories ? 1 : s), lineHeight: 0.95, marginTop: 22 * s, textShadow: `0 0 ${50 * s}px rgba(255,214,10,.45)` }}>
             Ranking da semana
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12 * s, fontFamily: "Barlow", fontSize: (stories ? 40 : 38), color: CLARO, marginTop: 8 * s }}>
-            <div style={{ display: "flex", color: AMARELO }}>{`OS LÍDERES DO BRASIL EM ${ls.length} JOGOS`}</div>
-            {fim ? <div style={{ display: "flex" }}>{`· ${semanaTexto()}`}</div> : null}
+            {fim ? <div style={{ display: "flex" }}>{semanaTexto()}</div> : null}
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, alignItems: "center", justifyContent: "center" }}>
