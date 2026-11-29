@@ -63,6 +63,65 @@ function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; 
 }
 
 /** Avatar do cartão: foto quando houver (já conferida em fotos-cartao.ts), senão o ícone de interrogação. */
+// Cores do gradiente do Instagram (laranja, rosa, roxo), usadas no espaço de marcar jogadores.
+const IG_LARANJA = "#fa7e1e";
+const IG_ROSA = "#d62976";
+const IG_ROXO = "#962fbf";
+
+/**
+ * Pílula com contorno no gradiente do Instagram, onde o Max cola o sticker de menção (@) no stories.
+ * O Satori não desenha borda em gradiente e o interior precisa ficar transparente (por cima do vidro
+ * fosco), então a pílula é montada em três partes: a ponta esquerda (arco laranja), o meio (dois
+ * filetes em gradiente, em cima e embaixo) e a ponta direita (arco roxo). O meio estica, então a
+ * largura pode ser fixa ou vir do flex.
+ */
+function EspacoMarcar({ altura, traco, largura, estilo }: { altura: number; traco: number; largura?: number; estilo?: Record<string, unknown> }) {
+  const r = altura / 2;
+  const meio = traco / 2;
+  const arco = (cor: string, esquerda: boolean) => (
+    <svg width={r} height={altura} viewBox={`0 0 ${r} ${altura}`} style={{ flexShrink: 0 }}>
+      <path
+        d={
+          esquerda
+            ? `M ${r} ${meio} A ${r - meio} ${r - meio} 0 0 0 ${r} ${altura - meio}`
+            : `M 0 ${meio} A ${r - meio} ${r - meio} 0 0 1 0 ${altura - meio}`
+        }
+        fill="none"
+        stroke={cor}
+        strokeWidth={traco}
+      />
+    </svg>
+  );
+  const filete = { display: "flex", height: traco, background: `linear-gradient(90deg, ${IG_LARANJA} 0%, ${IG_ROSA} 50%, ${IG_ROXO} 100%)` };
+  return (
+    <div style={{ display: "flex", height: altura, ...(largura ? { width: largura } : {}), ...estilo }}>
+      {arco(IG_LARANJA, true)}
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flexGrow: 1, flexShrink: 1, flexBasis: 0, position: "relative" }}>
+        <div style={filete} />
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: altura * 0.08,
+            top: 0,
+            bottom: 0,
+            alignItems: "center",
+            fontFamily: "Inter",
+            fontWeight: 500,
+            fontSize: altura * 0.5,
+            lineHeight: 1,
+            color: "rgba(255,255,255,.35)",
+          }}
+        >
+          @
+        </div>
+        <div style={filete} />
+      </div>
+      {arco(IG_ROXO, false)}
+    </div>
+  );
+}
+
 function AvatarCartao({ fotoUrl: url, tamanho, uf }: { nome: string; fotoUrl: string | null; tamanho: number; uf?: string }) {
   const fotoUrl = fotoPronta(url);
   return (
@@ -330,18 +389,10 @@ function ListaCurta({
               <div style={{ display: "flex", fontWeight: 500, fontSize: fonteNick, overflow: "hidden", whiteSpace: "nowrap" }}>{l.conta.nickNoJogo}</div>
             </div>
             {marcar ? (
-              <div
-                style={{
-                  display: "flex",
-                  flexGrow: 1,
-                  flexShrink: 0,
-                  minWidth: 64 * s,
-                  maxWidth: 260 * s,
-                  marginLeft: "auto",
-                  height: 38 * s,
-                  border: "2px dashed rgba(255,255,255,.28)",
-                  borderRadius: 10 * s,
-                }}
+              <EspacoMarcar
+                altura={38 * s}
+                traco={Math.max(2, 3 * s)}
+                estilo={{ flexGrow: 1, flexShrink: 0, minWidth: 64 * s, maxWidth: 260 * s, marginLeft: "auto" }}
               />
             ) : null}
             {grafico ? <MiniGrafico pontos={serie} largura={96 * s} altura={34 * s} cor={subiu ? SOBE : CAI} /> : null}
@@ -434,15 +485,11 @@ function PodioCartao({ linhas, jogo, m }: { linhas: LinhaRanking[]; jogo: Jogo; 
               </div>
             </div>
             {m.marcar ? (
-              <div
-                style={{
-                  display: "flex",
-                  width: Math.min(coluna - 20 * s, 220 * s),
-                  height: 34 * s,
-                  marginTop: 10 * s,
-                  border: "2px dashed rgba(255,255,255,.28)",
-                  borderRadius: 10 * s,
-                }}
+              <EspacoMarcar
+                altura={34 * s}
+                traco={Math.max(2, 3 * s)}
+                largura={Math.min(coluna - 20 * s, 220 * s)}
+                estilo={{ marginTop: 10 * s }}
               />
             ) : null}
             <div style={{ display: "flex", alignItems: "center", gap: 14 * s, marginTop: 8 * s, marginBottom: 12 * s }}>
@@ -1511,7 +1558,7 @@ function storiesDoJogador(jogo: Jogo, l: LinhaRanking, info: ReturnType<typeof i
             estilo={{ marginTop: 24 }}
           />
           {/* Espaço para o Max colar o @ do jogador no stories. */}
-          <div style={{ display: "flex", width: 460, height: 72, marginTop: 18, border: "3px dashed rgba(255,255,255,.3)", borderRadius: 14 }} />
+          <EspacoMarcar altura={72} traco={4} largura={460} estilo={{ marginTop: 18 }} />
           <div style={{ display: "flex", alignItems: "center", gap: 36, marginTop: 26 }}>
             <SeloFaccaoCartao jogoId={jogo.id} faccao={l.conta.faccaoPrincipal} tamanho={32} />
             {posicoes.map(([n, r], i) => (
