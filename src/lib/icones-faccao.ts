@@ -1,21 +1,36 @@
-// Ícones das raças do Warcraft III. O principal é a imagem enviada pelo Max, em
+// Ícones das raças do Warcraft III e do StarCraft II. O principal é a imagem enviada pelo Max, em
 // public/icones/racas (96 px, fundo transparente), usada no site e nos cartões.
-// Os desenhos em 16×16 abaixo ficam de reserva, caso a imagem não carregue.
+// Os desenhos em 16×16 abaixo ficam de reserva, caso a imagem não carregue (ou a raça não tenha imagem,
+// como o Aleatório do SC2, que usa o dado).
+
+import type { JogoId } from "./tipos";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-/** Nome do arquivo de cada raça em public/icones/racas. */
-export const ARQUIVOS_FACCAO: Record<string, string> = {
-  Humano: "humano",
-  Orc: "orc",
-  "Elfo Noturno": "elfo-noturno",
-  "Morto-vivo": "morto-vivo",
-  Aleatório: "aleatorio",
+/** Nome do arquivo de cada raça em public/icones/racas, por jogo (o "Aleatório" do WC3 não vale para o SC2). */
+const ARQUIVOS_FACCAO: Partial<Record<JogoId, Record<string, string>>> = {
+  wc3: {
+    Humano: "humano",
+    Orc: "orc",
+    "Elfo Noturno": "elfo-noturno",
+    "Morto-vivo": "morto-vivo",
+    Aleatório: "aleatorio",
+  },
+  sc2: {
+    Terran: "terran",
+    Protoss: "protoss",
+    Zerg: "zerg",
+  },
 };
 
+/** Nome do arquivo (sem extensão) da raça no jogo; null se não houver imagem. */
+export function arquivoFaccao(jogoId: JogoId, nome: string): string | null {
+  return ARQUIVOS_FACCAO[jogoId]?.[nome] ?? null;
+}
+
 /** URL da imagem da raça, já com o basePath do GitHub Pages; null se a raça não tiver imagem. */
-export function urlIconeFaccao(nome: string): string | null {
-  const arq = ARQUIVOS_FACCAO[nome];
+export function urlIconeFaccao(jogoId: JogoId, nome: string): string | null {
+  const arq = arquivoFaccao(jogoId, nome);
   return arq ? `${BASE}/icones/racas/${arq}.png` : null;
 }
 

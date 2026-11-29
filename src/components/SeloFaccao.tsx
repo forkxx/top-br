@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ICONES_FACCAO, urlIconeFaccao } from "@/lib/icones-faccao";
+import type { JogoId } from "@/lib/tipos";
 
 /** Ícone da raça: a imagem enviada, com o desenho próprio de reserva se ela não carregar. */
-export function IconeFaccao({ nome, className = "faccao-img" }: { nome: string; className?: string }) {
-  const url = urlIconeFaccao(nome);
+export function IconeFaccao({ jogoId, nome, className = "faccao-img" }: { jogoId: JogoId; nome: string; className?: string }) {
+  const url = urlIconeFaccao(jogoId, nome);
   const [falhou, setFalhou] = useState(false);
   const img = useRef<HTMLImageElement>(null);
 
@@ -32,11 +33,11 @@ export function IconeFaccao({ nome, className = "faccao-img" }: { nome: string; 
   return <i aria-hidden="true" />;
 }
 
-/** Selo da raça do jogador (só no Warcraft III). */
-export function SeloFaccao({ nome, cor, rotulo }: { nome: string; cor: string; rotulo?: string }) {
+/** Selo da raça do jogador (só no Warcraft III e no StarCraft II). */
+export function SeloFaccao({ jogoId, nome, cor, rotulo }: { jogoId: JogoId; nome: string; cor: string; rotulo?: string }) {
   return (
     <span className="faccao" style={{ "--cf": cor } as React.CSSProperties} title={rotulo ? `${rotulo}: ${nome}` : nome}>
-      <IconeFaccao nome={nome} />
+      <IconeFaccao jogoId={jogoId} nome={nome} />
       {nome}
     </span>
   );

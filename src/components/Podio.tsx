@@ -16,7 +16,7 @@ export function Podio({ jogo, linhas }: { jogo: Jogo; linhas: LinhaVisivel[] }) 
           <Link className="podio-nick" href={`/jogador/${l.slug}#${jogo.id}`}>
             {l.nick}
           </Link>
-          {l.faccao ? <SeloFaccao nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+          {l.faccao ? <SeloFaccao jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
           <Contador className="podio-elo num" valor={l.elo} />
           <div className="podio-var">
             <VariacaoPosicao linha={l} />

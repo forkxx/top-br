@@ -174,7 +174,7 @@ export function RankingInterativo({
                   onClick={() => filtrar(o.id)}
                   style={{ "--cf": o.id ? o.cor : "var(--muted)" } as CSSProperties}
                 >
-                  {o.id ? <IconeFaccao nome={o.id} className="filtro-img" /> : <i aria-hidden="true" />}
+                  {o.id ? <IconeFaccao jogoId={jogo.id} nome={o.id} className="filtro-img" /> : <i aria-hidden="true" />}
                   {o.id || SEM_INFO}
                   <small>{o.n}</small>
                 </button>
@@ -250,7 +250,7 @@ export function RankingInterativo({
                         </a>
                       ) : null}
                     </span>
-                    {l.faccao ? <SeloFaccao nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+                    {l.faccao ? <SeloFaccao jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                   </span>
                 </td>
                 <td className="hide-s">

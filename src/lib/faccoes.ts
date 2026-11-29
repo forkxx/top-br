@@ -1,7 +1,7 @@
 import { JOGOS } from "./jogos";
 import type { JogoId } from "./tipos";
 
-// Cores dos selos de raça, deus e civilização. Fixas para as raças do WC3 e por panteão no AoM;
+// Cores dos selos de raça, deus e civilização. Fixas para as raças do WC3 e do SC2 e por panteão no AoM;
 // para os outros jogos, a cor sai da ordem da facção na lista do jogo.
 const FIXAS: Record<string, string> = {
   Humano: "#3b82f6",
@@ -9,6 +9,10 @@ const FIXAS: Record<string, string> = {
   "Elfo Noturno": "#16a34a",
   "Morto-vivo": "#9333ea",
   "Aleatório": "#6b7280",
+  // StarCraft II, nas cores dos ícones
+  Terran: "#dc2626",
+  Protoss: "#ca8a04",
+  Zerg: "#9333ea",
 };
 
 const PALETA = [
@@ -28,7 +32,7 @@ const PANTEOES: [string, string[]][] = [
 ];
 const DEUSES = new Map(PANTEOES.flatMap(([cor, deuses]) => deuses.map((d) => [d, cor] as const)));
 
-/** A facção a exibir: a coletada nos jogos que mostram facção (só o WC3), vazia nos demais. */
+/** A facção a exibir: a coletada nos jogos que mostram facção (WC3 e SC2), vazia nos demais. */
 export function faccaoVisivel(jogoId: JogoId, faccao: string): string {
   return JOGOS.find((j) => j.id === jogoId)?.mostraFaccao ? faccao : "";
 }

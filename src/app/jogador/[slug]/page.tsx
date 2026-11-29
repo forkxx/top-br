@@ -75,6 +75,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                   <span className="meta conta-meta">
                     {faccaoVisivel(jogo.id, p.conta.faccaoPrincipal) ? (
                       <SeloFaccao
+                        jogoId={jogo.id}
                         nome={p.conta.faccaoPrincipal}
                         cor={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
                         rotulo={jogo.rotuloFaccao}

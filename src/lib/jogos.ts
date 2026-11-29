@@ -69,7 +69,8 @@ export const JOGOS: Jogo[] = [
     // A ladder da CBSC2 mostra o MMR da Battle.net de cada conta inscrita.
     rating: "MMR",
     rotuloFaccao: "Raça",
-    // Sem mostraFaccao: a raça é coletada, mas o Max pediu marcadores de raça só no WC3.
+    // A raça exibida é a da conta de maior MMR do jogador (a coleta guarda só essa).
+    mostraFaccao: true,
     faccoes: ["Terran", "Zerg", "Protoss", "Aleatório"],
     mapas: [],
   },

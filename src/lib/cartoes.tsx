@@ -115,7 +115,7 @@ function AvatarCartao({ fotoUrl: url, tamanho, uf }: { nome: string; fotoUrl: st
 
 /** Ícone da raça no cartão: a imagem enviada, ou o desenho de reserva se ela não abrir. */
 function IconeFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
-  const img = iconeFaccaoCartao(faccao);
+  const img = iconeFaccaoCartao(jogoId, faccao);
   if (img) {
     // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
     return <img src={img} width={tamanho} height={tamanho} alt="" style={{ width: tamanho, height: tamanho, flexShrink: 0 }} />;
@@ -1153,10 +1153,10 @@ function NickComSombra({ nick, tamanho, cor, estilo = {} }: { nick: string; tama
   );
 }
 
-/** (Ideia 10) Ícone da raça grande e translúcido ao fundo. Só no WC3 (faccaoVisivel); nos outros jogos não aparece nada. */
+/** (Ideia 10) Ícone da raça grande e translúcido ao fundo. Só no WC3 e no SC2 (faccaoVisivel); nos outros jogos não aparece nada. */
 function MarcaDaguaFaccao({ jogoId, faccao, tamanho, estilo }: { jogoId: JogoId; faccao: string; tamanho: number; estilo: Record<string, number | string> }) {
   const f = faccaoVisivel(jogoId, faccao);
-  const img = f ? iconeFaccaoCartao(f) : null;
+  const img = f ? iconeFaccaoCartao(jogoId, f) : null;
   if (!img) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página

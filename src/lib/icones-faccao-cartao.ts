@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ARQUIVOS_FACCAO } from "./icones-faccao";
+import { arquivoFaccao } from "./icones-faccao";
+import type { JogoId } from "./tipos";
 
 // Ícones das raças para os PNGs, embutidos como data URI a partir de public/icones/racas.
 // Se um arquivo faltar ou não abrir, o cartão usa o desenho de reserva.
@@ -8,10 +9,11 @@ import { ARQUIVOS_FACCAO } from "./icones-faccao";
 const pasta = join(process.cwd(), "public/icones/racas");
 const cache = new Map<string, string | null>();
 
-export function iconeFaccaoCartao(nome: string): string | null {
-  if (!cache.has(nome)) {
+export function iconeFaccaoCartao(jogoId: JogoId, nome: string): string | null {
+  const chave = `${jogoId}:${nome}`;
+  if (!cache.has(chave)) {
     let dado: string | null = null;
-    const arq = ARQUIVOS_FACCAO[nome];
+    const arq = arquivoFaccao(jogoId, nome);
     if (arq) {
       try {
         const bytes = readFileSync(join(pasta, `${arq}.png`));
@@ -21,7 +23,7 @@ export function iconeFaccaoCartao(nome: string): string | null {
         dado = null;
       }
     }
-    cache.set(nome, dado);
+    cache.set(chave, dado);
   }
-  return cache.get(nome) ?? null;
+  return cache.get(chave) ?? null;
 }

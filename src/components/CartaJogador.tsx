@@ -50,7 +50,7 @@ export function CartaJogador({
         </div>
         <figcaption className="carta-nick">{nick}</figcaption>
         <div className="carta-sub">
-          {faccao ? <SeloFaccao nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+          {faccao ? <SeloFaccao jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
           <span>Brasil{uf ? ` · ${uf}` : ""}</span>
         </div>
         <div className="carta-base">
