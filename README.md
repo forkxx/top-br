@@ -55,7 +55,7 @@ Os cartões de ranking (top 15, quem subiu, quem caiu, líder, capas) saem no bu
 - O navegador só baixa o gerador quando alguém pede um cartão: o JSON do jogo (`/cartoes/dados/<jogo>.json`, ranking dos 3 períodos, séries e ícones), as fotos já conferidas no build (`/cartoes/dados/<jogo>-fotos.json`, só se o jogador tiver foto) e as fontes (`/cartoes/gerador/`). Nada é buscado fora do site.
 - O PNG é feito pelo próprio navegador (SVG desenhado num canvas). Se o navegador não deixar, cai no resvg em WebAssembly (`/cartoes/gerador/resvg.wasm`, ~1,4 MB, só baixado nesse caso).
 
-**Cartão pré-gerado com link fixo (opcional): `dados/cartoes-jogador.json`.** Quem estiver na lista também ganha os PNGs no build, com URL fixa (7 PNGs por jogador; tire da lista depois de usar para o build continuar rápido). Inclua `{ "jogo": "sc2", "slug": "master-sc2" }` (o slug é o final da URL do perfil) e salve na `main`. A fila de pedidos por issues (rótulo `pedido-cartao`, workflow `pedido-cartao.yml`) liga e desliga itens dessa lista.
+**Cartão pré-gerado com link fixo (opcional): `dados/cartoes-jogador.json`.** Quem estiver na lista também ganha os PNGs no build, com URL fixa (7 PNGs por jogador; tire da lista depois de usar para o build continuar rápido). Inclua `{ "jogo": "sc2", "slug": "master-sc2" }` (o slug é o final da URL do perfil) e salve na `main`. A fila de pedidos por issues (rótulo `pedido-cartao`, workflow `pedido-cartao.yml`) continua ligando e desligando itens dessa lista, mas não aparece mais no site: abra o pedido direto em Issues → New issue no GitHub.
 
 ### Quem entra no ranking: `dados/jogadores.json`
 

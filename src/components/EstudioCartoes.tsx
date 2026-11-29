@@ -19,7 +19,6 @@ import {
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
-import { API_FILA_PEDIDOS, urlPedirCartao } from "@/lib/marca";
 import type { JogoId, Periodo } from "@/lib/tipos";
 import { PreviaGerada, useLegendaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
@@ -146,14 +145,6 @@ export function EstudioCartoes({
     MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoInicial].some((x) => x.slug === jg),
   );
   const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
-  const [naFila, setNaFila] = useState<number | null>(null);
-  useEffect(() => {
-    // Contagem pública dos pedidos abertos (API do GitHub sem token); se falhar, só não mostra.
-    fetch(API_FILA_PEDIDOS)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setNaFila(typeof d?.total_count === "number" ? d.total_count : null))
-      .catch(() => setNaFila(null));
-  }, []);
 
   const atualizar = (novo: { jogo?: JogoEscolhido; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string }) => {
     const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, ...novo };
@@ -232,12 +223,7 @@ export function EstudioCartoes({
                 </option>
               ))}
             </select>
-            <small className="pedir">
-              Todos do top {jogadores[jogo].length} do ranking. Precisa de um link fixo do PNG?{" "}
-              <a href={urlPedirCartao(jogo)} target="_blank" rel="noopener noreferrer">
-                Pedir cartão pré-gerado{naFila ? ` (${naFila} na fila)` : ""}
-              </a>
-            </small>
+            <small className="pedir">Todos do top {jogadores[jogo].length} do ranking, gerados na hora.</small>
           </label>
         ) : null}
         <div className="legenda">
