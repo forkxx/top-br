@@ -6,7 +6,7 @@ import type { Jogo, LinhaVisivel, Periodo } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
 import { Destaques } from "./Destaques";
 import { Podio } from "./Podio";
-import { IconeFaccao, SeloFaccao } from "./SeloFaccao";
+import { IconeFaccao, IconeRaca } from "./SeloFaccao";
 import { Sparkline } from "./Sparkline";
 import { VariacaoElo, VariacaoPosicao } from "./Variacao";
 
@@ -260,6 +260,7 @@ export function RankingInterativo({
                       <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={l.posicao} />
                       <span className="jog-txt">
                         <span className="nick">
+                          {l.faccao ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                           <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
                           {l.verificado ? (
                             <span className="selo" title="Nacionalidade verificada" aria-label="verificado">
@@ -279,7 +280,6 @@ export function RankingInterativo({
                             </a>
                           ) : null}
                         </span>
-                        {l.faccao ? <SeloFaccao jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                       </span>
                     </div>
                   </td>

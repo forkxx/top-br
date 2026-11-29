@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { Jogo, LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
 import { Contador } from "./Contador";
-import { SeloFaccao } from "./SeloFaccao";
+import { IconeRaca } from "./SeloFaccao";
 import { VariacaoElo, VariacaoPosicao } from "./Variacao";
 
 /** Pódio do top 3: o 1º no centro e maior, o 2º à esquerda e o 3º à direita. */
@@ -20,10 +20,12 @@ export function Podio({ jogo, linhas, cascata = true }: { jogo: Jogo; linhas: Li
           style={cascata ? ({ "--i": l.posicao - 1 } as CSSProperties) : undefined}
         >
           <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={l.posicao === 1 ? 76 : 60} posicao={l.posicao} />
-          <Link className="podio-nick" href={`/jogador/${l.slug}#${jogo.id}`}>
-            {l.nick}
-          </Link>
-          {l.faccao ? <SeloFaccao jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+          <span className="podio-nome">
+            {l.faccao ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+            <Link className="podio-nick" href={`/jogador/${l.slug}#${jogo.id}`}>
+              {l.nick}
+            </Link>
+          </span>
           <Contador className="podio-elo num" valor={l.elo} />
           <div className="podio-var">
             <VariacaoPosicao linha={l} />

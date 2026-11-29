@@ -5,7 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { GraficoElo } from "@/components/GraficoElo";
 import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
-import { SeloFaccao } from "@/components/SeloFaccao";
+import { IconeRaca } from "@/components/SeloFaccao";
 import { JOGADORES } from "@/lib/dados";
 import { corDaFaccao, faccaoVisivel } from "@/lib/faccoes";
 import { taxaVitoria } from "@/lib/formato";
@@ -78,12 +78,15 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                   </h2>
                   <span className="meta conta-meta">
                     {faccaoVisivel(jogo.id, p.conta.faccaoPrincipal) ? (
-                      <SeloFaccao
-                        jogoId={jogo.id}
-                        nome={p.conta.faccaoPrincipal}
-                        cor={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
-                        rotulo={jogo.rotuloFaccao}
-                      />
+                      <span className="conta-raca">
+                        <IconeRaca
+                          jogoId={jogo.id}
+                          nome={p.conta.faccaoPrincipal}
+                          cor={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
+                          rotulo={jogo.rotuloFaccao}
+                        />
+                        <span aria-hidden="true">{p.conta.faccaoPrincipal} ·</span>
+                      </span>
                     ) : null}
                     {jogo.modo}
                     {/* O id da CBSC2 é um código interno da plataforma: não ajuda ninguém a achar a conta. */}

@@ -7,7 +7,7 @@ import type { EntradaRanking, Jogo } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
 import { ChipJogo } from "./ChipJogo";
 import { Contador } from "./Contador";
-import { SeloFaccao } from "./SeloFaccao";
+import { IconeRaca } from "./SeloFaccao";
 
 /** Carta colecionável do jogador no perfil. A mesma carta sai em PNG no estúdio de cartões. */
 export function CartaJogador({
@@ -49,9 +49,11 @@ export function CartaJogador({
         <div className="carta-retrato">
           <Avatar nome={nick} fotoUrl={fotoUrl} tamanho={150} className="carta-avatar" />
         </div>
-        <figcaption className="carta-nick">{nick}</figcaption>
+        <figcaption className="carta-nick">
+          {faccao ? <IconeRaca jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+          <span>{nick}</span>
+        </figcaption>
         <div className="carta-sub">
-          {faccao ? <SeloFaccao jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
           <span>Brasil{uf ? ` · ${uf}` : ""}</span>
         </div>
         <div className="carta-base">

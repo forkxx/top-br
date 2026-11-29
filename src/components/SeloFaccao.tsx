@@ -33,12 +33,15 @@ export function IconeFaccao({ jogoId, nome, className = "faccao-img" }: { jogoId
   return <i aria-hidden="true" />;
 }
 
-/** Selo da raça do jogador (só no Warcraft III e no StarCraft II). */
-export function SeloFaccao({ jogoId, nome, cor, rotulo }: { jogoId: JogoId; nome: string; cor: string; rotulo?: string }) {
+/**
+ * Ícone da raça antes do nick (só no Warcraft III e no StarCraft II). Sem pílula nem texto
+ * visível: o nome da raça fica no title (dica ao passar o mouse) e no aria-label.
+ */
+export function IconeRaca({ jogoId, nome, cor, rotulo }: { jogoId: JogoId; nome: string; cor: string; rotulo?: string }) {
+  const texto = rotulo ? `${rotulo}: ${nome}` : nome;
   return (
-    <span className="faccao" style={{ "--cf": cor } as React.CSSProperties} title={rotulo ? `${rotulo}: ${nome}` : nome}>
-      <IconeFaccao jogoId={jogoId} nome={nome} />
-      {nome}
+    <span className="raca-ico" style={{ "--cf": cor } as React.CSSProperties} title={texto} role="img" aria-label={texto}>
+      <IconeFaccao jogoId={jogoId} nome={nome} className="raca-img" />
     </span>
   );
 }

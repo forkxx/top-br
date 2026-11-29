@@ -210,30 +210,32 @@ function IconeFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao
   return <div style={{ display: "flex", width: tamanho * 0.55, height: tamanho * 0.55, borderRadius: 99, background: cor }} />;
 }
 
-function SeloFaccaoCartao({ jogoId, faccao: bruta, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
+/** Ícone da raça antes do nick no cartão (só WC3 e SC2); nos outros jogos devolve só o nick. */
+function NickComRaca({
+  jogoId,
+  faccao: bruta,
+  tamanho,
+  estilo = {},
+  children,
+}: {
+  jogoId: JogoId;
+  faccao: string;
+  tamanho: number;
+  estilo?: Record<string, number | string>;
+  children: ReactNode;
+}) {
   const faccao = faccaoVisivel(jogoId, bruta);
-  if (!faccao) return null;
-  const cor = corDaFaccao(jogoId, faccao);
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: tamanho * 0.4,
-        fontSize: tamanho,
-        color: "#fff",
-        background: rgba(cor, 0.28),
-        border: `2px solid ${cor}`,
-        borderRadius: 999,
-        padding: `${tamanho * 0.18}px ${tamanho * 0.6}px`,
-      }}
-    >
-      <div style={{ display: "flex", margin: `${-tamanho * 0.3}px 0 ${-tamanho * 0.3}px ${-tamanho * 0.4}px` }}>
-        <IconeFaccaoCartao jogoId={jogoId} faccao={faccao} tamanho={tamanho * 1.3} />
-      </div>
-      {faccao}
+    <div style={{ display: "flex", alignItems: "center", gap: faccao ? Math.round(tamanho * 0.22) : 0, ...estilo }}>
+      {faccao ? <IconeFaccaoCartao jogoId={jogoId} faccao={faccao} tamanho={Math.round(tamanho * 0.95)} /> : null}
+      {children}
     </div>
   );
+}
+
+/** Largura que sobra para o nick quando o ícone da raça vai antes dele. */
+function larguraNick(jogoId: JogoId, faccao: string, largura: number, base: number) {
+  return faccaoVisivel(jogoId, faccao) ? largura - base * 1.17 : largura;
 }
 
 function Seta({ linha, tamanho }: { linha: LinhaRanking; tamanho: number }) {
@@ -590,6 +592,7 @@ function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: st
   const cor = buscarJogo(l.conta.jogoId)?.cor ?? AMARELO;
   const tam = 170 * s;
   const folga = 70 * s;
+  const tamNick = caber(l.conta.nickNoJogo, larguraNick(l.conta.jogoId, l.conta.faccaoPrincipal, largura - 202 * s, 120 * s), 120 * s);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 32 * s }}>
       {/* Halo na cor do jogo atrás do líder; a margem negativa mantém o lugar do avatar. */}
@@ -604,21 +607,12 @@ function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: st
         <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={tam} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", width: largura - 202 * s }}>
-        <div
-          style={{
-            display: "flex",
-            fontFamily: "Barlow",
-            fontSize: caber(l.conta.nickNoJogo, largura - 202 * s, 120 * s),
-            lineHeight: 1,
-            color: AMARELO,
-          }}
-        >
-          {l.conta.nickNoJogo}
-        </div>
+        <NickComRaca jogoId={l.conta.jogoId} faccao={l.conta.faccaoPrincipal} tamanho={tamNick}>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: tamNick, lineHeight: 1, color: AMARELO }}>{l.conta.nickNoJogo}</div>
+        </NickComRaca>
         <div style={{ display: "flex", alignItems: "center", gap: 18 * s, fontSize: 38 * s, marginTop: 14 * s }}>
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 64 * s }}>{`${l.atual.elo}`}</div>
           <div style={{ display: "flex" }}>{`de ${rotuloRating(l.conta.jogoId)}`}</div>
-          <SeloFaccaoCartao jogoId={l.conta.jogoId} faccao={l.conta.faccaoPrincipal} tamanho={26 * s} />
         </div>
         <div style={{ display: "flex", fontSize: 30 * s, marginTop: 10 * s, color: CLARO }}>{texto}</div>
       </div>
@@ -1500,6 +1494,7 @@ export function elementoCartaoJogador({
   const grade = temPartidas(l);
   // Largura útil dentro da moldura colecionável: 1080 − 2×(22 + 12 + 2) − 2×60 de padding.
   const util = 1080 - 2 * 36 - 2 * 60;
+  const tamNick = caber(l.conta.nickNoJogo, larguraNick(jogoId, l.conta.faccaoPrincipal, 640, 96), 96);
   return (
     <MolduraColecionavel jogo={jogo} posicao={l.atual.posicaoBR} largura={1080} altura={1080} padding="50px 60px 34px" s={s}>
       <MarcaDaguaFaccao jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={560} estilo={{ right: -90, top: 170 }} />
@@ -1507,9 +1502,10 @@ export function elementoCartaoJogador({
       <div style={{ display: "flex", alignItems: "center", gap: 30, marginTop: 34 }}>
         <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={150} />
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <NickComSombra nick={l.conta.nickNoJogo} tamanho={caber(l.conta.nickNoJogo, 640, 96)} cor={jogo.cor} />
+          <NickComRaca jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={tamNick}>
+            <NickComSombra nick={l.conta.nickNoJogo} tamanho={tamNick} cor={jogo.cor} />
+          </NickComRaca>
           <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: CLARO }}>
-            <SeloFaccaoCartao jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={24} />
             <div style={{ display: "flex" }}>{`#${l.atual.posicaoBR} do Brasil${noMundo(l)}`}</div>
           </div>
         </div>
@@ -1546,6 +1542,7 @@ function storiesDoJogador(jogo: Jogo, l: LinhaRanking, info: ReturnType<typeof i
   const foto = grade ? 220 : 300;
   const posicoes: [string, string][] = [[`#${a.posicaoBR}`, "NO BRASIL"]];
   if (a.posicaoMundial) posicoes.push([`#${a.posicaoMundial}`, "NO MUNDO"]);
+  const tamNick = caber(l.conta.nickNoJogo, larguraNick(jogo.id, l.conta.faccaoPrincipal, util - 20, grade ? 120 : 136), grade ? 120 : 136);
   return (
     <MolduraColecionavel jogo={jogo} posicao={a.posicaoBR} largura={1080} altura={1920} padding="96px 64px 80px" s={s}>
       <MarcaDaguaFaccao jogoId={jogo.id} faccao={l.conta.faccaoPrincipal} tamanho={760} estilo={{ left: 115, top: 1080 }} />
@@ -1563,16 +1560,12 @@ function storiesDoJogador(jogo: Jogo, l: LinhaRanking, info: ReturnType<typeof i
           >
             <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={foto} />
           </div>
-          <NickComSombra
-            nick={l.conta.nickNoJogo}
-            tamanho={caber(l.conta.nickNoJogo, util - 20, grade ? 120 : 136)}
-            cor={jogo.cor}
-            estilo={{ marginTop: 24 }}
-          />
+          <NickComRaca jogoId={jogo.id} faccao={l.conta.faccaoPrincipal} tamanho={tamNick} estilo={{ marginTop: 24 }}>
+            <NickComSombra nick={l.conta.nickNoJogo} tamanho={tamNick} cor={jogo.cor} />
+          </NickComRaca>
           {/* Espaço para o Max colar o @ do jogador no stories. */}
           <EspacoMarcar altura={72} traco={4} largura={460} estilo={{ marginTop: 18 }} />
           <div style={{ display: "flex", alignItems: "center", gap: 36, marginTop: 26 }}>
-            <SeloFaccaoCartao jogoId={jogo.id} faccao={l.conta.faccaoPrincipal} tamanho={32} />
             {posicoes.map(([n, r], i) => (
               <div
                 key={r}
@@ -1669,6 +1662,7 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
   const fora = 18;
   const borda = 20;
   const raio = 60;
+  const tamNick = caber(l.conta.nickNoJogo, larguraNick(jogoId, l.conta.faccaoPrincipal, 860, 112), 112);
   return (
     <div
       style={{
@@ -1773,10 +1767,11 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 26 }}>
-          <NickComSombra nick={l.conta.nickNoJogo} tamanho={caber(l.conta.nickNoJogo, 860, 112)} cor={jogo.cor} />
+          <NickComRaca jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={tamNick}>
+            <NickComSombra nick={l.conta.nickNoJogo} tamanho={tamNick} cor={jogo.cor} />
+          </NickComRaca>
         </div>
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, marginTop: 14, fontSize: 28, color: CLARO }}>
-          {l.conta.faccaoPrincipal ? <SeloFaccaoCartao jogoId={jogoId} faccao={l.conta.faccaoPrincipal} tamanho={28} /> : null}
           <div style={{ display: "flex" }}>{`Brasil${l.jogador.uf ? ` · ${l.jogador.uf}` : ""}${noMundo(l)}`}</div>
         </div>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: "auto" }}>
