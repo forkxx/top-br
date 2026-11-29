@@ -3,14 +3,15 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa">;
+export type ModeloCartao = "abertura" | "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta";
+export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal" | "youtube";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
-  { id: "capa", rotulo: "Capa da semana" },
+  { id: "abertura", rotulo: "Capa de abertura" },
+  { id: "capa", rotulo: "Capa do jogo" },
   { id: "top10", rotulo: "Top 15" },
   { id: "subiu", rotulo: "Quem subiu" },
   { id: "caiu", rotulo: "Quem caiu" },
@@ -21,7 +22,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos quatro formatos. Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura",
 );
 
 /** Carta colecionável do jogador: retrato 4:5, que cabe inteira no feed. */
@@ -74,4 +75,16 @@ export const FORMATOS_CAPA: { id: "feed" | "stories"; rotulo: string; medida: st
 
 export function urlCapa(jogo: JogoId, formato: "feed" | "stories") {
   return `${BASE}/cartoes/capa/${jogo}/${formato}.png`;
+}
+
+/** Capa de abertura da semana (o #1 de cada jogo, em leque): feed 4:5 e stories 9:16. Não depende do jogo. */
+export type FormatoAbertura = "feed" | "stories";
+
+export const FORMATOS_ABERTURA: { id: FormatoAbertura; rotulo: string; medida: string; largura: number; altura: number }[] = [
+  { id: "stories", rotulo: "Abertura stories 9:16", medida: "1080×1920", largura: 1080, altura: 1920 },
+  { id: "feed", rotulo: "Abertura feed 4:5", medida: "1080×1350", largura: 1080, altura: 1350 },
+];
+
+export function urlAbertura(formato: FormatoAbertura) {
+  return `${BASE}/cartoes/abertura/${formato}.png`;
 }

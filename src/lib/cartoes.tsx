@@ -32,24 +32,24 @@ function nickDoCartao(nick: string) {
   return limpo || "Jogador";
 }
 
-function paraCartao(l: LinhaRanking): LinhaRanking {
+export function paraCartao(l: LinhaRanking): LinhaRanking {
   const nick = nickDoCartao(l.conta.nickNoJogo);
   return { ...l, conta: { ...l.conta, nickNoJogo: nick }, jogador: { ...l.jogador, nick } };
 }
 
-const ESCURO = "#06140c";
-const AMARELO = "#ffd60a";
+export const ESCURO = "#06140c";
+export const AMARELO = "#ffd60a";
 const SOBE = "#5dfc9a";
 const CAI = "#ff8a97";
-const CLARO = "#cfe8d9";
+export const CLARO = "#cfe8d9";
 
-function rgba(hex: string, a: number) {
+export function rgba(hex: string, a: number) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 
 /** Tamanho de fonte que faz o nick caber em `largura` (Barlow Condensed ≈ 0,5 em por letra). */
-function caber(texto: string, largura: number, base: number) {
+export function caber(texto: string, largura: number, base: number) {
   return Math.min(base, Math.floor(largura / (texto.length * 0.5)));
 }
 
@@ -62,7 +62,7 @@ function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; 
 }
 
 /** Ícone da marca (chevron triplo com metal e sombra) na assinatura "TOP BR BY FORKXX" dos cartões. */
-function LogoMarca({ tamanho }: { tamanho: number }) {
+export function LogoMarca({ tamanho }: { tamanho: number }) {
   const traco = { fill: "none", strokeWidth: 6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
@@ -203,7 +203,7 @@ function AvatarCartao({ fotoUrl: url, tamanho, uf }: { nome: string; fotoUrl: st
 }
 
 /** Ícone da raça no cartão: a imagem enviada, ou o desenho de reserva se ela não abrir. */
-function IconeFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
+export function IconeFaccaoCartao({ jogoId, faccao, tamanho }: { jogoId: JogoId; faccao: string; tamanho: number }) {
   const img = iconeFaccaoCartao(jogoId, faccao);
   if (img) {
     // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
@@ -1193,7 +1193,7 @@ function VariacaoDestaque({ l, info, rating, s, centro }: { l: LinhaRanking; inf
 }
 
 /** (Ideia 3) Brilho na cor do jogo atrás do rating grande: um halo radial e um leve brilho no próprio número. */
-function RatingBrilhante({ valor, tamanho, cor, alinhar = "flex-start" }: { valor: number; tamanho: number; cor: string; alinhar?: "flex-start" | "center" }) {
+export function RatingBrilhante({ valor, tamanho, cor, alinhar = "flex-start" }: { valor: number; tamanho: number; cor: string; alinhar?: "flex-start" | "center" }) {
   const halo = tamanho * 2.2;
   return (
     <div style={{ display: "flex", position: "relative", justifyContent: alinhar }}>
@@ -1231,7 +1231,7 @@ function RatingBrilhante({ valor, tamanho, cor, alinhar = "flex-start" }: { valo
  * cor do jogo (clareada) e depois uma escura. O Satori não desenha text-shadow múltiplo, por isso as
  * camadas são cópias posicionadas atrás do texto.
  */
-function NickComSombra({ nick, tamanho, cor, estilo = {} }: { nick: string; tamanho: number; cor: string; estilo?: Record<string, number | string> }) {
+export function NickComSombra({ nick, tamanho, cor, estilo = {} }: { nick: string; tamanho: number; cor: string; estilo?: Record<string, number | string> }) {
   const p = Math.max(3, Math.round(tamanho * 0.04));
   const camadas: [number, string][] = [
     [p * 2, "rgba(0,0,0,.45)"],
@@ -1304,7 +1304,7 @@ function GradeEstatisticas({ l, s, cor, colunas = 4, largura }: { l: LinhaRankin
 }
 
 /** Fundo metálico da moldura: faixas claras e escuras alternadas, como o brilho de uma carta colecionável. */
-function metalico(t: TierCarta) {
+export function metalico(t: TierCarta) {
   return `linear-gradient(135deg, ${t.claro} 0%, ${t.cor} 18%, ${t.escuro} 36%, ${t.claro} 50%, ${t.cor} 64%, ${t.escuro} 82%, ${t.claro} 100%)`;
 }
 
@@ -1333,7 +1333,7 @@ function OrnamentoCanto({ t, tamanho, estilo }: { t: TierCarta; tamanho: number;
 }
 
 /** Os quatro ornamentos, centrados nos cantos de uma caixa `largura`×`altura` posicionada em (x, y). */
-function OrnamentosCantos({ t, tamanho, x, y, largura, altura }: { t: TierCarta; tamanho: number; x: number; y: number; largura: number; altura: number }) {
+export function OrnamentosCantos({ t, tamanho, x, y, largura, altura }: { t: TierCarta; tamanho: number; x: number; y: number; largura: number; altura: number }) {
   const m = tamanho / 2;
   const cantos: [number, number][] = [
     [x - m, y - m],

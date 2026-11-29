@@ -5,11 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   CARTA,
   FORMATOS,
+  FORMATOS_ABERTURA,
   FORMATOS_CAPA,
   FORMATOS_JOGADOR,
   MODELOS,
   MODELOS_DE_JOGADOR,
   ehModelo,
+  urlAbertura,
   urlCapa,
   urlCarta,
   urlCartao,
@@ -149,8 +151,11 @@ export function EstudioCartoes({
   const ehJogador = MODELOS_DE_JOGADOR.includes(modelo);
   const ehCarta = modelo === "carta";
   const ehCapa = modelo === "capa";
+  const ehAbertura = modelo === "abertura";
   const legenda =
-    (ehCapa
+    (ehAbertura
+      ? legendas["abertura"]
+      : ehCapa
       ? legendas[`${jogo}|capa`]
       : ehCarta
       ? legendas[`${jogo}|carta|${jogador}`]
@@ -169,13 +174,15 @@ export function EstudioCartoes({
   return (
     <div className="estudio">
       <div className="controles">
-        <Opcoes
-          legenda="Jogo"
-          opcoes={JOGOS.map((x) => ({ id: x.id, rotulo: x.sigla, icone: x.id }))}
-          valor={jogo}
-          aoMudar={(v) => atualizar({ jogo: v })}
-        />
-        {ehCarta || ehCapa ? null : (
+        {ehAbertura ? null : (
+          <Opcoes
+            legenda="Jogo"
+            opcoes={JOGOS.map((x) => ({ id: x.id, rotulo: x.sigla, icone: x.id }))}
+            valor={jogo}
+            aoMudar={(v) => atualizar({ jogo: v })}
+          />
+        )}
+        {ehCarta || ehCapa || ehAbertura ? null : (
           <Opcoes
             legenda="Período"
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
@@ -203,7 +210,22 @@ export function EstudioCartoes({
           </button>
         </div>
       </div>
-      {ehCapa ? (
+      {ehAbertura ? (
+        <div className="previas">
+          {FORMATOS_ABERTURA.map((f) => (
+            <Previa
+              key={`abertura-${f.id}`}
+              src={urlAbertura(f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-abertura-semana-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
+      ) : ehCapa ? (
         <div className="previas">
           {FORMATOS_CAPA.map((f) => (
             <Previa
