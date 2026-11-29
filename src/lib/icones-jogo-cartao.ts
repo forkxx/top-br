@@ -4,7 +4,7 @@ import type { JogoId } from "./tipos";
 
 // Ícones dos jogos para os PNGs. O gerador de imagem (Satori) não lê WebP, então os cartões
 // usam as cópias em PNG de assets/icones-jogos, já embutidas como data URI. Se um arquivo
-// faltar ou não abrir, o cartão sai só com a sigla, sem derrubar a publicação.
+// faltar ou não abrir, o cartão sai só com o título, sem derrubar a publicação.
 
 const pasta = join(process.cwd(), "assets/icones-jogos");
 const cache = new Map<JogoId, string | null>();

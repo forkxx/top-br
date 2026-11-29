@@ -380,24 +380,6 @@ function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: st
   );
 }
 
-function ChipJogo({ jogo, s }: { jogo: Jogo; s: number }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        background: jogo.cor,
-        color: jogo.corTexto,
-        fontFamily: "Barlow",
-        fontSize: 32 * s,
-        borderRadius: 10 * s,
-        padding: `${4 * s}px ${14 * s}px`,
-      }}
-    >
-      {jogo.sigla}
-    </div>
-  );
-}
-
 function Moldura({
   jogo,
   largura,
@@ -475,9 +457,8 @@ function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: string 
     <div style={{ display: "flex", alignItems: "center", gap: 16 * s }}>
       {icone ? (
         // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
-        <img src={icone} width={72 * s} height={72 * s} alt="" style={{ width: 72 * s, height: 72 * s, margin: `${-10 * s}px 0` }} />
+        <img src={icone} width={84 * s} height={84 * s} alt="" style={{ width: 84 * s, height: 84 * s, margin: `${-18 * s}px 0` }} />
       ) : null}
-      <ChipJogo jogo={jogo} s={s} />
       <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>
         {`${jogo.nome.toUpperCase()} · RANKING BR`}
       </div>
@@ -884,9 +865,8 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             {icone ? (
               // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
-              <img src={icone} width={92} height={92} alt="" />
+              <img src={icone} width={112} height={112} alt="" />
             ) : null}
-            <ChipJogo jogo={jogo} s={1.3} />
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 30 }}>
