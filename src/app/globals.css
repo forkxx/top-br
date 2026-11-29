@@ -282,6 +282,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .controles legend, .campo span { font-weight: 700; font-size: 14px; margin-bottom: 8px; padding: 0; }
 .campo { display: grid; gap: 0; }
 .campo select { font: inherit; font-size: 15px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.campo .pedir { margin-top: 8px; font-size: 13px; color: var(--muted, inherit); }
+.pedido-cartao { display: grid; gap: 12px; max-width: 560px; }
 .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .opcoes button { all: unset; cursor: pointer; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
 .opcoes button[aria-pressed="true"] { background: var(--hdr); color: #fff; border-color: var(--hdr); }

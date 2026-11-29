@@ -19,7 +19,7 @@ import {
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
-import { EDITAR_CARTOES_URL } from "@/lib/marca";
+import { API_FILA_PEDIDOS, URL_FILA_PEDIDOS, urlPedirCartao } from "@/lib/marca";
 import type { JogoId, Periodo } from "@/lib/tipos";
 import { IconeJogo } from "./IconeJogo";
 
@@ -131,7 +131,19 @@ export function EstudioCartoes({
   const [jogador, setJogador] = useState<string>(
     jogadores[jogoInicial].some((x) => x.slug === jg) ? jg : jogadores[jogoInicial][0]?.slug ?? "",
   );
+  // Jogador pedido pela URL (vindo do perfil) que ainda não tem cartão gerado.
+  const [pedido, setPedido] = useState<string>(
+    MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoInicial].some((x) => x.slug === jg) ? jg : "",
+  );
   const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
+  const [naFila, setNaFila] = useState<number | null>(null);
+  useEffect(() => {
+    // Contagem pública dos pedidos abertos (API do GitHub sem token); se falhar, só não mostra.
+    fetch(API_FILA_PEDIDOS)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setNaFila(typeof d?.total_count === "number" ? d.total_count : null))
+      .catch(() => setNaFila(null));
+  }, []);
 
   const atualizar = (novo: { jogo?: JogoId; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string }) => {
     const estado = { jogo, periodo, modelo, jogador, ...novo };
@@ -144,6 +156,7 @@ export function EstudioCartoes({
     setModelo(estado.modelo);
     setJogador(estado.jogador);
     setCopiado("");
+    if (novo.jogo || novo.jogador) setPedido("");
     const extra = MODELOS_DE_JOGADOR.includes(estado.modelo) ? `&jogador=${estado.jogador}` : "";
     window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
   };
@@ -191,7 +204,7 @@ export function EstudioCartoes({
           />
         )}
         <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} />
-        {ehJogador ? (
+        {ehJogador && jogadores[jogo].length ? (
           <label className="campo">
             <span>Jogador</span>
             <select value={jogador} onChange={(e) => atualizar({ jogador: e.target.value })}>
@@ -201,6 +214,11 @@ export function EstudioCartoes({
                 </option>
               ))}
             </select>
+            {!pedido ? (
+              <a className="pedir" href={urlPedirCartao(jogo)} target="_blank" rel="noopener noreferrer">
+                Não achou o seu? Pedir cartão{naFila ? ` (${naFila} na fila)` : ""}
+              </a>
+            ) : null}
           </label>
         ) : null}
         <div className="legenda">
@@ -240,16 +258,25 @@ export function EstudioCartoes({
             />
           ))}
         </div>
-      ) : ehJogador && jogadores[jogo].length === 0 ? (
+      ) : ehJogador && (pedido || jogadores[jogo].length === 0) ? (
         <div className="previas">
-          <p className="meta">
-            Os cartões de jogador estão desligados para este jogo, para o site publicar mais rápido. Para ligar para alguém,
-            inclua o jogo e o slug do jogador (o final da URL /jogador/…/) em{" "}
-            <a href={EDITAR_CARTOES_URL} target="_blank" rel="noopener noreferrer">
-              dados/cartoes-jogador.json
-            </a>{" "}
-            e salve na main; o site é publicado de novo em alguns minutos.
-          </p>
+          <div className="pedido-cartao">
+            <p className="meta">
+              {pedido
+                ? "O cartão deste jogador ainda não foi gerado. Peça pelo botão: quando o pedido for aprovado, ele fica pronto em uns 5 minutos."
+                : "Ainda não há cartão de jogador neste jogo. Peça o seu: quando o pedido for aprovado, ele fica pronto em uns 5 minutos."}
+            </p>
+            <div className="acoes">
+              <a className="btn forte" href={urlPedirCartao(jogo, pedido || undefined)} target="_blank" rel="noopener noreferrer">
+                {pedido ? "Pedir este cartão" : "Pedir meu cartão"}
+              </a>
+              {naFila ? (
+                <a className="btn" href={URL_FILA_PEDIDOS} target="_blank" rel="noopener noreferrer">
+                  {naFila === 1 ? "1 pedido na fila" : `${naFila} pedidos na fila`}
+                </a>
+              ) : null}
+            </div>
+          </div>
         </div>
       ) : ehCarta ? (
         <div className="previas so-feed carta">

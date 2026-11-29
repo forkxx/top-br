@@ -28,3 +28,21 @@ export const LOGO_CHEVRONS = [
 
 /** Sombra dos chevrons: cópia escura deslocada para baixo e para a direita (unidades do viewBox 48). */
 export const LOGO_SOMBRA = { dx: 1.2, dy: 2.4, cor: "rgba(0,0,0,0.35)" } as const;
+
+/** Repositório no GitHub: a fila de pedidos de cartão são as issues com o rótulo "pedido-cartao". */
+export const REPO = "forkxx/top-br";
+export const ROTULO_PEDIDO = "pedido-cartao";
+
+/** Formulário de pedido de cartão de jogador (issue do GitHub), já preenchido com o jogo e o slug. */
+export function urlPedirCartao(jogo?: string, slug?: string, nick?: string) {
+  const q = new URLSearchParams({ template: "pedido-cartao.yml" });
+  if (jogo) q.set("jogo", jogo);
+  if (slug) q.set("jogador", slug);
+  if (nick || slug) q.set("title", `Cartão: ${nick ?? slug}${jogo ? ` (${jogo.toUpperCase()})` : ""}`);
+  return `https://github.com/${REPO}/issues/new?${q}`;
+}
+
+/** Pedidos na fila: issues abertas com o rótulo de pedido e ainda sem "aprovado". */
+export const URL_FILA_PEDIDOS = `https://github.com/${REPO}/issues?q=${encodeURIComponent(`is:issue is:open label:${ROTULO_PEDIDO} -label:aprovado`)}`;
+/** Mesma busca pela API pública (sem token), para mostrar a contagem no estúdio. */
+export const API_FILA_PEDIDOS = `https://api.github.com/search/issues?per_page=1&q=${encodeURIComponent(`repo:${REPO} is:issue is:open label:${ROTULO_PEDIDO} -label:aprovado`)}`;

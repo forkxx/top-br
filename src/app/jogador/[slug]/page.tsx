@@ -18,6 +18,7 @@ import { Contador } from "@/components/Contador";
 import { jogadoresComCartao, urlCarta, urlCartaoJogador } from "@/lib/cartoes";
 import { LinksExternos } from "@/components/LinksExternos";
 import { linksDaConta } from "@/lib/perfis-externos";
+import { urlPedirCartao } from "@/lib/marca";
 
 export function generateStaticParams() {
   return JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
@@ -206,6 +207,11 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                       download={`topbr-${jogo.id}-7d-${jogador.slug}-stories.png`}
                     >
                       Baixar stories (PNG)
+                    </a>
+                  ) : null}
+                  {a && !comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
+                    <a className="btn" href={urlPedirCartao(jogo.id, jogador.slug, p.conta.nickNoJogo)} target="_blank" rel="noopener noreferrer">
+                      Pedir meu cartão
                     </a>
                   ) : null}
                   <LinksExternos links={linksDaConta(p.conta)} />

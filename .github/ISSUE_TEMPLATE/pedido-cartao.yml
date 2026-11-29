@@ -1,0 +1,26 @@
+name: Pedir cartão de jogador
+description: Peça o seu cartão de destaque (feed e stories) e a sua carta do Top BR.
+title: "Cartão: "
+labels: ["pedido-cartao"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Preencha o jogo e o seu jogador do Top BR. Saem juntos o destaque do feed e do stories (24h, 7 dias e 30 dias) e a carta colecionável.
+        O pedido é conferido sozinho e fica na fila até o Max aprovar. Não coloque dados pessoais aqui: esta página é pública.
+  - type: input
+    id: jogo
+    attributes:
+      label: Jogo
+      description: "wc3, aom, aoe2, aoe4 ou sc2"
+      placeholder: wc3
+    validations:
+      required: true
+  - type: input
+    id: jogador
+    attributes:
+      label: Jogador
+      description: "O link do seu perfil no Top BR (https://forkxx.github.io/top-br/jogador/...) ou só o final dele."
+      placeholder: https://forkxx.github.io/top-br/jogador/seu-nick/
+    validations:
+      required: true

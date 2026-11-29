@@ -1,0 +1,179 @@
+name: Fila de pedidos de cartão
+
+# Pedido aberto (formulário .github/ISSUE_TEMPLATE/pedido-cartao.yml) → confere jogo e jogador e comenta.
+# Rótulo "aprovado" colocado pelo dono do repositório → liga o cartão em dados/cartoes-jogador.json,
+# grava na main, publica o site e comenta com os links. Issue fechada → tira o jogador da lista.
+# O texto da issue é público: ele só é lido pelo script em Node (variável de ambiente), nunca pelo shell.
+on:
+  issues:
+    types: [opened, edited, labeled, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: pedido-cartao
+  cancel-in-progress: false
+
+env:
+  # Máximo de jogadores com cartão ligado ao mesmo tempo (cada um gera 7 PNGs no build).
+  LIMITE: "30"
+
+jobs:
+  rotulos:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Criar os rótulos da fila
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create pedido-cartao --force --color 1f6feb --description "Pedido de cartão de jogador"
+          gh label create aprovado --force --color 2da44e --description "Pedido de cartão aprovado: cartão ligado"
+          gh label create corrigir --force --color d29922 --description "Pedido de cartão com jogo ou jogador a corrigir"
+
+  conferir:
+    # Pedido novo, ou pedido com problema que foi editado.
+    if: >-
+      github.event_name == 'issues' &&
+      contains(github.event.issue.labels.*.name, 'pedido-cartao') &&
+      !contains(github.event.issue.labels.*.name, 'aprovado') &&
+      (github.event.action == 'opened' ||
+       (github.event.action == 'edited' && contains(github.event.issue.labels.*.name, 'corrigir')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: p
+        env:
+          ISSUE_NUMERO: ${{ github.event.issue.number }}
+          ISSUE_CORPO: ${{ github.event.issue.body }}
+        run: node --experimental-strip-types scripts/pedido-cartao.ts conferir
+      - name: Responder na issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+          RESULTADO: ${{ steps.p.outputs.resultado }}
+          TITULO: ${{ steps.p.outputs.titulo }}
+        run: |
+          gh issue comment "$N" --body-file "${{ steps.p.outputs.comentario }}"
+          if [ -n "$TITULO" ]; then gh issue edit "$N" --title "$TITULO"; fi
+          case "$RESULTADO" in
+            invalido) gh issue edit "$N" --add-label corrigir ;;
+            valido) gh issue edit "$N" --remove-label corrigir || true ;;
+            duplicado) gh issue close "$N" --reason "not planned" ;;
+          esac
+
+  aprovar:
+    # Só vale o rótulo colocado pelo dono do repositório.
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.action == 'labeled' &&
+      github.event.label.name == 'aprovado' &&
+      github.event.issue.state == 'open' &&
+      github.event.sender.login == github.repository_owner &&
+      contains(github.event.issue.labels.*.name, 'pedido-cartao')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: p
+        name: Ligar o cartão e gravar na main
+        env:
+          ISSUE_NUMERO: ${{ github.event.issue.number }}
+          ISSUE_CORPO: ${{ github.event.issue.body }}
+        run: |
+          git config user.name "top-br-pedidos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            : > "$RUNNER_TEMP/saida"
+            GITHUB_OUTPUT="$RUNNER_TEMP/saida" node --experimental-strip-types scripts/pedido-cartao.ts aprovar
+            if ! grep -q '^resultado=aprovado$' "$RUNNER_TEMP/saida"; then break; fi
+            git add dados/cartoes-jogador.json
+            git commit -q -m "Cartão de jogador ligado pelo pedido #$ISSUE_NUMERO"
+            if git push -q origin HEAD:main; then break; fi
+            echo "resultado=falhou" >> "$RUNNER_TEMP/saida"
+            sleep $((i * 5))
+          done
+          cat "$RUNNER_TEMP/saida" >> "$GITHUB_OUTPUT"
+      # Commits feitos com o GITHUB_TOKEN não disparam outros workflows.
+      - name: Publicar o site
+        if: steps.p.outputs.resultado == 'aprovado'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run pages.yml --ref main
+      - name: Responder na issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+          RESULTADO: ${{ steps.p.outputs.resultado }}
+          TITULO: ${{ steps.p.outputs.titulo }}
+        run: |
+          if [ "$RESULTADO" = "falhou" ]; then
+            gh issue comment "$N" --body "Não consegui gravar na main agora. Tire e coloque o rótulo aprovado de novo em alguns minutos."
+            gh issue edit "$N" --remove-label aprovado
+            exit 1
+          fi
+          if [ "$RESULTADO" = "mesmo" ]; then exit 0; fi
+          gh issue comment "$N" --body-file "${{ steps.p.outputs.comentario }}"
+          if [ -n "$TITULO" ]; then gh issue edit "$N" --title "$TITULO"; fi
+          case "$RESULTADO" in
+            aprovado) gh issue edit "$N" --remove-label corrigir || true ;;
+            invalido) gh issue edit "$N" --remove-label aprovado --add-label corrigir ;;
+            cheio) gh issue edit "$N" --remove-label aprovado ;;
+            duplicado) gh issue edit "$N" --remove-label aprovado; gh issue close "$N" --reason "not planned" ;;
+          esac
+
+  remover:
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.action == 'closed' &&
+      contains(github.event.issue.labels.*.name, 'pedido-cartao')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: p
+        name: Tirar o cartão da lista e gravar na main
+        env:
+          ISSUE_NUMERO: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "top-br-pedidos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            : > "$RUNNER_TEMP/saida"
+            GITHUB_OUTPUT="$RUNNER_TEMP/saida" node --experimental-strip-types scripts/pedido-cartao.ts remover
+            if ! grep -q '^resultado=removido$' "$RUNNER_TEMP/saida"; then break; fi
+            git add dados/cartoes-jogador.json
+            git commit -q -m "Cartão de jogador desligado (pedido #$ISSUE_NUMERO fechado)"
+            if git push -q origin HEAD:main; then break; fi
+            echo "resultado=falhou" >> "$RUNNER_TEMP/saida"
+            sleep $((i * 5))
+          done
+          cat "$RUNNER_TEMP/saida" >> "$GITHUB_OUTPUT"
+      - name: Publicar o site e avisar
+        if: steps.p.outputs.resultado == 'removido'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          gh workflow run pages.yml --ref main
+          gh issue comment "$N" --body-file "${{ steps.p.outputs.comentario }}"
