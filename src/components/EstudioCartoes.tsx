@@ -8,9 +8,11 @@ import {
   FORMATOS_ABERTURA,
   FORMATOS_CAPA,
   FORMATOS_JOGADOR,
+  JOGO_TODOS,
   MODELOS,
   MODELOS_DE_JOGADOR,
   ehModelo,
+  ehModeloGeral,
   urlAbertura,
   urlCapa,
   urlCarta,
@@ -24,6 +26,8 @@ import type { JogoId, Periodo } from "@/lib/tipos";
 import { IconeJogo } from "./IconeJogo";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
+/** Jogo escolhido no estúdio: um jogo, ou "todos" (só nos modelos gerais: quem subiu e quem caiu). */
+type JogoEscolhido = JogoId | typeof JOGO_TODOS;
 
 function Opcoes<T extends string>({
   legenda,
@@ -125,7 +129,10 @@ export function EstudioCartoes({
   const m = busca.get("modelo") ?? "";
   const jg = busca.get("jogador") ?? "";
   const jogoInicial: JogoId = ehJogoId(j) ? j : JOGOS[0].id;
-  const [jogo, setJogo] = useState<JogoId>(jogoInicial);
+  const [jogoEscolhido, setJogo] = useState<JogoEscolhido>(j === JOGO_TODOS && ehModeloGeral(m) ? JOGO_TODOS : jogoInicial);
+  const todos = jogoEscolhido === JOGO_TODOS;
+  // Para o que depende de um jogo só (lista de jogadores, capa, carta), "todos" vale como o primeiro jogo.
+  const jogo: JogoId = todos ? JOGOS[0].id : (jogoEscolhido as JogoId);
   const [periodo, setPeriodo] = useState<Periodo>(ehPeriodo(p) ? p : PERIODO_PADRAO);
   const [modelo, setModelo] = useState<ModeloCartao>(ehModelo(m) ? m : "top10");
   const [jogador, setJogador] = useState<string>(
@@ -145,11 +152,13 @@ export function EstudioCartoes({
       .catch(() => setNaFila(null));
   }, []);
 
-  const atualizar = (novo: { jogo?: JogoId; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string }) => {
-    const estado = { jogo, periodo, modelo, jogador, ...novo };
+  const atualizar = (novo: { jogo?: JogoEscolhido; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string }) => {
+    const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, ...novo };
+    // "Todos os jogos" só existe em quem subiu e quem caiu; nos outros modelos volta para o primeiro jogo.
+    if (estado.jogo === JOGO_TODOS && !ehModeloGeral(estado.modelo)) estado.jogo = JOGOS[0].id;
     // Ao trocar de jogo, mantém o jogador se ele também estiver no novo ranking.
-    if (novo.jogo && !jogadores[novo.jogo].some((x) => x.slug === estado.jogador)) {
-      estado.jogador = jogadores[novo.jogo][0]?.slug ?? "";
+    if (novo.jogo && estado.jogo !== JOGO_TODOS && !jogadores[estado.jogo].some((x) => x.slug === estado.jogador)) {
+      estado.jogador = jogadores[estado.jogo][0]?.slug ?? "";
     }
     setJogo(estado.jogo);
     setPeriodo(estado.periodo);
@@ -174,7 +183,7 @@ export function EstudioCartoes({
       ? legendas[`${jogo}|carta|${jogador}`]
       : ehJogador
         ? legendas[`${jogo}|${periodo}|jogador|${jogador}`]
-        : legendas[`${jogo}|${periodo}|${modelo}`]) ?? "";
+        : legendas[`${jogoEscolhido}|${periodo}|${modelo}`]) ?? "";
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(legenda);
@@ -190,8 +199,11 @@ export function EstudioCartoes({
         {ehAbertura ? null : (
           <Opcoes
             legenda="Jogo"
-            opcoes={JOGOS.map((x) => ({ id: x.id, rotulo: x.sigla, icone: x.id }))}
-            valor={jogo}
+            opcoes={[
+              ...JOGOS.map((x) => ({ id: x.id as JogoEscolhido, rotulo: x.sigla, icone: x.id })),
+              ...(ehModeloGeral(modelo) ? [{ id: JOGO_TODOS as JogoEscolhido, rotulo: "Todos os jogos" }] : []),
+            ]}
+            valor={jogoEscolhido}
             aoMudar={(v) => atualizar({ jogo: v })}
           />
         )}
@@ -312,7 +324,7 @@ export function EstudioCartoes({
       ) : (
         <div className="previas">
           {FORMATOS.map((f) => {
-            const src = urlCartao(jogo, periodo, modelo, f.id);
+            const src = urlCartao(jogoEscolhido, periodo, modelo, f.id);
             return (
               <Previa
                 key={src}
@@ -321,7 +333,7 @@ export function EstudioCartoes({
                 altura={f.altura}
                 rotulo={f.rotulo}
                 medida={f.medida}
-                arquivo={`topbr-${jogo}-${periodo}-${modelo}-${f.id}.png`}
+                arquivo={`topbr-${jogoEscolhido}-${periodo}-${modelo}-${f.id}.png`}
                 classe={f.id}
               />
             );

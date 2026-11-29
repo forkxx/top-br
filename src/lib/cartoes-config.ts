@@ -25,6 +25,14 @@ export const MODELOS_RANKING = MODELOS.filter(
   (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura",
 );
 
+/** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
+export const MODELOS_GERAIS = ["subiu", "caiu"] as const satisfies readonly ModeloRanking[];
+export const JOGO_TODOS = "todos";
+
+export function ehModeloGeral(m: string): m is (typeof MODELOS_GERAIS)[number] {
+  return (MODELOS_GERAIS as readonly string[]).includes(m);
+}
+
 /** Carta colecionável do jogador: retrato 4:5, que cabe inteira no feed. */
 export const CARTA = { largura: 1080, altura: 1350 };
 
@@ -49,7 +57,7 @@ export function ehFormato(f: string): f is FormatoCartao {
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-export function urlCartao(jogo: JogoId, periodo: Periodo, modelo: ModeloCartao, formato: FormatoCartao) {
+export function urlCartao(jogo: JogoId | typeof JOGO_TODOS, periodo: Periodo, modelo: ModeloCartao, formato: FormatoCartao) {
   return `${BASE}/cartoes/imagem/${jogo}/${periodo}/${modelo}/${formato}.png`;
 }
 

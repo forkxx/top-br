@@ -39,8 +39,8 @@ export function paraCartao(l: LinhaRanking): LinhaRanking {
 
 export const ESCURO = "#06140c";
 export const AMARELO = "#ffd60a";
-const SOBE = "#5dfc9a";
-const CAI = "#ff8a97";
+export const SOBE = "#5dfc9a";
+export const CAI = "#ff8a97";
 export const CLARO = "#cfe8d9";
 
 export function rgba(hex: string, a: number) {
@@ -53,7 +53,7 @@ export function caber(texto: string, largura: number, base: number) {
   return Math.min(base, Math.floor(largura / (texto.length * 0.5)));
 }
 
-function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; paraBaixo?: boolean }) {
+export function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; paraBaixo?: boolean }) {
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 10 10">
       <path d={paraBaixo ? "M0.5 1.5 L9.5 1.5 L5 9 Z" : "M5 1 L9.5 8.5 L0.5 8.5 Z"} fill={cor} />
@@ -105,7 +105,7 @@ const PILULA_LISTA = { largura: 220, altura: 38 };
  * filetes em gradiente, em cima e embaixo) e a ponta direita (arco roxo). O meio estica, então a
  * largura pode ser fixa ou vir do flex.
  */
-function EspacoMarcar({ altura, traco, largura, estilo }: { altura: number; traco: number; largura?: number; estilo?: Record<string, unknown> }) {
+export function EspacoMarcar({ altura, traco, largura, estilo }: { altura: number; traco: number; largura?: number; estilo?: Record<string, unknown> }) {
   const r = altura / 2;
   const meio = traco / 2;
   const arco = (cor: string, esquerda: boolean) => (
@@ -173,7 +173,7 @@ export function SemFoto({ jogoId, raca, tamanho }: { jogoId: JogoId; raca: strin
   return <>{"?"}</>;
 }
 
-function AvatarCartao({
+export function AvatarCartao({
   fotoUrl: url,
   tamanho,
   uf,
@@ -332,7 +332,7 @@ function MiniGrafico({ pontos, largura, altura, cor, area }: { pontos: number[];
 }
 
 /** Folga lateral, em px na escala 1, entre a borda do painel de vidro e o conteúdo da linha. */
-const VIDRO_PX = 16;
+export const VIDRO_PX = 16;
 
 /**
  * Painel de vidro fosco de uma linha do ranking. O Satori não tem backdrop-filter, então o vidro é
@@ -340,7 +340,7 @@ const VIDRO_PX = 16;
  * mais leitoso à esquerda, um reflexo fino no topo e uma borda clara. O fundo do jogo, que já vem
  * desfocado, aparece através dele. O véu é leve para o texto branco manter o contraste.
  */
-function estiloVidro(s: number, largura: number) {
+export function estiloVidro(s: number, largura: number) {
   return {
     width: largura,
     padding: `${4 * s}px ${VIDRO_PX * s}px`,
@@ -592,46 +592,6 @@ function PodioCartao({ linhas, jogo, m }: { linhas: LinhaRanking[]; jogo: Jogo; 
   );
 }
 
-function Destaque({
-  largura,
-  vazio,
-  linha,
-  valor,
-  sobe,
-  periodo,
-  s,
-}: {
-  largura: number;
-  vazio: string;
-  linha: LinhaRanking | null;
-  valor: number;
-  sobe: boolean;
-  periodo: string;
-  s: number;
-}) {
-  if (!linha) {
-    return <div style={{ display: "flex", fontSize: 44 * s, color: CLARO }}>{vazio}</div>;
-  }
-  return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 28 * s }}>
-        <AvatarCartao linha={linha} nome={linha.conta.nickNoJogo} fotoUrl={linha.jogador.fotoUrl} uf={linha.jogador.uf} tamanho={120 * s} />
-        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: caber(linha.conta.nickNoJogo, largura - 150 * s, 100 * s), lineHeight: 1 }}>
-          {linha.conta.nickNoJogo}
-        </div>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 20 * s, marginTop: 22 * s, color: sobe ? SOBE : CAI }}>
-        <Triangulo tamanho={104 * s} cor={sobe ? SOBE : CAI} paraBaixo={!sobe} />
-        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 190 * s, lineHeight: 1 }}>{Math.abs(valor)}</div>
-        <div style={{ display: "flex", fontSize: 38 * s, color: "#fff", maxWidth: 340 * s }}>{`posições ${periodo}`}</div>
-      </div>
-      <div style={{ display: "flex", fontSize: 34 * s, marginTop: 18 * s, color: CLARO, width: largura }}>
-        {`Agora #${linha.atual.posicaoBR} do Brasil com ${linha.atual.elo} de ${rotuloRating(linha.conta.jogoId)} (${comSinal(linha.variacaoElo)})`}
-      </div>
-    </div>
-  );
-}
-
 function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: string; largura: number }) {
   const cor = buscarJogo(l.conta.jogoId)?.cor ?? AMARELO;
   const tam = 170 * s;
@@ -670,7 +630,7 @@ function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: st
  * jogos (não há permissão clara para isso). O desfoque e o granulado são filtros de SVG, que o
  * gerador de imagem desenha como uma camada só.
  */
-function svgFundoJogo(jogo: Jogo, largura: number, altura: number) {
+export function svgFundoJogo(jogo: Jogo, largura: number, altura: number) {
   const icone = iconeJogoCartao(jogo.id);
   const m = Math.max(largura, altura);
   const lado = Math.round(Math.min(largura, altura) * 1.05);
@@ -726,7 +686,7 @@ function svgFundoJogo(jogo: Jogo, largura: number, altura: number) {
 const camadasProntas = new Map<string, string>();
 const camadasEmPreparo = new Map<string, Promise<void>>();
 
-function prepararCamada(chave: string, largura: number, altura: number, montar: () => ReactElement) {
+export function prepararCamada(chave: string, largura: number, altura: number, montar: () => ReactElement) {
   let p = camadasEmPreparo.get(chave);
   if (!p) {
     p = (async () => {
@@ -770,7 +730,7 @@ function CamadaFixa({
   );
 }
 
-const chaveFundo = (jogo: Jogo, largura: number, altura: number) => `fundo|${jogo.id}|${largura}|${altura}`;
+export const chaveFundo = (jogo: Jogo, largura: number, altura: number) => `fundo|${jogo.id}|${largura}|${altura}`;
 
 function FundoJogo({ jogo, largura, altura }: { jogo: Jogo; largura: number; altura: number }) {
   const cor = jogo.cor;
@@ -823,7 +783,7 @@ function haloRadial(cor: string, rx: number, ry: number, y: number, forca: numbe
   return `radial-gradient(ellipse ${Math.round(rx)}px ${Math.round(ry)}px at 50% ${Math.round(y)}px, ${rgba(cor, forca)} 0%, ${rgba(cor, forca * 0.4)} 45%, ${rgba(cor, 0)} 100%)`;
 }
 
-function Moldura({
+export function Moldura({
   jogo,
   largura,
   altura,
@@ -883,7 +843,7 @@ function Moldura({
   );
 }
 
-function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: string }) {
+export function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: string }) {
   const icone = iconeJogoCartao(jogo.id);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 * s }}>
@@ -899,7 +859,7 @@ function Cabeca({ jogo, s, direita }: { jogo: Jogo; s: number; direita?: string 
   );
 }
 
-function rodapeTexto(jogo: Jogo) {
+export function rodapeTexto(jogo: Jogo) {
   const data = dataDaColeta(jogo.id);
   return `Dados: ${fonteDoJogo(jogo.id) ?? jogo.fonte}${data ? ` · ${diaMes(data)}` : ""}`;
 }
@@ -978,7 +938,7 @@ const DISPOSICAO_TOP: Record<FormatoCartao, DisposicaoTop> = {
   youtube: { titulo: 62, podio: { s: 0.88, degrau: 150 }, lista: { sl: 0.68, colunas: 1, espaco: 0.7, grafico: false }, lado: true, fracaoPodio: 0.46 },
 };
 
-function tituloCartao(texto: string, tamanho: number, jogo: Jogo, margem: string) {
+export function tituloCartao(texto: string, tamanho: number, jogo: Jogo, margem: string) {
   return (
     <div
       style={{
@@ -1075,27 +1035,8 @@ export function elementoCartao({
   let heroi: ReactNode = null;
   let lista: { rotulo?: string; linhas: LinhaRanking[] } | null = null;
 
-  if (modelo === "subiu" || modelo === "caiu") {
-    const sobe = modelo === "subiu";
-    const d = sobe ? destaques.maiorAlta : destaques.maiorQueda;
-    titulo = sobe ? "Quem mais subiu" : "Quem mais caiu";
-    heroi = (
-      <Destaque
-        largura={larguraHeroi}
-        vazio={linhas[0].semHistorico ? "Ainda sem histórico para este período" : sobe ? "Ninguém subiu no período" : "Ninguém caiu no período"}
-        linha={d}
-        valor={d?.variacaoPosicao ?? 0}
-        sobe={sobe}
-        periodo={info.naJanela}
-        s={formato === "youtube" ? sl * 0.6 : D.paisagem ? sl * 0.78 : s * 0.96}
-      />
-    );
-    const outros = linhas
-      .filter((l) => !l.novo && (sobe ? l.variacaoPosicao > 0 : l.variacaoPosicao < 0) && l !== d)
-      .sort((a, b) => (sobe ? b.variacaoPosicao - a.variacaoPosicao : a.variacaoPosicao - b.variacaoPosicao))
-      .slice(0, D.nOutros);
-    if (outros.length) lista = { rotulo: sobe ? "TAMBÉM SUBIRAM" : "TAMBÉM CAÍRAM", linhas: outros };
-  } else {
+  // Quem subiu e quem caiu têm cartão próprio (cartoes-variacao.tsx); aqui fica o líder.
+  {
     const l = destaques.lider!;
     titulo = "Líder do Brasil";
     heroi = (
