@@ -1,6 +1,6 @@
 // Cartão "Brasil no mundial": quantos brasileiros estão no top 10, 100 e 500 do ranking
 // mundial de cada jogo, com os mesmos números da página Mundial (lib/mundial.ts), e quem são: todos do
-// top 10 e até 10 do top 100 e do top 500, pela posição mundial. Jogo sem posição
+// top 10 e do top 100 (até 10) e os 5 melhores do top 500, pela posição mundial. Jogo sem posição
 // mundial na fonte (hoje o SC2) fica de fora, com a nota da página. Desenhado pelo ImageResponse
 // (Satori): só flexbox e estilos inline. Sai em stories 9:16, feed 1:1 e horizontal 16:9.
 
@@ -88,8 +88,8 @@ function estiloPainel(jogo: Jogo, s: number) {
   } as const;
 }
 
-/** Faixas do cartão e máximo de nomes em cada: até 10 em cada faixa (os melhores pela posição mundial). O top 1000 fica de fora. */
-const NOMES_POR_FAIXA: Record<number, number> = { 10: 10, 100: 10, 500: 10 };
+/** Faixas do cartão e máximo de nomes em cada: até 10 no top 10 e no top 100, até 5 no top 500 (os melhores pela posição mundial). O top 1000 fica de fora. */
+const NOMES_POR_FAIXA: Record<number, number> = { 10: 10, 100: 10, 500: 5 };
 
 interface Faixa {
   ate: number;
@@ -243,7 +243,7 @@ function PainelColuna({ m, jogo, s, numero, largura, fn }: { m: MundialDoJogo; j
 }
 
 const DISPOSICAO: Record<FormatoCartao, { s: number; sp: number; fn: number; colunas: Record<number, number>; px: number; padding: string; titulo: number; numero: number; vao: number }> = {
-  feed: { s: 1, sp: 1, fn: 1, colunas: { 10: 1, 100: 2, 500: 2 }, px: 60, padding: "46px 60px 32px", titulo: 60, numero: 38, vao: 10 },
+  feed: { s: 1, sp: 1, fn: 1, colunas: { 10: 1, 100: 2, 500: 1 }, px: 60, padding: "46px 60px 32px", titulo: 60, numero: 38, vao: 10 },
   stories: { s: 1.25, sp: 1.36, fn: 0.74, colunas: { 10: 1, 100: 1, 500: 1 }, px: 64, padding: "130px 64px 110px", titulo: 112, numero: 50, vao: 20 },
   horizontal: { s: 1.1, sp: 1, fn: 1, colunas: {}, px: 80, padding: "56px 80px 44px", titulo: 80, numero: 44, vao: 24 },
 };
