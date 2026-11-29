@@ -5,7 +5,7 @@
 
 import { appendFileSync } from "node:fs";
 import type { JogoId } from "../src/lib/tipos.ts";
-import { compactar, contasCuradas, gravarEstado, gravarSnapshot, lerEstado } from "./lib/armazenamento.ts";
+import { compactar, contasCuradas, gravarEstado, gravarSnapshot, gravarTopoMundial, lerEstado } from "./lib/armazenamento.ts";
 import { aoe2 } from "./fontes/aoe2.ts";
 import { aoe4 } from "./fontes/aoe4.ts";
 import { aom } from "./fontes/aom.ts";
@@ -31,8 +31,23 @@ async function main() {
     const anterior = estado[jogo];
     console.log(`\n== ${jogo} (${fonte.nome})`);
     try {
-      const { temporada, entradas } = await fonte.coletar(contasCuradas(jogo));
+      const { temporada, entradas, topoMundial } = await fonte.coletar(contasCuradas(jogo));
       gravarSnapshot({ jogo, modo: fonte.modo, temporada, coletadoEm: agora, fonte: fonte.nome, entradas });
+      if (topoMundial?.entradas.length) {
+        const top = topoMundial.entradas.map((e, i) => ({ ...e, posicaoMundial: e.posicaoMundial ?? i + 1 }));
+        gravarTopoMundial({
+          jogo,
+          fonte: topoMundial.fonte ?? fonte.nome,
+          modo: fonte.modo,
+          temporada: topoMundial.temporada === undefined ? temporada : topoMundial.temporada,
+          coletadoEm: agora,
+          entradas: top,
+        });
+        const comPais = top.filter((e) => e.pais).length;
+        console.log(`  top mundial: ${top.length} contas (${comPais} com país)`);
+      } else {
+        console.log("  top mundial: não veio nesta coleta (o arquivo anterior fica como está)");
+      }
       estado[jogo] = { ultimaTentativa: agora, ultimoSucesso: agora, falhasSeguidas: 0, ultimoErro: null, entradas: entradas.length };
       const br = entradas.filter((e) => e.pais === "br").length;
       console.log(`  ok: ${entradas.length} contas (${br} com país BR), temporada ${temporada ?? "-"}`);

@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { JogoId } from "../../src/lib/tipos.ts";
-import type { EstadoColeta, ListaCurada, SnapshotColetado } from "../../src/lib/tipos-coleta.ts";
+import type { EstadoColeta, ListaCurada, SnapshotColetado, TopoMundialColetado } from "../../src/lib/tipos-coleta.ts";
 
 export const PASTA_DADOS = join(process.cwd(), "dados");
 const ARQ_ESTADO = join(PASTA_DADOS, "estado.json");
@@ -54,6 +54,16 @@ export function gravarSnapshot(s: SnapshotColetado) {
   const corpo = JSON.stringify(cabecalho, null, 2).replace(/\n}$/, "");
   const linhas = entradas.map((e) => "    " + JSON.stringify(e)).join(",\n");
   writeFileSync(join(pasta, nomeDoSnapshot(s.coletadoEm)), `${corpo},\n  "entradas": [\n${linhas}\n  ]\n}\n`);
+}
+
+/** Grava o top mundial do jogo em `dados/mundial/<jogo>.json` (substitui o anterior; o git guarda o histórico). */
+export function gravarTopoMundial(t: TopoMundialColetado) {
+  const pasta = join(PASTA_DADOS, "mundial");
+  mkdirSync(pasta, { recursive: true });
+  const { entradas, ...cabecalho } = t;
+  const corpo = JSON.stringify(cabecalho, null, 2).replace(/\n}$/, "");
+  const linhas = entradas.map((e) => "    " + JSON.stringify(e)).join(",\n");
+  writeFileSync(join(pasta, `${t.jogo}.json`), `${corpo},\n  "entradas": [\n${linhas}\n  ]\n}\n`);
 }
 
 export function listarSnapshots(jogo: JogoId): string[] {

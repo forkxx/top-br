@@ -5,7 +5,7 @@
 
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { buscarJson, validar } from "../lib/http.ts";
-import type { Fonte } from "./tipos.ts";
+import { TAMANHO_TOPO_MUNDIAL, type Fonte } from "./tipos.ts";
 
 const BASE = "https://website-backend.w3champions.com/api";
 const GATEWAYS = [20, 10];
@@ -134,6 +134,7 @@ export const wc3: Fonte = {
     const curadasMin = new Set(curadas.map((c) => c.toLowerCase()));
     const entradas = todas.filter((e) => e.pais === "br" || curadasMin.has(e.idExterno.toLowerCase()));
     console.log(`  ${entradas.filter((e) => e.avatar).length} de ${entradas.length} contas com retrato`);
-    return { temporada: String(temporada), entradas };
+    // Top mundial: as primeiras contas pelo MMR, de qualquer país (o país vem do perfil no W3Champions).
+    return { temporada: String(temporada), entradas, topoMundial: { entradas: todas.slice(0, TAMANHO_TOPO_MUNDIAL) } };
   },
 };

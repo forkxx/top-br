@@ -4,7 +4,12 @@ import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 export interface ResultadoFonte {
   temporada: string | null;
   entradas: EntradaColetada[];
+  /** Top mundial (todas as nacionalidades), quando a fonte permite. Falhar aqui não derruba a coleta BR. */
+  topoMundial?: { fonte?: string; temporada?: string | null; entradas: EntradaColetada[] } | null;
 }
+
+/** Quantas contas do topo mundial são guardadas para os cartões internacionais. */
+export const TAMANHO_TOPO_MUNDIAL = 15;
 
 export interface Fonte {
   jogo: JogoId;

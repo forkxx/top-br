@@ -16,6 +16,7 @@ import {
   urlAbertura,
   urlCapa,
   urlCartao,
+  urlInternacional,
   urlMundial,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
@@ -173,12 +174,15 @@ export function EstudioCartoes({
   const ehAbertura = modelo === "abertura";
   const ehAnimacao = modelo === "animacao";
   const ehMundial = modelo === "mundial";
+  const ehInternacional = modelo === "internacional";
   const semJogo = ehAbertura || ehMundial;
   const legenda =
     (ehAbertura
       ? legendas["abertura"]
       : ehMundial
       ? legendas["mundial"]
+      : ehInternacional
+      ? legendas[`${jogo}|internacional`]
       : ehAnimacao
       ? legendas[`${jogo}|${periodo}|animacao`]
       : ehCapa
@@ -209,7 +213,7 @@ export function EstudioCartoes({
             aoMudar={(v) => atualizar({ jogo: v })}
           />
         )}
-        {ehCarta || ehCapa || semJogo ? null : (
+        {ehCarta || ehCapa || semJogo || ehInternacional ? null : (
           <Opcoes
             legenda="Período"
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
@@ -240,6 +244,21 @@ export function EstudioCartoes({
       </div>
       {ehAnimacao ? (
         <GeradorGif key={`${jogo}-${periodo}`} dados={animacoes[`${jogo}|${periodo}`]} />
+      ) : ehInternacional ? (
+        <div className="previas">
+          {FORMATOS.map((f) => (
+            <Previa
+              key={`internacional-${jogo}-${f.id}`}
+              src={urlInternacional(jogo, f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-${jogo}-top15-internacional-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
       ) : ehMundial ? (
         <div className="previas">
           {FORMATOS.map((f) => (

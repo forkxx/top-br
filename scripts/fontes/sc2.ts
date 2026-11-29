@@ -12,6 +12,7 @@
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { buscarJson, validar } from "../lib/http.ts";
 import type { Fonte } from "./tipos.ts";
+import { topoMundialSc2Pulse } from "./sc2pulse.ts";
 
 const URL_LADDER = "https://www.cecesports.com/api/ladder";
 
@@ -69,6 +70,13 @@ export const sc2: Fonte = {
     }
 
     console.log(`  ${itens.length} entradas na ladder, ${entradas.length} usuários`);
-    return { temporada: null, entradas };
+    // Top mundial pelo SC2Pulse (a CBSC2 só tem brasileiros). Se falhar, a coleta BR segue.
+    let topoMundial = null;
+    try {
+      topoMundial = { fonte: "SC2Pulse", ...(await topoMundialSc2Pulse()) };
+    } catch (erro) {
+      console.warn(`  top mundial (SC2Pulse) não veio: ${(erro as Error).message}`);
+    }
+    return { temporada: null, entradas, topoMundial };
   },
 };

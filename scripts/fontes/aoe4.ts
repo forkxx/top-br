@@ -8,7 +8,7 @@ import { join } from "node:path";
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { PASTA_DADOS } from "../lib/armazenamento.ts";
 import { buscarJson, validar } from "../lib/http.ts";
-import { nomeLegivel, type Fonte } from "./tipos.ts";
+import { TAMANHO_TOPO_MUNDIAL, nomeLegivel, type Fonte } from "./tipos.ts";
 
 const BASE = "https://aoe4world.com/api/v0";
 /** Páginas de 50 contas BR lidas por coleta (até 200, com folga para o top 100 do site). */
@@ -167,6 +167,21 @@ export const aoe4: Fonte = {
     const entradas = ordenados
       .map((p) => paraEntrada(p, cache[String(p.profile_id)]?.faccao ?? null))
       .filter((e): e is EntradaColetada => e !== null);
-    return { temporada, entradas };
+    // Top mundial: a primeira página do ranking sem filtro de país (uma chamada a mais por coleta).
+    // A civilização só entra se já estiver no cache; no AoE4 ela não aparece nos cartões.
+    let topoMundial: { entradas: EntradaColetada[] } | null = null;
+    try {
+      const r = await leaderboard({ page: "1" });
+      const topo = r.players
+        .filter((p) => typeof p.rating === "number" && typeof p.rank === "number")
+        .sort((a, b) => a.rank! - b.rank!)
+        .slice(0, TAMANHO_TOPO_MUNDIAL)
+        .map((p) => paraEntrada(p, cache[String(p.profile_id)]?.faccao ?? null))
+        .filter((e): e is EntradaColetada => e !== null);
+      topoMundial = { entradas: topo };
+    } catch (erro) {
+      console.warn(`  top mundial não veio: ${(erro as Error).message}`);
+    }
+    return { temporada, entradas, topoMundial };
   },
 };

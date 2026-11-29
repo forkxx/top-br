@@ -5,6 +5,7 @@ import { EstudioCartoes, EsqueletoEstudio } from "@/components/EstudioCartoes";
 import { MODELOS_GERAIS, MODELOS_RANKING, legendaCapa, legendaCartao } from "@/lib/cartoes";
 import { legendaAbertura } from "@/lib/capa-abertura";
 import { legendaMundial } from "@/lib/cartao-mundial";
+import { legendaInternacional } from "@/lib/cartao-internacional";
 import { TODOS, legendaVariacao } from "@/lib/cartoes-variacao";
 import { JOGOS, PERIODOS } from "@/lib/jogos";
 import { rankingDoJogo } from "@/lib/ranking";
@@ -20,6 +21,7 @@ export default function Page() {
     // Cartões de jogador saem para todo o ranking: gerados no navegador, com a legenda calculada lá.
     jogadores[j.id] = rankingDoJogo(j.id, "7d").map((l) => ({ slug: l.jogador.slug, nick: l.conta.nickNoJogo, posicao: l.atual.posicaoBR }));
     legendas[`${j.id}|capa`] = legendaCapa(j.id);
+    legendas[`${j.id}|internacional`] = legendaInternacional(j.id);
     for (const p of PERIODOS) {
       for (const m of MODELOS_RANKING) {
         legendas[`${j.id}|${p.id}|${m.id}`] = m.id === "subiu" || m.id === "caiu" ? legendaVariacao(j.id, p.id, m.id) : legendaCartao(j.id, p.id, m.id);
