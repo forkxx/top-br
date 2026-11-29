@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-11-29T15:17:25.609Z",
+  "coletadoEm": "2026-11-29T20:30:02.482Z",
   "entradas": [
     {"idExterno":"347269","nick":"wR.ACCM","elo":3035,"posicaoMundial":1,"vitorias":3201,"derrotas":1392,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_medium.jpg"},
     {"idExterno":"9423131","nick":"wR.Lucho","elo":3034,"posicaoMundial":2,"vitorias":4588,"derrotas":3161,"pais":"ar","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/311a50c97e769d04d3780fb8204012ecce867d27_medium.jpg"},
@@ -18,7 +18,7 @@
     {"idExterno":"666976","nick":"_Barles_","elo":2881,"posicaoMundial":11,"vitorias":2896,"derrotas":1617,"pais":"pl","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/8070f192c09bfc62308e0256deac1bca1fdc3af3_medium.jpg"},
     {"idExterno":"10710012","nick":"_LY_抖音肥龙","elo":2867,"posicaoMundial":12,"vitorias":1087,"derrotas":583,"pais":"hk","faccao":"Espanhóis","avatar":null},
     {"idExterno":"197964","nick":"_LY_Yo","elo":2858,"posicaoMundial":13,"vitorias":3178,"derrotas":1768,"pais":"cn","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/b3d52a1ebbcda5c4c5fd36d15c1e9591540deb67_medium.jpg"},
-    {"idExterno":"199170","nick":"Oni.dogao","elo":2848,"posicaoMundial":14,"vitorias":2081,"derrotas":749,"pais":"br","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/0e164d1bed6d4ff0014f907ee7ea512a65aee562_medium.jpg"},
-    {"idExterno":"1754629","nick":"SalzZ_classicpro","elo":2838,"posicaoMundial":15,"vitorias":2163,"derrotas":1202,"pais":"ua","faccao":"Incas","avatar":"https://avatars.steamstatic.com/90b3c10eb0be8496eb004b8967c0afecd546a700_medium.jpg"}
+    {"idExterno":"1754629","nick":"SalzZ_classicpro","elo":2852,"posicaoMundial":14,"vitorias":2164,"derrotas":1202,"pais":"ua","faccao":"Incas","avatar":"https://avatars.steamstatic.com/90b3c10eb0be8496eb004b8967c0afecd546a700_medium.jpg"},
+    {"idExterno":"199170","nick":"Oni.dogao","elo":2848,"posicaoMundial":15,"vitorias":2081,"derrotas":749,"pais":"br","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/0e164d1bed6d4ff0014f907ee7ea512a65aee562_medium.jpg"}
   ]
 }
