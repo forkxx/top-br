@@ -3,7 +3,8 @@
 // O JSX daqui é desenhado pelo ImageResponse (Satori), que só entende flexbox
 // e estilos inline, por isso não usa as classes do site.
 
-import type { ReactNode } from "react";
+import { ImageResponse } from "next/og";
+import type { ReactElement, ReactNode } from "react";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo, rotuloRating } from "./jogos";
@@ -526,7 +527,7 @@ function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: st
  * jogos (não há permissão clara para isso). O desfoque e o granulado são filtros de SVG, que o
  * gerador de imagem desenha como uma camada só.
  */
-function FundoJogo({ jogo, largura, altura }: { jogo: Jogo; largura: number; altura: number }) {
+function svgFundoJogo(jogo: Jogo, largura: number, altura: number) {
   const icone = iconeJogoCartao(jogo.id);
   const m = Math.max(largura, altura);
   const lado = Math.round(Math.min(largura, altura) * 1.05);
@@ -572,6 +573,66 @@ function FundoJogo({ jogo, largura, altura }: { jogo: Jogo; largura: number; alt
       <rect x="0" y="0" width={largura} height={altura} filter="url(#grao)" opacity="0.07" />
     </svg>
   );
+  return svg;
+}
+
+// Sombras desfocadas e filtros de SVG (o desfoque e o granulado do fundo, o brilho e a sombra da
+// moldura colecionável) são a parte mais cara de cada PNG. Essas camadas só dependem do jogo, do
+// tamanho e do nível da moldura, então cada uma é desenhada uma vez por build (em cada processo) e
+// reaproveitada como imagem em todos os cartões iguais. O resultado na tela é o mesmo.
+const camadasProntas = new Map<string, string>();
+const camadasEmPreparo = new Map<string, Promise<void>>();
+
+function prepararCamada(chave: string, largura: number, altura: number, montar: () => ReactElement) {
+  let p = camadasEmPreparo.get(chave);
+  if (!p) {
+    p = (async () => {
+      try {
+        const r = new ImageResponse(montar(), { width: largura, height: altura });
+        const bytes = Buffer.from(await r.arrayBuffer());
+        camadasProntas.set(chave, `data:image/png;base64,${bytes.toString("base64")}`);
+      } catch {
+        // Sem a imagem pronta, o cartão segue desenhando a camada direto, como antes.
+      }
+    })();
+    camadasEmPreparo.set(chave, p);
+  }
+  return p;
+}
+
+/** Camada fixa de `largura`×`altura` (posicionada por `estilo`): a imagem pronta, ou o desenho direto se ela não existir. */
+function CamadaFixa({
+  chave,
+  largura,
+  altura,
+  montar,
+  estilo = {},
+}: {
+  chave: string;
+  largura: number;
+  altura: number;
+  montar: () => ReactElement;
+  estilo?: Record<string, number | string>;
+}) {
+  const pronta = camadasProntas.get(chave);
+  return (
+    <div style={{ display: "flex", width: largura, height: altura, ...estilo }}>
+      {pronta ? (
+        // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+        <img src={pronta} width={largura} height={altura} alt="" />
+      ) : (
+        montar()
+      )}
+    </div>
+  );
+}
+
+const chaveFundo = (jogo: Jogo, largura: number, altura: number) => `fundo|${jogo.id}|${largura}|${altura}`;
+
+function FundoJogo({ jogo, largura, altura }: { jogo: Jogo; largura: number; altura: number }) {
+  const cor = jogo.cor;
+  const m = Math.max(largura, altura);
+  const svg = <CamadaFixa chave={chaveFundo(jogo, largura, altura)} largura={largura} altura={altura} montar={() => svgFundoJogo(jogo, largura, altura)} />;
   return (
     <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: largura, height: altura }}>
       <div
@@ -1190,10 +1251,86 @@ function OrnamentosCantos({ t, tamanho, x, y, largura, altura }: { t: TierCarta;
   );
 }
 
+/** Medidas da moldura colecionável num cartão de `largura`×`altura` na escala `s`. */
+function geometriaColecionavel(largura: number, altura: number, s: number) {
+  const fora = 22 * s;
+  const borda = 12 * s;
+  const raio = 46 * s;
+  const w = largura - 2 * fora;
+  const h = altura - 2 * fora;
+  return { fora, borda, raio, w, h, interna: { largura: w - 2 * borda - 4, altura: h - 2 * borda - 4 } };
+}
+
+const chaveTier = (t: TierCarta) => `${t.cor}${t.claro}${t.escuro}`;
+const chaveMoldura = (lado: "base" | "topo", t: TierCarta, largura: number, altura: number, s: number) =>
+  `moldura-${lado}|${chaveTier(t)}|${largura}|${altura}|${s}`;
+
+/** Atrás do conteúdo: fundo escuro e borda metálica com brilho. */
+function montarMolduraBase(t: TierCarta, largura: number, altura: number, s: number) {
+  const { fora, raio, w, h } = geometriaColecionavel(largura, altura, s);
+  return (
+    <div style={{ display: "flex", width: largura, height: altura, padding: fora, background: "#030805" }}>
+      <div style={{ display: "flex", width: w, height: h, borderRadius: raio, background: metalico(t), boxShadow: `0 0 ${40 * s}px ${rgba(t.cor, 0.45)}` }} />
+    </div>
+  );
+}
+
+/** Por cima do conteúdo: brilho interno e ornamentos dos cantos (transparente no meio). */
+function montarMolduraTopo(t: TierCarta, largura: number, altura: number, s: number) {
+  const { fora, borda, raio, w, h, interna } = geometriaColecionavel(largura, altura, s);
+  return (
+    <div style={{ display: "flex", width: largura, height: altura, position: "relative" }}>
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: fora + borda + 2,
+          top: fora + borda + 2,
+          width: interna.largura,
+          height: interna.altura,
+          borderRadius: raio - borda,
+          boxShadow: `inset 0 0 ${50 * s}px ${rgba(t.claro, 0.35)}`,
+        }}
+      />
+      <OrnamentosCantos t={t} tamanho={44 * s} x={fora + borda / 2 + raio * 0.3} y={fora + borda / 2 + raio * 0.3} largura={w - borda - raio * 0.6} altura={h - borda - raio * 0.6} />
+    </div>
+  );
+}
+
+/** Tamanhos e escalas em que a moldura colecionável é usada (destaque do jogador no feed e no stories). */
+const USOS_COLECIONAVEL: [number, number, number][] = [
+  [1080, 1080, 1],
+  [1080, 1920, 1.25],
+];
+
+/**
+ * Desenha uma vez, para o jogo, as camadas fixas dos cartões (fundo em todos os tamanhos e a moldura
+ * colecionável em cada nível), para os PNGs reaproveitarem as imagens prontas. Chamar antes de montar.
+ */
+export async function prepararCamadas(jogoId: JogoId) {
+  const jogo = buscarJogo(jogoId);
+  if (!jogo) return;
+  const tarefas: Promise<void>[] = [];
+  const fundo = (l: number, a: number) => tarefas.push(prepararCamada(chaveFundo(jogo, l, a), l, a, () => svgFundoJogo(jogo, l, a)));
+  for (const f of FORMATOS) fundo(f.largura, f.altura);
+  for (const [l, a, s] of USOS_COLECIONAVEL) {
+    const g = geometriaColecionavel(l, a, s);
+    fundo(g.interna.largura, g.interna.altura);
+    // Os níveis da moldura: ouro, prata e bronze no pódio e a cor do jogo do 4º em diante.
+    for (const pos of [1, 2, 3, 4]) {
+      const t = tierDaCarta(pos, jogo.cor, jogo.corTexto);
+      tarefas.push(prepararCamada(chaveMoldura("base", t, l, a, s), l, a, () => montarMolduraBase(t, l, a, s)));
+      tarefas.push(prepararCamada(chaveMoldura("topo", t, l, a, s), l, a, () => montarMolduraTopo(t, l, a, s)));
+    }
+  }
+  await Promise.all(tarefas);
+}
+
 /**
  * (Ideia 8) Moldura de carta colecionável em volta do destaque do jogador: borda metálica (ouro, prata e
  * bronze no pódio, a cor do jogo para os demais, as mesmas da carta), cantos bem arredondados,
  * ornamentos nos cantos e brilho interno. O conteúdo é desenhado pela Moldura de sempre, só que menor.
+ * O fundo/borda e o brilho/ornamentos são camadas fixas (veja prepararCamadas).
  */
 function MolduraColecionavel({
   jogo,
@@ -1213,44 +1350,29 @@ function MolduraColecionavel({
   children: ReactNode;
 }) {
   const t = tierDaCarta(posicao, jogo.cor, jogo.corTexto);
-  const fora = 22 * s;
-  const borda = 12 * s;
-  const raio = 46 * s;
-  const w = largura - 2 * fora;
-  const h = altura - 2 * fora;
+  const { fora, borda, raio, w, h, interna } = geometriaColecionavel(largura, altura, s);
+  const camada = { largura, altura, estilo: { position: "absolute", left: 0, top: 0 } };
   return (
-    <div style={{ display: "flex", width: largura, height: altura, padding: fora, background: "#030805", position: "relative" }}>
-      <div style={{ display: "flex", width: w, height: h, padding: borda, borderRadius: raio, background: metalico(t), boxShadow: `0 0 ${40 * s}px ${rgba(t.cor, 0.45)}` }}>
-        <div
-          style={{
-            display: "flex",
-            position: "relative",
-            width: w - 2 * borda,
-            height: h - 2 * borda,
-            borderRadius: raio - borda,
-            overflow: "hidden",
-            border: `2px solid ${rgba(t.escuro, 0.9)}`,
-          }}
-        >
-          <Moldura jogo={jogo} largura={w - 2 * borda - 4} altura={h - 2 * borda - 4} padding={padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
-            {children}
-          </Moldura>
-          {/* Brilho interno, por cima do conteúdo e sem cobrir nada. */}
-          <div
-            style={{
-              display: "flex",
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: w - 2 * borda - 4,
-              height: h - 2 * borda - 4,
-              borderRadius: raio - borda,
-              boxShadow: `inset 0 0 ${50 * s}px ${rgba(t.claro, 0.35)}`,
-            }}
-          />
-        </div>
+    <div style={{ display: "flex", width: largura, height: altura, position: "relative" }}>
+      <CamadaFixa chave={chaveMoldura("base", t, largura, altura, s)} montar={() => montarMolduraBase(t, largura, altura, s)} {...camada} />
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: fora + borda,
+          top: fora + borda,
+          width: w - 2 * borda,
+          height: h - 2 * borda,
+          borderRadius: raio - borda,
+          overflow: "hidden",
+          border: `2px solid ${rgba(t.escuro, 0.9)}`,
+        }}
+      >
+        <Moldura jogo={jogo} largura={interna.largura} altura={interna.altura} padding={padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
+          {children}
+        </Moldura>
       </div>
-      <OrnamentosCantos t={t} tamanho={44 * s} x={fora + borda / 2 + raio * 0.3} y={fora + borda / 2 + raio * 0.3} largura={w - borda - raio * 0.6} altura={h - borda - raio * 0.6} />
+      <CamadaFixa chave={chaveMoldura("topo", t, largura, altura, s)} montar={() => montarMolduraTopo(t, largura, altura, s)} {...camada} />
     </div>
   );
 }

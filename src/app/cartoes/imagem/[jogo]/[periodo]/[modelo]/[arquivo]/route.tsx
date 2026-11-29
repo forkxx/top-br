@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { FORMATOS, MODELOS_RANKING, ehFormato, ehModeloRanking, elementoCartao } from "@/lib/cartoes";
+import { FORMATOS, MODELOS_RANKING, ehFormato, ehModeloRanking, prepararCamadas, elementoCartao } from "@/lib/cartoes";
 import { FONTES_CARTAO } from "@/lib/fontes-cartao";
 import { prepararFotos } from "@/lib/fotos-cartao";
 import { JOGOS, PERIODOS, ehJogoId, ehPeriodo } from "@/lib/jogos";
@@ -21,9 +21,10 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imag
   if (!ehJogoId(jogo) || !ehPeriodo(periodo) || !ehModeloRanking(modelo) || !arquivo.endsWith(".png") || !ehFormato(formato)) {
     return new Response("Cartão não encontrado", { status: 404 });
   }
-  await prepararFotos(jogo);
+  await Promise.all([prepararFotos(jogo), prepararCamadas(jogo)]);
   const dim = FORMATOS.find((f) => f.id === formato)!;
-  return new ImageResponse(elementoCartao({ jogoId: jogo, periodo, modelo, formato }), {
+  const elemento = elementoCartao({ jogoId: jogo, periodo, modelo, formato });
+  return new ImageResponse(elemento, {
     width: dim.largura,
     height: dim.altura,
     fonts: FONTES_CARTAO,
