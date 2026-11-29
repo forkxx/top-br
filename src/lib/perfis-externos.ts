@@ -8,6 +8,8 @@
 // - aoe4world: /players/<profile_id>                 (26264739)
 // - aomstats: /profile/<profile_id>                  (1073744706)
 // - SC2Pulse: /sc2/?type=character&id=<personagem>&m=1 (formato descrito pelo autor do site)
+// - CBSC2: a ladder não tem página por jogador (o nick na tabela aponta para "#") e o id de usuário
+//   dela não é o dos perfis em /cbsc2/player/<id>; o link vai para a ladder, onde o jogador aparece.
 
 import type { Conta, JogoId } from "./tipos";
 
@@ -36,6 +38,7 @@ export function linksExternos(jogoId: JogoId, idExterno: string, idPerfil?: stri
     case "aom":
       return numerico(idExterno) ? [{ site: "aomstats", url: `https://aomstats.io/profile/${idExterno}` }] : [];
     case "sc2": {
+      if (idExterno.startsWith("cbsc2-")) return [{ site: "Ladder da CBSC2", url: "https://www.cecesports.com/cbsc2/ladder" }];
       // Conta da lista curada já é o id do personagem; profissional ("pro-<id>") usa o personagem guardado pela coleta.
       const personagem = numerico(idExterno) ? idExterno : idPerfil;
       return numerico(personagem)

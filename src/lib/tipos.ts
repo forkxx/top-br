@@ -45,7 +45,7 @@ export interface Conta {
   id: string;
   jogadorId: string;
   jogoId: JogoId;
-  /** BattleTag (WC3), profile_id (AoE2, AoE4, AoM) ou id do SC2Pulse (SC2). */
+  /** BattleTag (WC3), profile_id (AoE2, AoE4, AoM) ou "cbsc2-<userId>" (SC2, ladder da CBSC2). */
   idExterno: string;
   /** Id da URL do perfil na fonte, quando difere de `idExterno` (SC2: personagem); null se não houver. */
   idPerfil: string | null;

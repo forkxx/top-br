@@ -83,8 +83,11 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
         )}
         <div className="wrap">
           <p className="meta">
-            Dados: {fonte}. Coleta a cada 6 horas. Entram as contas com país BR no perfil da fonte e as da lista curada
-            (✔). As variações começam a aparecer conforme o histórico de coletas cresce.
+            Dados: {fonte}. Coleta a cada 6 horas.{" "}
+            {jogo.id === "sc2"
+              ? "Entram os jogadores inscritos na ladder da CBSC2, com o maior MMR entre suas contas, e os da lista curada (✔)."
+              : "Entram as contas com país BR no perfil da fonte e as da lista curada (✔)."}{" "}
+            As variações começam a aparecer conforme o histórico de coletas cresce.
           </p>
         </div>
       </main>

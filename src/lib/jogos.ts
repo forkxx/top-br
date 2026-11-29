@@ -65,7 +65,8 @@ export const JOGOS: Jogo[] = [
     cor: "#0b7f7a",
     corTexto: "#ffffff",
     modo: "Ladder · 1v1",
-    fonte: "SC2Pulse",
+    fonte: "CBSC2",
+    // A ladder da CBSC2 mostra o MMR da Battle.net de cada conta inscrita.
     rating: "MMR",
     rotuloFaccao: "Raça",
     // Sem mostraFaccao: a raça é coletada, mas o Max pediu marcadores de raça só no WC3.

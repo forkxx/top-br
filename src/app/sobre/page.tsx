@@ -11,7 +11,7 @@ const COLETA: Record<JogoId, string> = {
   aoe2: "Brasileiros entre os 5.000 primeiros do mundo no 1v1 Random Map, com a foto da Steam e a civilização mais usada nas partidas 1v1 recentes",
   wc3: "Brasileiros em todas as ligas do ladder 1v1, gateways Europa e América, com a raça de maior MMR e o retrato escolhido no W3Champions",
   aom: "Brasileiros entre os 3.000 primeiros do mundo na Supremacia 1v1, com a foto da Steam e o deus mais usado nas partidas 1v1 recentes",
-  sc2: "Jogadores com país BR no cadastro de profissionais do SC2Pulse (Liquipedia/Aligulac), lidos nas ligas Diamante, Mestre e Grão-Mestre das regiões Américas, Europa e Coreia, mais as contas da lista curada; a Battle.net não informa o país das contas comuns e não há foto",
+  sc2: "Ladder da CBSC2 (Circuito Brasileiro de StarCraft II): jogadores da comunidade brasileira que se inscreveram no ranking pela Battle.net, com o maior MMR de cada um entre suas contas e raças. A fonte não informa vitórias, derrotas, posição mundial nem foto",
 };
 
 export default function Page() {
@@ -42,7 +42,7 @@ export default function Page() {
             </li>
             <li>
               <b>Variação de rating</b> = rating atual − rating anterior. O rating é o MMR no Warcraft III e no
-              StarCraft II (como nas fontes, W3Champions e SC2Pulse) e o ELO no Age of Mythology, Age of Empires II e Age
+              StarCraft II (como nas fontes, W3Champions e CBSC2) e o ELO no Age of Mythology, Age of Empires II e Age
               of Empires IV.
             </li>
             <li>
@@ -84,6 +84,10 @@ export default function Page() {
               : "Entram no ranking só as contas da lista curada do Top BR. "}
             A bandeira sozinha às vezes falha (perfis sem país, estrangeiros com bandeira BR, contas alternativas), por isso a
             lista curada pode incluir, excluir e juntar contas. Quem está nela ganha o selo ✔.
+          </p>
+          <p>
+            No StarCraft II a Battle.net não informa o país, então o ranking vem da ladder da CBSC2, onde só entra quem se
+            inscreveu na comunidade brasileira.
           </p>
 
           <h2 id="pedidos">Inclusão, correção e remoção</h2>

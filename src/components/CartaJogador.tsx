@@ -27,6 +27,8 @@ export function CartaJogador({
   atual: EntradaRanking;
 }) {
   const tier = tierDaCarta(atual.posicaoBR, jogo.cor, jogo.corTexto);
+  // Fontes sem vitórias e derrotas (SC2 pela CBSC2) gravam 0 e 0: mostra traço em vez de "0-0" e "0%".
+  const temVD = atual.vitorias + atual.derrotas > 0;
   const estilo = {
     "--t-claro": tier.claro,
     "--t-cor": tier.cor,
@@ -63,13 +65,11 @@ export function CartaJogador({
             </div>
             <div>
               <dt>V-D</dt>
-              <dd>
-                {atual.vitorias}-{atual.derrotas}
-              </dd>
+              <dd>{temVD ? `${atual.vitorias}-${atual.derrotas}` : "–"}</dd>
             </div>
             <div>
               <dt>Vitórias</dt>
-              <dd>{taxaVitoria(atual.vitorias, atual.derrotas)}%</dd>
+              <dd>{temVD ? `${taxaVitoria(atual.vitorias, atual.derrotas)}%` : "–"}</dd>
             </div>
           </dl>
         </div>

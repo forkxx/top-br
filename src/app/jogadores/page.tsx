@@ -24,7 +24,7 @@ export default function Page() {
           <p className="meta" style={{ fontSize: 15, margin: 0 }}>
             {jogadores.length} jogadores.{" "}
             {LISTA.regra === "pais"
-              ? "Entram as contas com país BR no perfil da fonte, mais as da lista curada do Top BR."
+              ? "Entram as contas com país BR no perfil da fonte, mais as da lista curada do Top BR. No StarCraft II, os inscritos na ladder da CBSC2."
               : "Entram só as contas da lista curada do Top BR."}
           </p>
           <ul className="lista-jogadores">

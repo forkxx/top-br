@@ -46,7 +46,11 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
           <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} />
           <p className="lead" style={{ margin: 0 }}>
             Brasil{jogador.uf ? ` · ${jogador.uf}` : ""}
-            {jogador.verificado ? " · na lista curada do Top BR" : " · país BR informado no perfil da fonte"} · joga{" "}
+            {jogador.verificado
+              ? " · na lista curada do Top BR"
+              : contas.every((c) => c.idExterno.startsWith("cbsc2-"))
+                ? " · inscrito na ladder da CBSC2"
+                : " · país BR informado no perfil da fonte"} · joga{" "}
             {nomes.join(", ")}
           </p>
         </div>
@@ -76,7 +80,9 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                         rotulo={jogo.rotuloFaccao}
                       />
                     ) : null}
-                    {jogo.modo} · conta {p.conta.idExterno}
+                    {jogo.modo}
+                    {/* O id da CBSC2 é um código interno da plataforma: não ajuda ninguém a achar a conta. */}
+                    {p.conta.idExterno.startsWith("cbsc2-") ? " · ladder da CBSC2" : ` · conta ${p.conta.idExterno}`}
                   </span>
                 </div>
                 {a ? (
@@ -88,7 +94,9 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                         [p.melhorPosicao, "#", "", "Melhor posição BR"],
                         [p.picoElo, "", "", `Pico de ${jogo.rating}`],
                         [a.posicaoMundial, "#", "", "Posição mundial"],
-                        [taxaVitoria(a.vitorias, a.derrotas), "", "%", `${a.vitorias} V · ${a.derrotas} D`],
+                        a.vitorias + a.derrotas > 0
+                          ? [taxaVitoria(a.vitorias, a.derrotas), "", "%", `${a.vitorias} V · ${a.derrotas} D`]
+                          : [null, "", "", "Vitórias e derrotas (a fonte não informa)"],
                       ] as [number | null, string, string, string][]
                     ).map(([valor, prefixo, sufixo, rotulo]) => (
                       <div className="stat" key={rotulo}>

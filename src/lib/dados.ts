@@ -44,7 +44,17 @@ function lerSnapshots(jogo: JogoId): SnapshotColetado[] {
     .sort((a, b) => a.coletadoEm.localeCompare(b.coletadoEm));
 }
 
-const BRUTOS = Object.fromEntries(JOGOS_IDS.map((j) => [j, lerSnapshots(j)])) as Record<JogoId, SnapshotColetado[]>;
+/**
+ * Só os snapshots da fonte atual do jogo. Quando a fonte muda (SC2: SC2Pulse → CBSC2 em 29/11/2026),
+ * os ids das contas mudam e misturar as duas criaria jogadores duplicados e variações sem sentido.
+ * Os snapshots antigos ficam na pasta, só não entram no site.
+ */
+function daFonteAtual(lista: SnapshotColetado[]) {
+  const atual = lista.at(-1)?.fonte;
+  return lista.filter((s) => s.fonte === atual);
+}
+
+const BRUTOS = Object.fromEntries(JOGOS_IDS.map((j) => [j, daFonteAtual(lerSnapshots(j))])) as Record<JogoId, SnapshotColetado[]>;
 
 /** Foto genérica de "sem avatar" das fontes conta como sem foto (o site mostra o ícone de interrogação). */
 const foto = (url: string | null) => (url && !url.includes("missing_avatar") ? url : null);

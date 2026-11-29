@@ -5,7 +5,7 @@ import type { JogoId } from "./tipos";
 
 /** Uma conta como veio da fonte, já no nosso formato. */
 export interface EntradaColetada {
-  /** profile_id (AoE2, AoE4, AoM), BattleTag (WC3) ou id do SC2Pulse (SC2: personagem ou "pro-<id>"). */
+  /** profile_id (AoE2, AoE4, AoM), BattleTag (WC3) ou "cbsc2-<userId>" (SC2: id de usuário na ladder da CBSC2). */
   idExterno: string;
   /** Id usado na URL do perfil na fonte, quando difere de `idExterno` (SC2: id do personagem do profissional). */
   idPerfil?: string;
