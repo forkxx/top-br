@@ -239,7 +239,8 @@ export function RankingInterativo({
           <p className="meta filtro-resumo" aria-live="polite">
             {resto.length === 1 ? "1 jogador" : `${resto.length} jogadores`} do top {linhas.length}{" "}
             {faccao === "" ? "sem raça, civilização ou deus informado pela fonte" : `com ${jogo.rotuloFaccao.toLowerCase()} ${nomeFiltro}`}
-            {secundarias ? ` (${secundarias === 1 ? "1 como segunda raça, com o MMR dela" : `${secundarias} como segunda raça, com o MMR dela`})` : ""}.{" "}
+            {secundarias ? ` (${secundarias === 1 ? "1 como segunda raça, com o MMR dela" : `${secundarias} como segunda raça, com o MMR dela`})` : ""}
+            {faccao === "" ? "" : `, em ordem de MMR na raça`}.{" "}
             <button type="button" className="link" onClick={() => filtrar(null)}>
               Ver todos
             </button>
@@ -279,23 +280,26 @@ export function RankingInterativo({
                   className={[l.posicao === 1 || (filtrando && i === 0) ? "linha-lider" : "", cascata ? "entrada" : ""].join(" ").trim() || undefined}
                   style={cascata ? ({ "--i": i } as CSSProperties) : undefined}
                 >
-                  <td className="pos">{l.principal ? <span className="same">–</span> : l.posicao}</td>
+                  <td className="pos">
+                    {filtrando ? (
+                      // Com filtro, a posição é a da raça (pelo MMR dela); a do ranking geral fica embaixo.
+                      <span className="pos-faccao" title={l.principal ? `No ranking geral, ${l.nick} está em #${l.posicao} com ${l.principal}.` : `#${l.posicao} no ranking geral`}>
+                        {i + 1}
+                        <small>{l.principal ? "2ª raça" : `geral #${l.posicao}`}</small>
+                      </span>
+                    ) : (
+                      l.posicao
+                    )}
+                  </td>
                   <td>{l.principal ? <span className="same">–</span> : <VariacaoPosicao linha={l} />}</td>
                   <td>
                     <div className="jog">
-                      <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={l.principal ? undefined : l.posicao} raca={racaAvatar(jogo.id, l)} />
+                      <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={filtrando ? i + 1 : l.posicao} raca={racaAvatar(jogo.id, l)} />
                       <span className="jog-txt">
                         <span className="nick">
                           {l.faccao && !racaAvatar(jogo.id, l) ? <IconeRaca jogoId={jogo.id} nome={l.faccao} cor={l.corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
                           <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
-                          {l.principal ? (
-                            <span
-                              className="raca-2"
-                              title={`Segunda raça. No ranking geral, ${l.nick} está em #${l.posicao} com ${l.principal}.`}
-                            >
-                              2ª raça
-                            </span>
-                          ) : null}
+                          {/* A etiqueta "2ª raça" fica embaixo do número da posição. */}
                           {l.verificado ? (
                             <span className="selo" title="Nacionalidade verificada" aria-label="verificado">
                               ✔
