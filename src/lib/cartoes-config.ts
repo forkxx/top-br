@@ -7,7 +7,7 @@ export type ModeloCartao = "abertura" | "capa" | "top10" | "subiu" | "caiu" | "l
 export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "animacao">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
-export type FormatoCartao = "stories" | "feed" | "horizontal" | "youtube";
+export type FormatoCartao = "stories" | "feed" | "horizontal";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "abertura", rotulo: "Capa de abertura" },
@@ -21,7 +21,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "animacao", rotulo: "Animação do top 15 (GIF)" },
 ];
 
-/** Modelos de ranking, que saem nos quatro formatos. Os de jogador e a capa têm formatos próprios. */
+/** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
   (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "animacao",
 );
@@ -41,7 +41,6 @@ export const FORMATOS: { id: FormatoCartao; rotulo: string; medida: string; larg
   { id: "stories", rotulo: "Stories 9:16", medida: "1080×1920", largura: 1080, altura: 1920 },
   { id: "feed", rotulo: "Feed 1:1", medida: "1080×1080", largura: 1080, altura: 1080 },
   { id: "horizontal", rotulo: "Horizontal 16:9", medida: "1920×1080", largura: 1920, altura: 1080 },
-  { id: "youtube", rotulo: "Thumbnail do YouTube", medida: "1280×720", largura: 1280, altura: 720 },
 ];
 
 export function ehModelo(m: string): m is ModeloCartao {

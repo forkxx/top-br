@@ -1,5 +1,5 @@
-// Cartões para redes sociais: stories 9:16, feed 1:1, horizontal 16:9 e
-// thumbnail do YouTube, mais o cartão quadrado de destaque do jogador.
+// Cartões para redes sociais: stories 9:16, feed 1:1 e horizontal 16:9 (1920×1080),
+// mais o cartão quadrado de destaque do jogador.
 // O JSX daqui é desenhado pelo Satori (ImageResponse no build e o gerador do navegador nos
 // cartões de jogador), que só entende flexbox e estilos inline, por isso não usa as classes do site.
 // Este módulo não lê arquivos nem o módulo de dados: tudo vem de recursos() (recursos-cartao.ts).
@@ -911,10 +911,6 @@ const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
     paisagem: true, s: 1.1, sl: 1.02, padding: "72px 96px 56px", px: 96, tamanhoTitulo: 150, nOutros: 5, fracaoLista: 0.56, grafico: true,
     marcar: false,
   },
-  youtube: {
-    paisagem: true, s: 0.8, sl: 1.05, padding: "46px 60px 36px", px: 60, tamanhoTitulo: 100, nOutros: 3, fracaoLista: 0.54, grafico: false,
-    marcar: false,
-  },
 };
 
 /** Cartão do top 15: pódio do top 3 e a lista do 4º ao 15º. */
@@ -932,7 +928,6 @@ const DISPOSICAO_TOP: Record<FormatoCartao, DisposicaoTop> = {
   feed: { titulo: 64, podio: { s: 0.88, degrau: 112 }, lista: { sl: 0.86, colunas: 2, espaco: 0.62, grafico: false }, lado: false, fracaoPodio: 1 },
   stories: { titulo: 104, podio: { s: 1.12, degrau: 168 }, lista: { sl: 1.0, colunas: 1, espaco: 0.72, grafico: false }, lado: false, fracaoPodio: 1 },
   horizontal: { titulo: 100, podio: { s: 1.3, degrau: 250 }, lista: { sl: 0.94, colunas: 1, espaco: 0.95, grafico: false }, lado: true, fracaoPodio: 0.46 },
-  youtube: { titulo: 62, podio: { s: 0.88, degrau: 150 }, lista: { sl: 0.68, colunas: 1, espaco: 0.7, grafico: false }, lado: true, fracaoPodio: 0.46 },
 };
 
 export function tituloCartao(texto: string, tamanho: number, jogo: Jogo, margem: string) {
