@@ -3,14 +3,15 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "abertura" | "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta" | "animacao";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "animacao">;
+export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "subiu" | "caiu" | "lider" | "jogador" | "carta" | "animacao";
+export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "mundial" | "animacao">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "abertura", rotulo: "Capa de abertura" },
+  { id: "mundial", rotulo: "Brasil no mundial" },
   { id: "capa", rotulo: "Capa do jogo" },
   { id: "top10", rotulo: "Top 15" },
   { id: "subiu", rotulo: "Quem subiu" },
@@ -23,7 +24,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "animacao",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
@@ -95,4 +96,9 @@ export const FORMATOS_ABERTURA: { id: FormatoAbertura; rotulo: string; medida: s
 
 export function urlAbertura(formato: FormatoAbertura) {
   return `${BASE}/cartoes/abertura/${formato}.png`;
+}
+
+/** Cartão "Brasil no mundial": brasileiros no top 10, 100, 500 e 1000 mundial de cada jogo. Não depende do jogo nem do período. */
+export function urlMundial(formato: FormatoCartao) {
+  return `${BASE}/cartoes/mundial/${formato}.png`;
 }

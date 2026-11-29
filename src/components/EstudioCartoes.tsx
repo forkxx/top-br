@@ -16,6 +16,7 @@ import {
   urlAbertura,
   urlCapa,
   urlCartao,
+  urlMundial,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
@@ -171,9 +172,13 @@ export function EstudioCartoes({
   const ehCapa = modelo === "capa";
   const ehAbertura = modelo === "abertura";
   const ehAnimacao = modelo === "animacao";
+  const ehMundial = modelo === "mundial";
+  const semJogo = ehAbertura || ehMundial;
   const legenda =
     (ehAbertura
       ? legendas["abertura"]
+      : ehMundial
+      ? legendas["mundial"]
       : ehAnimacao
       ? legendas[`${jogo}|${periodo}|animacao`]
       : ehCapa
@@ -193,7 +198,7 @@ export function EstudioCartoes({
   return (
     <div className="estudio">
       <div className="controles">
-        {ehAbertura ? null : (
+        {semJogo ? null : (
           <Opcoes
             legenda="Jogo"
             opcoes={[
@@ -204,7 +209,7 @@ export function EstudioCartoes({
             aoMudar={(v) => atualizar({ jogo: v })}
           />
         )}
-        {ehCarta || ehCapa || ehAbertura ? null : (
+        {ehCarta || ehCapa || semJogo ? null : (
           <Opcoes
             legenda="Período"
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
@@ -235,6 +240,21 @@ export function EstudioCartoes({
       </div>
       {ehAnimacao ? (
         <GeradorGif key={`${jogo}-${periodo}`} dados={animacoes[`${jogo}|${periodo}`]} />
+      ) : ehMundial ? (
+        <div className="previas">
+          {FORMATOS.map((f) => (
+            <Previa
+              key={`mundial-${f.id}`}
+              src={urlMundial(f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-brasil-no-mundial-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
       ) : ehAbertura ? (
         <div className="previas">
           {FORMATOS_ABERTURA.map((f) => (

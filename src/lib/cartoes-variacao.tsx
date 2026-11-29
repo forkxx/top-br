@@ -51,7 +51,7 @@ export function ehJogoOuTodos(j: string): j is JogoOuTodos {
 }
 
 /** Identidade visual do cartão geral: o verde da marca, sem ícone de jogo no fundo. */
-const GERAL: Jogo = {
+export const GERAL: Jogo = {
   id: TODOS as JogoId,
   sigla: "Todos",
   nome: "Todos os jogos",
