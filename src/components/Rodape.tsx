@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { JOGOS } from "@/lib/jogos";
-import { COLETA_MANUAL_URL, MARCA } from "@/lib/marca";
+import { COLETA_MANUAL_URL, MARCA, MARCA_CARTAO } from "@/lib/marca";
 import { dataDaColeta } from "@/lib/ranking";
 import { AtualizadoHa } from "./AtualizadoHa";
 import { ChipJogo } from "./ChipJogo";
@@ -45,7 +45,7 @@ export function Rodape() {
       <div className="wrap assinatura">
         <span className="logo-pe">
           <i aria-hidden="true">▲</i>
-          {MARCA.site.toUpperCase()}
+          {MARCA_CARTAO}
         </span>
         <span>
           Um projeto de <b>{MARCA.autor}</b> · cobertura de RTS brasileiro

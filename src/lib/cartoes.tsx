@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo, rotuloRating } from "./jogos";
-import { MARCA } from "./marca";
+import { MARCA_CARTAO } from "./marca";
 import { fonteDoJogo } from "./dados";
 import { fotoPronta } from "./fotos-cartao";
 import { ICONES_FACCAO } from "./icones-faccao";
@@ -213,6 +213,7 @@ function ListaCurta({
   colunas = 1,
   espaco = 1,
   marcar = false,
+  compacto = false,
 }: {
   linhas: LinhaRanking[];
   s: number;
@@ -225,9 +226,11 @@ function ListaCurta({
   espaco?: number;
   /** Põe um tracejado pequeno em cada linha, para o Max colar o @ do jogador (stories). */
   marcar?: boolean;
+  /** Linhas mais justas (colunas lado a lado): o nick encolhe para caber inteiro. */
+  compacto?: boolean;
 }) {
   if (colunas > 1) {
-    const vao = 56 * s;
+    const vao = 40 * s;
     const porColuna = Math.ceil(linhas.length / colunas);
     const larguraColuna = Math.floor((largura - vao * (colunas - 1)) / colunas);
     return (
@@ -242,6 +245,7 @@ function ListaCurta({
             grafico={grafico}
             espaco={espaco}
             marcar={marcar}
+            compacto
           />
         ))}
       </div>
@@ -265,9 +269,15 @@ function ListaCurta({
             }
           : { width: largura };
         const faccao = faccaoVisivel(l.conta.jogoId, l.conta.faccaoPrincipal);
+        // Modo compacto: colunas mais estreitas e o nick encolhe (Inter ≈ 0,6 em por letra, com folga) até caber.
+        const c = compacto
+          ? { gap: 10, pos: 44, elo: 84, seta: 66 }
+          : { gap: 16, pos: 52, elo: 96, seta: 78 };
+        const sobraNick = largura - (c.pos + 48 + c.elo + c.seta + (faccao ? 50 : 0) + c.gap * 4 + (grafico ? 96 + 16 : 0)) * s;
+        const fonteNick = compacto ? Math.min(32 * s, Math.floor(sobraNick / (l.conta.nickNoJogo.length * 0.6))) : 32 * s;
         return (
-          <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: 16 * s, fontSize: 32 * s, ...brilho }}>
-            <div style={{ display: "flex", width: 52 * s, fontFamily: "Barlow", fontSize: 46 * s, color: AMARELO }}>
+          <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: c.gap * s, fontSize: 32 * s, ...brilho }}>
+            <div style={{ display: "flex", width: c.pos * s, fontFamily: "Barlow", fontSize: 46 * s, color: AMARELO }}>
               {l.atual.posicaoBR}
             </div>
             <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} tamanho={48 * s} />
@@ -282,7 +292,7 @@ function ListaCurta({
               }}
             >
               {faccao ? <IconeFaccaoCartao jogoId={l.conta.jogoId} faccao={faccao} tamanho={40 * s} /> : null}
-              <div style={{ display: "flex", fontWeight: 500, overflow: "hidden", whiteSpace: "nowrap" }}>{l.conta.nickNoJogo}</div>
+              <div style={{ display: "flex", fontWeight: 500, fontSize: fonteNick, overflow: "hidden", whiteSpace: "nowrap" }}>{l.conta.nickNoJogo}</div>
             </div>
             {marcar ? (
               <div
@@ -300,11 +310,128 @@ function ListaCurta({
               />
             ) : null}
             {grafico ? <MiniGrafico pontos={serie} largura={96 * s} altura={34 * s} cor={subiu ? SOBE : CAI} /> : null}
-            <div style={{ display: "flex", width: 96 * s, justifyContent: "flex-end", fontFamily: "Barlow", fontSize: 42 * s }}>
+            <div style={{ display: "flex", width: c.elo * s, justifyContent: "flex-end", fontFamily: "Barlow", fontSize: 42 * s }}>
               {l.atual.elo}
             </div>
-            <div style={{ display: "flex", width: 78 * s, justifyContent: "flex-end" }}>
+            <div style={{ display: "flex", width: c.seta * s, justifyContent: "flex-end" }}>
               <Seta linha={l} tamanho={30 * s} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Medidas do pódio do top 3 em cada formato. */
+interface MedidasPodio {
+  largura: number;
+  /** Escala geral (avatar, nick, ELO). */
+  s: number;
+  /** Altura do degrau do 1º lugar; o 2º e o 3º são frações dela. */
+  degrau: number;
+  /** Tracejado para o @ embaixo do nick (stories). */
+  marcar?: boolean;
+}
+
+/**
+ * Pódio do top 3: o 1º no centro e mais alto, o 2º à esquerda e o 3º à direita, cada um com
+ * avatar, nick, ELO e variação sobre um degrau em ouro, prata ou bronze. O líder ganha um halo
+ * na cor do jogo misturada com dourado.
+ */
+function PodioCartao({ linhas, jogo, m }: { linhas: LinhaRanking[]; jogo: Jogo; m: MedidasPodio }) {
+  const { s, largura } = m;
+  const vao = 18 * s;
+  const coluna = Math.floor((largura - 2 * vao) / 3);
+  const ordem = [linhas[1], linhas[0], linhas[2]].filter(Boolean);
+  const fracao: Record<number, number> = { 1: 1, 2: 0.68, 3: 0.5 };
+  // Halo do líder (na cor do jogo puxada para o dourado), desenhado no fundo do pódio inteiro.
+  // A folga no topo deixa o halo sumir antes da borda, sem corte reto.
+  const folga = 46 * s;
+  const centroY = folga + 64 * s + 5 * s;
+  const halo = haloRadial(misturar(jogo.cor, "#ffd60a", 0.35), Math.min(largura / 2, 300 * s), centroY, centroY, 0.75);
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: vao, width: largura, paddingTop: folga, backgroundImage: halo }}>
+      {ordem.map((l) => {
+        const pos = l.atual.posicaoBR;
+        const primeiro = pos === 1;
+        const tier = tierDaCarta(pos, jogo.cor, jogo.corTexto);
+        const av = (primeiro ? 128 : 100) * s;
+        const altDegrau = Math.round(m.degrau * (fracao[pos] ?? 0.5));
+        const faccao = faccaoVisivel(l.conta.jogoId, l.conta.faccaoPrincipal);
+        const larguraNick = coluna - (faccao ? 44 * s : 0) - 8 * s;
+        return (
+          <div
+            key={l.conta.id}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              width: coluna,
+              position: "relative",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                padding: Math.max(3, 5 * s),
+                borderRadius: av,
+                background: `linear-gradient(160deg, ${tier.claro}, ${tier.escuro})`,
+                // Brilho do líder: dourado colado ao avatar e um halo largo na cor do jogo.
+                boxShadow: primeiro ? `0 0 ${32 * s}px ${rgba("#ffd60a", 0.6)}` : "none",
+              }}
+            >
+              <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} tamanho={av} />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 * s, marginTop: 12 * s, maxWidth: coluna }}>
+              {faccao ? <IconeFaccaoCartao jogoId={l.conta.jogoId} faccao={faccao} tamanho={36 * s} /> : null}
+              <div
+                style={{
+                  display: "flex",
+                  fontFamily: "Barlow",
+                  fontSize: caber(l.conta.nickNoJogo, larguraNick, (primeiro ? 50 : 42) * s),
+                  lineHeight: 1,
+                  whiteSpace: "nowrap",
+                  color: primeiro ? AMARELO : "#fff",
+                }}
+              >
+                {l.conta.nickNoJogo}
+              </div>
+            </div>
+            {m.marcar ? (
+              <div
+                style={{
+                  display: "flex",
+                  width: Math.min(coluna - 20 * s, 220 * s),
+                  height: 34 * s,
+                  marginTop: 10 * s,
+                  border: "2px dashed rgba(255,255,255,.28)",
+                  borderRadius: 10 * s,
+                }}
+              />
+            ) : null}
+            <div style={{ display: "flex", alignItems: "center", gap: 14 * s, marginTop: 8 * s, marginBottom: 12 * s }}>
+              <div style={{ display: "flex", fontFamily: "Barlow", fontSize: (primeiro ? 44 : 38) * s, lineHeight: 1 }}>{l.atual.elo}</div>
+              <Seta linha={l} tamanho={26 * s} />
+            </div>
+            <div
+              style={{
+                display: "flex",
+                width: coluna,
+                height: altDegrau,
+                justifyContent: "center",
+                alignItems: "flex-start",
+                paddingTop: 6 * s,
+                borderRadius: `${14 * s}px ${14 * s}px 0 0`,
+                background: `linear-gradient(180deg, ${rgba(tier.cor, 0.95)} 0%, ${rgba(tier.escuro, 0.75)} 100%)`,
+                borderTop: `${Math.max(2, 4 * s)}px solid ${tier.claro}`,
+                color: tier.texto,
+                fontFamily: "Barlow",
+                fontSize: Math.min(altDegrau * 0.82, (primeiro ? 96 : 76) * s),
+                lineHeight: 1,
+              }}
+            >
+              {`${pos}`}
             </div>
           </div>
         );
@@ -354,9 +481,22 @@ function Destaque({
 }
 
 function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: string; largura: number }) {
+  const cor = buscarJogo(l.conta.jogoId)?.cor ?? AMARELO;
+  const tam = 170 * s;
+  const folga = 70 * s;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 32 * s }}>
-      <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={170 * s} />
+      {/* Halo na cor do jogo atrás do líder; a margem negativa mantém o lugar do avatar. */}
+      <div
+        style={{
+          display: "flex",
+          padding: folga,
+          margin: -folga,
+          backgroundImage: haloRadial(misturar(cor, "#ffd60a", 0.35), tam / 2 + folga, tam / 2 + folga, tam / 2 + folga, 0.75),
+        }}
+      >
+        <AvatarCartao nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} uf={l.jogador.uf} tamanho={tam} />
+      </div>
       <div style={{ display: "flex", flexDirection: "column", width: largura - 202 * s }}>
         <div
           style={{
@@ -378,6 +518,105 @@ function Lider({ l, s, texto, largura }: { l: LinhaRanking; s: number; texto: st
       </div>
     </div>
   );
+}
+
+/**
+ * Fundo abstrato do jogo: gradiente escuro, manchas e facetas na cor do jogo, o ícone do jogo
+ * enorme, desfocado e apagado como marca d'água, e um granulado leve. Não usa arte oficial dos
+ * jogos (não há permissão clara para isso). O desfoque e o granulado são filtros de SVG, que o
+ * gerador de imagem desenha como uma camada só.
+ */
+function FundoJogo({ jogo, largura, altura }: { jogo: Jogo; largura: number; altura: number }) {
+  const icone = iconeJogoCartao(jogo.id);
+  const m = Math.max(largura, altura);
+  const lado = Math.round(Math.min(largura, altura) * 1.05);
+  // Marca d'água: encostada à direita, um pouco para fora do cartão.
+  const ix = largura - lado * 0.72;
+  const iy = altura > largura ? altura * 0.34 : (altura - lado) / 2 + altura * 0.06;
+  const cor = jogo.cor;
+  const claro = misturar(cor, "#ffffff", 0.35);
+  const svg = (
+    <svg width={largura} height={altura} viewBox={`0 0 ${largura} ${altura}`}>
+      <defs>
+        <filter id="desfoque" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation={m * 0.007} />
+        </filter>
+        <filter id="desfoqueForte" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation={m * 0.045} />
+        </filter>
+        <filter id="grao" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
+          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0" />
+        </filter>
+      </defs>
+      <g filter="url(#desfoqueForte)">
+        <polygon points={`${largura * 0.55},0 ${largura},0 ${largura},${altura * 0.42}`} fill={cor} fillOpacity="0.28" />
+        <polygon points={`0,${altura * 0.78} ${largura * 0.42},${altura} 0,${altura}`} fill={cor} fillOpacity="0.32" />
+        <circle cx={largura * 0.92} cy={altura * 0.96} r={m * 0.32} fill={cor} fillOpacity="0.3" />
+      </g>
+      <g filter="url(#desfoque)" opacity="0.5">
+        <polygon
+          points={`${largura * 0.62},${altura * 0.08} ${largura * 1.02},${altura * 0.3} ${largura * 0.9},${altura * 0.62}`}
+          fill={claro}
+          fillOpacity="0.1"
+        />
+        <polygon
+          points={`${largura * 0.08},${altura * 0.55} ${largura * 0.3},${altura * 0.72} ${largura * 0.02},${altura * 0.95}`}
+          fill={claro}
+          fillOpacity="0.08"
+        />
+      </g>
+      {icone ? (
+        <image href={icone} x={ix} y={iy} width={lado} height={lado} opacity="0.11" filter="url(#desfoque)" preserveAspectRatio="xMidYMid meet" />
+      ) : null}
+      <rect x="0" y="0" width={largura} height={altura} filter="url(#grao)" opacity="0.07" />
+    </svg>
+  );
+  return (
+    <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: largura, height: altura }}>
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: largura,
+          height: altura,
+          background: `linear-gradient(160deg, ${misturar(cor, ESCURO, 0.78)} 0%, ${ESCURO} 48%, ${misturar(cor, "#020604", 0.82)} 100%)`,
+        }}
+      />
+      <div style={{ display: "flex", position: "absolute", top: 0, left: 0 }}>{svg}</div>
+      {/* Brilho na cor do jogo: mais forte no canto superior, atrás do título. */}
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: largura,
+          height: altura,
+          backgroundImage: `radial-gradient(ellipse ${m * 0.62}px ${m * 0.42}px at 8% 4%, ${rgba(cor, 0.62)} 0%, ${rgba(cor, 0.22)} 45%, ${rgba(cor, 0)} 100%)`,
+        }}
+      />
+      {/* Escurece o miolo para o texto não perder contraste. */}
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: largura,
+          height: altura,
+          backgroundImage: `radial-gradient(ellipse ${largura * 0.7}px ${altura * 0.6}px at 50% 58%, rgba(3,8,6,0.42) 0%, rgba(3,8,6,0) 100%)`,
+        }}
+      />
+    </div>
+  );
+}
+
+/** Halo suave em gradiente radial: elipse de raios (rx, ry) centrada na horizontal, a `y` px do topo. */
+function haloRadial(cor: string, rx: number, ry: number, y: number, forca: number) {
+  return `radial-gradient(ellipse ${Math.round(rx)}px ${Math.round(ry)}px at 50% ${Math.round(y)}px, ${rgba(cor, forca)} 0%, ${rgba(cor, forca * 0.4)} 45%, ${rgba(cor, 0)} 100%)`;
 }
 
 function Moldura({
@@ -405,12 +644,13 @@ function Moldura({
         display: "flex",
         flexDirection: "column",
         padding,
-        background: `linear-gradient(155deg, ${VERDE} 0%, ${ESCURO} 55%, ${rgba(jogo.cor, 0.9)} 150%)`,
+        background: ESCURO,
         color: "#fff",
         fontFamily: "Inter",
         position: "relative",
       }}
     >
+      <FundoJogo jogo={jogo} largura={largura} altura={altura} />
       <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: largura, height: 14 * s, background: jogo.cor }} />
       {children}
       <div
@@ -442,7 +682,7 @@ function Moldura({
             <Triangulo tamanho={22 * s} cor={VERDE} />
           </div>
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32 * s, color: "#fff" }}>
-            {`${MARCA.site.toUpperCase()} · ${MARCA.assinatura.toUpperCase()}`}
+            {MARCA_CARTAO}
           </div>
         </div>
         <div style={{ display: "flex" }}>{rodapeDireita}</div>
@@ -499,38 +739,119 @@ interface Disposicao {
   /** Margem lateral, em px (a mesma do padding). */
   px: number;
   tamanhoTitulo: number;
-  /** Quantas linhas cabem na lista do top. */
-  nTop: number;
   /** Quantas linhas extras nos cartões de quem subiu ou caiu. */
   nOutros: number;
   /** Fração da largura útil para a lista, no formato horizontal. */
   fracaoLista: number;
   /** Mostra o mini gráfico nas linhas da lista. */
   grafico: boolean;
-  /** Ajustes do cartão do top: escala da lista, colunas, espaço entre linhas e tamanho do título. */
-  top: { sl: number; colunas: number; espaco: number; titulo: number };
   /** Tracejado em cada linha da lista para marcar (@) os jogadores. Só no stories. */
   marcar: boolean;
 }
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
   feed: {
-    paisagem: false, s: 1, sl: 0.9, padding: "56px 72px 44px", px: 72, tamanhoTitulo: 84, nTop: 15, nOutros: 2, fracaoLista: 1, grafico: true,
-    top: { sl: 0.84, colunas: 1, espaco: 0.55, titulo: 72 }, marcar: false,
+    paisagem: false, s: 1, sl: 0.9, padding: "56px 72px 44px", px: 72, tamanhoTitulo: 84, nOutros: 2, fracaoLista: 1, grafico: true,
+    marcar: false,
   },
   stories: {
-    paisagem: false, s: 1.25, sl: 1.3, padding: "130px 80px 110px", px: 80, tamanhoTitulo: 124, nTop: 15, nOutros: 4, fracaoLista: 1, grafico: true,
-    top: { sl: 1.14, colunas: 1, espaco: 0.95, titulo: 112 }, marcar: true,
+    paisagem: false, s: 1.25, sl: 1.3, padding: "130px 80px 110px", px: 80, tamanhoTitulo: 124, nOutros: 4, fracaoLista: 1, grafico: true,
+    marcar: true,
   },
   horizontal: {
-    paisagem: true, s: 1.1, sl: 1.02, padding: "72px 96px 56px", px: 96, tamanhoTitulo: 150, nTop: 15, nOutros: 5, fracaoLista: 0.56, grafico: true,
-    top: { sl: 1.12, colunas: 2, espaco: 1.25, titulo: 110 }, marcar: false,
+    paisagem: true, s: 1.1, sl: 1.02, padding: "72px 96px 56px", px: 96, tamanhoTitulo: 150, nOutros: 5, fracaoLista: 0.56, grafico: true,
+    marcar: false,
   },
   youtube: {
-    paisagem: true, s: 0.8, sl: 1.05, padding: "46px 60px 36px", px: 60, tamanhoTitulo: 100, nTop: 15, nOutros: 3, fracaoLista: 0.54, grafico: false,
-    top: { sl: 0.86, colunas: 2, espaco: 0.7, titulo: 72 }, marcar: false,
+    paisagem: true, s: 0.8, sl: 1.05, padding: "46px 60px 36px", px: 60, tamanhoTitulo: 100, nOutros: 3, fracaoLista: 0.54, grafico: false,
+    marcar: false,
   },
 };
+
+/** Cartão do top 15: pódio do top 3 e a lista do 4º ao 15º. */
+interface DisposicaoTop {
+  titulo: number;
+  podio: { s: number; degrau: number };
+  lista: { sl: number; colunas: number; espaco: number; grafico: boolean };
+  /** Pódio à esquerda e lista à direita (formatos deitados). */
+  lado: boolean;
+  /** Fração da largura útil para o pódio, quando `lado`. */
+  fracaoPodio: number;
+}
+
+const DISPOSICAO_TOP: Record<FormatoCartao, DisposicaoTop> = {
+  feed: { titulo: 64, podio: { s: 0.88, degrau: 112 }, lista: { sl: 0.86, colunas: 2, espaco: 0.62, grafico: false }, lado: false, fracaoPodio: 1 },
+  stories: { titulo: 104, podio: { s: 1.12, degrau: 168 }, lista: { sl: 1.04, colunas: 1, espaco: 0.72, grafico: true }, lado: false, fracaoPodio: 1 },
+  horizontal: { titulo: 100, podio: { s: 1.3, degrau: 250 }, lista: { sl: 0.98, colunas: 1, espaco: 0.95, grafico: true }, lado: true, fracaoPodio: 0.46 },
+  youtube: { titulo: 62, podio: { s: 0.88, degrau: 150 }, lista: { sl: 0.72, colunas: 1, espaco: 0.7, grafico: false }, lado: true, fracaoPodio: 0.46 },
+};
+
+function tituloCartao(texto: string, tamanho: number, jogo: Jogo, margem: string) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        fontFamily: "Barlow",
+        fontSize: tamanho,
+        lineHeight: 0.95,
+        margin: margem,
+        // Brilho na cor do jogo atrás do título.
+        textShadow: `0 0 ${Math.round(tamanho * 0.45)}px ${rgba(misturar(jogo.cor, "#ffffff", 0.2), 0.75)}`,
+      }}
+    >
+      {texto}
+    </div>
+  );
+}
+
+function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, formato: FormatoCartao) {
+  const info = infoPeriodo(periodo);
+  const dim = FORMATOS.find((f) => f.id === formato)!;
+  const D = DISPOSICAO[formato];
+  const T = DISPOSICAO_TOP[formato];
+  const { s } = D;
+  const util = dim.largura - 2 * D.px;
+  const vao = 60 * s;
+  const larguraPodio = T.lado ? Math.floor((util - vao) * T.fracaoPodio) : Math.min(util, Math.round(860 * T.podio.s));
+  const larguraLista = T.lado ? util - vao - larguraPodio : util;
+  const titulo = tituloCartao(`Top ${Math.min(15, linhas.length)} BR ${info.curto}`, T.titulo, jogo, `${16 * s}px 0 ${T.lado ? 34 : 22}px`);
+  const podio = <PodioCartao linhas={linhas.slice(0, 3)} jogo={jogo} m={{ largura: larguraPodio, s: T.podio.s, degrau: T.podio.degrau, marcar: D.marcar }} />;
+  const resto = linhas.slice(3, 15);
+  const lista = resto.length ? (
+    <ListaCurta
+      linhas={resto}
+      s={T.lista.sl}
+      periodo={periodo}
+      largura={larguraLista}
+      grafico={T.lista.grafico}
+      colunas={T.lista.colunas}
+      espaco={T.lista.espaco}
+      marcar={D.marcar}
+    />
+  ) : null;
+  return (
+    <Moldura jogo={jogo} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
+      <Cabeca jogo={jogo} s={s} direita={info.rotulo.toUpperCase()} />
+      {T.lado ? (
+        <div style={{ display: "flex", flex: 1, gap: vao, alignItems: "stretch" }}>
+          <div style={{ display: "flex", flexDirection: "column", width: larguraPodio }}>
+            {titulo}
+            <div style={{ display: "flex", flex: 1, alignItems: "flex-end" }}>{podio}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", width: larguraLista, justifyContent: "center" }}>{lista}</div>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          {titulo}
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: (formato === "stories" ? 40 : 28) * s }}>
+            <div style={{ display: "flex", justifyContent: "center", borderBottom: "2px solid rgba(255,255,255,.14)" }}>{podio}</div>
+            {lista}
+          </div>
+        </div>
+      )}
+    </Moldura>
+  );
+}
 
 /** Elemento do cartão de ranking para o ImageResponse. */
 export function elementoCartao({
@@ -552,6 +873,7 @@ export function elementoCartao({
   const D = DISPOSICAO[formato];
   const { s, sl } = D;
   if (linhas.length === 0) return cartaoSemDados(jogo, dim.largura, dim.altura);
+  if (modelo === "top10") return cartaoTop(jogo, linhas, periodo, formato);
 
   const util = dim.largura - 2 * D.px;
   const larguraLista = D.paisagem ? Math.floor((util - 60 * s) * D.fracaoLista) : util;
@@ -560,14 +882,7 @@ export function elementoCartao({
   let heroi: ReactNode = null;
   let lista: { rotulo?: string; linhas: LinhaRanking[] } | null = null;
 
-  if (modelo === "top10") {
-    titulo = `Top ${Math.min(D.nTop, linhas.length)} BR ${info.curto}`;
-    if (D.paisagem && D.top.colunas === 1) {
-      const l = destaques.lider!;
-      heroi = <Lider l={l} s={sl * 0.7} largura={larguraHeroi} texto={`Nº 1 do Brasil${noMundo(l)}`} />;
-    }
-    lista = { linhas: linhas.slice(0, D.nTop) };
-  } else if (modelo === "subiu" || modelo === "caiu") {
+  if (modelo === "subiu" || modelo === "caiu") {
     const sobe = modelo === "subiu";
     const d = sobe ? destaques.maiorAlta : destaques.maiorQueda;
     titulo = sobe ? "Quem mais subiu" : "Quem mais caiu";
@@ -607,13 +922,9 @@ export function elementoCartao({
     lista = { rotulo: "NA COLA", linhas: linhas.slice(1, D.paisagem ? 1 + D.nOutros : formato === "stories" ? 6 : 4) };
   }
 
-  const ehTop = modelo === "top10";
-  // Cartão do top em colunas (horizontal e YouTube): sem herói, lista na largura toda.
-  const empilhado = !D.paisagem || (ehTop && D.top.colunas > 1);
+  const empilhado = !D.paisagem;
   const larguraBloco = empilhado ? util : larguraLista;
-  const escalaLista = ehTop
-    ? D.top.sl
-    : D.paisagem
+  const escalaLista = D.paisagem
       ? sl * 0.95
       : formato === "stories"
         ? sl
@@ -629,27 +940,12 @@ export function elementoCartao({
         periodo={periodo}
         largura={larguraBloco}
         grafico={D.grafico}
-        colunas={ehTop ? D.top.colunas : 1}
-        espaco={ehTop ? D.top.espaco : 1}
         marcar={D.marcar}
       />
     </div>
   ) : null;
 
-  const tamanhoTitulo = ehTop ? D.top.titulo : D.tamanhoTitulo;
-  const tituloEl = (
-    <div
-      style={{
-        display: "flex",
-        fontFamily: "Barlow",
-        fontSize: tamanhoTitulo,
-        lineHeight: 0.95,
-        margin: ehTop ? `${16 * s}px 0 ${22 * s}px` : `${22 * s}px 0 ${30 * s}px`,
-      }}
-    >
-      {titulo}
-    </div>
-  );
+  const tituloEl = tituloCartao(titulo, D.tamanhoTitulo, jogo, `${22 * s}px 0 ${30 * s}px`);
 
   return (
     <Moldura jogo={jogo} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
@@ -671,7 +967,7 @@ export function elementoCartao({
               flexDirection: "column",
               flex: 1,
               gap: 44 * s,
-              justifyContent: formato === "stories" || (D.paisagem && ehTop) ? "center" : "flex-start",
+              justifyContent: formato === "stories" ? "center" : "flex-start",
             }}
           >
             {heroi}
@@ -1057,7 +1353,7 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
           }}
         >
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32, color: "#fff" }}>
-            {`${MARCA.site.toUpperCase()} · ${MARCA.assinatura.toUpperCase()}`}
+            {MARCA_CARTAO}
           </div>
           <div style={{ display: "flex" }}>{rodapeTexto(jogo)}</div>
         </div>

@@ -1,10 +1,13 @@
 // Marca e créditos usados no rodapé do site e nos cartões.
-// Troque `assinatura` pelo @ do Max quando quiser que ele apareça nos prints.
 export const MARCA = {
   site: "Top BR",
   autor: "Max",
-  assinatura: "por Max",
+  /** Assinatura que aparece nos cartões e no rodapé do site. */
+  assinatura: "by forkxx",
 };
+
+/** Texto de marca dos cartões e do rodapé: "TOP BR BY FORKXX". */
+export const MARCA_CARTAO = `${MARCA.site} ${MARCA.assinatura}`.toUpperCase();
 
 // Página do workflow de coleta no GitHub Actions. O botão "Run workflow" dela
 // só funciona para quem tem permissão de escrita no repositório.

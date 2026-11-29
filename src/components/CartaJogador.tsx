@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { tierDaCarta } from "@/lib/carta";
 import { taxaVitoria } from "@/lib/formato";
+import { MARCA_CARTAO } from "@/lib/marca";
 import type { EntradaRanking, Jogo } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
 import { ChipJogo } from "./ChipJogo";
@@ -72,7 +73,7 @@ export function CartaJogador({
             </div>
           </dl>
         </div>
-        <div className="carta-marca">Top BR</div>
+        <div className="carta-marca">{MARCA_CARTAO}</div>
       </div>
     </figure>
   );
