@@ -67,6 +67,8 @@ function Triangulo({ tamanho, cor, paraBaixo }: { tamanho: number; cor: string; 
 const IG_LARANJA = "#fa7e1e";
 const IG_ROSA = "#d62976";
 const IG_ROXO = "#962fbf";
+/** Tamanho padrão da pílula de marcar nas linhas da lista do stories (px, antes da escala). */
+const PILULA_LISTA = { largura: 220, altura: 38 };
 
 /**
  * Pílula com contorno no gradiente do Instagram, onde o Max cola o sticker de menção (@) no stories.
@@ -368,7 +370,10 @@ function ListaCurta({
           ? { gap: 10, pos: 44, elo: 84, seta: 66 }
           : { gap: 16, pos: 52, elo: 96, seta: 78 };
         const sobraNick = largura - (vidro ? 2 * VIDRO_PX * s : 0) - (c.pos + 48 + c.elo + c.seta + (faccao ? 50 : 0) + c.gap * 4 + (grafico ? 96 + 16 : 0)) * s;
-        const fonteNick = compacto ? Math.min(32 * s, Math.floor(sobraNick / (l.conta.nickNoJogo.length * 0.6))) : 32 * s;
+        // No stories, a pílula de marcar tem largura fixa (PILULA_LISTA) e o nick encolhe para caber ao lado dela.
+        const sobraComPilula = marcar ? sobraNick - (PILULA_LISTA.largura + c.gap) * s : sobraNick;
+        const fonteNick =
+          compacto || marcar ? Math.min(32 * s, Math.floor(sobraComPilula / (l.conta.nickNoJogo.length * 0.6))) : 32 * s;
         return (
           <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: c.gap * s, fontSize: 32 * s, ...(vidro ? { lineHeight: 1 } : {}), ...brilho }}>
             <div style={{ display: "flex", width: c.pos * s, fontFamily: "Barlow", fontSize: 46 * s, color: AMARELO }}>
@@ -380,7 +385,7 @@ function ListaCurta({
                 display: "flex",
                 alignItems: "center",
                 gap: 10 * s,
-                // Com o tracejado, o nick fica do tamanho natural e o tracejado ocupa o resto até o gráfico.
+                // No stories, o nick fica do tamanho natural e a pílula de largura fixa encosta no gráfico.
                 ...(marcar ? { flexGrow: 0, flexShrink: 1, flexBasis: "auto" } : { flexGrow: 1, flexShrink: 1, flexBasis: 0 }),
                 overflow: "hidden",
               }}
@@ -390,9 +395,10 @@ function ListaCurta({
             </div>
             {marcar ? (
               <EspacoMarcar
-                altura={38 * s}
+                altura={PILULA_LISTA.altura * s}
                 traco={Math.max(2, 3 * s)}
-                estilo={{ flexGrow: 1, flexShrink: 0, minWidth: 64 * s, maxWidth: 260 * s, marginLeft: "auto" }}
+                largura={PILULA_LISTA.largura * s}
+                estilo={{ flexShrink: 0, marginLeft: "auto" }}
               />
             ) : null}
             {grafico ? <MiniGrafico pontos={serie} largura={96 * s} altura={34 * s} cor={subiu ? SOBE : CAI} /> : null}
