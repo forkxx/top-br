@@ -1,5 +1,5 @@
 // Capa de abertura do ranking da semana: o #1 de cada jogo numa carta colecionável, em leque,
-// com reflexo no chão e partículas douradas. Abre a sequência de postagens; os slides de cada jogo
+// com reflexo e grade neon no chão, partículas douradas e o título "RANKING / DA SEMANA". Abre a sequência de postagens; os slides de cada jogo
 // vêm depois (a capa do jogo com o top 3). Desenhada pelo ImageResponse (Satori): só flexbox e
 // estilos inline.
 
@@ -59,7 +59,7 @@ function fontes() {
 }
 
 /** Carta do líder de um jogo: moldura metálica na cor do jogo e selo #1 dourado. */
-function CartaLider({ jogo, l, w, h }: { jogo: Jogo; l: LinhaRanking; w: number; h: number }) {
+function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; w: number; h: number; lado?: number }) {
   const t = tierDaCarta(4, jogo.cor, jogo.corTexto);
   const ouro = tierDaCarta(1, jogo.cor, jogo.corTexto);
   const k = w / 300;
@@ -153,12 +153,28 @@ function CartaLider({ jogo, l, w, h }: { jogo: Jogo; l: LinhaRanking; w: number;
             {faccao ? <IconeFaccaoCartao jogoId={jogo.id} faccao={faccao} tamanho={34 * k} /> : null}
             <NickComSombra nick={nick} tamanho={caber(nick, w * (faccao ? 0.66 : 0.8), 44 * k)} cor={jogo.cor} />
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 * k, marginTop: 6 * k, fontFamily: "Barlow", fontSize: 17 * k, letterSpacing: 2 * k, color: t.claro }}>
-            {jogo.nome.toUpperCase()}
-          </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "auto", paddingTop: 6 * k }}>
             <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * k, color: t.claro, letterSpacing: 3 * k, marginBottom: 3 * k }}>{jogo.rating}</div>
             <RatingBrilhante valor={l.atual.elo} tamanho={72 * k} cor={jogo.cor} alinhar="center" />
+          </div>
+          {/* (Ideia 9) Tarja com o nome do jogo na base da carta, na cor do jogo. */}
+          <div
+            style={{
+              display: "flex",
+              alignSelf: "stretch",
+              // Nas cartas das laterais, o nome encosta no lado que a carta vizinha não cobre.
+              justifyContent: lado < 0 ? "flex-start" : lado > 0 ? "flex-end" : "center",
+              margin: `${10 * k}px ${-pad}px ${-Math.round(pad * 1.1)}px`,
+              padding: `${6 * k}px ${14 * k}px`,
+              background: jogo.cor,
+              color: jogo.corTexto,
+              fontFamily: "Barlow",
+              // Encolhe o nome para caber inteiro nas cartas menores das pontas.
+              fontSize: Math.min(22 * k, (w * 0.7) / (jogo.nome.length * 0.6)),
+              letterSpacing: 2 * k,
+            }}
+          >
+            {jogo.nome.toUpperCase()}
           </div>
         </div>
       </div>
@@ -278,11 +294,35 @@ function Leque({ util, ls }: { util: number; ls: { jogo: Jogo; l: LinhaRanking }
         const { jogo, l } = ls[i];
         return (
           <div key={jogo.id} style={{ display: "flex", position: "absolute", left: p.cx - p.w / 2, top: p.dy + 30, transform: `rotate(${p.giro}deg)` }}>
-            <CartaLider jogo={jogo} l={l} w={p.w} h={p.h} />
+            <CartaLider jogo={jogo} l={l} w={p.w} h={p.h} lado={Math.sign(p.giro)} />
           </div>
         );
       })}
     </div>
+  );
+}
+
+/** (Ideia 6) Chão com grade neon em perspectiva, do horizonte `y` até a base. */
+function GradeChao({ largura, altura, y }: { largura: number; altura: number; y: number }) {
+  const cx = largura / 2;
+  const fugas = Array.from({ length: 25 }, (_, i) => `M ${cx + (i - 12) * 18} ${y} L ${cx + (i - 12) * 160} ${altura}`);
+  const horizontais = Array.from({ length: 9 }, (_, i) => y + Math.pow(i / 8, 1.8) * (altura - y));
+  return (
+    <svg width={largura} height={altura} viewBox={`0 0 ${largura} ${altura}`} style={{ position: "absolute", left: 0, top: 0 }}>
+      <defs>
+        <linearGradient id="grade" x1="0" y1={y} x2="0" y2={altura} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ffd60a" stopOpacity="0" />
+          <stop offset="0.4" stopColor="#ffd60a" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#ffd60a" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+      {fugas.map((d) => (
+        <path key={d} d={d} stroke="url(#grade)" strokeWidth="2" />
+      ))}
+      {horizontais.map((yy) => (
+        <path key={yy} d={`M 0 ${yy} L ${largura} ${yy}`} stroke="url(#grade)" strokeWidth="2" />
+      ))}
+    </svg>
   );
 }
 
@@ -314,6 +354,7 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
           backgroundImage: `radial-gradient(ellipse ${largura * 0.7}px ${altura * 0.4}px at 50% 58%, rgba(255,214,10,.16) 0%, rgba(255,214,10,0) 100%)`,
         }}
       />
+      <GradeChao largura={largura} altura={altura} y={altura * (stories ? 0.61 : 0.66)} />
       <Particulas largura={largura} altura={altura} de={altura * (stories ? 0.27 : 0.26)} ate={altura * 0.85} />
       <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: largura, height: D.topo, background: AMARELO }} />
       <div style={{ display: "flex", flexDirection: "column", width: largura, height: altura, padding: D.padding, position: "relative" }}>
@@ -322,12 +363,28 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
             <LogoMarca tamanho={52 * s} />
             <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TOP BR</div>
           </div>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: (stories ? 128 : 112) * (stories ? 1 : s), lineHeight: 0.95, marginTop: 22 * s, textShadow: `0 0 ${50 * s}px rgba(255,214,10,.45)` }}>
-            Ranking da semana
+          {/* (Ideia 2) "RANKING" gigante e "DA SEMANA" numa faixa amarela levemente inclinada. */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginTop: 16 * s }}>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: stories ? 240 : 190, lineHeight: 0.85, letterSpacing: -2, textShadow: `0 0 ${50 * s}px rgba(255,214,10,.45)` }}>
+              RANKING
+            </div>
+            <div
+              style={{
+                display: "flex",
+                marginTop: 6 * s,
+                padding: `${4 * s}px ${22 * s}px`,
+                background: AMARELO,
+                color: ESCURO,
+                fontFamily: "Barlow",
+                fontSize: stories ? 80 : 64,
+                lineHeight: 1,
+                transform: "rotate(-2deg)",
+              }}
+            >
+              DA SEMANA
+            </div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12 * s, fontFamily: "Barlow", fontSize: (stories ? 40 : 38), color: CLARO, marginTop: 8 * s }}>
-            {fim ? <div style={{ display: "flex" }}>{semanaTexto()}</div> : null}
-          </div>
+          {fim ? <div style={{ display: "flex", fontFamily: "Barlow", fontSize: stories ? 40 : 34, color: CLARO, marginTop: 14 * s }}>{semanaTexto()}</div> : null}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, alignItems: "center", justifyContent: "center" }}>
           <Leque util={util} ls={ls} />
