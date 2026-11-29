@@ -30,19 +30,21 @@ export function linhasInternacionais(jogoId: JogoId): (LinhaRanking & { pais: st
     const id = `mundo:${jogoId}:${e.idExterno}`;
     const pos = e.posicaoMundial ?? i + 1;
     // paraCartao tira do nick os caracteres que as fontes dos cartões não desenham.
-    return {
-      ...paraCartao({
-        conta: { id, jogadorId: id, jogoId, idExterno: e.idExterno, idPerfil: e.idPerfil ?? null, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" },
-        jogador: { id, slug: "", nick: e.nick, pais: "BR", uf: "", fotoUrl: e.avatar, verificado: false },
-        atual: { contaId: id, posicaoBR: pos, posicaoMundial: pos, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas },
-        variacaoPosicao: 0,
-        variacaoElo: 0,
-        novo: false,
-        semHistorico: true,
-        posicaoAnterior: null,
-      }),
-      pais: e.pais,
-    };
+    const linha = paraCartao({
+      conta: { id, jogadorId: id, jogoId, idExterno: e.idExterno, idPerfil: e.idPerfil ?? null, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" },
+      jogador: { id, slug: "", nick: e.nick, pais: "BR", uf: "", fotoUrl: e.avatar, verificado: false },
+      atual: { contaId: id, posicaoBR: pos, posicaoMundial: pos, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas },
+      variacaoPosicao: 0,
+      variacaoElo: 0,
+      novo: false,
+      semHistorico: true,
+      posicaoAnterior: null,
+    });
+    // Nick todo em letras que as fontes não desenham (coreano, chinês): no cartão em inglês, "Player".
+    if (linha.conta.nickNoJogo === "Jogador" && e.nick !== "Jogador") {
+      linha.conta.nickNoJogo = linha.jogador.nick = "Player";
+    }
+    return { ...linha, pais: e.pais };
   });
 }
 
