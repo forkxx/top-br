@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/ranking/wc3", rotulo: "Rankings", prefixo: "/ranking" },
+  { href: "/mundial", rotulo: "Mundial", prefixo: "/mundial" },
   { href: "/jogadores", rotulo: "Jogadores", prefixo: "/jogador" },
   { href: "/cartoes", rotulo: "Cartões", prefixo: "/cartoes" },
   { href: "/sobre", rotulo: "Sobre", prefixo: "/sobre" },

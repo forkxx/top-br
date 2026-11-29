@@ -705,3 +705,77 @@ td.num .var { justify-content: flex-end; }
 @media (max-width: 600px) {
   .tabela-card, .fundo-jogo .tabela-card { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible; }
 }
+
+/* ───────── Painel "Hoje" (últimas 24 h) ───────── */
+.hoje-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr)); gap: 14px; }
+.hoje-um .hoje-grade { grid-template-columns: 1fr; }
+.hoje-cartao { border: 1px solid var(--borda-suave); border-top: 5px solid var(--jogo); border-radius: var(--raio-l); background: var(--bg); padding: 14px 16px; box-shadow: var(--sombra-1); min-width: 0; }
+.hoje-jogo { display: flex; align-items: center; gap: 8px; font-size: 22px; text-transform: uppercase; margin-bottom: 10px; }
+.hoje-lista { margin: 0; display: grid; gap: 8px; }
+.hoje-um .hoje-lista { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: 12px 18px; }
+.hoje-linha { display: grid; gap: 1px; border-left: 3px solid var(--muted); padding-left: 10px; min-width: 0; }
+.hoje-linha.up { border-left-color: var(--up); }
+.hoje-linha.down { border-left-color: var(--down); }
+.hoje-linha.novo { border-left-color: var(--blue); }
+.hoje-linha dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.hoje-linha dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.hoje-linha dd a { font-weight: 600; }
+.hoje-linha.up dd b { color: var(--up); }
+.hoje-linha.down dd b { color: var(--down); }
+.hoje-linha dd b { font-variant-numeric: tabular-nums; }
+.hoje-vazio { margin: 0; color: var(--muted); font-size: 14px; }
+.hoje-janela { margin: 10px 0 0; font-size: 12px; }
+.hoje-um { padding-bottom: 0; }
+
+/* ───────── Brasil no ranking mundial ───────── */
+.mundo-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: 12px; }
+.mundo-resumo-jogo { display: grid; gap: 10px; border: 1px solid var(--borda-suave); border-top: 5px solid var(--jogo); border-radius: var(--raio-l); background: var(--bg); padding: 12px 14px; text-decoration: none; color: inherit; box-shadow: var(--sombra-1); }
+.mundo-resumo-jogo .chip-jogo { justify-self: start; }
+.mundo-resumo-jogo dl { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mundo-resumo-jogo dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.mundo-resumo-jogo dd { margin: 0; font: 700 28px/1 var(--fonte-titulo); }
+.mundo-titulo { display: flex; align-items: center; gap: 10px; text-transform: uppercase; font-size: 30px; }
+.mundo-tabela { width: 100%; border-collapse: collapse; }
+.mundo-tabela td { padding: 8px; border-bottom: 1px solid var(--line); }
+.mundo-tabela .pos { width: 4.2em; }
+.mundo-nick { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mundo-nick a { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mundo-tabela th.num, .mundo-tabela td.num { text-align: right; }
+.mundo-jogo + .mundo-jogo { border-top: 1px solid var(--line); }
+@media (max-width: 600px) {
+  .mundo-tabela td, .mundo-tabela th { padding: 7px 4px; font-size: 14px; }
+  .mundo-tabela .pos { font-size: 19px; width: 3.4em; }
+}
+
+/* ───────── Linha do tempo do jogador ───────── */
+.linha-tempo { margin: 22px 0 6px; }
+.linha-tempo h3 { margin-bottom: 12px; }
+.linha-tempo h3 .meta { font-family: var(--fonte-texto); font-weight: 400; font-size: 13px; text-transform: none; letter-spacing: 0; }
+.linha-tempo ol { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 0; }
+.marco { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 0 0 14px; }
+.marco::before { content: ""; position: absolute; left: 12px; top: 22px; bottom: 0; width: 2px; background: var(--line); }
+.linha-tempo ol > .marco:last-child::before { display: none; }
+.marco > i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-size: 13px; background: var(--surface); border: 2px solid var(--muted); color: var(--muted); }
+.marco-lider > i { border-color: var(--ouro-claro, #e6b422); color: light-dark(#8a5a00, var(--ouro-claro, #e6b422)); }
+.marco-top3 > i, .marco-top10 > i, .marco-top15 > i { border-color: var(--up); color: var(--up); }
+.marco-recorde > i { border-color: var(--yellow); color: light-dark(#7a6000, var(--yellow)); }
+.marco-raca > i { border-color: var(--blue); color: var(--blue); }
+.marco div { display: grid; gap: 1px; min-width: 0; }
+.marco time { font-size: 12px; color: var(--muted); }
+.marco b { font-weight: 700; }
+.marco .meta { font-size: 13px; }
+.linha-tempo details summary { cursor: pointer; font-weight: 600; font-size: 14px; margin: 0 0 12px 4px; }
+.mundo-resumo-jogo dd { text-align: left; }
+.hoje-um .hoje-lista { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); }
+@media (max-width: 600px) {
+  .nav { gap: 4px 12px; }
+  .nav a { font-size: 14.5px; }
+}
+
+/* ───────── Gerador de GIF do ranking (Estúdio) ───────── */
+.gif-previa { max-width: 460px; }
+.gif-previa .previa-moldura canvas { display: block; width: 100%; height: auto; }
+.gif-formatos { margin-bottom: 10px; }
+.gif-previa .acoes { margin: 8px 0 4px; }
+.gif-previa button:disabled { opacity: 0.55; cursor: progress; }
+.gif-aviso { max-width: 560px; font-size: 15px; }

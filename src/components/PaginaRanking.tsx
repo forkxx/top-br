@@ -11,6 +11,7 @@ import { Cabecalho } from "./Cabecalho";
 import { RankingInterativo } from "./RankingInterativo";
 import { SeletorJogo } from "./SeletorJogo";
 import { IconeJogo } from "./IconeJogo";
+import { PainelHoje } from "./PainelHoje";
 
 export function hrefRanking(jogoId: JogoId, periodo: Periodo = PERIODO_PADRAO) {
   return periodo === PERIODO_PADRAO ? `/ranking/${jogoId}/` : `/ranking/${jogoId}/${periodo}/`;
@@ -60,6 +61,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
         {coleta ? <AtualizadoHa iso={coleta.toISOString()} /> : null}
       </Cabecalho>
       <FaixaMudancas mudancas={mudancasDoJogo(jogo.id)} />
+      <PainelHoje jogoId={jogo.id} />
       <main className="band fundo-jogo" id="ranking" data-jogo={jogo.id}>
         {lider ? (
           <RankingInterativo
