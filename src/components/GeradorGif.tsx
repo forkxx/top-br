@@ -538,7 +538,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     }
     ctx.textAlign = "right";
     ctx.fillText(d.rating.toUpperCase(), xElo, y0 + 14);
-    ctx.fillText(`VAR. ${d.rating.toUpperCase()}`, xVarElo, y0 + 14);
+    ctx.fillText("VAR.", xVarElo, y0 + 14);
     ctx.fillText("POSIÇÃO", xPlaca + wPlaca - 22, y0 + 14);
     ctx.textAlign = "left";
     y0 += story ? 30 : 26;
