@@ -24,8 +24,13 @@ type Opcoes = ConstructorParameters<typeof ImageResponse>[1];
 
 const RAIZ = process.cwd();
 export const PASTA_CACHE_CARTOES = join(RAIZ, ".cache-cartoes");
-/** Pastas e arquivos que mudam o desenho: qualquer mudança neles invalida o cache inteiro. */
-const ENTRADAS_DA_VERSAO = ["src/lib", "src/app/cartoes", "assets", "public/icones", "package-lock.json"];
+/**
+ * O que muda o desenho sem aparecer na árvore de elementos: as versões do Satori/resvg (no
+ * package-lock) e as fontes. O código dos componentes não entra aqui porque a árvore é expandida
+ * antes do hash (ver expandir): mudar um componente muda a árvore e só os cartões afetados são
+ * redesenhados; mudar o cálculo do ranking sem mudar o cartão não redesenha nada.
+ */
+const ENTRADAS_DA_VERSAO = ["package-lock.json", "assets/fonts", "src/lib/fontes-cartao.ts", "src/lib/png-cartao.ts"];
 /** Mude para forçar um cache novo (por exemplo, ao trocar a compressão). */
 const FORMATO = "png256-dither1-webp90-v1";
 
@@ -52,15 +57,32 @@ function versaoDoDesenho() {
 }
 
 /**
- * Hash do desenho: a árvore de elementos em JSON. Componentes viram o próprio nome (o código deles
- * está na versão do desenho) e cada URL de foto leva junto se a foto carregou neste build, para
- * um cartão desenhado com "?" não ser reaproveitado quando a foto voltar.
+ * Expande os componentes da árvore (chama cada função com as props, como o Satori faz) até sobrar
+ * só elementos simples: div, span, img, svg… com estilos, textos e imagens já embutidas.
+ */
+function expandir(no: unknown): unknown {
+  if (Array.isArray(no)) return no.map(expandir);
+  if (!no || typeof no !== "object") return no;
+  const el = no as { type?: unknown; props?: Record<string, unknown> };
+  if (!("type" in el) || !("props" in el)) return no;
+  const props = el.props ?? {};
+  if (typeof el.type === "function") return expandir((el.type as (p: unknown) => unknown)(props));
+  const { children, ...resto } = props;
+  // Fragmento (símbolo) vira só os filhos.
+  if (typeof el.type === "symbol") return expandir(children);
+  return { t: el.type, p: resto, c: expandir(children) };
+}
+
+/**
+ * Hash do desenho: a árvore de elementos já expandida, em JSON. Cada URL de foto leva junto se a
+ * foto carregou neste build, para um cartão desenhado com "?" não ser reaproveitado quando a foto
+ * voltar.
  */
 function hashDoDesenho(elemento: ReactElement, opcoes: Opcoes) {
   const json = JSON.stringify(
-    { elemento, largura: opcoes?.width, altura: opcoes?.height },
+    { elemento: expandir(elemento), largura: opcoes?.width, altura: opcoes?.height },
     (_chave, valor) => {
-      if (typeof valor === "function") return `componente:${valor.displayName ?? valor.name ?? "?"}`;
+      if (typeof valor === "function") return `funcao:${valor.name ?? "?"}`;
       if (typeof valor === "symbol") return String(valor);
       if (typeof valor === "string" && /^https?:\/\//.test(valor)) return `${valor}#${fotoPronta(valor) ? "ok" : "sem"}`;
       return valor;
