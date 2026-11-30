@@ -7,6 +7,7 @@ import { legendaAbertura } from "@/lib/capa-abertura";
 import { legendaMundial } from "@/lib/cartao-mundial";
 import { legendaInternacional } from "@/lib/cartao-internacional";
 import { legendaPontos } from "@/lib/cartao-pontos";
+import { legendaVitorias, temVitorias } from "@/lib/cartao-vitorias";
 import { legendaRelatorio } from "@/lib/cartao-relatorio";
 import { TODOS, legendaVariacao } from "@/lib/cartoes-variacao";
 import { JOGOS, PERIODOS } from "@/lib/jogos";
@@ -25,6 +26,7 @@ export default function Page() {
     jogadores[j.id] = rankingDoJogo(j.id, "7d").map((l) => ({ slug: l.jogador.slug, nick: l.conta.nickNoJogo, posicao: l.atual.posicaoBR }));
     legendas[`${j.id}|capa`] = legendaCapa(j.id);
     legendas[`${j.id}|internacional`] = legendaInternacional(j.id);
+    if (temVitorias(j.id)) legendas[`${j.id}|vitorias`] = legendaVitorias(j.id);
     for (const p of PERIODOS) {
       for (const m of MODELOS_RANKING) {
         legendas[`${j.id}|${p.id}|${m.id}`] = m.id === "subiu" || m.id === "caiu" ? legendaVariacao(j.id, p.id, m.id) : legendaCartao(j.id, p.id, m.id);

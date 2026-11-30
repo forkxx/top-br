@@ -7,6 +7,7 @@ import {
   FORMATOS,
   FORMATOS_ABERTURA,
   FORMATOS_CAPA,
+  JOGOS_VITORIAS,
   JOGO_TODOS,
   MODELOS,
   MODELOS_DE_JOGADOR,
@@ -19,6 +20,7 @@ import {
   urlMundial,
   urlPontos,
   urlRelatorio,
+  urlVitorias,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
@@ -164,7 +166,8 @@ export function EstudioCartoes({
   const m = busca.get("modelo") === "jogador" ? "carta" : busca.get("modelo") ?? "";
   const jg = busca.get("jogador") ?? "";
   const rc = busca.get("raca") ?? "";
-  const jogoInicial: JogoId = ehJogoId(j) ? j : JOGOS[0].id;
+  // "Quem mais vence" não existe no SC2: um link com os dois abre o primeiro jogo que tem.
+  const jogoInicial: JogoId = ehJogoId(j) && !(m === "vitorias" && !JOGOS_VITORIAS.includes(j)) ? j : JOGOS[0].id;
   const [jogoEscolhido, setJogo] = useState<JogoEscolhido>(j === JOGO_TODOS && ehModeloGeral(m) ? JOGO_TODOS : jogoInicial);
   const todos = jogoEscolhido === JOGO_TODOS;
   // Para o que depende de um jogo só (lista de jogadores, capa, carta), "todos" vale como o primeiro jogo.
@@ -186,6 +189,8 @@ export function EstudioCartoes({
     const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, raca: racaEscolhida, medida: medidaWc3, ...novo };
     // "Todos os jogos" só existe em quem subiu e quem caiu; nos outros modelos volta para o primeiro jogo.
     if (estado.jogo === JOGO_TODOS && !ehModeloGeral(estado.modelo)) estado.jogo = JOGOS[0].id;
+    // "Quem mais vence" só existe nos jogos com vitórias e derrotas na fonte (o SC2 fica de fora).
+    if (estado.modelo === "vitorias" && !JOGOS_VITORIAS.includes(estado.jogo as JogoId)) estado.jogo = JOGOS_VITORIAS[0];
     // Ao trocar de jogo, mantém o jogador se ele também estiver no novo ranking.
     if (novo.jogo && estado.jogo !== JOGO_TODOS && !jogadores[estado.jogo].some((x) => x.slug === estado.jogador)) {
       estado.jogador = jogadores[estado.jogo][0]?.slug ?? "";
@@ -227,6 +232,8 @@ export function EstudioCartoes({
   const chaveAnimacao = `${jogo}|${periodo}${raca === TODAS_RACAS ? "" : `|${raca}`}`;
   const ehMundial = modelo === "mundial";
   const ehInternacional = modelo === "internacional";
+  // Quem mais vence: por jogo, sem período (vitórias e derrotas da coleta atual).
+  const ehVitorias = modelo === "vitorias";
   // Ganhos e perdas: sempre todos os jogos juntos, só o período muda.
   const ehPontos = modelo === "pontos";
   // Relatório do dia: sempre todos os jogos e as últimas 24 h.
@@ -243,6 +250,8 @@ export function EstudioCartoes({
       ? legendas[`pontos|${periodo}`]
       : ehInternacional
       ? legendas[`${jogo}|internacional`]
+      : ehVitorias
+      ? legendas[`${jogo}|vitorias`]
       : ehAnimacao
       ? legendas[`${chaveAnimacao}|animacao`]
       : ehAnimacaoIntl
@@ -268,14 +277,14 @@ export function EstudioCartoes({
           <Opcoes
             legenda="Jogo"
             opcoes={[
-              ...JOGOS.map((x) => ({ id: x.id as JogoEscolhido, rotulo: x.sigla, icone: x.id })),
+              ...JOGOS.filter((x) => !ehVitorias || JOGOS_VITORIAS.includes(x.id)).map((x) => ({ id: x.id as JogoEscolhido, rotulo: x.sigla, icone: x.id })),
               ...(ehModeloGeral(modelo) ? [{ id: JOGO_TODOS as JogoEscolhido, rotulo: "Todos os jogos" }] : []),
             ]}
             valor={jogoEscolhido}
             aoMudar={(v) => atualizar({ jogo: v })}
           />
         )}
-        {ehCarta || ehCapa || (semJogo && !ehPontos) || ehInternacional ? null : (
+        {ehCarta || ehCapa || (semJogo && !ehPontos) || ehInternacional || ehVitorias ? null : (
           <Opcoes
             legenda="Período"
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
@@ -347,6 +356,21 @@ export function EstudioCartoes({
               rotulo={f.rotulo}
               medida={f.medida}
               arquivo={`topbr-${jogo}-top15-internacional-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
+      ) : ehVitorias ? (
+        <div className="previas">
+          {FORMATOS.map((f) => (
+            <Previa
+              key={`vitorias-${jogo}-${f.id}`}
+              src={urlVitorias(jogo, f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-${jogo}-quem-mais-vence-${f.id}.png`}
               classe={f.id}
             />
           ))}
