@@ -359,6 +359,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .prosa { max-width: 70ch; }
 .prosa h2 { margin: 28px 0 10px; }
 .prosa p, .prosa li { color: var(--ink); }
+.prosa .acoes-pedido { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
 .prosa table { margin: 12px 0; }
 .prosa td { white-space: normal; }
 

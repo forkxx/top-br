@@ -42,6 +42,15 @@ export function urlPedirCartao(jogo?: string, slug?: string, nick?: string) {
   return `https://github.com/${REPO}/issues/new?${q}`;
 }
 
+/**
+ * Formulário sem conta (Google Forms, Tally etc.) para incluir, corrigir ou remover um jogador.
+ * Vazio enquanto não existir: aí a página Sobre mostra só o formulário do GitHub.
+ */
+export const FORMULARIO_JOGADOR_URL = "";
+
+/** Formulário de pedido de jogador (issue do GitHub): incluir, corrigir, juntar contas ou remover. */
+export const URL_PEDIDO_JOGADOR = `https://github.com/${REPO}/issues/new?template=pedido-jogador.yml`;
+
 /** Pedidos na fila: issues abertas com o rótulo de pedido e ainda sem "aprovado". */
 export const URL_FILA_PEDIDOS = `https://github.com/${REPO}/issues?q=${encodeURIComponent(`is:issue is:open label:${ROTULO_PEDIDO} -label:aprovado`)}`;
 /** Mesma busca pela API pública (sem token), para mostrar a contagem no estúdio. */
