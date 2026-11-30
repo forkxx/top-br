@@ -5,7 +5,7 @@
 // nenhum arquivo pré-gerado no build. As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
 // dos cartões, já embutidas em data URI): imagem de outro site "contaminaria" o canvas e bloquearia
 // a exportação. Sem foto, o avatar mostra o "?" (ou a raça, no SC2);
-// no WC3 (e no SC2 com foto) o ícone da raça vai ao lado do nick.
+// no WC3 (e no SC2 com foto) o ícone da raça vai entre a foto e o nick.
 
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import { useEffect, useRef, useState } from "react";
@@ -224,6 +224,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     })
     .filter((l) => l.pos < TOP + 1.4)
     .sort((x, y) => y.pos - x.pos);
+  const colunaRaca = d.jogadores.some((j) => j.racaIcone && !j.racaNoAvatar);
   const xPlaca = colPos;
   const wPlaca = W - margem - xPlaca;
   for (const l of linhas) {
@@ -250,13 +251,16 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
     ctx.font = `700 ${Math.round(plate * 0.56)}px ${f.titulo}`;
-    const xNick = xPlaca + 22 + tamAvatar + plate * 0.28;
+    // Ordem: foto, ícone da raça (quando vai ao lado) e nick.
     const tamRaca = plate * 0.72;
+    const xRaca = xPlaca + 22 + tamAvatar + plate * 0.22;
+    if (racaAoLado) ctx.drawImage(racaAoLado, xRaca, y + (plate - tamRaca) / 2, tamRaca, tamRaca);
+    // No WC3 o espaço da raça fica reservado mesmo sem ícone (ex.: aleatório), para os nicks alinharem.
+    const xNick = racaAoLado || colunaRaca ? xRaca + tamRaca + plate * 0.22 : xPlaca + 22 + tamAvatar + plate * 0.28;
     let nick = l.j.nick;
-    const maxNick = wPlaca * 0.55 - (xNick - xPlaca - 26) - (racaAoLado ? tamRaca + plate * 0.2 : 0);
+    const maxNick = wPlaca * 0.55 - (xNick - xPlaca - 26);
     while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
     ctx.fillText(nick, xNick, cy);
-    if (racaAoLado) ctx.drawImage(racaAoLado, xNick + ctx.measureText(nick).width + plate * 0.2, y + (plate - tamRaca) / 2, tamRaca, tamRaca);
 
     // Variação em relação ao início do período
     const inicio = q0.pos[l.j.id]?.[0];
