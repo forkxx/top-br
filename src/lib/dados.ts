@@ -13,6 +13,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Conta, EntradaRanking, Jogador, JogoId, Snapshot } from "./tipos";
 import type { EntradaColetada, EstadoColeta, ListaCurada, SnapshotColetado } from "./tipos-coleta";
+import { expandirSnapshot, type PerfisDoJogo, type SnapshotCompacto } from "./formato-snapshot";
 
 const JOGOS_IDS: JogoId[] = ["wc3", "aom", "aoe2", "aoe4", "sc2"];
 const PASTA = join(process.cwd(), "dados");
@@ -46,11 +47,14 @@ export const ESTADO: EstadoColeta = lerJson<EstadoColeta>(join(PASTA, "estado.js
 function lerSnapshots(jogo: JogoId): SnapshotColetado[] {
   const pasta = join(PASTA, "snapshots", jogo);
   if (!existsSync(pasta)) return [];
+  // Formato compacto (desde 30/11/2026): nick e foto vêm de dados/perfis/<jogo>.json.
+  const perfis = lerJson<PerfisDoJogo>(join(PASTA, "perfis", `${jogo}.json`), {});
   return readdirSync(pasta)
     .filter((f) => f.endsWith(".json"))
     .sort()
-    .map((f) => lerJson<SnapshotColetado>(join(pasta, f), null as never))
-    .filter((s) => s && Array.isArray(s.entradas))
+    .map((f) => lerJson<SnapshotColetado | SnapshotCompacto | null>(join(pasta, f), null))
+    .map((s) => (s ? expandirSnapshot(s, perfis) : null))
+    .filter((s): s is SnapshotColetado => !!s && Array.isArray(s.entradas))
     .map((s) => ({ ...s, entradas: s.entradas.map((e) => ({ ...e, nick: limparNick(e.nick) })) }))
     .sort((a, b) => a.coletadoEm.localeCompare(b.coletadoEm));
 }

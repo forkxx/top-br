@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from "node:path";
 import type { JogoId } from "../../src/lib/tipos.ts";
 import type { EstadoColeta, ListaCurada, SnapshotColetado, TopoMundialColetado } from "../../src/lib/tipos-coleta.ts";
+import { atualizarPerfis, cabecalhoCompacto, expandirSnapshot, linhaCompacta, type PerfisDoJogo } from "../../src/lib/formato-snapshot.ts";
 
 export const PASTA_DADOS = join(process.cwd(), "dados");
 const ARQ_ESTADO = join(PASTA_DADOS, "estado.json");
@@ -46,14 +47,28 @@ export function nomeDoSnapshot(coletadoEm: string) {
   return `${coletadoEm.slice(0, 13)}.json`;
 }
 
-/** Grava um snapshot. Uma entrada por linha, para os diffs no git ficarem legíveis. */
+export function arquivoPerfis(jogo: JogoId) {
+  return join(PASTA_DADOS, "perfis", `${jogo}.json`);
+}
+
+export function lerPerfis(jogo: JogoId): PerfisDoJogo {
+  return lerJson<PerfisDoJogo>(arquivoPerfis(jogo), {});
+}
+
+/**
+ * Grava um snapshot no formato compacto (src/lib/formato-snapshot.ts): uma conta por linha, como
+ * lista, para os diffs no git ficarem legíveis. Nick e foto vão para dados/perfis/<jogo>.json.
+ */
 export function gravarSnapshot(s: SnapshotColetado) {
   const pasta = pastaSnapshots(s.jogo);
   mkdirSync(pasta, { recursive: true });
-  const { entradas, ...cabecalho } = s;
-  const corpo = JSON.stringify(cabecalho, null, 2).replace(/\n}$/, "");
-  const linhas = entradas.map((e) => "    " + JSON.stringify(e)).join(",\n");
+  const corpo = JSON.stringify(cabecalhoCompacto(s), null, 2).replace(/\n}$/, "");
+  const linhas = s.entradas.map((e) => "    " + JSON.stringify(linhaCompacta(e))).join(",\n");
   writeFileSync(join(pasta, nomeDoSnapshot(s.coletadoEm)), `${corpo},\n  "entradas": [\n${linhas}\n  ]\n}\n`);
+  const perfis = atualizarPerfis(lerPerfis(s.jogo), s.entradas);
+  mkdirSync(join(PASTA_DADOS, "perfis"), { recursive: true });
+  const ids = Object.keys(perfis).sort();
+  writeFileSync(arquivoPerfis(s.jogo), `{\n${ids.map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(perfis[id])}`).join(",\n")}\n}\n`);
 }
 
 /** Grava o top mundial do jogo em `dados/mundial/<jogo>.json` (substitui o anterior; o git guarda o histórico). */
@@ -73,7 +88,7 @@ export function listarSnapshots(jogo: JogoId): string[] {
 }
 
 export function lerSnapshot(jogo: JogoId, arquivo: string): SnapshotColetado {
-  return JSON.parse(readFileSync(join(pastaSnapshots(jogo), arquivo), "utf8")) as SnapshotColetado;
+  return expandirSnapshot(JSON.parse(readFileSync(join(pastaSnapshots(jogo), arquivo), "utf8")), lerPerfis(jogo));
 }
 
 /**
