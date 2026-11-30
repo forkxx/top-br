@@ -3,7 +3,7 @@
 // nada é pré-gerado no build.
 
 import { CONTAS, JOGADORES, fonteDoJogo, snapshotsDoJogo } from "./dados";
-import { corDaFaccao, faccaoVisivel } from "./faccoes";
+import { faccaoVisivel } from "./faccoes";
 import { urlIconeFaccao } from "./icones-faccao";
 import { JOGOS, PERIODOS, buscarJogo, infoPeriodo } from "./jogos";
 import { TAMANHO_TOP, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
@@ -24,9 +24,6 @@ export interface JogadorAnimacao {
   racaNoAvatar: boolean;
   /** Animação por raça: o jogador entra pela raça secundária (com o MMR dela), como no filtro do site. */
   segundaRaca?: boolean;
-  /** Offrace: ícone e cor da raça principal do jogador (para a pílula OFFRACE). */
-  principalIcone?: string | null;
-  principalCor?: string;
 }
 
 export interface QuadroAnimacao {
@@ -50,8 +47,6 @@ export interface DadosAnimacao {
   raca: string | null;
   /** Ícone da raça da animação (para o título); null no ranking geral. */
   racaIconeTitulo: string | null;
-  /** Cor da raça da animação; null no ranking geral. */
-  racaCor: string | null;
   /**
    * Animação por raça: false quando a coleta do início do período ainda não trazia o MMR das raças
    * secundárias, então a posição na raça naquele momento não é comprovável e a variação sai como "–".
@@ -77,9 +72,7 @@ function jogadorAnimacao(jogoId: JogoId, id: string, racaFiltro: string | null =
     fotoUrl: c ? (fotoPorJogador.get(c.jogadorId) ?? null) : null,
     racaIcone: raca ? urlIconeFaccao(jogoId, raca) : null,
     racaNoAvatar: jogoId === "sc2",
-    ...(racaFiltro && principal !== racaFiltro
-      ? { segundaRaca: true, principalIcone: urlIconeFaccao(jogoId, principal), principalCor: corDaFaccao(jogoId, principal) }
-      : {}),
+    ...(racaFiltro && principal !== racaFiltro ? { segundaRaca: true } : {}),
   };
 }
 
@@ -143,7 +136,6 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
     indisponivel: null,
     raca,
     racaIconeTitulo: raca ? urlIconeFaccao(jogoId, raca) : null,
-    racaCor: raca ? corDaFaccao(jogoId, raca) : null,
     variacaoComprovada: true,
     avisoRaca: null,
     jogadores: [],

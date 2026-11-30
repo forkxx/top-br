@@ -96,7 +96,7 @@ async function carregarFontes(f: { titulo: string; texto: string }) {
 /** Chave do ícone do jogo no mapa de imagens (fica em `foto`). */
 const ICONE_JOGO = "#icone-jogo";
 
-type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null; principal?: HTMLImageElement | null }>;
+type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null }>;
 /** Chave do ícone da raça do título (animação por raça) no mapa de imagens. */
 const ICONE_TITULO = "__raca-titulo";
 
@@ -126,12 +126,8 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
   await Promise.all(
     d.jogadores.map(async (j) => {
       const dado = j.fotoUrl ? fotos[j.fotoUrl] : undefined;
-      const [foto, raca, principal] = await Promise.all([
-        dado ? abrirImagem(dado) : null,
-        j.racaIcone ? abrirImagem(j.racaIcone) : null,
-        j.principalIcone ? abrirImagem(j.principalIcone) : null,
-      ]);
-      saida.set(j.id, { foto, raca, principal });
+      const [foto, raca] = await Promise.all([dado ? abrirImagem(dado) : null, j.racaIcone ? abrirImagem(j.racaIcone) : null]);
+      saida.set(j.id, { foto, raca });
     }),
   );
   if (d.racaIconeTitulo) saida.set(ICONE_TITULO, { foto: null, raca: await abrirImagem(d.racaIconeTitulo) });
@@ -186,74 +182,20 @@ function avatar(
   }
 }
 
-/** Estilo da pílula OFFRACE (prévia das sugestões: window.__pilula). */
-function estiloPilula(): number {
-  return typeof window === "undefined" ? 1 : Number((window as unknown as { __pilula?: number }).__pilula ?? 1);
-}
-
-/** Cor hex com transparência. */
-const alfaCor = (hex: string, a: number) => hex + Math.round(a * 255).toString(16).padStart(2, "0");
-
-/** Pílula "OFFRACE" de quem entra pela raça secundária. */
-function pilulaOffrace(
-  ctx: CanvasRenderingContext2D,
-  xDepoisNick: number,
-  xColuna: number,
-  cy: number,
-  plate: number,
-  f: { titulo: string; texto: string },
-  d: DadosAnimacao,
-  corPrincipal: string | null,
-  iconePrincipal: HTMLImageElement | null,
-) {
-  const e = estiloPilula();
-  const corRaca = d.racaCor ?? d.cor;
+/** Pílula "OFFRACE" (amarela, texto escuro) de quem entra no top da raça pela raça secundária. */
+function pilulaOffrace(ctx: CanvasRenderingContext2D, x: number, cy: number, plate: number, f: { titulo: string; texto: string }) {
   const h = Math.round(plate * 0.52);
-  const fonte = Math.round(h * 0.6);
   ctx.save();
-  ctx.font = `800 ${fonte}px ${f.titulo}`;
+  ctx.font = `800 ${Math.round(h * 0.6)}px ${f.titulo}`;
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   const texto = "OFFRACE";
-  const wTexto = ctx.measureText(texto).width;
-  const comIcone = (e === 9 || e === 10) && iconePrincipal;
-  const lado = h * 0.78;
   const padX = h * 0.42;
-  const w = wTexto + padX * 2 + (comIcone ? lado + h * 0.18 : 0);
-  const x = e === 8 ? xColuna : xDepoisNick;
-  const y = cy - h / 2;
-  let fundo: string | null = null;
-  let borda: string | null = null;
-  let cor = "#ffffff";
-  switch (e) {
-    case 1: borda = "rgba(232,240,234,0.45)"; cor = "rgba(232,240,234,0.8)"; break;
-    case 2: fundo = "rgba(255,255,255,0.16)"; cor = "#ffffff"; break;
-    case 3: fundo = alfaCor(corRaca, 0.28); borda = corRaca; cor = "#ffffff"; break;
-    case 4: fundo = corRaca; cor = "#ffffff"; break;
-    case 5: fundo = "#ffd60a"; cor = "#14100a"; break;
-    case 6: borda = "#ffd60a"; cor = "#ffd60a"; break;
-    case 7: fundo = d.cor; borda = "rgba(255,255,255,0.35)"; cor = "#ffffff"; break;
-    case 8: fundo = "rgba(255,255,255,0.14)"; borda = "rgba(255,255,255,0.3)"; cor = "rgba(255,255,255,0.9)"; break;
-    case 9: fundo = "rgba(255,255,255,0.12)"; borda = "rgba(232,240,234,0.35)"; cor = "rgba(232,240,234,0.9)"; break;
-    case 10: fundo = alfaCor(corPrincipal ?? corRaca, 0.3); borda = corPrincipal ?? corRaca; cor = "#ffffff"; break;
-  }
-  retangulo(ctx, x, y, w, h, h / 2);
-  if (fundo) {
-    ctx.fillStyle = fundo;
-    ctx.fill();
-  }
-  if (borda) {
-    ctx.lineWidth = Math.max(1.5, h * 0.07);
-    ctx.strokeStyle = borda;
-    ctx.stroke();
-  }
-  let xt = x + padX;
-  if (comIcone) {
-    ctx.drawImage(iconePrincipal, xt - h * 0.12, cy - lado / 2, lado, lado);
-    xt += lado + h * 0.06;
-  }
-  ctx.fillStyle = cor;
-  ctx.fillText(texto, xt, cy + 1);
+  retangulo(ctx, x, cy - h / 2, ctx.measureText(texto).width + padX * 2, h, h / 2);
+  ctx.fillStyle = "#ffd60a";
+  ctx.fill();
+  ctx.fillStyle = "#14100a";
+  ctx.fillText(texto, x + padX, cy + 1);
   ctx.restore();
 }
 
@@ -574,7 +516,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     // Por raça: quem entra pela raça secundária ganha a pílula OFFRACE.
     if (l.j.segundaRaca) {
       const ref = Math.min(plate, unidade * 0.82);
-      pilulaOffrace(ctx, xNick + ctx.measureText(nick).width + ref * 0.25, xElo - ref * 3.6, y + plate / 2, ref, f, d, l.j.principalCor ?? null, img?.principal ?? null);
+      pilulaOffrace(ctx, xNick + ctx.measureText(nick).width + ref * 0.25, y + plate / 2, ref, f);
     }
     // Variação em relação ao início do período
     const inicio = q0.pos[l.j.id]?.[0];
