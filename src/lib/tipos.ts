@@ -26,6 +26,8 @@ export interface Jogo {
   rotuloFaccao: string;
   /** Mostra a facção (raça) no site e nos cartões. Só no Warcraft III; nos outros jogos ela segue coletada, mas fica oculta. */
   mostraFaccao?: boolean;
+  /** A posição mundial não vem da fonte: é estimada pelo MMR em outro ladder (SC2: no SC2Pulse). O site mostra "~#145". */
+  posicaoMundialEstimada?: boolean;
   faccoes: string[];
   mapas: string[];
 }

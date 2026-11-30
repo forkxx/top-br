@@ -1,5 +1,5 @@
 // Brasil no ranking mundial: os brasileiros pela posição mundial que a própria fonte informa
-// (ou que a coleta calcula, no WC3). Jogo sem posição mundial nos dados fica de fora, com aviso.
+// (ou que a coleta calcula, no WC3, ou estima pelo MMR no SC2Pulse, no SC2). Jogo sem posição mundial nos dados fica de fora, com aviso.
 
 import { infoDoSnapshot } from "./dados";
 import { JOGOS } from "./jogos";
@@ -33,7 +33,7 @@ const NOTAS: Record<JogoId, string> = {
   aom: "Posição no ranking 1v1 mundial da API da World's Edge.",
   aoe2: "Posição no ranking 1v1 Random Map mundial da API da World's Edge.",
   aoe4: "Posição no ranking 1v1 ranqueado mundial do aoe4world.",
-  sc2: "A ladder da CBSC2, fonte do StarCraft II, não informa a posição mundial. Por isso o jogo fica de fora desta página.",
+  sc2: "Posição estimada: a ladder da CBSC2 não informa a posição mundial, então a coleta procura o MMR de cada conta no ladder 1v1 mundial do SC2Pulse (Américas, Europa, Coreia e China) e usa a posição desse MMR. O SC2Pulse conta cada raça de cada conta como uma entrada, então por jogador a posição seria de 5% a 15% melhor. Só entra quem jogou a temporada atual.",
 };
 
 export function mundialDoJogo(jogoId: JogoId, max = 25): MundialDoJogo {

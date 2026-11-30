@@ -65,7 +65,7 @@ export function CartaJogador({
           <dl className="carta-stats">
             <div>
               <dt>Mundial</dt>
-              <dd>{atual.posicaoMundial ? `#${atual.posicaoMundial}` : "–"}</dd>
+              <dd title={jogo.posicaoMundialEstimada ? "Posição mundial estimada" : undefined}>{atual.posicaoMundial ? `${jogo.posicaoMundialEstimada ? "~" : ""}#${atual.posicaoMundial}` : "–"}</dd>
             </div>
             <div>
               <dt>V-D</dt>

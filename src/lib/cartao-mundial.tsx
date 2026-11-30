@@ -1,7 +1,8 @@
 // Cartão "Brasil no mundial": quantos brasileiros estão no top 10, 100 e 500 do ranking
 // mundial de cada jogo, com os mesmos números da página Mundial (lib/mundial.ts), e quem são: todos do
 // top 10 e do top 100 (até 10) e os 5 melhores do top 500, pela posição mundial. Jogo sem posição
-// mundial na fonte (hoje o SC2) fica de fora, com a nota da página. Desenhado pelo ImageResponse
+// mundial nos dados fica de fora, com a nota da página. No SC2 a posição é estimada pelo MMR no
+// SC2Pulse: o painel dele leva "POSIÇÃO ESTIMADA" e as posições saem como "~#145". Desenhado pelo ImageResponse
 // (Satori): só flexbox e estilos inline. Sai em stories 9:16, feed 1:1 e horizontal 16:9.
 
 import type { ReactElement } from "react";
@@ -39,7 +40,7 @@ function dadosMundial() {
   const sem = todos.filter((m) => !m.temPosicao).map((m) => ({ m, jogo: buscarJogo(m.jogoId)! }));
   const datas = com.map(({ m }) => m.coletadoEm).filter((d): d is string => !!d).map((d) => new Date(d).getTime());
   const data = datas.length ? new Date(Math.max(...datas)) : null;
-  const fontes = [...new Set(com.map(({ jogo }) => fonteDoJogo(jogo.id) ?? jogo.fonte))];
+  const fontes = [...new Set(com.flatMap(({ jogo }) => [fonteDoJogo(jogo.id) ?? jogo.fonte, ...(jogo.posicaoMundialEstimada ? ["SC2Pulse"] : [])]))];
   return { com, sem, data, fontes };
 }
 
@@ -113,13 +114,16 @@ interface Faixa {
   nomes: { nick: string; mundial: number; fotoUrl: string | null; var7: number | null }[];
 }
 
+/** Feed com cinco jogos: menos nomes por faixa para os cinco painéis caberem no quadrado (a legenda traz todos). */
+const NOMES_POR_FAIXA_APERTADO: Record<number, number> = { 10: 3, 100: 6, 500: 3 };
+
 /** As quatro faixas do jogo, com os nomes de cada uma sem repetir os da faixa anterior. */
-function faixasComNomes(m: MundialDoJogo): Faixa[] {
+function faixasComNomes(m: MundialDoJogo, limites: Record<number, number> = NOMES_POR_FAIXA): Faixa[] {
   return m.faixas.filter((f) => f.ate in NOMES_POR_FAIXA).map((f, i) => {
     const de = i === 0 ? 0 : m.faixas[i - 1].ate;
     const nomes = m.linhas
       .filter((x) => x.mundial > de && x.mundial <= f.ate)
-      .slice(0, NOMES_POR_FAIXA[f.ate] ?? 0)
+      .slice(0, limites[f.ate] ?? 0)
       .map((x) => ({ nick: nickDoCartao(x.linha.nick), mundial: x.mundial, fotoUrl: x.linha.fotoUrl, var7: x.variacao7d }));
     return { ate: f.ate, total: f.total, nomes };
   });
@@ -196,14 +200,15 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: Faixa["nomes"]
   const porColuna = Math.ceil(nomes.length / colunas);
   const grupos = Array.from({ length: colunas }, (_, i) => nomes.slice(i * porColuna, (i + 1) * porColuna)).filter((g) => g.length);
   const w = Math.floor((largura - vao * (colunas - 1)) / colunas);
-  const larguraPos = 38 * s;
+  // "~#196" (posição estimada) é mais largo que "#196".
+  const larguraPos = (jogo.posicaoMundialEstimada ? 48 : 38) * s;
   return (
     <div style={{ display: "flex", gap: vao, marginTop: 5 * s }}>
       {grupos.map((g, i) => (
         <div key={i} style={{ display: "flex", flexDirection: "column", gap: 1 * s, width: w }}>
           {g.map((n) => (
             <div key={`${n.mundial}-${n.nick}`} style={{ display: "flex", alignItems: "center", height: 22 * s, overflow: "hidden" }}>
-              <div style={{ display: "flex", width: larguraPos, flexShrink: 0, fontFamily: "Barlow", fontSize: 19 * s, color: corPos, letterSpacing: 0.5 }}>{`#${n.mundial}`}</div>
+              <div style={{ display: "flex", width: larguraPos, flexShrink: 0, fontFamily: "Barlow", fontSize: 19 * s, color: corPos, letterSpacing: 0.5 }}>{`${jogo.posicaoMundialEstimada ? "~" : ""}#${n.mundial}`}</div>
               <div style={{ display: "flex", marginRight: 5 * s, flexShrink: 0 }}>
                 <AvatarCartao nome={n.nick} fotoUrl={n.fotoUrl} tamanho={Math.round(20 * s)} />
               </div>
@@ -230,6 +235,11 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: Faixa["nomes"]
   );
 }
 
+/** Aviso discreto de que a posição mundial do jogo é estimada (SC2). */
+function Estimada({ s }: { s: number }) {
+  return <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 11 * s, color: rgba("#ffffff", 0.55), letterSpacing: 1 }}>POSIÇÃO ESTIMADA</div>;
+}
+
 /** O brasileiro mais bem colocado no mundo neste jogo: "MELHOR BR", a posição grande e o nick. */
 function MelhorBr({ m, jogo, s, largura }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number }) {
   const x = m.linhas[0];
@@ -238,7 +248,8 @@ function MelhorBr({ m, jogo, s, largura }: { m: MundialDoJogo; jogo: Jogo; s: nu
   return (
     <div style={{ display: "flex", flexDirection: "column", marginTop: 10 * s }}>
       <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 14 * s, color: AMARELO, letterSpacing: 1 }}>MELHOR BR</div>
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 40 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`#${x.mundial}`}</div>
+      {jogo.posicaoMundialEstimada ? <Estimada s={s} /> : null}
+      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 40 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`${jogo.posicaoMundialEstimada ? "~" : ""}#${x.mundial}`}</div>
       <div style={{ display: "block", width: largura, fontSize: caberNick(nick, largura, 17 * s), fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nick}</div>
     </div>
   );
@@ -253,6 +264,7 @@ function PainelLinha({
   largura,
   fn,
   colunas,
+  limites,
 }: {
   m: MundialDoJogo;
   jogo: Jogo;
@@ -262,8 +274,10 @@ function PainelLinha({
   fn: number;
   /** Colunas de nomes em cada faixa (a faixa ganha largura na mesma proporção). */
   colunas: Record<number, number>;
+  /** Máximo de nomes por faixa. */
+  limites?: Record<number, number>;
 }) {
-  const faixas = faixasComNomes(m);
+  const faixas = faixasComNomes(m, limites);
   const pad = 22 * s;
   const lateral = 104 * s;
   const vao = 14 * s;
@@ -301,9 +315,12 @@ function MelhorColuna({ m, jogo, s, largura }: { m: MundialDoJogo; jogo: Jogo; s
   const nick = nickDoCartao(x.linha.nick);
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", maxWidth: largura }}>
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 15 * s, color: AMARELO, letterSpacing: 1 }}>MELHOR BR</div>
+      <div style={{ display: "flex", gap: 8 * s, alignItems: "baseline" }}>
+        {jogo.posicaoMundialEstimada ? <Estimada s={s} /> : null}
+        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 15 * s, color: AMARELO, letterSpacing: 1 }}>MELHOR BR</div>
+      </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6 * s }}>
-        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`#${x.mundial}`}</div>
+        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`${jogo.posicaoMundialEstimada ? "~" : ""}#${x.mundial}`}</div>
         <div style={{ display: "flex", fontSize: caberNick(nick, largura - 60 * s, 18 * s), fontWeight: 700 }}>{nick}</div>
       </div>
     </div>
@@ -407,10 +424,12 @@ function Cabecalho({ s, margem }: { s: number; margem: number }) {
 
 export function elementoMundial(formato: FormatoCartao): ReactElement {
   const dim = FORMATOS.find((f) => f.id === formato)!;
-  const D = DISPOSICAO[formato];
+  const { com } = dadosMundial();
+  // Feed com cinco jogos: título e vãos mais justos para os painéis caberem.
+  const apertado = formato === "feed" && com.length > 4;
+  const D = apertado ? { ...DISPOSICAO.feed, padding: "34px 60px 26px", vao: 6 } : DISPOSICAO[formato];
   const { s } = D;
   const util = dim.largura - 2 * D.px;
-  const { com } = dadosMundial();
   const horizontal = formato === "horizontal";
   const larguraColuna = Math.floor((util - D.vao * (com.length - 1)) / Math.max(1, com.length));
   return (
@@ -423,7 +442,17 @@ export function elementoMundial(formato: FormatoCartao): ReactElement {
             horizontal ? (
               <PainelColuna key={jogo.id} m={m} jogo={jogo} s={D.sp} numero={D.numero} largura={larguraColuna} fn={D.fn} />
             ) : (
-              <PainelLinha key={jogo.id} m={m} jogo={jogo} s={D.sp} numero={D.numero} largura={util} fn={D.fn} colunas={D.colunas} />
+              <PainelLinha
+                key={jogo.id}
+                m={m}
+                jogo={jogo}
+                s={D.sp}
+                numero={D.numero}
+                largura={util}
+                fn={D.fn}
+                colunas={D.colunas}
+                limites={apertado ? NOMES_POR_FAIXA_APERTADO : undefined}
+              />
             ),
           )}
         </div>
@@ -445,7 +474,8 @@ export function legendaMundial(): string {
       .map((f) => {
         const i = faixas.indexOf(f);
         const naFaixa = f.total - (i > 0 ? faixas[i - 1].total : 0);
-        return `Top ${f.ate}${f.nomes.length < naFaixa ? ` (os ${f.nomes.length} melhores)` : ""}: ${f.nomes.map((n) => `${n.nick} #${n.mundial}`).join(", ")}`;
+        const pre = jogo.posicaoMundialEstimada ? "~" : "";
+        return `Top ${f.ate}${f.nomes.length < naFaixa ? ` (os ${f.nomes.length} melhores)` : ""}: ${f.nomes.map((n) => `${n.nick} ${pre}#${n.mundial}`).join(", ")}`;
       })
       .join("; ");
     return `${jogo.sigla}: ${contagem}.${nomes ? ` ${nomes}.` : ""}`;
@@ -453,6 +483,8 @@ export function legendaMundial(): string {
   const partes = [`Brasil no top mundial${data ? ` (${diaMes(data)})` : ""}: quantos brasileiros estão no top 10, 100 e 500 do ranking mundial, e quem são.`, ...linhas];
   const nota = notaFora(sem);
   if (nota) partes.push(nota);
+  const estimados = com.filter(({ jogo }) => jogo.posicaoMundialEstimada).map(({ jogo }) => jogo.sigla);
+  if (estimados.length) partes.push(`${estimados.join(", ")}: posição estimada pelo MMR no ladder mundial do SC2Pulse.`);
   partes.push(`${rodape(fontes, data)}.`);
   return partes.join("\n");
 }

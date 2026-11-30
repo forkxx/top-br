@@ -8,11 +8,20 @@
 // Não vem id da Battle.net, vitórias/derrotas, posição mundial nem foto. Um mesmo usuário aparece
 // uma vez por raça ou conta; aqui fica a entrada de maior MMR de cada usuário, como nos outros jogos.
 // Todos são da comunidade brasileira inscrita na CBSC2, então entram com país BR.
+//
+// Posição mundial ESTIMADA: o MMR da CBSC2 é o mesmo MMR da Battle.net que o SC2Pulse lê, então a
+// posição mundial de cada conta é a posição desse MMR no ladder 1v1 mundial do SC2Pulse (ver
+// posicoesMundiaisPorMmr). Só para contas com MMR desta temporada: a CBSC2 deixa na ladder o
+// último MMR de quem não jogou a temporada atual (updatedAt anterior ao início dela), e esse
+// MMR antigo não tem posição no ladder de agora. Testado em 30/11/2026: das 80 contas da
+// temporada, 41 casaram exatamente (nick, raça e MMR) com um time do SC2Pulse, e a posição
+// calculada bateu com o globalRank dele (diferença de até 10 posições, por empates e pelo
+// intervalo entre as atualizações).
 
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { buscarJson, validar } from "../lib/http.ts";
 import type { Fonte } from "./tipos.ts";
-import { topoMundialSc2Pulse } from "./sc2pulse.ts";
+import { infoTemporada, posicoesMundiaisPorMmr, topoMundialSc2Pulse } from "./sc2pulse.ts";
 
 const URL_LADDER = "https://www.cecesports.com/api/ladder";
 
@@ -49,13 +58,27 @@ export const sc2: Fonte = {
       if (!antes || antes.mmr < i.mmr) melhor.set(i.userId, i);
     }
 
+    // Posição mundial estimada pelo SC2Pulse. Se falhar, a coleta BR segue sem posição mundial.
+    let posicoes = new Map<number, number>();
+    let inicio: string | null = null;
+    try {
+      const info = await infoTemporada();
+      inicio = info.inicio;
+      const daTemporada = [...melhor.values()].filter((i) => (i.updatedAt ?? "") >= info.inicio).map((i) => i.mmr);
+      posicoes = await posicoesMundiaisPorMmr(info.temporada, daTemporada);
+      console.log(`  posição mundial estimada (SC2Pulse): ${posicoes.size} MMRs de ${daTemporada.length} contas da temporada`);
+    } catch (erro) {
+      console.warn(`  posição mundial estimada (SC2Pulse) não veio: ${(erro as Error).message}`);
+    }
+    const posicaoDe = (i: ItemLadder) => (inicio && (i.updatedAt ?? "") >= inicio ? (posicoes.get(i.mmr) ?? null) : null);
+
     const entradas: (EntradaColetada & { liga: string | null })[] = [...melhor.values()]
       .sort((a, b) => b.mmr - a.mmr)
       .map((i) => ({
         idExterno: `${PREFIXO_CBSC2}${i.userId}`,
         nick: (i.user?.name ?? "").trim() || "Sem nome",
         elo: i.mmr,
-        posicaoMundial: null,
+        posicaoMundial: posicaoDe(i),
         vitorias: 0,
         derrotas: 0,
         pais: "br",

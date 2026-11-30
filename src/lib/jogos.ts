@@ -71,6 +71,8 @@ export const JOGOS: Jogo[] = [
     rotuloFaccao: "Raça",
     // A raça exibida é a da conta de maior MMR do jogador (a coleta guarda só essa).
     mostraFaccao: true,
+    // A CBSC2 não informa a posição mundial: a coleta estima pelo MMR no ladder mundial do SC2Pulse.
+    posicaoMundialEstimada: true,
     faccoes: ["Terran", "Zerg", "Protoss", "Aleatório"],
     mapas: [],
   },

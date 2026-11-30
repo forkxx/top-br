@@ -86,7 +86,7 @@ export default function Page() {
                     <tbody>
                       {m.linhas.map(({ linha: l, mundial, variacao7d }, i) => (
                         <tr key={l.id} className="entrada" style={{ "--i": i } as CSSProperties}>
-                          <td className="pos">#{mundial}</td>
+                          <td className="pos">{jogo.posicaoMundialEstimada ? "~" : ""}#{mundial}</td>
                           <td className="mundo-col-nick">
                             <span className="mundo-nick">
                               <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={30} raca={racaAvatar(jogo.id, l)} />

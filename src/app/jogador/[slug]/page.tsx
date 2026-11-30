@@ -109,7 +109,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                         [a.posicaoBR, "#", "", "Posição no Brasil"],
                         [p.melhorPosicao, "#", "", "Melhor posição BR"],
                         [p.picoElo, "", "", `Pico de ${jogo.rating}`],
-                        [a.posicaoMundial, "#", "", "Posição mundial"],
+                        [a.posicaoMundial, jogo.posicaoMundialEstimada ? "~#" : "#", "", jogo.posicaoMundialEstimada ? "Posição mundial (estimada)" : "Posição mundial"],
                         a.vitorias + a.derrotas > 0
                           ? [taxaVitoria(a.vitorias, a.derrotas), "", "%", `${a.vitorias} V · ${a.derrotas} D`]
                           : [null, "", "", "Vitórias e derrotas (a fonte não informa)"],
