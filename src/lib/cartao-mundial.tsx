@@ -104,29 +104,30 @@ export function estiloPainel(jogo: Jogo, s: number) {
   } as const;
 }
 
-/** Faixas do cartão e máximo de nomes em cada: até 10 no top 10 e no top 100, até 5 no top 500 (os melhores pela posição mundial). O top 1000 fica de fora. */
-const NOMES_POR_FAIXA: Record<number, number> = { 10: 10, 100: 10, 500: 5 };
+/** Faixas contadas no cartão (o top 1000 fica de fora). */
+const FAIXAS_CARTAO = [10, 100, 500];
 
-interface Faixa {
-  ate: number;
-  total: number;
-  /** Brasileiros que entram nesta faixa e não na anterior (top 100 = do 11º ao 100º), pela posição mundial. */
-  nomes: { nick: string; mundial: number; fotoUrl: string | null; var7: number | null }[];
+/** Quantos brasileiros aparecem por jogo: os melhores pela posição mundial, numa lista única. */
+const NOMES_POR_JOGO = 15;
+
+interface NomeLista {
+  nick: string;
+  mundial: number;
+  fotoUrl: string | null;
+  var7: number | null;
 }
 
-/** Feed com cinco jogos: menos nomes por faixa para os cinco painéis caberem no quadrado (a legenda traz todos). */
-const NOMES_POR_FAIXA_APERTADO: Record<number, number> = { 10: 3, 100: 6, 500: 3 };
+/** Contagem de brasileiros no top 10, 100 e 500 do jogo. */
+function contagens(m: MundialDoJogo) {
+  return FAIXAS_CARTAO.map((ate) => ({ ate, total: m.faixas.find((f) => f.ate === ate)?.total ?? 0 }));
+}
 
-/** As quatro faixas do jogo, com os nomes de cada uma sem repetir os da faixa anterior. */
-function faixasComNomes(m: MundialDoJogo, limites: Record<number, number> = NOMES_POR_FAIXA): Faixa[] {
-  return m.faixas.filter((f) => f.ate in NOMES_POR_FAIXA).map((f, i) => {
-    const de = i === 0 ? 0 : m.faixas[i - 1].ate;
-    const nomes = m.linhas
-      .filter((x) => x.mundial > de && x.mundial <= f.ate)
-      .slice(0, limites[f.ate] ?? 0)
-      .map((x) => ({ nick: nickDoCartao(x.linha.nick), mundial: x.mundial, fotoUrl: x.linha.fotoUrl, var7: x.variacao7d }));
-    return { ate: f.ate, total: f.total, nomes };
-  });
+/** Os melhores brasileiros do jogo no ranking mundial, sem divisão por faixa. */
+function melhores(m: MundialDoJogo, max = NOMES_POR_JOGO): NomeLista[] {
+  return m.linhas
+    .filter((x) => x.mundial <= FAIXAS_CARTAO[FAIXAS_CARTAO.length - 1])
+    .slice(0, max)
+    .map((x) => ({ nick: nickDoCartao(x.linha.nick), mundial: x.mundial, fotoUrl: x.linha.fotoUrl, var7: x.variacao7d }));
 }
 
 /** Tamanho de fonte para o nick caber na largura (Inter semibold, ~0,57 em por letra). */
@@ -174,16 +175,6 @@ function Variacao7d({ v, s }: { v: number | null; s: number }) {
   );
 }
 
-/** Barra da faixa: a fração dela ocupada por brasileiros (7 de 500 = 1,4%), com um mínimo visível quando há alguém. */
-function BarraFaixa({ total, ate, jogo, s }: { total: number; ate: number; jogo: Jogo; s: number }) {
-  const pct = total > 0 ? Math.max(3, Math.round((total / ate) * 1000) / 10) : 0;
-  return (
-    <div style={{ display: "flex", width: "100%", height: 6 * s, borderRadius: 9, background: "rgba(255,255,255,.1)", marginTop: 4 * s }}>
-      <div style={{ display: "flex", width: `${pct}%`, height: 6 * s, borderRadius: 9, background: jogo.cor, boxShadow: `0 0 ${8 * s}px ${jogo.cor}` }} />
-    </div>
-  );
-}
-
 /** Ícone grande do jogo como marca d'água no canto do painel. */
 export function MarcaDagua({ jogo, tamanho, direita, topo }: { jogo: Jogo; tamanho: number; direita: number; topo: number }) {
   const icone = iconeJogoCartao(jogo.id);
@@ -193,7 +184,7 @@ export function MarcaDagua({ jogo, tamanho, direita, topo }: { jogo: Jogo; taman
 }
 
 /** Lista "#3 Mosca_" de uma faixa, em `colunas` colunas lado a lado (de cima para baixo, depois para a direita). */
-function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: Faixa["nomes"]; jogo: Jogo; s: number; largura: number; colunas?: number }) {
+function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: NomeLista[]; jogo: Jogo; s: number; largura: number; colunas?: number }) {
   if (!nomes.length) return null;
   const corPos = misturar(jogo.cor, "#ffffff", 0.45);
   const vao = 8 * s;
@@ -240,122 +231,60 @@ function Estimada({ s }: { s: number }) {
   return <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 11 * s, color: rgba("#ffffff", 0.55), letterSpacing: 1 }}>POSIÇÃO ESTIMADA</div>;
 }
 
-/** O brasileiro mais bem colocado no mundo neste jogo: "MELHOR BR", a posição grande e o nick. */
-function MelhorBr({ m, jogo, s, largura }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number }) {
-  const x = m.linhas[0];
-  if (!x) return null;
-  const nick = nickDoCartao(x.linha.nick);
+/** "TOP 10  2 / TOP 100  7 / TOP 500  69" empilhados, no lugar onde ficava o MELHOR BR. */
+function Contagens({ m, jogo, s, largura, alinhar = "stretch" }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number; alinhar?: "stretch" | "flex-end" }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", marginTop: 10 * s }}>
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 14 * s, color: AMARELO, letterSpacing: 1 }}>MELHOR BR</div>
+    <div style={{ display: "flex", flexDirection: "column", width: largura, marginTop: alinhar === "stretch" ? 8 * s : 0 }}>
       {jogo.posicaoMundialEstimada ? <Estimada s={s} /> : null}
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 40 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`${jogo.posicaoMundialEstimada ? "~" : ""}#${x.mundial}`}</div>
-      <div style={{ display: "block", width: largura, fontSize: caberNick(nick, largura, 17 * s), fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nick}</div>
-    </div>
-  );
-}
-
-/** Linha de um jogo (feed e stories): selo à esquerda e as faixas em colunas, com os nomes embaixo. */
-function PainelLinha({
-  m,
-  jogo,
-  s,
-  numero,
-  largura,
-  fn,
-  colunas,
-  limites,
-}: {
-  m: MundialDoJogo;
-  jogo: Jogo;
-  s: number;
-  numero: number;
-  largura: number;
-  fn: number;
-  /** Colunas de nomes em cada faixa (a faixa ganha largura na mesma proporção). */
-  colunas: Record<number, number>;
-  /** Máximo de nomes por faixa. */
-  limites?: Record<number, number>;
-}) {
-  const faixas = faixasComNomes(m, limites);
-  const pad = 22 * s;
-  const lateral = 104 * s;
-  const vao = 14 * s;
-  const unidades = faixas.reduce((a, f) => a + (colunas[f.ate] ?? 1), 0);
-  const unidade = (largura - 2 * pad - lateral - vao * faixas.length) / Math.max(1, unidades);
-  return (
-    <div style={{ ...estiloPainel(jogo, s), alignItems: "flex-start", padding: `${12 * s}px ${pad}px` }}>
-      <MarcaDagua jogo={jogo} tamanho={220 * s} direita={-40 * s} topo={-20 * s} />
-      <div style={{ display: "flex", flexDirection: "column", width: lateral, paddingTop: 2 * s }}>
-        <SeloJogo jogo={jogo} s={s * 0.74} />
-        <MelhorBr m={m} jogo={jogo} s={s} largura={lateral} />
-      </div>
-      {faixas.map((f) => {
-        const c = colunas[f.ate] ?? 1;
-        const w = Math.floor(unidade * c);
-        return (
-          <div key={f.ate} style={{ display: "flex", flexDirection: "column", width: w, marginLeft: vao }}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 10 * s }}>
-              <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 20 * s, letterSpacing: 1.5 * s, color: CLARO }}>{`TOP ${f.ate}`}</div>
-              <Numero total={f.total} tamanho={numero} jogo={jogo} />
-            </div>
-            <BarraFaixa total={f.total} ate={f.ate} jogo={jogo} s={s} />
-            <Nomes nomes={f.nomes} jogo={jogo} s={s * fn} largura={w} colunas={c} />
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** No 16:9, o melhor BR fica à direita do selo, alinhado à direita. */
-function MelhorColuna({ m, jogo, s, largura }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number }) {
-  const x = m.linhas[0];
-  if (!x) return null;
-  const nick = nickDoCartao(x.linha.nick);
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", maxWidth: largura }}>
-      <div style={{ display: "flex", gap: 8 * s, alignItems: "baseline" }}>
-        {jogo.posicaoMundialEstimada ? <Estimada s={s} /> : null}
-        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 15 * s, color: AMARELO, letterSpacing: 1 }}>MELHOR BR</div>
-      </div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 6 * s }}>
-        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`${jogo.posicaoMundialEstimada ? "~" : ""}#${x.mundial}`}</div>
-        <div style={{ display: "flex", fontSize: caberNick(nick, largura - 60 * s, 18 * s), fontWeight: 700 }}>{nick}</div>
-      </div>
-    </div>
-  );
-}
-
-/** Coluna de um jogo (horizontal): selo em cima e as quatro faixas empilhadas, com os nomes embaixo. */
-function PainelColuna({ m, jogo, s, numero, largura, fn }: { m: MundialDoJogo; jogo: Jogo; s: number; numero: number; largura: number; fn: number }) {
-  const faixas = faixasComNomes(m);
-  const pad = 24 * s;
-  return (
-    <div style={{ ...estiloPainel(jogo, s), flexDirection: "column", width: largura, padding: `${18 * s}px ${pad}px` }}>
-      <MarcaDagua jogo={jogo} tamanho={300 * s} direita={-70 * s} topo={-40 * s} />
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 6 * s }}>
-        <SeloJogo jogo={jogo} s={s * 0.9} />
-        <MelhorColuna m={m} jogo={jogo} s={s} largura={largura - 2 * pad - 170 * s} />
-      </div>
-      {faixas.map((f) => (
-        <div key={f.ate} style={{ display: "flex", flexDirection: "column", borderTop: `${1.5 * s}px solid rgba(255,255,255,0.1)`, padding: `${8 * s}px 0 ${6 * s}px` }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 24 * s, letterSpacing: 2 * s, color: CLARO }}>{`TOP ${f.ate}`}</div>
-            <Numero total={f.total} tamanho={numero} jogo={jogo} />
-          </div>
-          <BarraFaixa total={f.total} ate={f.ate} jogo={jogo} s={s} />
-          <Nomes nomes={f.nomes} jogo={jogo} s={s * fn} largura={largura - 2 * pad} />
+      {contagens(m).map((c) => (
+        <div key={c.ate} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 28 * s, gap: 10 * s }}>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 17 * s, letterSpacing: 1.2 * s, color: CLARO }}>{`TOP ${c.ate}`}</div>
+          <Numero total={c.total} tamanho={28 * s} jogo={jogo} />
         </div>
       ))}
     </div>
   );
 }
 
-const DISPOSICAO: Record<FormatoCartao, { s: number; sp: number; fn: number; colunas: Record<number, number>; px: number; padding: string; titulo: number; numero: number; vao: number }> = {
-  feed: { s: 1, sp: 1, fn: 1, colunas: { 10: 1, 100: 2, 500: 1 }, px: 60, padding: "46px 60px 32px", titulo: 60, numero: 38, vao: 10 },
-  stories: { s: 1.25, sp: 1.36, fn: 0.74, colunas: { 10: 1, 100: 1, 500: 1 }, px: 64, padding: "130px 64px 110px", titulo: 112, numero: 50, vao: 20 },
-  horizontal: { s: 1.1, sp: 1, fn: 1, colunas: {}, px: 80, padding: "56px 80px 44px", titulo: 80, numero: 44, vao: 24 },
+/** Linha de um jogo (feed e stories): selo e contagens à esquerda, os melhores brasileiros em colunas à direita. */
+function PainelLinha({ m, jogo, s, largura, fn, colunas }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number; fn: number; colunas: number }) {
+  const pad = 22 * s;
+  const lateral = 112 * s;
+  const vao = 20 * s;
+  const util = largura - 2 * pad - lateral - vao;
+  return (
+    <div style={{ ...estiloPainel(jogo, s), alignItems: "flex-start", padding: `${12 * s}px ${pad}px` }}>
+      <MarcaDagua jogo={jogo} tamanho={220 * s} direita={-40 * s} topo={-20 * s} />
+      <div style={{ display: "flex", flexDirection: "column", width: lateral, paddingTop: 2 * s }}>
+        <SeloJogo jogo={jogo} s={s * 0.74} />
+        <Contagens m={m} jogo={jogo} s={s} largura={lateral} />
+      </div>
+      <div style={{ display: "flex", marginLeft: vao, width: util }}>
+        <Nomes nomes={melhores(m)} jogo={jogo} s={s * fn} largura={util} colunas={colunas} />
+      </div>
+    </div>
+  );
+}
+
+/** Coluna de um jogo (horizontal): selo e contagens em cima, os melhores brasileiros embaixo. */
+function PainelColuna({ m, jogo, s, largura, fn }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number; fn: number }) {
+  const pad = 24 * s;
+  return (
+    <div style={{ ...estiloPainel(jogo, s), flexDirection: "column", width: largura, padding: `${18 * s}px ${pad}px` }}>
+      <MarcaDagua jogo={jogo} tamanho={300 * s} direita={-70 * s} topo={-40 * s} />
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", paddingBottom: 10 * s, marginBottom: 6 * s, borderBottom: `${1.5 * s}px solid rgba(255,255,255,0.1)` }}>
+        <SeloJogo jogo={jogo} s={s * 0.9} />
+        <Contagens m={m} jogo={jogo} s={s} largura={Math.min(150 * s, largura - 2 * pad - 180 * s)} alinhar="flex-end" />
+      </div>
+      <Nomes nomes={melhores(m)} jogo={jogo} s={s * fn} largura={largura - 2 * pad} />
+    </div>
+  );
+}
+
+const DISPOSICAO: Record<FormatoCartao, { s: number; sp: number; fn: number; colunas: number; px: number; padding: string; vao: number }> = {
+  feed: { s: 1, sp: 1, fn: 1, colunas: 3, px: 60, padding: "46px 60px 32px", vao: 10 },
+  stories: { s: 1.25, sp: 1.36, fn: 0.74, colunas: 3, px: 64, padding: "130px 64px 110px", vao: 20 },
+  horizontal: { s: 1.1, sp: 1, fn: 1, colunas: 1, px: 80, padding: "56px 80px 44px", vao: 24 },
 };
 
 /** Gerador pseudoaleatório com semente fixa: as partículas saem sempre no mesmo lugar. */
@@ -438,19 +367,9 @@ export function elementoMundial(formato: FormatoCartao): ReactElement {
         <div style={{ display: "flex", flexDirection: horizontal ? "row" : "column", flex: 1, gap: D.vao, justifyContent: horizontal ? "flex-start" : "center", alignItems: horizontal ? "stretch" : "stretch" }}>
           {com.map(({ m, jogo }) =>
             horizontal ? (
-              <PainelColuna key={jogo.id} m={m} jogo={jogo} s={D.sp} numero={D.numero} largura={larguraColuna} fn={D.fn} />
+              <PainelColuna key={jogo.id} m={m} jogo={jogo} s={D.sp} largura={larguraColuna} fn={D.fn} />
             ) : (
-              <PainelLinha
-                key={jogo.id}
-                m={m}
-                jogo={jogo}
-                s={D.sp}
-                numero={D.numero}
-                largura={util}
-                fn={D.fn}
-                colunas={D.colunas}
-                limites={apertado ? NOMES_POR_FAIXA_APERTADO : undefined}
-              />
+              <PainelLinha key={jogo.id} m={m} jogo={jogo} s={D.sp} largura={util} fn={D.fn} colunas={D.colunas} />
             ),
           )}
         </div>
@@ -465,20 +384,13 @@ export function legendaMundial(): string {
   const { com, sem, data, fontes } = dadosMundial();
   if (!com.length) return "";
   const linhas = com.map(({ m, jogo }) => {
-    const faixas = faixasComNomes(m);
-    const contagem = faixas.map((f) => `${f.total} no top ${f.ate}`).join(", ");
-    const nomes = faixas
-      .filter((f) => f.nomes.length)
-      .map((f) => {
-        const i = faixas.indexOf(f);
-        const naFaixa = f.total - (i > 0 ? faixas[i - 1].total : 0);
-        const pre = jogo.posicaoMundialEstimada ? "~" : "";
-        return `Top ${f.ate}${f.nomes.length < naFaixa ? ` (os ${f.nomes.length} melhores)` : ""}: ${f.nomes.map((n) => `${n.nick} ${pre}#${n.mundial}`).join(", ")}`;
-      })
-      .join("; ");
-    return `${jogo.sigla}: ${contagem}.${nomes ? ` ${nomes}.` : ""}`;
+    const contagem = contagens(m).map((f) => `${f.total} no top ${f.ate}`).join(", ");
+    const pre = jogo.posicaoMundialEstimada ? "~" : "";
+    const nomes = melhores(m);
+    const lista = nomes.length ? ` ${nomes.length > 1 ? `Os ${nomes.length} melhores` : "O melhor"}: ${nomes.map((n) => `${n.nick} ${pre}#${n.mundial}`).join(", ")}.` : "";
+    return `${jogo.sigla}: ${contagem}.${lista}`;
   });
-  const partes = [`Brasil no top mundial${data ? ` (${diaMes(data)})` : ""}: quantos brasileiros estão no top 10, 100 e 500 do ranking mundial, e quem são.`, ...linhas];
+  const partes = [`Brasil no top mundial${data ? ` (${diaMes(data)})` : ""}: quantos brasileiros estão no top 10, 100 e 500 do ranking mundial, e os melhores de cada jogo.`, ...linhas];
   const nota = notaFora(sem);
   if (nota) partes.push(nota);
   const estimados = com.filter(({ jogo }) => jogo.posicaoMundialEstimada).map(({ jogo }) => jogo.sigla);
