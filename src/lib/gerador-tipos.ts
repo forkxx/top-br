@@ -7,5 +7,6 @@ export interface DadosCartaoJogo {
   fonte: string | null;
   ranking: Record<Periodo, LinhaRanking[]>;
   iconeJogo: string | null;
+  /** Caminho de cada ícone de raça no site (/icones/racas/…png); o gerador troca por data URI ao carregar. */
   iconesFaccao: Record<string, string>;
 }

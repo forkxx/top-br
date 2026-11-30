@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { Cabecalho } from "@/components/Cabecalho";

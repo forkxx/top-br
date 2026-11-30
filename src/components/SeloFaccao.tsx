@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ICONES_FACCAO, urlIconeFaccao } from "@/lib/icones-faccao";
+import { ICONES_FACCAO, urlIconeFaccao, urlIconeFaccaoPequeno } from "@/lib/icones-faccao";
 import type { JogoId } from "@/lib/tipos";
 
 /** Ícone da raça: a imagem enviada, com o desenho próprio de reserva se ela não carregar. */
 export function IconeFaccao({ jogoId, nome, className = "faccao-img" }: { jogoId: JogoId; nome: string; className?: string }) {
-  const url = urlIconeFaccao(jogoId, nome);
+  const pequeno = className === "raca-img" || className === "filtro-img";
+  const url = pequeno ? urlIconeFaccaoPequeno(jogoId, nome) : urlIconeFaccao(jogoId, nome);
   const [falhou, setFalhou] = useState(false);
   const img = useRef<HTMLImageElement>(null);
 
@@ -19,7 +20,7 @@ export function IconeFaccao({ jogoId, nome, className = "faccao-img" }: { jogoId
   if (url && !falhou) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador de imagens
-      <img ref={img} className={className} src={url} alt="" aria-hidden="true" width={96} height={96} decoding="async" onError={() => setFalhou(true)} />
+      <img ref={img} className={className} src={url} alt="" aria-hidden="true" width={pequeno ? 48 : 96} height={pequeno ? 48 : 96} decoding="async" onError={() => setFalhou(true)} />
     );
   }
   const icone = ICONES_FACCAO[nome];

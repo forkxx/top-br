@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import { CONTAS, ESTADO } from "@/lib/dados";
 import { JOGOS } from "@/lib/jogos";
 import { MARCA, MARCA_CARTAO } from "@/lib/marca";
@@ -85,7 +85,7 @@ export function Rodape() {
           <h3>Fontes</h3>
           <StatusFontes fontes={statusDasFontes()} />
           <p className="aviso-fontes">
-            Dados públicos dos ladders, coletados a cada 6 horas. Nenhuma fonte é oficial da Microsoft ou da
+            Dados públicos dos ladders, coletados de hora em hora (AoE4 e SC2) ou a cada 3 horas. Nenhuma fonte é oficial da Microsoft ou da
             Blizzard. <Link href="/sobre">Saiba mais</Link>.
           </p>
         </div>

@@ -48,3 +48,12 @@ export const ICONES_FACCAO: Record<string, string> = {
   // Dado
   Aleatório: `M3.5 2H12.5A1.5 1.5 0 0 1 14 3.5V12.5A1.5 1.5 0 0 1 12.5 14H3.5A1.5 1.5 0 0 1 2 12.5V3.5A1.5 1.5 0 0 1 3.5 2Z${circulo(5.3, 5.3, 1.2)}${circulo(8, 8, 1.2)}${circulo(10.7, 10.7, 1.2)}`,
 };
+
+/**
+ * Versão pequena (48 px, WebP, ~2 KB em vez de ~18 KB) para o ícone ao lado do nick, que aparece
+ * com ~20 px. As de 96 px em PNG continuam para os avatares grandes e para os cartões (o Satori não lê WebP).
+ */
+export function urlIconeFaccaoPequeno(jogoId: JogoId, nome: string): string | null {
+  const arq = arquivoFaccao(jogoId, nome);
+  return arq ? `${BASE}/icones/racas-48/${arq}.webp` : null;
+}

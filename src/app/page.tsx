@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import type { CSSProperties } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AtualizadoHa } from "@/components/AtualizadoHa";

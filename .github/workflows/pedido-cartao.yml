@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Máximo de jogadores com cartão ligado ao mesmo tempo (cada um gera 7 PNGs no build).
+  # Máximo de jogadores com cartão ligado ao mesmo tempo (a carta é gerada no navegador, pelo Estúdio).
   LIMITE: "30"
 
 jobs:

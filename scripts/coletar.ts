@@ -1,11 +1,19 @@
 // Coleta os rankings e grava um snapshot por jogo em dados/snapshots/<jogo>/.
-// Uso: node --experimental-strip-types scripts/coletar.ts [aoe4 aoe2 wc3 aom sc2]
-// Cada jogo é coletado separadamente: se uma fonte falhar, os dados antigos dela ficam
-// como estão, o erro vai para dados/estado.json e os outros jogos seguem normalmente.
+// Uso: node --experimental-strip-types scripts/coletar.ts [--agendada] [aoe4 aoe2 wc3 aom sc2]
+// Cada jogo é coletado separadamente e os jogos rodam em paralelo (cada fonte é um servidor
+// diferente; dentro de cada jogo as chamadas continuam uma por vez, com as mesmas pausas).
+// Se uma fonte falhar, os dados antigos dela ficam como estão, o erro vai para dados/estado.json
+// e os outros jogos seguem normalmente.
+// --agendada: só coleta os jogos cujo intervalo (src/lib/agenda-coleta.ts) já passou desde o
+// último sucesso, com 20 min de folga. O workflow roda duas vezes por hora; se o GitHub atrasar
+// ou pular um horário, o seguinte cobre, e uma execução a mais não coleta nada de novo.
 
 import { appendFileSync } from "node:fs";
+import { HORAS_ENTRE_COLETAS_POR_JOGO } from "../src/lib/agenda-coleta.ts";
 import type { JogoId } from "../src/lib/tipos.ts";
+import type { EstadoColeta } from "../src/lib/tipos-coleta.ts";
 import { compactar, contasCuradas, gravarEstado, gravarSnapshot, gravarTopoMundial, lerEstado } from "./lib/armazenamento.ts";
+import { contextoColeta, novasMedidas, type MedidasRede } from "./lib/http.ts";
 import { aoe2 } from "./fontes/aoe2.ts";
 import { aoe4 } from "./fontes/aoe4.ts";
 import { aom } from "./fontes/aom.ts";
@@ -14,22 +22,43 @@ import { sc2 } from "./fontes/sc2.ts";
 import { wc3 } from "./fontes/wc3.ts";
 
 const FONTES: Record<JogoId, Fonte> = { aoe4, aoe2, wc3, aom, sc2 };
+const FOLGA_MIN = 20;
 
-async function main() {
-  const pedidos = process.argv.slice(2).filter(Boolean);
-  const jogos = (pedidos.length ? pedidos : Object.keys(FONTES)) as JogoId[];
-  const estado = lerEstado();
-  const avisar: string[] = [];
+// Os jogos rodam juntos: cada linha do log ganha o jogo na frente e as linhas de um jogo saem
+// juntas quando ele termina, para o log continuar legível.
+const logs = new Map<string, string[]>();
+const original = { log: console.log, warn: console.warn, error: console.error };
+for (const nivel of ["log", "warn", "error"] as const) {
+  console[nivel] = (...args: unknown[]) => {
+    const jogo = contextoColeta.getStore()?.jogo;
+    if (!jogo) return original[nivel](...args);
+    const texto = args.map((a) => (typeof a === "string" ? a : a instanceof Error ? a.message : JSON.stringify(a))).join(" ");
+    logs.get(jogo)!.push((nivel === "log" ? "" : nivel === "warn" ? "AVISO " : "ERRO ") + texto);
+  };
+}
 
-  for (const jogo of jogos) {
-    const fonte = FONTES[jogo];
-    if (!fonte) {
-      console.error(`Jogo desconhecido: ${jogo}`);
-      continue;
-    }
-    const agora = new Date().toISOString();
-    const anterior = estado[jogo];
-    console.log(`\n== ${jogo} (${fonte.nome})`);
+/** Jogos que já passaram do intervalo desde o último sucesso. */
+function vencidos(jogos: JogoId[], estado: EstadoColeta, agora = Date.now()) {
+  return jogos.filter((j) => {
+    const ultimo = estado[j]?.ultimoSucesso;
+    if (!ultimo) return true;
+    return agora - new Date(ultimo).getTime() >= (HORAS_ENTRE_COLETAS_POR_JOGO[j] * 60 - FOLGA_MIN) * 60_000;
+  });
+}
+
+async function coletarJogo(jogo: JogoId, estado: EstadoColeta, avisar: string[]) {
+  const fonte = FONTES[jogo];
+  const agora = new Date().toISOString();
+  const inicio = performance.now();
+  const anterior = estado[jogo];
+  const medidas: MedidasRede = novasMedidas();
+  logs.set(jogo, [`== ${jogo} (${fonte.nome})`]);
+  await contextoColeta.run({ jogo, medidas }, async () => {
+    const fim = () => ({
+      duracaoS: Math.round((performance.now() - inicio) / 100) / 10,
+      ...medidas,
+      kbBaixados: Math.round(medidas.kbBaixados),
+    });
     try {
       const { temporada, entradas, topoMundial } = await fonte.coletar(contasCuradas(jogo));
       gravarSnapshot({ jogo, modo: fonte.modo, temporada, coletadoEm: agora, fonte: fonte.nome, entradas });
@@ -48,9 +77,11 @@ async function main() {
       } else {
         console.log("  top mundial: não veio nesta coleta (o arquivo anterior fica como está)");
       }
-      estado[jogo] = { ultimaTentativa: agora, ultimoSucesso: agora, falhasSeguidas: 0, ultimoErro: null, entradas: entradas.length };
+      const m = fim();
+      estado[jogo] = { ultimaTentativa: agora, ultimoSucesso: agora, falhasSeguidas: 0, ultimoErro: null, entradas: entradas.length, ...m };
       const br = entradas.filter((e) => e.pais === "br").length;
       console.log(`  ok: ${entradas.length} contas (${br} com país BR), temporada ${temporada ?? "-"}`);
+      console.log(`  ${m.duracaoS} s · ${m.chamadas} chamadas · ${m.novasTentativas} novas tentativas · ${m.http429}× 429 · ${m.naoMudou304}× 304 · ${m.kbBaixados} KB`);
       const removidos = compactar(jogo);
       if (removidos) console.log(`  ${removidos} snapshots antigos compactados em dados/historico/${jogo}.json`);
     } catch (erro) {
@@ -62,12 +93,38 @@ async function main() {
         falhasSeguidas: falhas,
         ultimoErro: mensagem.slice(0, 500),
         entradas: anterior?.entradas ?? 0,
+        ...fim(),
       };
       console.error(`  FALHOU (${falhas}ª seguida): ${mensagem}`);
       // Avisa uma vez, na segunda falha seguida.
       if (falhas === 2) avisar.push(`${jogo}: ${mensagem.slice(0, 200)}`);
     }
+  });
+  original.log(logs.get(jogo)!.join("\n") + "\n");
+}
+
+async function main() {
+  const args = process.argv.slice(2).filter(Boolean);
+  const agendada = args.includes("--agendada");
+  const pedidos = args.filter((a) => !a.startsWith("--"));
+  const desconhecidos = pedidos.filter((j) => !(j in FONTES));
+  for (const j of desconhecidos) console.error(`Jogo desconhecido: ${j}`);
+  let jogos = (pedidos.length ? pedidos.filter((j) => j in FONTES) : Object.keys(FONTES)) as JogoId[];
+  const estado = lerEstado();
+  if (agendada) {
+    const fora = jogos;
+    jogos = vencidos(jogos, estado);
+    const pulados = fora.filter((j) => !jogos.includes(j));
+    if (pulados.length) console.log(`Coletados há pouco, ficam para o próximo horário: ${pulados.join(", ")}`);
   }
+  if (jogos.length === 0) {
+    console.log("Nenhum jogo para coletar agora.");
+    return;
+  }
+  const avisar: string[] = [];
+  const inicio = performance.now();
+  await Promise.all(jogos.map((j) => coletarJogo(j, estado, avisar)));
+  console.log(`Coleta de ${jogos.join(", ")} em ${Math.round((performance.now() - inicio) / 100) / 10} s`);
 
   gravarEstado(estado);
   if (process.env.GITHUB_OUTPUT) {

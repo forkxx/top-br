@@ -26,14 +26,14 @@ export default function Page() {
         <div className="wrap prosa">
           <h2>De onde vêm os dados</h2>
           <p>
-            Um robô no GitHub Actions consulta o ranking 1v1 de cada jogo a cada {HORAS_ENTRE_COLETAS} horas e guarda o
+            Um robô no GitHub Actions consulta o ranking 1v1 de cada jogo de hora em hora (Age of Empires IV e StarCraft II) ou a cada {HORAS_ENTRE_COLETAS} horas (os outros) e guarda o
             resultado no repositório do site. O site lê essas coletas e calcula a posição no Brasil e as variações. Só são
             usados dados públicos dos ladders (nick, rating, posição, vitórias e derrotas, país e foto do perfil).
           </p>
 
           <h2>Como o ranking funciona</h2>
           <p>
-            A cada {HORAS_ENTRE_COLETAS} horas o site guarda uma foto (snapshot) do ranking de cada jogo. As variações
+            A cada coleta o site guarda uma foto (snapshot) do ranking de cada jogo. As variações
             comparam a foto mais recente com a foto mais próxima do início do período escolhido (24 horas, 7 dias ou 30
             dias):
           </p>

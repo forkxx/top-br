@@ -66,8 +66,7 @@ function normalizarSlug(v: string) {
 
 function links(jogo: string, slug: string) {
   return [
-    `- Estúdio: ${SITE}/cartoes/?jogo=${jogo}&periodo=7d&modelo=carta&jogador=${slug}`,
-    `- Carta: ${SITE}/cartoes/carta/${jogo}/${slug}.png`,
+    `- Carta (gerada na hora no navegador, com o botão de baixar o PNG): ${SITE}/cartoes/?jogo=${jogo}&periodo=7d&modelo=carta&jogador=${slug}`,
   ].join("\n");
 }
 
@@ -107,7 +106,7 @@ async function main() {
     l.jogadores = l.jogadores.filter((x) => x.pedido !== numero);
     if (l.jogadores.length === antes) return terminar("nada", "");
     writeFileSync(ARQUIVO, JSON.stringify(l, null, 2) + "\n");
-    return terminar("removido", "Pedido fechado: o cartão saiu da lista de geração para o site continuar publicando rápido. Os links param de funcionar na próxima publicação.");
+    return terminar("removido", "Pedido fechado: o cartão saiu da lista de pedidos aprovados.");
   }
 
   const p = await conferir();
@@ -144,7 +143,7 @@ async function main() {
     writeFileSync(ARQUIVO, JSON.stringify(l, null, 2) + "\n");
     return terminar(
       "aprovado",
-      `✅ Aprovado! O site está sendo publicado de novo e o cartão de ${nome} fica pronto em uns 5 minutos:\n\n${links(p.jogo, p.slug)}\n\nO cartão fica ligado enquanto esta issue estiver aberta. Ao fechar, ele sai da lista.`,
+      `✅ Aprovado! O cartão de ${nome} já pode ser gerado:\n\n${links(p.jogo, p.slug)}\n\nO cartão fica ligado enquanto esta issue estiver aberta. Ao fechar, ele sai da lista.`,
       `Cartão: ${nome}`,
     );
   }

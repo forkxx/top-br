@@ -1,4 +1,4 @@
-import { ImageResponse } from "next/og";
+import { cartaoAdiado, cartoesAdiados, respostaCartao } from "@/lib/png-cartao";
 import { FORMATOS_CAPA, elementoCapa } from "@/lib/cartoes";
 import { FONTES_CARTAO } from "@/lib/fontes-cartao";
 import { prepararFotos } from "@/lib/fotos-cartao";
@@ -12,9 +12,10 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/capa/[jogo]/[arquivo]">) {
+  if (cartoesAdiados()) return cartaoAdiado();
   const { jogo, arquivo } = await params;
   const dim = FORMATOS_CAPA.find((f) => `${f.id}.png` === arquivo);
   if (!ehJogoId(jogo) || !dim) return new Response("Capa não encontrada", { status: 404 });
   await prepararFotos(jogo);
-  return new ImageResponse(elementoCapa({ jogoId: jogo, formato: dim.id }), { width: dim.largura, height: dim.altura, fonts: FONTES_CARTAO });
+  return respostaCartao(elementoCapa({ jogoId: jogo, formato: dim.id }), { width: dim.largura, height: dim.altura, fonts: FONTES_CARTAO });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import type { Jogo, LinhaVisivel, Periodo } from "@/lib/tipos";
 import { racaAvatar } from "@/lib/faccoes";
@@ -69,6 +69,12 @@ const semInscricao = () => () => {};
 
 /** Linhas da tabela na abertura da página; o resto do top 100 entra no "Mostrar mais" (página leve no celular). */
 const LINHAS_INICIAIS = 50;
+/**
+ * Linhas que vêm prontas no HTML. As outras até LINHAS_INICIAIS entram logo depois, quando o
+ * navegador fica livre: no celular, a página abria com 1.140 elementos e o LCP esperava ~3,5 s de
+ * processamento; assim o primeiro desenho e a hidratação têm menos da metade da tabela.
+ */
+const LINHAS_NO_HTML = 20;
 
 function lerFiltroDaUrl(): string | null {
   const v = new URLSearchParams(window.location.search).get("faccao");
@@ -103,6 +109,16 @@ export function RankingInterativo({
   // as linhas deslizam pela animação própria da troca.
   const [cascata, setCascata] = useState(true);
   const [tudo, setTudo] = useState(false);
+  const [pronto, setPronto] = useState(false);
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setPronto(true), { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(() => setPronto(true), 200);
+    return () => window.clearTimeout(id);
+  }, []);
   const corpo = useRef<HTMLTableSectionElement>(null);
   const podio = useRef<HTMLDivElement>(null);
   const linhas = dados[periodo];
@@ -179,7 +195,7 @@ export function RankingInterativo({
   const secundarias = resto.filter((l) => l.principal).length;
   // Com filtro a lista já é curta: mostra tudo. Sem filtro, os primeiros 50 e o botão para o resto.
   const cortar = !filtrando && !tudo && linhas.length > LINHAS_INICIAIS;
-  const visiveis = cortar ? resto.slice(0, LINHAS_INICIAIS - 3) : resto;
+  const visiveis = (cortar ? resto.slice(0, LINHAS_INICIAIS - 3) : resto).slice(0, pronto ? undefined : LINHAS_NO_HTML - 3);
   const nomeFiltro = faccao === "" ? SEM_INFO : faccao;
 
   return (

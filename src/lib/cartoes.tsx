@@ -3,7 +3,7 @@
 // depende do ImageResponse e da lista de cartões pré-gerados.
 
 import "./recursos-servidor";
-import { ImageResponse } from "next/og";
+import { pngBrutoComCache, respostaCartao } from "./png-cartao";
 import { CARTOES_DE_JOGADOR } from "./dados";
 import { FONTES_CARTAO } from "./fontes-cartao";
 import { rankingDoJogo } from "./ranking";
@@ -12,10 +12,9 @@ import type { JogoId } from "./tipos";
 
 export * from "./cartoes-desenho";
 
-/** No build, as camadas fixas são desenhadas pelo ImageResponse. */
+/** No build, as camadas fixas são desenhadas pelo ImageResponse (com cache por conteúdo, ver png-cartao.ts). */
 const renderizarNoBuild: Renderizador = async (elemento, largura, altura) => {
-  const r = new ImageResponse(elemento, { width: largura, height: altura });
-  const bytes = Buffer.from(await r.arrayBuffer());
+  const bytes = await pngBrutoComCache(elemento, { width: largura, height: altura });
   return `data:image/png;base64,${bytes.toString("base64")}`;
 };
 
@@ -40,7 +39,7 @@ export function jogadoresComCartao(jogoId: JogoId) {
 }
 
 export function imagemDesligada() {
-  return new ImageResponse(
+  return respostaCartao(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", background: "#111", color: "#fff", fontSize: 28 }}>
         Cartões de jogador desligados

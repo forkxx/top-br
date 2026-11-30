@@ -2,10 +2,20 @@ name: Coletar rankings
 
 on:
   schedule:
-    # A cada 6 horas (minuto 17 para fugir do pico do início da hora no GitHub).
-    - cron: "17 */6 * * *"
+    # Duas vezes por hora (minutos 17 e 47, fora do pico do início da hora). O GitHub atrasa ou
+    # pula agendamentos em horários cheios (em 29 e 30/11 só 3 de 6 rodaram, com 1 a 2 h de
+    # atraso); com --agendada cada jogo só é coletado quando o intervalo dele já passou
+    # (AoE4 e SC2: 1 h; WC3, AoE2 e AoM: 3 h, em src/lib/agenda-coleta.ts), então o horário
+    # seguinte cobre o que falhou e uma execução a mais não coleta nada.
+    # Para não depender só do GitHub, um agendador de fora pode chamar este workflow com
+    # agendada=true (passo a passo em docs/COLETA-AGENDADA.md).
+    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
+      agendada:
+        description: "Coletar só os jogos cujo intervalo já passou (usado pelo agendador externo)"
+        type: boolean
+        default: false
       jogos:
         description: "Jogos a coletar, separados por espaço (vazio = todos: aoe4 aoe2 wc3 aom sc2)"
         required: false
@@ -33,10 +43,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Respostas guardadas para as requisições condicionais (ETag/Last-Modified) de scripts/lib/http.ts.
+      - uses: actions/cache@v4
+        with:
+          path: .cache-http
+          key: coleta-http-${{ github.run_id }}
+          restore-keys: coleta-http-
       # Os scripts usam só módulos nativos do Node: não precisa de npm ci.
       - name: Coletar
         id: coleta
-        run: node --experimental-strip-types scripts/coletar.ts ${{ inputs.jogos }}
+        env:
+          AGENDADA: ${{ (github.event_name == 'schedule' || inputs.agendada) && '--agendada' || '' }}
+        run: node --experimental-strip-types scripts/coletar.ts $AGENDADA ${{ inputs.jogos }}
       - name: Reconstruir histórico do AoE4
         if: inputs.reconstruir_aoe4
         run: node --experimental-strip-types scripts/reconstruir-aoe4.ts

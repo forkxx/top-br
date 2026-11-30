@@ -1,4 +1,4 @@
-import { ImageResponse } from "next/og";
+import { cartaoAdiado, cartoesAdiados, respostaCartao } from "@/lib/png-cartao";
 import { FORMATOS } from "@/lib/cartoes-config";
 import { elementoPontos } from "@/lib/cartao-pontos";
 import { prepararCamadasGerais } from "@/lib/cartoes-variacao";
@@ -14,9 +14,10 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/pontos/[periodo]/[arquivo]">) {
+  if (cartoesAdiados()) return cartaoAdiado();
   const { periodo, arquivo } = await params;
   const dim = FORMATOS.find((f) => `${f.id}.png` === arquivo);
   if (!dim || !ehPeriodo(periodo)) return new Response("Cartão não encontrado", { status: 404 });
   await Promise.all([prepararCamadasGerais(), ...JOGOS.map((j) => prepararFotos(j.id))]);
-  return new ImageResponse(elementoPontos({ periodo, formato: dim.id }), { width: dim.largura, height: dim.altura, fonts: FONTES_CARTAO });
+  return respostaCartao(elementoPontos({ periodo, formato: dim.id }), { width: dim.largura, height: dim.altura, fonts: FONTES_CARTAO });
 }

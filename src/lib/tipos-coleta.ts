@@ -72,6 +72,15 @@ export interface EstadoFonte {
   falhasSeguidas: number;
   ultimoErro: string | null;
   entradas: number;
+  /** Medidas da última tentativa (desde 30/11/2026): duração e uso de rede da coleta do jogo. */
+  duracaoS?: number;
+  chamadas?: number;
+  novasTentativas?: number;
+  http429?: number;
+  /** Respostas 304 (a fonte disse que não mudou e o corpo guardado foi reaproveitado). */
+  naoMudou304?: number;
+  /** KB recebidos (já descompactados). */
+  kbBaixados?: number;
 }
 
 export type EstadoColeta = Partial<Record<JogoId, EstadoFonte>>;
