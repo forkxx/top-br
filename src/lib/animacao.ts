@@ -32,6 +32,11 @@ export interface QuadroAnimacao {
   em: string;
   /** Posição BR e rating de cada jogador da animação nessa coleta; ausente = fora do ranking coletado. */
   pos: Record<string, [number, number]>;
+  /**
+   * Variação do rating de cada jogador desde a coleta imediatamente anterior a esta (a coleta anterior de
+   * verdade, não o quadro anterior da animação, que pode pular coletas). Ausente = sem dado na coleta anterior.
+   */
+  delta: Record<string, number>;
 }
 
 export interface DadosAnimacao {
@@ -178,10 +183,22 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
   );
   const ids = new Set<string>();
   for (const m of posicoes) for (const [id, [pos]] of m) if (pos <= TOP_ANIMACAO) ids.add(id);
+  const ratingsDe = (s: Snapshot) =>
+    raca ? rankingDaRaca(s, jogoId, raca) : new Map(s.entradas.map((e) => [e.contaId, [e.posicaoBR, e.elo] as [number, number]]));
   const quadros = escolhidos.map((s, i): QuadroAnimacao => {
     const pos: Record<string, [number, number]> = {};
     for (const [id, v] of posicoes[i]) if (ids.has(id)) pos[id] = v;
-    return { em: s.coletadoEm, pos };
+    // Variação desde a coleta anterior (na lista completa de coletas do jogo).
+    const delta: Record<string, number> = {};
+    const iAnterior = lista.indexOf(s) - 1;
+    if (iAnterior >= 0) {
+      const antes = ratingsDe(lista[iAnterior]);
+      for (const id of Object.keys(pos)) {
+        const a = antes.get(id);
+        if (a) delta[id] = pos[id][1] - a[1];
+      }
+    }
+    return { em: s.coletadoEm, pos, delta };
   });
   return {
     ...base,

@@ -524,19 +524,24 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   const colPos = margem + (story ? 70 : 54);
   const xPlaca = colPos;
   const wPlaca = W - margem - xPlaca;
-  const recuoElo = story ? 170 : op.colunas ? 160 : 140;
+  // Colunas da direita: ELO, variação de ELO desde a coleta anterior e variação de posição no período.
+  const recuoElo = story ? 330 : op.colunas ? 260 : 250;
   const xElo = xPlaca + wPlaca - recuoElo;
-  // Rótulos das colunas (feed)
-  if (op.colunas) {
-    ctx.font = `700 20px ${f.texto}`;
+  const xVarElo = xPlaca + wPlaca - (story ? 160 : 140);
+  // Rótulos das colunas (no stories só os da direita, para dizer o que é cada número)
+  if (op.colunas || story) {
+    ctx.font = `700 ${story ? 24 : 20}px ${f.texto}`;
     ctx.fillStyle = "rgba(232,240,234,0.5)";
-    ctx.fillText("#", margem + 10, y0 + 14);
-    ctx.fillText("JOGADOR", xPlaca + 22, y0 + 14);
+    if (op.colunas) {
+      ctx.fillText("#", margem + 10, y0 + 14);
+      ctx.fillText("JOGADOR", xPlaca + 22, y0 + 14);
+    }
     ctx.textAlign = "right";
     ctx.fillText(d.rating.toUpperCase(), xElo, y0 + 14);
+    ctx.fillText(`VAR. ${d.rating.toUpperCase()}`, xVarElo, y0 + 14);
     ctx.fillText("POSIÇÃO", xPlaca + wPlaca - 22, y0 + 14);
     ctx.textAlign = "left";
-    y0 += 26;
+    y0 += story ? 30 : 26;
   }
 
   // Lista: no feed o top 3 ganha linhas 45% mais altas.
@@ -588,7 +593,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       const pos = pa + (pb - pa) * frac;
       const ea = a?.[1] ?? b?.[1] ?? 0;
       const eb = b?.[1] ?? ea;
-      return { j, pos, elo: Math.round(ea + (eb - ea) * frac), real: frac < 0.5 ? a?.[0] : b?.[0] };
+      const delta = (frac < 0.5 ? qa : qb).delta?.[j.id];
+      return { j, pos, elo: Math.round(ea + (eb - ea) * frac), real: frac < 0.5 ? a?.[0] : b?.[0], delta };
     })
     .filter((l) => l.pos < TOP + 1.4)
     .sort((x, y) => y.pos - x.pos);
@@ -674,9 +680,17 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       } else rotulo = "–";
     }
     ctx.textAlign = "right";
-    ctx.font = `${op.fontesMaiores ? 800 : 700} ${Math.round(base * (op.fontesMaiores ? 0.64 : 0.58))}px ${f.titulo}`;
+    // Stories: ELO e variação com 36 px no mínimo, como o nick.
+    const tamElo = Math.round(base * (op.fontesMaiores ? 0.64 : 0.58));
+    ctx.font = `${op.fontesMaiores ? 800 : 700} ${story ? Math.max(36, tamElo) : tamElo}px ${f.titulo}`;
     ctx.fillStyle = "#ffffff";
     ctx.fillText(String(l.elo), xElo, cy);
+    // Variação do ELO desde a coleta anterior: +24 verde, −18 vermelho, "–" sem mudança ou sem dado.
+    const tamVar = Math.round(base * (op.fontesMaiores ? 0.6 : 0.52));
+    ctx.font = `800 ${story ? Math.max(36, tamVar) : tamVar}px ${f.titulo}`;
+    const dv = l.delta;
+    ctx.fillStyle = dv ? (dv > 0 ? "#3ddc7a" : "#ff6070") : "rgba(232,240,234,0.55)";
+    ctx.fillText(!dv ? "–" : dv > 0 ? `+${dv}` : `−${-dv}`, xVarElo, cy);
     if (op.pilulas && rotulo && rotulo !== "–") {
       pilula(ctx, rotulo, xPlaca + wPlaca - 14, cy, plate * 0.66, cor, `800 ${Math.round(base * 0.5)}px ${f.titulo}`);
     } else {
