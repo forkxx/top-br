@@ -17,6 +17,6 @@
     { "jogo": "aom", "contas": ["1075359815", "1076415633"], "motivo": "ESTRELA VERMELHA e zuzuzu são a mesma pessoa" },
     { "jogo": "aoe2", "contas": ["1893397", "6850569"], "motivo": "Oni.GoKu e ukog são a mesma pessoa (Goku)" },
     { "jogo": "aoe2", "contas": ["238641", "24770928"], "motivo": "AnTiDeMoN e Anti são a mesma pessoa (AnTiDeMoN)" },
-    { "jogo": "sc2", "contas": ["cbsc2-2bf799b4-994e-43f1-a1ec-29297b1c13ca", "cbsc2-a6d96791-7782-4ef3-82de-0a10e7acf114", "cbsc2-8c75f51d-aac4-4457-9721-64c6f27d9662"], "motivo": "MasTeR, gvdfwfegsgrr e Isadora são a mesma pessoa (MasTeR)" }
+    { "jogo": "sc2", "contas": ["cbsc2-2bf799b4-994e-43f1-a1ec-29297b1c13ca", "cbsc2-a6d96791-7782-4ef3-82de-0a10e7acf114", "cbsc2-8c75f51d-aac4-4457-9721-64c6f27d9662"], "nick": "MasTeR", "motivo": "MasTeR, gvdfwfegsgrr e Isadora são a mesma pessoa (MasTeR)" }
   ]
 }

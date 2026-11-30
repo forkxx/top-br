@@ -108,6 +108,16 @@ const excluidas = new Set(LISTA.excluir.map((c) => chave(c.jogo, c.idExterno)));
   }
 }
 
+// Nick principal do grupo `mesmaPessoa` (quando definido): vale para qualquer conta do grupo,
+// para o nome não mudar quando a conta que fica é outra (ex.: SC2, conta "Isadora" do MasTeR).
+const nickPrincipal = new Map<string, string>();
+for (const g of LISTA.mesmaPessoa ?? []) if (g.nick) for (const id of g.contas) nickPrincipal.set(chave(g.jogo, id), g.nick);
+
+/** Nick a mostrar para a conta: o principal do grupo `mesmaPessoa`, se houver, ou o do jogo. */
+export function nickExibido(jogo: JogoId, idExterno: string, nick: string) {
+  return nickPrincipal.get(chave(jogo, idExterno)) ?? nick;
+}
+
 /** Conta na lista de exclusão (não brasileiro, conta extra ou hacker): fica fora também do top mundial. */
 export function contaExcluida(jogo: JogoId, idExterno: string) {
   return excluidas.has(chave(jogo, idExterno));
@@ -137,7 +147,7 @@ for (const jogo of JOGOS_IDS) {
     for (const e of s.entradas) if (entra(jogo, e)) {
       const k = chave(jogo, e.idExterno);
       const antes = ultima.get(k);
-      ultima.set(k, { jogo, e: { ...e, faccao: e.faccao ?? antes?.e.faccao ?? null, avatar: foto(e.avatar) ?? antes?.e.avatar ?? null } });
+      ultima.set(k, { jogo, e: { ...e, nick: nickExibido(jogo, e.idExterno, e.nick), faccao: e.faccao ?? antes?.e.faccao ?? null, avatar: foto(e.avatar) ?? antes?.e.avatar ?? null } });
     }
   }
 }

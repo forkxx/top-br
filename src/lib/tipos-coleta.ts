@@ -119,6 +119,8 @@ export interface ListaCurada {
    * Contas da mesma pessoa no mesmo jogo: fica só a de ELO mais alto na coleta mais recente em que
    * cada uma apareceu; as outras saem como se estivessem em `excluir` (ranking, perfis, cartões e
    * mundial). Se a conta que hoje está abaixo passar a outra, ela é que passa a aparecer.
+   * `nick` (opcional) é o nick principal da pessoa: a conta que ficar aparece com ele no site,
+   * nos cartões e nas animações, qualquer que seja o nick dela no jogo.
    */
-  mesmaPessoa?: { jogo: ContaCurada["jogo"]; contas: string[]; motivo?: string }[];
+  mesmaPessoa?: { jogo: ContaCurada["jogo"]; contas: string[]; nick?: string; motivo?: string }[];
 }

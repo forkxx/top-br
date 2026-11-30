@@ -3,7 +3,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { contaExcluida, limparNick } from "./dados";
+import { contaExcluida, limparNick, nickExibido } from "./dados";
 import type { JogoId } from "./tipos";
 import type { TopoMundialColetado } from "./tipos-coleta";
 
@@ -18,7 +18,7 @@ export function topoMundial(jogoId: JogoId): TopoMundialColetado | null {
       try {
         const t = JSON.parse(readFileSync(arquivo, "utf8")) as TopoMundialColetado;
         // Contas da lista de exclusão (conta extra, hacker) saem também do top mundial.
-        const entradas = Array.isArray(t?.entradas) ? t.entradas.filter((e) => !contaExcluida(jogoId, e.idExterno)).map((e) => ({ ...e, nick: limparNick(e.nick) })) : [];
+        const entradas = Array.isArray(t?.entradas) ? t.entradas.filter((e) => !contaExcluida(jogoId, e.idExterno)).map((e) => ({ ...e, nick: nickExibido(jogoId, e.idExterno, limparNick(e.nick)) })) : [];
         if (entradas.length) dado = { ...t, entradas };
       } catch {
         dado = null;
