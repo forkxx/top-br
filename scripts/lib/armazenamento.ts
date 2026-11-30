@@ -76,6 +76,15 @@ export function lerSnapshot(jogo: JogoId, arquivo: string): SnapshotColetado {
   return JSON.parse(readFileSync(join(pastaSnapshots(jogo), arquivo), "utf8")) as SnapshotColetado;
 }
 
+/**
+ * Histórico sem indentação: uma linha por dia (o diff no git continua legível, dia a dia) e nada
+ * de um número por linha. Numa projeção de 1 ano com as contas de 30/11/2026, 34,8 MB → 14,2 MB.
+ */
+function gravarHistorico(arquivo: string, h: Historico) {
+  const dias = Object.keys(h.dias).sort().map((d) => `${JSON.stringify(d)}:${JSON.stringify(h.dias[d])}`);
+  writeFileSync(arquivo, `{"jogo":${JSON.stringify(h.jogo)},"dias":{\n${dias.join(",\n")}\n}}\n`);
+}
+
 /** Um ponto por dia e por conta: [elo, posição mundial, vitórias, derrotas]. */
 interface Historico {
   jogo: JogoId;
@@ -102,6 +111,6 @@ export function compactar(jogo: JogoId, agora = new Date()) {
     );
     rmSync(join(pastaSnapshots(jogo), f));
   }
-  gravarJson(arquivo, historico);
+  gravarHistorico(arquivo, historico);
   return velhos.length;
 }

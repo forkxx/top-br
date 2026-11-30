@@ -213,27 +213,40 @@ export async function topoMundialSc2Pulse(): Promise<{ temporada: string; entrad
 
 /**
  * Posição mundial estimada de cada MMR no ladder 1v1 da temporada atual do SC2Pulse (Américas,
- * Europa, Coreia e China juntas). Para cada MMR, pede a primeira página do ladder mundial ordenado
- * pelo MMR a partir dele (o cursor de paginação da própria API) e usa o `globalRank` do primeiro
+ * Europa, Coreia e China juntas). Pede a página do ladder mundial ordenado pelo MMR a partir do
+ * maior MMR ainda sem posição (o cursor de paginação da própria API) e usa o `globalRank` do primeiro
  * time com MMR igual ou menor: é a posição que o SC2Pulse mostra para esse MMR. O SC2Pulse conta
  * times, ou seja, cada raça de cada conta; por jogador a posição seria um pouco melhor.
- * Uma chamada por MMR diferente (dentro do limite de 4 chamadas por segundo da API).
+ * Todos os outros MMRs que caem na mesma página saem dela, sem chamada nova (até 30/11/2026 era
+ * uma chamada por MMR: 59 na coleta das 08:19). Pausa de 0,25 s: o limite da API é 4 por segundo.
  */
 export async function posicoesMundiaisPorMmr(temporada: number, mmrs: number[]): Promise<Map<number, number>> {
   const ligas = ["GRANDMASTER", "MASTER", "DIAMOND", "PLATINUM", "GOLD", "SILVER", "BRONZE"].map((l) => `&league=${l}`).join("");
   const regioes = [...REGIOES, "CN"].map((r) => `&region=${r}`).join("");
   const posicoes = new Map<number, number>();
-  for (const mmr of [...new Set(mmrs)].sort((a, b) => b - a)) {
+  const pendentes = [...new Set(mmrs)].sort((a, b) => b - a);
+  let chamadas = 0;
+  while (pendentes.length) {
+    const mmr = pendentes[0];
     // Cursor {rating: mmr + 1, id: 0}: a página começa no primeiro time com MMR <= mmr.
     const depois = Buffer.from(JSON.stringify({ id: 0, rating: mmr + 1 })).toString("base64");
     const url =
       `${BASE}/teams?season=${temporada}&queue=LOTV_1V1&teamType=ARRANGED${regioes}${ligas}&sort=-rating` +
       `&after=${encodeURIComponent(depois)}`;
-    const pagina: { result: Time[] } = await buscarJson(url, { pausaMs: 300 });
+    const pagina: { result: Time[] } = await buscarJson(url, { pausaMs: 250 });
+    chamadas++;
     validar(Array.isArray(pagina?.result), "página do ladder mundial sem lista");
-    const t = pagina.result[0];
-    if (!t || typeof t.globalRank !== "number" || t.rating > mmr) continue;
-    posicoes.set(mmr, t.globalRank);
+    const times = pagina.result.filter((t) => typeof t.rating === "number" && typeof t.globalRank === "number");
+    const menor = times.length ? times[times.length - 1].rating : Infinity;
+    // Resolve o MMR pedido e todos os seguintes que esta página cobre.
+    while (pendentes.length) {
+      const m = pendentes[0];
+      if (m !== mmr && m < menor) break;
+      pendentes.shift();
+      const t = times.find((x) => x.rating <= m);
+      if (t) posicoes.set(m, t.globalRank!);
+    }
   }
+  console.log(`  posição mundial: ${chamadas} chamadas para ${new Set(mmrs).size} MMRs`);
   return posicoes;
 }
