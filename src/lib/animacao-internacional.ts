@@ -35,14 +35,17 @@ function valorDe(e: EntradaColetada, nivel: boolean): number {
   return nivel ? (e.nivel ?? 0) : e.elo;
 }
 
-export function chaveInternacional(jogoId: JogoId, periodo: Periodo) {
-  return `intl|${jogoId}|${periodo}`;
+/** WC3: a animação internacional sai em duas versões, pelo nível da W3Champions (padrão) ou pelo MMR. */
+export type MedidaWc3 = "nivel" | "mmr";
+
+export function chaveInternacional(jogoId: JogoId, periodo: Periodo, medida: MedidaWc3 = "nivel") {
+  return `intl|${jogoId}|${periodo}${jogoId === "wc3" && medida === "mmr" ? "|mmr" : ""}`;
 }
 
-export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo): DadosAnimacao {
+export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo, medida: MedidaWc3 = "nivel"): DadosAnimacao {
   const jogo = buscarJogo(jogoId)!;
   const info = infoPeriodo(periodo);
-  const nivel = jogoId === "wc3";
+  const nivel = jogoId === "wc3" && medida === "nivel";
   const todas = historicoMundial(jogoId);
   const atualTopo = todas[todas.length - 1];
   const base: DadosAnimacao = {
@@ -143,6 +146,10 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo): Da
 /** Todas as combinações de jogo e período da animação internacional. */
 export function todasAnimacoesInternacionais(): Record<string, DadosAnimacao> {
   const saida: Record<string, DadosAnimacao> = {};
-  for (const j of JOGOS) for (const p of PERIODOS) saida[chaveInternacional(j.id, p.id)] = dadosAnimacaoInternacional(j.id, p.id);
+  for (const j of JOGOS)
+    for (const p of PERIODOS) {
+      saida[chaveInternacional(j.id, p.id)] = dadosAnimacaoInternacional(j.id, p.id);
+      if (j.id === "wc3") saida[chaveInternacional(j.id, p.id, "mmr")] = dadosAnimacaoInternacional(j.id, p.id, "mmr");
+    }
   return saida;
 }

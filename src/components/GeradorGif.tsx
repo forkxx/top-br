@@ -992,7 +992,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")}`
     : "";
-  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${dados.idioma === "en" ? "-world" : ""}${sufixoRaca}-${formato}`;
+  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${dados.idioma === "en" ? (dados.jogoId === "wc3" ? (dados.nivel ? "-world-nivel" : "-world-mmr") : "-world") : ""}${sufixoRaca}-${formato}`;
 
   // Prévia em loop (meia resolução)
   useEffect(() => {

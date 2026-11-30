@@ -179,10 +179,11 @@ export function EstudioCartoes({
     MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoInicial].some((x) => x.slug === jg),
   );
   const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
+  const [medidaWc3, setMedidaWc3] = useState<"nivel" | "mmr">(busca.get("medida") === "mmr" ? "mmr" : "nivel");
   const [racaEscolhida, setRaca] = useState<string>(racasDaAnimacao(animacoes, jogoInicial).includes(rc) ? rc : TODAS_RACAS);
 
-  const atualizar = (novo: { jogo?: JogoEscolhido; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string; raca?: string }) => {
-    const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, raca: racaEscolhida, ...novo };
+  const atualizar = (novo: { jogo?: JogoEscolhido; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string; raca?: string; medida?: "nivel" | "mmr" }) => {
+    const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, raca: racaEscolhida, medida: medidaWc3, ...novo };
     // "Todos os jogos" só existe em quem subiu e quem caiu; nos outros modelos volta para o primeiro jogo.
     if (estado.jogo === JOGO_TODOS && !ehModeloGeral(estado.modelo)) estado.jogo = JOGOS[0].id;
     // Ao trocar de jogo, mantém o jogador se ele também estiver no novo ranking.
@@ -196,13 +197,16 @@ export function EstudioCartoes({
     // A raça vale para o jogo em que foi escolhida; em outro jogo volta para "todas".
     if (estado.jogo === JOGO_TODOS || !racasDaAnimacao(animacoes, estado.jogo).includes(estado.raca)) estado.raca = TODAS_RACAS;
     setRaca(estado.raca);
+    setMedidaWc3(estado.medida);
     setCopiado("");
     if (novo.jogo || novo.jogador) setForaDoTop(false);
     const extra = MODELOS_DE_JOGADOR.includes(estado.modelo)
       ? `&jogador=${estado.jogador}`
       : estado.modelo === "animacao" && estado.raca !== TODAS_RACAS
         ? `&raca=${encodeURIComponent(estado.raca)}`
-        : "";
+        : estado.modelo === "animacao-internacional" && estado.jogo === "wc3" && estado.medida === "mmr"
+          ? "&medida=mmr"
+          : "";
     window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
   };
 
@@ -215,7 +219,8 @@ export function EstudioCartoes({
   const ehAnimacao = modelo === "animacao";
   // Top 15 internacional em animação (inglês): no WC3, pelo nível da W3Champions.
   const ehAnimacaoIntl = modelo === "animacao-internacional";
-  const chaveIntl = `intl|${jogo}|${periodo}`;
+  // WC3: versão pelo nível da W3Champions (padrão) ou pelo MMR.
+  const chaveIntl = `intl|${jogo}|${periodo}${jogo === "wc3" && medidaWc3 === "mmr" ? "|mmr" : ""}`;
   // WC3: a animação também sai por raça, com a posição na raça como no filtro do site.
   const racas = ehAnimacao && !todos ? racasDaAnimacao(animacoes, jogo) : [];
   const raca = racas.includes(racaEscolhida) ? racaEscolhida : TODAS_RACAS;
@@ -316,6 +321,19 @@ export function EstudioCartoes({
         </div>
       ) : ehAnimacaoIntl ? (
         <div className="animacao-coluna">
+          {jogo === "wc3" ? (
+            <div className="seletor-raca">
+              <Opcoes
+                legenda="Ordem e número"
+                opcoes={[
+                  { id: "nivel" as const, rotulo: "Nível W3Champions" },
+                  { id: "mmr" as const, rotulo: "MMR" },
+                ]}
+                valor={medidaWc3}
+                aoMudar={(v) => atualizar({ medida: v })}
+              />
+            </div>
+          ) : null}
           <GeradorGif key={chaveIntl} dados={animacoes[chaveIntl]} />
         </div>
       ) : ehInternacional ? (
