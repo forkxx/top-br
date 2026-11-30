@@ -177,7 +177,6 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                         jogo={jogo}
                         nick={p.conta.nickNoJogo}
                         fotoUrl={jogador.fotoUrl}
-                        uf={jogador.uf}
                         faccao={faccaoVisivel(jogo.id, p.conta.faccaoPrincipal)}
                         corFaccao={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
                         atual={a}

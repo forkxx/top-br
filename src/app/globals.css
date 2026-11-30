@@ -526,15 +526,13 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
 .carta-topo { display: flex; justify-content: space-between; align-items: center; }
 .carta-pos { display: inline-flex; align-items: baseline; gap: 3px; font: 700 30px/1 var(--fonte-titulo); color: var(--t-texto); background: linear-gradient(160deg, var(--t-claro), var(--t-cor)); border-radius: 10px; padding: 5px 10px 3px; }
 .carta-pos small { font-size: 13px; opacity: 0.8; }
-.carta-retrato { display: flex; justify-content: center; margin: 10px auto 0; width: 48%; padding: 5px; border-radius: 18px; background: linear-gradient(160deg, var(--t-claro), var(--t-escuro)); }
+.carta-retrato { display: flex; justify-content: center; margin: 10px auto 0; width: 52%; padding: 5px; border-radius: 18px; background: linear-gradient(160deg, var(--t-claro), var(--t-escuro)); }
 .carta .carta-avatar { width: 100% !important; height: auto !important; aspect-ratio: 1; border-radius: 14px; font-size: clamp(60px, 18vw, 90px) !important; background: linear-gradient(180deg, #1b2b22, #0b1510); color: #6f8579; box-shadow: none; }
 .carta .carta-avatar img { border-radius: 14px; }
 .carta-nick { display: flex; align-items: center; justify-content: center; margin-top: 8px; text-align: center; font: 700 clamp(24px, 7vw, 32px)/1 var(--fonte-titulo); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.carta-sub { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 13px; color: #eef6f1; }
-.carta-pais { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-weight: 600; }
-.carta-bandeira { width: 18px; height: 13px; flex: none; }
+.carta-pos .carta-bandeira { width: 24px; height: 17px; flex: none; align-self: center; margin-left: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); border-radius: 3px; }
 /* ELO centralizado, com o selo da variação em 24 h ao lado. */
-.carta-elo { margin-top: auto; display: flex; align-items: baseline; justify-content: center; gap: 8px; font: 700 clamp(48px, 15vw, 60px)/0.9 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.carta-elo { margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; justify-content: center; gap: 8px; font: 700 clamp(48px, 15vw, 60px)/0.9 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
 .carta-elo small { font-size: 15px; letter-spacing: 0.15em; color: var(--t-claro); }
 .carta-var { align-self: center; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font: 700 12px/1.3 var(--fonte-texto); letter-spacing: 0; color: #eef6f1; white-space: nowrap; }
 .carta-var em { font-style: normal; font-weight: 500; opacity: 0.75; }

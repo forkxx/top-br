@@ -15,7 +15,6 @@ export function CartaJogador({
   jogo,
   nick,
   fotoUrl,
-  uf,
   faccao,
   corFaccao,
   atual,
@@ -24,7 +23,6 @@ export function CartaJogador({
   jogo: Jogo;
   nick: string;
   fotoUrl: string | null;
-  uf: string;
   faccao: string;
   corFaccao: string;
   atual: EntradaRanking;
@@ -42,12 +40,12 @@ export function CartaJogador({
     "--t-texto": tier.texto,
   } as CSSProperties;
   return (
-    <figure className={`carta carta-${tier.id}`} style={estilo} aria-label={`Carta de ${nick}`}>
+    <figure className={`carta carta-${tier.id}`} style={estilo} aria-label={`Carta de ${nick}, #${atual.posicaoBR} do Brasil`}>
       <div className="carta-in">
         <div className="carta-topo">
           <span className="carta-pos" title={tier.nome ? `Moldura ${tier.nome.toLowerCase()}` : undefined}>
             #{atual.posicaoBR}
-            <small>BR</small>
+            <BandeiraBR />
           </span>
           <ChipJogo jogo={jogo} comCor />
         </div>
@@ -58,12 +56,6 @@ export function CartaJogador({
           {faccao && !racaAvatar(jogo.id, { faccao, fotoUrl }) ? <IconeRaca jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
           <span>{nick}</span>
         </figcaption>
-        <div className="carta-sub">
-          <span className="carta-pais">
-            <BandeiraBR />
-            Brasil{uf ? ` · ${uf}` : ""}
-          </span>
-        </div>
         <div className="carta-elo">
           <small>{jogo.rating}</small>
           <Contador valor={atual.elo} className="num" />
