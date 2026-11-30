@@ -39,6 +39,8 @@ const FORMATOS: Record<Formato, { largura: number; altura: number; rotulo: strin
 
 const fmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 const dataCurta = (iso: string) => fmt.format(new Date(iso)).replace(",", " às");
+const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+const fmtDia = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
 
 const suave = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
@@ -324,6 +326,69 @@ function pilula(ctx: CanvasRenderingContext2D, texto: string, xDir: number, cy: 
   ctx.fillText(texto, xDir - w / 2, cy + 1);
 }
 
+/**
+ * Linha do tempo do topo (no lugar de "29/11 ÀS 17:30"): a data da coleta atual em cima e uma barra que enche
+ * durante a animação, com um entalhe por coleta (na posição real no tempo) e uma etiqueta amarela com a hora
+ * da coleta atual seguindo a ponta. No fim, a etiqueta vira "AGORA". `s` é a escala (1 no feed).
+ */
+function pintarLinhaTempo(
+  ctx: CanvasRenderingContext2D,
+  d: DadosAnimacao,
+  o: { xDir: number; largura: number; yTopo: number; s: number; sigla: boolean; progresso: number; atual: number; fim: boolean },
+  f: Fontes,
+) {
+  const { xDir, largura, yTopo, s } = o;
+  const xEsq = xDir - largura;
+  const yTexto = yTopo + 30 * s;
+  ctx.textBaseline = "alphabetic";
+  if (o.sigla) {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffd60a";
+    ctx.font = `800 ${Math.round(32 * s)}px ${f.titulo}`;
+    ctx.fillText(d.sigla.toUpperCase(), xEsq, yTexto);
+  }
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `700 ${Math.round(30 * s)}px ${f.titulo}`;
+  ctx.fillText(fmtDia.format(new Date(d.quadros[o.atual].em)), xDir, yTexto);
+  // Barra
+  const x0 = xEsq + 12 * s;
+  const x1 = xDir - 12 * s;
+  const yBarra = yTopo + 58 * s;
+  const h = 14 * s;
+  const xPonta = x0 + (x1 - x0) * o.progresso;
+  retangulo(ctx, x0, yBarra - h / 2, x1 - x0, h, h / 2);
+  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  ctx.fill();
+  const g = ctx.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, d.cor);
+  g.addColorStop(1, "#ffd60a");
+  retangulo(ctx, x0, yBarra - h / 2, Math.max(h, xPonta - x0), h, h / 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+  // Entalhes das coletas, na posição real no tempo (mostra os intervalos desiguais entre elas).
+  const ms = d.quadros.map((q) => new Date(q.em).getTime());
+  const vao = Math.max(1, ms[ms.length - 1] - ms[0]);
+  ctx.fillStyle = "rgba(11,18,14,0.75)";
+  for (const m of ms.slice(1, -1)) ctx.fillRect(x0 + ((m - ms[0]) / vao) * (x1 - x0) - 1.5 * s, yBarra - h / 2, 3 * s, h);
+  // Etiqueta com a hora da coleta atual
+  const rotulo = o.fim ? "AGORA" : fmtHora.format(new Date(d.quadros[o.atual].em));
+  ctx.font = `800 ${Math.round(20 * s)}px ${f.titulo}`;
+  const wp = ctx.measureText(rotulo).width + 18 * s;
+  const hp = 28 * s;
+  const xp = Math.max(x0, Math.min(x1 - wp, xPonta - wp / 2));
+  const yp = yBarra + 14 * s;
+  retangulo(ctx, xp, yp, wp, hp, hp / 2);
+  ctx.fillStyle = "#ffd60a";
+  ctx.fill();
+  ctx.fillStyle = "#0b120e";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(rotulo, xp + wp / 2, yp + hp / 2 + 1);
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+}
+
 function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: Fontes, imagens: Imagens) {
   const { largura: W, altura: H } = FORMATOS[formato];
   const story = formato === "stories";
@@ -345,8 +410,9 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   const k = Math.round(p);
   const fim = t >= total - FINAL;
   const q0 = d.quadros[0];
-  const qk = d.quadros[k];
-  const dataCanto = fim ? "AGORA" : dataCurta(qk.em).toUpperCase();
+  // Barra da linha do tempo: vazia quando a lista entra, cheia quando chega à última coleta.
+  const progressoLista = Math.max(0, Math.min(1, (t - tLista - INTRO) / Math.max(0.01, total - FINAL - tLista - INTRO)));
+  const linhaTempo = { progresso: progressoLista, atual: k, fim };
 
   // Cabeçalho
   ctx.textBaseline = "alphabetic";
@@ -359,14 +425,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     ctx.fillStyle = "#ffffff";
     // O título divide a linha com o bloco do jogo e da data, à direita.
     pintarTitulo(ctx, d, imagens, xTitulo, 118, 92, W - margem - xTitulo - 250, f);
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#ffd60a";
-    ctx.font = `800 34px ${f.titulo}`;
-    ctx.fillText(d.sigla.toUpperCase(), W - margem, 70);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `700 30px ${f.titulo}`;
-    ctx.fillText(dataCanto, W - margem, 112);
-    ctx.textAlign = "left";
+    pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 250, yTopo: 34, s: 1, sigla: true, ...linhaTempo }, f);
     y0 = 150;
   } else {
     const topo = story ? 150 : 70;
@@ -383,11 +442,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     const periodo = `${d.nome} · de ${dataCurta(q0.em)} a ${dataCurta(d.quadros[d.quadros.length - 1].em)}`;
     // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
     ctx.fillText(periodo, tamIcone ? margem : xTexto, topo + (story ? 160 : 112) + (tamIcone ? 40 : 0));
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `700 ${story ? 40 : 30}px ${f.titulo}`;
-    ctx.fillText(dataCanto, W - margem, topo);
-    ctx.textAlign = "left";
+    // A sigla já vai ao lado do ícone, então a linha do tempo leva só a data.
+    if (story) pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 400, yTopo: 40, s: 1.35, sigla: false, ...linhaTempo }, f);
     y0 = story ? 400 + (tamIcone ? 30 : 0) : 215;
   }
 
