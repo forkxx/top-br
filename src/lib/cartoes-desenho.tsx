@@ -1116,7 +1116,7 @@ function linhaDoJogador(jogoId: JogoId, periodo: Periodo, slug: string) {
   return recursos().ranking(jogoId, periodo).find((l) => l.jogador.slug === slug) ?? null;
 }
 
-/** (Ideia 3) Brilho na cor do jogo atrás do rating grande: um halo radial e um leve brilho no próprio número. */
+/** (Ideia 3) Brilho na cor do jogo atrás do rating grande: um halo radial e um leve brilho no próprio número (suavizados em 30/11/2026: nas cores claras, como o dourado do AoM, ficava forte demais). */
 export function RatingBrilhante({ valor, tamanho, cor, alinhar = "flex-start" }: { valor: number; tamanho: number; cor: string; alinhar?: "flex-start" | "center" }) {
   const halo = tamanho * 2.2;
   return (
@@ -1131,7 +1131,7 @@ export function RatingBrilhante({ valor, tamanho, cor, alinhar = "flex-start" }:
           height: halo,
           marginLeft: alinhar === "center" ? -halo * 0.7 : 0,
           marginTop: -halo / 2,
-          background: `radial-gradient(ellipse at center, ${rgba(cor, 0.75)} 0%, ${rgba(cor, 0.32)} 35%, ${rgba(cor, 0)} 68%)`,
+          background: `radial-gradient(ellipse at center, ${rgba(cor, 0.5)} 0%, ${rgba(cor, 0.2)} 35%, ${rgba(cor, 0)} 68%)`,
         }}
       />
       <div
@@ -1141,7 +1141,7 @@ export function RatingBrilhante({ valor, tamanho, cor, alinhar = "flex-start" }:
           fontSize: tamanho,
           lineHeight: 0.86,
           color: "#fff",
-          textShadow: `0 0 ${tamanho * 0.12}px ${rgba(cor, 0.95)}, 0 0 ${tamanho * 0.3}px ${rgba(cor, 0.6)}`,
+          textShadow: `0 0 ${tamanho * 0.1}px ${rgba(cor, 0.65)}, 0 0 ${tamanho * 0.26}px ${rgba(cor, 0.35)}`,
         }}
       >
         {`${valor}`}
