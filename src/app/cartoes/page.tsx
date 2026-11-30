@@ -100,7 +100,7 @@ function legendaAnimacaoEn(a: DadosAnimacao): string {
   const queda = mov.filter((m) => m.d < 0).sort((x, y) => x.d - y.d)[0];
   const br = a.jogadores.filter((j) => j.pais === "br" && (q1.pos[j.id]?.[0] ?? 99) <= 15).length;
   const partes = [
-    `${a.nome} World Top 15 · ${a.rotuloPeriodo}${a.nivel ? " (W3Champions level)" : ""}.`,
+    `${a.nome} World Top 15 ${a.rotuloPeriodo}${a.nivel ? " (W3Champions level)" : ""}.`,
     ...top3,
   ];
   if (alta) partes.push(`Biggest climb: ${alta.nick}, #${alta.antes} → #${alta.agora}.`);

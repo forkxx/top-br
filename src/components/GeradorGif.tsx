@@ -25,6 +25,41 @@ const INTRO = 1.2;
 const TRANSICAO = 0.9;
 const PAUSA = 0.3;
 const FINAL = 3;
+/**
+ * Bandeira do Brasil (proporção 10:7, o mesmo desenho da BandeiraBR dos PNGs) com o canto em `x, y` e largura `w`.
+ */
+function pintarBandeiraBR(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
+  const h = w * 0.7;
+  const k = w / 100;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  retangulo(ctx, 0, 0, 100, 70, 9);
+  ctx.fillStyle = "#009c3b";
+  ctx.fill();
+  ctx.fillStyle = "#ffdf00";
+  ctx.beginPath();
+  ctx.moveTo(50, 7);
+  ctx.lineTo(93, 35);
+  ctx.lineTo(50, 63);
+  ctx.lineTo(7, 35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#002776";
+  ctx.beginPath();
+  ctx.arc(50, 35, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.fill(new Path2D("M34.6 31.5 Q50 27 65.6 37.5 L65 40 Q50 30 34.2 34.2 Z"));
+  ctx.restore();
+  ctx.save();
+  retangulo(ctx, x, y, w, h, 9 * k);
+  ctx.lineWidth = Math.max(1, w * 0.02);
+  ctx.strokeStyle = "rgba(0,0,0,0.3)";
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** Capa de abertura parada, o tempo que ela leva para sumir e a fusão final com a capa (loop). */
 const CAPA = 1.2;
 const SAIDA_CAPA = 0.35;
@@ -302,18 +337,25 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   ctx.fillStyle = d.cor;
   ctx.font = `800 ${Math.round(140 * e)}px ${f.titulo}`;
   ctx.fillText(d.rotuloPeriodo.toUpperCase(), W / 2, y(240));
+  // Top BR (português): bandeira do Brasil logo abaixo de "DO DIA"; o resto da capa desce junto.
+  const br = d.idioma !== "en";
+  const desce = br ? 120 : 0;
+  if (br) {
+    const wb = 130 * e;
+    pintarBandeiraBR(ctx, W / 2 - wb / 2, y(280), wb);
+  }
   // Linha extra: a raça (animação por raça) ou WORLD RANKING (internacional).
   const extra = d.raca ?? (d.idioma === "en" ? textos(d).ranking : null);
   if (extra) {
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 ${Math.round(72 * e)}px ${f.titulo}`;
-    ctx.fillText(extra.toUpperCase(), W / 2, y(330));
+    ctx.fillText(extra.toUpperCase(), W / 2, y(330 + desce));
   }
   ctx.fillStyle = "rgba(232,240,234,0.75)";
   ctx.font = `500 ${Math.round(38 * (quadrada ? 0.84 : 1))}px ${f.texto}`;
   const q0 = d.quadros[0].em;
   const q1 = d.quadros[d.quadros.length - 1].em;
-  ctx.fillText(q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} → ${dataCurta(q1, d)}`, W / 2, y(extra ? 410 : 340));
+  ctx.fillText(q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} → ${dataCurta(q1, d)}`, W / 2, y((extra ? 410 : 340) + desce));
   ctx.textAlign = "left";
 }
 
@@ -383,23 +425,31 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
 }
 
 /**
- * Título "Top 15 do dia" (na animação por raça, "Top 15 do dia · Orc" com o ícone da raça no fim da linha),
+ * Título "Top 15 do dia" com a bandeira do Brasil no fim ("World Top 15 of the day" no internacional; na animação por raça, "Top 15 do dia · Orc" com o ícone da raça no fim da linha),
  * o mesmo nome do modelo no Estúdio. Nomes longos ("Morto-vivo", "Elfo Noturno") diminuem a fonte para
  * caber em `maxLargura` sem quebrar.
  */
 function pintarTitulo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, imagens: Imagens, x: number, y: number, tam: number, maxLargura: number, f: Fontes) {
-  const titulo = d.idioma === "en" ? `World Top 15 · ${d.rotuloPeriodo}` : `Top 15 ${d.rotuloPeriodo}${d.raca ? ` · ${d.raca}` : ""}`;
+  const titulo = d.idioma === "en" ? `World Top 15 ${d.rotuloPeriodo}` : `Top 15 ${d.rotuloPeriodo}${d.raca ? ` · ${d.raca}` : ""}`;
   const iconeTitulo = d.raca ? (imagens.get(ICONE_TITULO)?.raca ?? null) : null;
   const ladoIcone = Math.round(tam * 0.78);
-  const max = maxLargura - (iconeTitulo ? ladoIcone + 24 : 0);
+  // Top BR (português): bandeira do Brasil no fim do título (depois do ícone da raça, quando houver).
+  const br = d.idioma !== "en";
+  const wBandeira = Math.round(tam * 0.72);
+  const max = maxLargura - (iconeTitulo ? ladoIcone + 24 : 0) - (br ? wBandeira + 24 : 0);
   ctx.font = `800 ${tam}px ${f.titulo}`;
   const largura = ctx.measureText(titulo).width;
   const fonte = largura > max ? Math.floor((tam * max) / largura) : tam;
   ctx.font = `800 ${fonte}px ${f.titulo}`;
   ctx.fillText(titulo, x, y);
+  let xFim = x + Math.min(largura * (fonte / tam), max);
   if (iconeTitulo) {
-    const xIcone = x + Math.min(largura * (fonte / tam), max) + 22;
-    ctx.drawImage(iconeTitulo, xIcone, y - fonte * 0.36 - ladoIcone / 2, ladoIcone, ladoIcone);
+    ctx.drawImage(iconeTitulo, xFim + 22, y - fonte * 0.36 - ladoIcone / 2, ladoIcone, ladoIcone);
+    xFim += 22 + ladoIcone;
+  }
+  if (br) {
+    const wb = Math.min(wBandeira, Math.round(fonte * 0.72));
+    pintarBandeiraBR(ctx, xFim + 22, y - fonte * 0.36 - (wb * 0.7) / 2, wb);
   }
 }
 

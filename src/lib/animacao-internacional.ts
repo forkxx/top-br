@@ -18,8 +18,8 @@ const MAX_QUADROS = 8;
 /** Jogos que mostram a raça ao lado do nick (como na animação brasileira). */
 const COM_RACA = new Set<JogoId>(["wc3", "sc2"]);
 
-const ROTULO_EN: Record<Periodo, string> = { "24h": "24h", "7d": "7 days", "30d": "30 days" };
-const diaMesEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Sao_Paulo" });
+// Mesmo padrão do português ("do dia", "da semana", "do mês"): "Top 15 of the day".
+const ROTULO_EN: Record<Periodo, string> = { "24h": "of the day", "7d": "of the week", "30d": "of the month" };
 const dataHoraPt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 
 /** Nome da fonte em inglês. */
@@ -126,18 +126,17 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo, med
       bandeira: e.pais ? bandeiraCartao(e.pais) : null,
     };
   });
-  const primeira = escolhidos[0].coletadoEm;
   return {
     ...base,
-    // Sem histórico do período inteiro, o título diz desde quando (nada de "7 days" com 16 h de dados).
-    // Com uma coleta só, o título leva o dia dela ("Nov 30").
-    rotuloPeriodo: escolhidos.length < 2 ? diaMesEn.format(new Date(primeira)) : cobreTudo ? ROTULO_EN[periodo] : `since ${diaMesEn.format(new Date(primeira))}`,
+    // O título é sempre "of the day" / "of the week" / "of the month", como no português, mesmo antes de o
+    // histórico cobrir o período inteiro: a data da primeira coleta continua na capa e o aviso abaixo explica.
+    rotuloPeriodo: ROTULO_EN[periodo],
     avisoRaca:
       escolhidos.length < 2
         ? "Só há uma coleta do top mundial até agora: a animação mostra a lista atual, sem variação."
         : cobreTudo
           ? null
-          : `O histórico do top mundial começou em ${dataHoraPt.format(new Date(lista[0].coletadoEm)).replace(",", " às")}, então a animação cobre desde lá, e não o período inteiro (${info.rotulo}). O título diz "since" com a data.`,
+          : `O histórico do top mundial começou em ${dataHoraPt.format(new Date(lista[0].coletadoEm)).replace(",", " às")}, então a animação cobre desde lá, e não o período inteiro (${info.rotulo}).`,
     jogadores,
     quadros,
   };
