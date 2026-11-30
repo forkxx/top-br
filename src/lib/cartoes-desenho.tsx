@@ -1418,7 +1418,24 @@ export function ouDesligado<T>(lista: T[], desligado: T): T[] {
  * brilho na cor do jogo, retrato com aro na cor do jogo, tarja com o nome do jogo na base e o selo da
  * posição (ouro, prata ou bronze). `lado` (-1, 0, 1) diz para que lado a tarja alinha o nome.
  */
-export function CartaVitrine({ jogo, l, w, h, lado = 0, posicao = 1 }: { jogo: Jogo; l: LinhaRanking; w: number; h: number; lado?: number; posicao?: number }) {
+export function CartaVitrine({
+  jogo,
+  l,
+  w,
+  h,
+  lado = 0,
+  posicao = 1,
+  sombraDaPosicao = false,
+}: {
+  jogo: Jogo;
+  l: LinhaRanking;
+  w: number;
+  h: number;
+  lado?: number;
+  posicao?: number;
+  /** Na Capa do jogo: o brilho em volta da carta sai em ouro, prata ou bronze, conforme a posição. */
+  sombraDaPosicao?: boolean;
+}) {
   const t = tierDaCarta(4, jogo.cor, jogo.corTexto);
   const ouro = tierDaCarta(posicao, jogo.cor, jogo.corTexto);
   const k = w / 300;
@@ -1439,7 +1456,9 @@ export function CartaVitrine({ jogo, l, w, h, lado = 0, posicao = 1 }: { jogo: J
           height: h,
           // Moldura minimalista: sem borda metálica, só a sombra e um brilho na cor do jogo.
           borderRadius: raio,
-          boxShadow: `0 ${Math.round(18 * k)}px ${Math.round(40 * k)}px rgba(0,0,0,.6), 0 0 ${Math.round(40 * k)}px ${rgba(jogo.cor, 0.45)}`,
+          boxShadow: sombraDaPosicao
+            ? `0 ${Math.round(18 * k)}px ${Math.round(40 * k)}px rgba(0,0,0,.6), 0 0 ${Math.round(26 * k)}px ${rgba(ouro.claro, 0.95)}, 0 0 ${Math.round(70 * k)}px ${rgba(ouro.cor, 0.7)}`
+            : `0 ${Math.round(18 * k)}px ${Math.round(40 * k)}px rgba(0,0,0,.6), 0 0 ${Math.round(40 * k)}px ${rgba(jogo.cor, 0.45)}`,
         }}
       >
         <div
@@ -1612,7 +1631,7 @@ export function elementoCapa({ jogoId, formato }: { jogoId: JogoId; formato: For
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "absolute", left: c.left, top: c.top + 20, width: c.w }}
               >
                 <div style={{ display: "flex", transform: `rotate(${c.giro}deg)` }}>
-                  <CartaVitrine jogo={jogo} l={c.l} w={c.w} h={c.h} lado={Math.sign(c.giro)} posicao={c.l.atual.posicaoBR} />
+                  <CartaVitrine jogo={jogo} l={c.l} w={c.w} h={c.h} lado={Math.sign(c.giro)} posicao={c.l.atual.posicaoBR} sombraDaPosicao />
                 </div>
               </div>
             ))}
