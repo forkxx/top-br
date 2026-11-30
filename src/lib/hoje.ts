@@ -32,6 +32,12 @@ export interface ResumoHoje {
   maisElo: LinhaVisivel | null;
   entraram: LinhaVisivel[];
   sairam: SaiuDoTop[];
+  /** Quantos jogadores (com histórico) subiram, caíram e ficaram na mesma posição nas 24 h. */
+  subiram: number;
+  cairam: number;
+  iguais: number;
+  /** Soma das posições trocadas (|variação|) nas 24 h: mede o quanto o ranking mexeu. */
+  giro: number;
 }
 
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
@@ -50,6 +56,10 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     maisElo: null,
     entraram: [],
     sairam: [],
+    subiram: 0,
+    cairam: 0,
+    iguais: 0,
+    giro: 0,
   };
   if (!temHistorico(jogoId, "24h")) return base;
   const inicio = snapshotInicioPeriodo(jogoId, "24h")!;
@@ -89,5 +99,9 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     maisElo: elo && elo.variacaoElo > 0 ? elo : null,
     entraram,
     sairam,
+    subiram: veteranos.filter((l) => l.variacaoPosicao > 0).length,
+    cairam: veteranos.filter((l) => l.variacaoPosicao < 0).length,
+    iguais: veteranos.filter((l) => l.variacaoPosicao === 0).length,
+    giro: veteranos.reduce((s, l) => s + Math.abs(l.variacaoPosicao), 0),
   };
 }

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { HORAS_ENTRE_COLETAS } from "@/lib/dados";
+import { racaAvatar } from "@/lib/faccoes";
 import { dataHora } from "@/lib/formato";
 import { TOP_HOJE, resumoHoje, type ResumoHoje } from "@/lib/hoje";
 import { JOGOS, buscarJogo } from "@/lib/jogos";
-import type { JogoId } from "@/lib/tipos";
+import type { JogoId, LinhaVisivel } from "@/lib/tipos";
+import { Avatar } from "./Avatar";
 import { ChipJogo } from "./ChipJogo";
 import { estiloDoJogo } from "./PaginaRanking";
 
@@ -12,10 +14,70 @@ function Nome({ slug, nick, jogoId }: { slug: string; nick: string; jogoId: Jogo
   return <Link href={`/jogador/${slug}#${jogoId}`}>{nick}</Link>;
 }
 
-function Linha({ rotulo, classe, children }: { rotulo: string; classe: string; children: ReactNode }) {
+/** Ícones dos rótulos (traço simples, herdam a cor do texto). */
+const ICONES = {
+  alta: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  queda: "M3 7l6 6 4-4 8 8M15 17h6v-6",
+  elo: "M13 2L4 14h7l-1 8 9-12h-7z",
+  entrou: "M10 17l5-5-5-5M15 12H3M14 3h6v18h-6",
+  saiu: "M14 17l5-5-5-5M19 12H7M10 3H4v18h6",
+} as const;
+
+function Icone({ tipo }: { tipo: keyof typeof ICONES }) {
+  return (
+    <svg className="hoje-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={ICONES[tipo]} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Bloco grande (maior alta, maior queda, mais ELO): número, foto, nick e de → para. */
+function Bloco({
+  rotulo,
+  icone,
+  classe,
+  linha,
+  valor,
+  dePara,
+  vazio,
+}: {
+  rotulo: string;
+  icone: keyof typeof ICONES;
+  classe: "up" | "down";
+  linha: LinhaVisivel | null;
+  valor: string;
+  dePara: ReactNode;
+  vazio: string;
+}) {
+  return (
+    <div className={`hoje-bloco ${classe}`}>
+      <span className="hoje-bloco-rotulo">
+        <Icone tipo={icone} />
+        {rotulo}
+      </span>
+      {linha ? (
+        <>
+          <b className="hoje-bloco-valor">{valor}</b>
+          <Avatar nome={linha.nick} fotoUrl={linha.fotoUrl} tamanho={38} raca={racaAvatar(linha.jogoId, linha)} />
+          <span className="hoje-bloco-nome">
+            <Nome slug={linha.slug} nick={linha.nick} jogoId={linha.jogoId} />
+          </span>
+          <span className="hoje-bloco-depara">{dePara}</span>
+        </>
+      ) : (
+        <span className="hoje-bloco-vazio">{vazio}</span>
+      )}
+    </div>
+  );
+}
+
+function Linha({ rotulo, classe, icone, children }: { rotulo: string; classe: string; icone: keyof typeof ICONES; children: ReactNode }) {
   return (
     <div className={`hoje-linha ${classe}`}>
-      <dt>{rotulo}</dt>
+      <dt>
+        <Icone tipo={icone} />
+        {rotulo}
+      </dt>
       <dd>{children}</dd>
     </div>
   );
@@ -26,13 +88,18 @@ function previsao(primeira: string) {
   return new Date(new Date(primeira).getTime() + (24 - HORAS_ENTRE_COLETAS) * 3600_000);
 }
 
-function CartaoHoje({ r, comTitulo }: { r: ResumoHoje; comTitulo: boolean }) {
+const Seta = ({ classe }: { classe: "up" | "down" }) => <span className={`hoje-seta ${classe}`}>→</span>;
+
+function CartaoHoje({ r, comTitulo, agitado }: { r: ResumoHoje; comTitulo: boolean; agitado: boolean }) {
   const jogo = buscarJogo(r.jogoId)!;
+  const { maiorAlta: alta, maiorQueda: queda, maisElo: elo } = r;
+  const semMovimentoNoTop = !r.entraram.length && !r.sairam.length;
   return (
-    <article className="hoje-cartao" style={estiloDoJogo(jogo)}>
+    <article className={`hoje-cartao${agitado ? " hoje-agitado" : ""}`} style={estiloDoJogo(jogo)}>
       {comTitulo ? (
         <h3 className="hoje-jogo">
-          <ChipJogo jogo={jogo} comCor /> {jogo.nome}
+          <ChipJogo jogo={jogo} /> {jogo.nome}
+          {agitado ? <span className="hoje-selo">Mais agitado do dia</span> : null}
         </h3>
       ) : null}
       {!r.temDados ? (
@@ -42,77 +109,88 @@ function CartaoHoje({ r, comTitulo }: { r: ResumoHoje; comTitulo: boolean }) {
             : "Sem dados ainda: a coleta deste jogo ainda não trouxe resultados."}
         </p>
       ) : (
-        <dl className="hoje-lista">
-          <Linha rotulo="Maior alta" classe="up">
-            {r.maiorAlta ? (
-              <>
-                <Nome slug={r.maiorAlta.slug} nick={r.maiorAlta.nick} jogoId={r.jogoId} /> <b>▲ {r.maiorAlta.variacaoPosicao}</b>
-                <span className="meta"> · agora #{r.maiorAlta.posicao}</span>
-              </>
-            ) : (
-              <span className="meta">Ninguém subiu</span>
-            )}
-          </Linha>
-          <Linha rotulo="Maior queda" classe="down">
-            {r.maiorQueda ? (
-              <>
-                <Nome slug={r.maiorQueda.slug} nick={r.maiorQueda.nick} jogoId={r.jogoId} /> <b>▼ {-r.maiorQueda.variacaoPosicao}</b>
-                <span className="meta"> · agora #{r.maiorQueda.posicao}</span>
-              </>
-            ) : (
-              <span className="meta">Ninguém caiu</span>
-            )}
-          </Linha>
-          <Linha rotulo={`Mais ${jogo.rating}`} classe="up">
-            {r.maisElo ? (
-              <>
-                <Nome slug={r.maisElo.slug} nick={r.maisElo.nick} jogoId={r.jogoId} /> <b>+{r.maisElo.variacaoElo}</b>
-                <span className="meta"> · agora {r.maisElo.elo}</span>
-              </>
-            ) : (
-              <span className="meta">Ninguém ganhou {jogo.rating}</span>
-            )}
-          </Linha>
-          <Linha rotulo={`Entraram no top ${TOP_HOJE}`} classe="novo">
-            {r.entraram.length ? (
-              r.entraram.map((l, i) => (
-                <span key={l.id}>
-                  {i ? ", " : ""}
-                  <Nome slug={l.slug} nick={l.nick} jogoId={r.jogoId} /> <span className="meta">#{l.posicao}</span>
-                </span>
-              ))
-            ) : (
-              <span className="meta">Ninguém</span>
-            )}
-          </Linha>
-          <Linha rotulo={`Saíram do top ${TOP_HOJE}`} classe="down">
-            {r.sairam.length ? (
-              r.sairam.map((s, i) => (
-                <span key={s.slug}>
-                  {i ? ", " : ""}
-                  <Nome slug={s.slug} nick={s.nick} jogoId={r.jogoId} />{" "}
-                  <span className="meta">
-                    #{s.antes} → {s.agora === null ? "fora do ranking" : `#${s.agora}`}
-                  </span>
-                </span>
-              ))
-            ) : (
-              <span className="meta">Ninguém</span>
-            )}
-          </Linha>
-        </dl>
+        <>
+          <div className="hoje-contas">
+            <span className="up">▲ {r.subiram} subiram</span>
+            <span className="down">▼ {r.cairam} caíram</span>
+            <span>= {r.iguais} iguais</span>
+          </div>
+          <div className="hoje-blocos">
+            <Bloco
+              rotulo="Maior alta"
+              icone="alta"
+              classe="up"
+              linha={alta}
+              valor={alta ? `▲${alta.variacaoPosicao}` : ""}
+              dePara={alta ? <>#{alta.posicaoAnterior} <Seta classe="up" /> <b>#{alta.posicao}</b></> : null}
+              vazio="Ninguém subiu"
+            />
+            <Bloco
+              rotulo="Maior queda"
+              icone="queda"
+              classe="down"
+              linha={queda}
+              valor={queda ? `▼${-queda.variacaoPosicao}` : ""}
+              dePara={queda ? <>#{queda.posicaoAnterior} <Seta classe="down" /> <b>#{queda.posicao}</b></> : null}
+              vazio="Ninguém caiu"
+            />
+            <Bloco
+              rotulo={`Mais ${jogo.rating}`}
+              icone="elo"
+              classe="up"
+              linha={elo}
+              valor={elo ? `+${elo.variacaoElo}` : ""}
+              dePara={elo ? <>{elo.elo - elo.variacaoElo} <Seta classe="up" /> <b>{elo.elo}</b></> : null}
+              vazio={`Ninguém ganhou ${jogo.rating}`}
+            />
+          </div>
+          {semMovimentoNoTop ? (
+            <p className="hoje-calmo">Top {TOP_HOJE} sem entradas nem saídas hoje</p>
+          ) : (
+            <dl className="hoje-lista">
+              {r.entraram.length ? (
+                <Linha rotulo={`Entraram no top ${TOP_HOJE}`} classe="novo" icone="entrou">
+                  {r.entraram.map((l, i) => (
+                    <span key={l.id}>
+                      {i ? ", " : ""}
+                      <Nome slug={l.slug} nick={l.nick} jogoId={r.jogoId} />{" "}
+                      <span className="meta">{l.posicaoAnterior === null ? `#${l.posicao}` : `#${l.posicaoAnterior} → #${l.posicao}`}</span>
+                    </span>
+                  ))}
+                </Linha>
+              ) : null}
+              {r.sairam.length ? (
+                <Linha rotulo={`Saíram do top ${TOP_HOJE}`} classe="down" icone="saiu">
+                  {r.sairam.map((s, i) => (
+                    <span key={s.slug}>
+                      {i ? ", " : ""}
+                      <Nome slug={s.slug} nick={s.nick} jogoId={r.jogoId} />{" "}
+                      <span className="meta">
+                        #{s.antes} → {s.agora === null ? "fora do ranking" : `#${s.agora}`}
+                      </span>
+                    </span>
+                  ))}
+                </Linha>
+              ) : null}
+            </dl>
+          )}
+        </>
       )}
-      {r.temDados && r.desde ? <p className="meta hoje-janela">Comparado com a coleta de {dataHora(new Date(r.desde))}.</p> : null}
+      {r.temDados && r.desde ? <p className="meta hoje-janela">
+          {r.giro} posições trocadas · comparado com a coleta de {dataHora(new Date(r.desde))}.
+        </p> : null}
     </article>
   );
 }
 
 /**
- * Painel "Hoje": o que mudou nas últimas 24 h. Na página principal mostra todos os jogos;
- * na página de um jogo, só aquele.
+ * Painel "Hoje": o que mudou nas últimas 24 h. Na página principal mostra todos os jogos,
+ * do que mais mexeu para o que menos mexeu; na página de um jogo, só aquele.
  */
 export function PainelHoje({ jogoId }: { jogoId?: JogoId }) {
   const resumos = (jogoId ? [jogoId] : JOGOS.map((j) => j.id)).map(resumoHoje);
+  if (!jogoId) resumos.sort((a, b) => Number(b.temDados) - Number(a.temDados) || b.giro - a.giro);
+  const agitado = !jogoId && resumos.filter((r) => r.temDados).length > 1 && resumos[0].giro > 0 ? resumos[0].jogoId : null;
   return (
     <section className={`band hoje${jogoId ? " hoje-um" : " superficie"}`} aria-labelledby="hoje-titulo">
       <div className="wrap">
@@ -122,7 +200,7 @@ export function PainelHoje({ jogoId }: { jogoId?: JogoId }) {
         </p>
         <div className="hoje-grade" style={{ "--n": resumos.length } as CSSProperties}>
           {resumos.map((r) => (
-            <CartaoHoje key={r.jogoId} r={r} comTitulo={!jogoId} />
+            <CartaoHoje key={r.jogoId} r={r} comTitulo={!jogoId} agitado={r.jogoId === agitado} />
           ))}
         </div>
       </div>

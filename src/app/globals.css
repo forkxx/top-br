@@ -719,25 +719,64 @@ td.num .var { justify-content: flex-end; }
 }
 
 /* ───────── Painel "Hoje" (últimas 24 h) ───────── */
-.hoje-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr)); gap: 14px; }
+.hoje-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 18px 14px; }
 .hoje-um .hoje-grade { grid-template-columns: 1fr; }
-.hoje-cartao { border: 1px solid var(--borda-suave); border-top: 5px solid var(--jogo); border-radius: var(--raio-l); background: var(--bg); padding: 14px 16px; box-shadow: var(--sombra-1); min-width: 0; }
-.hoje-jogo { display: flex; align-items: center; gap: 8px; font-size: 22px; text-transform: uppercase; margin-bottom: 10px; }
-.hoje-lista { margin: 0; display: grid; gap: 8px; }
-.hoje-um .hoje-lista { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: 12px 18px; }
-.hoje-linha { display: grid; gap: 1px; border-left: 3px solid var(--muted); padding-left: 10px; min-width: 0; }
-.hoje-linha.up { border-left-color: var(--up); }
-.hoje-linha.down { border-left-color: var(--down); }
-.hoje-linha.novo { border-left-color: var(--blue); }
-.hoje-linha dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-.hoje-linha dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.hoje-cartao { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--borda-suave); border-top: 5px solid var(--jogo); border-radius: var(--raio-l); background: var(--bg); padding: 14px 16px; box-shadow: var(--sombra-1); min-width: 0; }
+/* Ícone do jogo como marca d'água no canto */
+.hoje-cartao::after { content: ""; position: absolute; z-index: -1; right: -34px; bottom: -34px; width: 200px; height: 200px; background: var(--jogo-icone) center / contain no-repeat; opacity: 0.08; pointer-events: none; }
+/* Com título: o cabeçalho vira uma faixa na cor do jogo */
+.hoje-cartao:has(> .hoje-jogo) { border-top: 0; padding-top: 0; }
+.hoje-jogo { display: flex; align-items: center; gap: 8px; font-size: 22px; text-transform: uppercase; margin: 0 -16px 12px; padding: 11px 16px; background: linear-gradient(90deg, var(--jogo), color-mix(in srgb, var(--jogo) 35%, var(--bg))); color: var(--jogo-texto); }
+.hoje-jogo .chip-jogo { background: rgba(0, 0, 0, 0.25); color: #fff; }
+/* O jogo que mais mexeu no dia */
+.hoje-cartao.hoje-agitado { box-shadow: 0 0 0 2px var(--jogo), var(--sombra-2); }
+.hoje-selo { margin-left: auto; flex: none; background: var(--yellow); color: #14210f; font-family: var(--fonte-texto); font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; padding: 3px 9px; border-radius: 999px; box-shadow: var(--sombra-1); }
+/* Contagem do dia */
+.hoje-contas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.hoje-contas span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hoje-contas .up { color: var(--up); }
+.hoje-contas .down { color: var(--down); }
+/* Três blocos: maior alta, maior queda e mais ELO/MMR */
+.hoje-blocos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hoje-bloco { display: grid; justify-items: center; align-content: start; text-align: center; gap: 4px; padding: 10px 6px; border-radius: var(--raio); background: var(--surface); border-top: 3px solid var(--up); min-width: 0; }
+.hoje-bloco.down { border-top-color: var(--down); }
+.hoje-bloco-rotulo { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.hoje-bloco-valor { font: 700 32px/1 var(--fonte-titulo); color: var(--up); font-variant-numeric: tabular-nums; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--up) 15%, transparent); }
+.hoje-bloco.down .hoje-bloco-valor { color: var(--down); background: color-mix(in srgb, var(--down) 15%, transparent); }
+.hoje-bloco-nome { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+.hoje-bloco-depara { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hoje-bloco-depara b { color: var(--ink); }
+.hoje-bloco-vazio { font-size: 13px; color: var(--muted); padding: 14px 0; }
+.hoje-seta { font-weight: 700; }
+.hoje-seta.up { color: var(--up); }
+.hoje-seta.down { color: var(--down); }
+/* Ícones dos rótulos */
+.hoje-ico { flex: none; width: 13px; height: 13px; }
+.hoje-bloco.up .hoje-ico, .hoje-linha.up .hoje-ico { color: var(--up); }
+.hoje-bloco.down .hoje-ico, .hoje-linha.down .hoje-ico { color: var(--down); }
+.hoje-linha.novo .hoje-ico { color: var(--blue); }
+/* Entradas e saídas do top 15 */
+.hoje-lista { margin: 12px 0 0; display: grid; gap: 8px; }
+.hoje-linha { display: grid; gap: 2px; min-width: 0; }
+.hoje-linha dt { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.hoje-linha dd { margin: 0 0 0 19px; font-size: 14px; overflow-wrap: anywhere; }
 .hoje-linha dd a { font-weight: 600; }
-.hoje-linha.up dd b { color: var(--up); }
-.hoje-linha.down dd b { color: var(--down); }
-.hoje-linha dd b { font-variant-numeric: tabular-nums; }
+.hoje-calmo { margin: 12px 0 0; justify-self: start; display: inline-block; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 999px; padding: 5px 12px; }
 .hoje-vazio { margin: 0; color: var(--muted); font-size: 14px; }
 .hoje-janela { margin: 10px 0 0; font-size: 12px; }
 .hoje-um { padding-bottom: 0; }
+.hoje-um .hoje-blocos { max-width: 44em; }
+@media (max-width: 420px) {
+  .hoje-cartao { padding-left: 12px; padding-right: 12px; }
+  .hoje-jogo { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
+  .hoje-blocos { gap: 6px; }
+  .hoje-bloco { padding: 9px 3px; }
+  .hoje-bloco-rotulo { font-size: 9.5px; letter-spacing: 0.02em; white-space: nowrap; }
+  .hoje-bloco-rotulo .hoje-ico { display: none; }
+  .hoje-bloco-nome { font-size: 12px; }
+  .hoje-bloco-valor { font-size: 27px; padding: 2px 7px; }
+  .hoje-bloco-depara { font-size: 11.5px; }
+}
 
 /* ───────── Brasil no ranking mundial ───────── */
 .mundo-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: 12px; }
@@ -778,7 +817,6 @@ td.num .var { justify-content: flex-end; }
 .marco .meta { font-size: 13px; }
 .linha-tempo details summary { cursor: pointer; font-weight: 600; font-size: 14px; margin: 0 0 12px 4px; }
 .mundo-resumo-jogo dd { text-align: left; }
-.hoje-um .hoje-lista { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); }
 @media (max-width: 600px) {
   .nav { gap: 4px 12px; }
   .nav a { font-size: 14.5px; }
