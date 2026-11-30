@@ -858,3 +858,6 @@ td.num .var { justify-content: flex-end; }
 .gif-previa .acoes { margin: 8px 0 4px; }
 .gif-previa button:disabled { opacity: 0.55; cursor: progress; }
 .gif-aviso { max-width: 560px; font-size: 15px; }
+.gif-detalhe { max-width: 560px; font-size: 13px; opacity: .8; }
+.gif-detalhe summary { cursor: pointer; }
+.gif-detalhe ul { margin: 6px 0 0; padding-left: 18px; word-break: break-word; }
