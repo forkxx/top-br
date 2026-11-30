@@ -9,6 +9,21 @@ import type { JogoId, LinhaVisivel } from "./tipos";
 /** O corte do "top" no painel (o mesmo dos cartões de ranking). */
 export const TOP_HOJE = 15;
 
+/**
+ * Pesos da pontuação de "Mais agitado do dia" (ordem dos cartões do painel Hoje e selo).
+ * Ajuste aqui: o resto do site lê só a pontuação final.
+ */
+export const PESOS_AGITACAO = {
+  /** Cada jogador que entrou ou saiu do top 15. */
+  entradaOuSaidaTop: 10,
+  /** Cada posição trocada por quem estava no top 15 antes e continua nele. */
+  posicaoNoTop: 3,
+  /** Cada posição trocada no ranking inteiro (top 100), por quem tem histórico. */
+  posicaoNoRanking: 0.2,
+  /** Cada jogador que subiu no ranking. */
+  subiu: 0.5,
+} as const;
+
 export interface SaiuDoTop {
   slug: string;
   nick: string;
@@ -38,6 +53,21 @@ export interface ResumoHoje {
   iguais: number;
   /** Soma das posições trocadas (|variação|) nas 24 h: mede o quanto o ranking mexeu. */
   giro: number;
+  /** Posições trocadas por quem estava no top 15 antes e continua nele. */
+  giroNoTop: number;
+  /** Pontuação de agitação (ver PESOS_AGITACAO); 0 sem dados. */
+  agitacao: number;
+}
+
+/** Pontuação de "Mais agitado do dia" a partir de um resumo. Arredondada a uma casa. */
+export function pontuacaoAgitacao(r: Pick<ResumoHoje, "entraram" | "sairam" | "giroNoTop" | "giro" | "subiram">): number {
+  const p = PESOS_AGITACAO;
+  const total =
+    (r.entraram.length + r.sairam.length) * p.entradaOuSaidaTop +
+    r.giroNoTop * p.posicaoNoTop +
+    r.giro * p.posicaoNoRanking +
+    r.subiram * p.subiu;
+  return Math.round(total * 10) / 10;
 }
 
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
@@ -60,6 +90,8 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     cairam: 0,
     iguais: 0,
     giro: 0,
+    giroNoTop: 0,
+    agitacao: 0,
   };
   if (!temHistorico(jogoId, "24h")) return base;
   const inicio = snapshotInicioPeriodo(jogoId, "24h")!;
@@ -90,7 +122,7 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
       };
     });
 
-  return {
+  const resumo: ResumoHoje = {
     ...base,
     temDados: true,
     desde: inicio.coletadoEm,
@@ -103,5 +135,9 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     cairam: veteranos.filter((l) => l.variacaoPosicao < 0).length,
     iguais: veteranos.filter((l) => l.variacaoPosicao === 0).length,
     giro: veteranos.reduce((s, l) => s + Math.abs(l.variacaoPosicao), 0),
+    giroNoTop: veteranos
+      .filter((l) => l.posicao <= TOP_HOJE && l.posicaoAnterior !== null && l.posicaoAnterior <= TOP_HOJE)
+      .reduce((s, l) => s + Math.abs(l.variacaoPosicao), 0),
   };
+  return { ...resumo, agitacao: pontuacaoAgitacao(resumo) };
 }

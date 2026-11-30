@@ -92,6 +92,8 @@ function previsao(primeira: string) {
   return new Date(new Date(primeira).getTime() + (24 - HORAS_ENTRE_COLETAS) * 3600_000);
 }
 
+const formatarAgitacao = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+
 const Seta = ({ classe }: { classe: "up" | "down" }) => <span className={`hoje-seta ${classe}`}>→</span>;
 
 function CartaoHoje({ r, comTitulo, agitado }: { r: ResumoHoje; comTitulo: boolean; agitado: boolean }) {
@@ -181,7 +183,7 @@ function CartaoHoje({ r, comTitulo, agitado }: { r: ResumoHoje; comTitulo: boole
         </>
       )}
       {r.temDados && r.desde ? <p className="meta hoje-janela">
-          {r.giro} posições trocadas · comparado com a coleta de {dataHora(new Date(r.desde))}.
+          {r.giro} posições trocadas · agitação {formatarAgitacao(r.agitacao)} · comparado com a coleta de {dataHora(new Date(r.desde))}.
         </p> : null}
     </article>
   );
@@ -193,8 +195,8 @@ function CartaoHoje({ r, comTitulo, agitado }: { r: ResumoHoje; comTitulo: boole
  */
 export function PainelHoje({ jogoId }: { jogoId?: JogoId }) {
   const resumos = (jogoId ? [jogoId] : JOGOS.map((j) => j.id)).map(resumoHoje);
-  if (!jogoId) resumos.sort((a, b) => Number(b.temDados) - Number(a.temDados) || b.giro - a.giro);
-  const agitado = !jogoId && resumos.filter((r) => r.temDados).length > 1 && resumos[0].giro > 0 ? resumos[0].jogoId : null;
+  if (!jogoId) resumos.sort((a, b) => Number(b.temDados) - Number(a.temDados) || b.agitacao - a.agitacao || b.giro - a.giro);
+  const agitado = !jogoId && resumos.filter((r) => r.temDados).length > 1 && resumos[0].agitacao > 0 ? resumos[0].jogoId : null;
   return (
     <section className={`band hoje${jogoId ? " hoje-um" : " superficie"}`} aria-labelledby="hoje-titulo">
       <div className="wrap">
