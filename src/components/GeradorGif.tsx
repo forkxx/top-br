@@ -4,13 +4,16 @@
 // no navegador. O GIF (gifenc), o MP4 (WebCodecs + mp4-muxer, H.264) e o WebM (MediaRecorder) são
 // gerados sob demanda, sem nenhum arquivo pré-gerado no build nem servidor. O MP4 é o formato que abre
 // no WhatsApp, no iPhone e no Instagram; quando o navegador não tem codificador H.264 no WebCodecs,
-// tenta o MediaRecorder em MP4 (tempo real) e, sem isso, avisa e sugere o WebM. As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
+// tenta o MediaRecorder em MP4 (tempo real). Se o navegador codifica mas não entrega a configuração do
+// decodificador (Firefox), o avcC é montado a partir dos quadros (ver lib/h264.ts). Sem MP4 de jeito nenhum,
+// grava o WebM automaticamente e avisa em palavras simples (ou sugere o GIF). As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
 // dos cartões, já embutidas em data URI): imagem de outro site "contaminaria" o canvas e bloquearia
 // a exportação. Sem foto, o avatar mostra o "?" (ou a raça, no SC2);
 // no WC3 (e no SC2 com foto) o ícone da raça vai entre a foto e o nick.
 
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
+import { codecDoSps, montarAvcC, normalizarQuadro } from "@/lib/h264";
 import { useEffect, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
 
@@ -346,6 +349,21 @@ async function codecH264(w: number, h: number): Promise<string | null> {
 
 type ModoMp4 = "webcodecs" | "gravador" | null;
 
+/** O codificador não entregou os parâmetros do H.264 (sem eles não dá para fechar o MP4). */
+class SemConfigH264 extends Error {
+  constructor() {
+    super("codificador H.264 sem configuração do decodificador");
+  }
+}
+
+// Mensagens para quem usa o Estúdio: sem termos técnicos.
+const AVISO_SEM_MP4_WEBM =
+  "Este navegador não conseguiu gerar o MP4, então baixamos o vídeo em WebM. O WebM abre no computador, mas não no WhatsApp nem no iPhone: para esses, use o GIF ou abra o Estúdio no Chrome, Edge ou Safari.";
+const AVISO_SEM_MP4 =
+  "Este navegador não conseguiu gerar o MP4. Baixe o WebM ou o GIF, ou abra o Estúdio no Chrome, Edge ou Safari para ter o MP4.";
+const AVISO_SEM_VIDEO =
+  "Este navegador não conseguiu gerar vídeo. Baixe o GIF, ou abra o Estúdio no Chrome, Edge ou Safari para ter o MP4.";
+
 const espera = () => new Promise((r) => setTimeout(r, 0));
 
 export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
@@ -362,11 +380,13 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
   const [mp4Gravador] = useState(() => (typeof window === "undefined" ? null : tipoGravador(MIMES_MP4)));
   // Suporte ao H.264 no WebCodecs: a checagem é assíncrona e depende do tamanho (feed ou stories).
   const [h264, setH264] = useState<{ formato: Formato; codec: string | null } | null>(null);
+  // O navegador disse que codifica H.264, mas a tentativa real falhou: não insiste nas próximas vezes.
+  const [mp4Falhou, setMp4Falhou] = useState(false);
   // Último arquivo gerado, para o botão "Compartilhar" (WhatsApp, Instagram…) no celular.
   const [ultimo, setUltimo] = useState<File | null>(null);
   const { largura, altura } = FORMATOS[formato];
   const codecAtual = h264?.formato === formato ? h264.codec : undefined;
-  const modoMp4: ModoMp4 = codecAtual ? "webcodecs" : mp4Gravador ? "gravador" : null;
+  const modoMp4: ModoMp4 = codecAtual && !mp4Falhou ? "webcodecs" : mp4Gravador ? "gravador" : null;
   const podeCompartilhar = (arq: File) => {
     try {
       return typeof navigator.canShare === "function" && navigator.canShare({ files: [arq] });
@@ -477,8 +497,13 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     }
   };
 
-  /** MP4 pelo WebCodecs: quadro a quadro, sem esperar o tempo real (costuma levar poucos segundos). */
-  const gerarMp4WebCodecs = async (codec: string) => {
+  /**
+   * MP4 pelo WebCodecs: quadro a quadro, sem esperar o tempo real (costuma levar poucos segundos).
+   * `formatoH264` "avc" é o normal (Chrome, Edge, Safari entregam o avcC em `decoderConfig`). Se o navegador não
+   * entregar essa configuração (caso do Firefox), o avcC é montado aqui a partir do SPS/PPS dos quadros; em
+   * "annexb" esses parâmetros vêm garantidos dentro de cada quadro-chave.
+   */
+  const gerarMp4WebCodecs = async (codec: string, formatoH264: "avc" | "annexb") => {
     const f = fontes();
     const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
     const canvas = document.createElement("canvas");
@@ -491,29 +516,67 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       fastStart: "in-memory",
     });
     let erro: Error | null = null;
-    const codificador = new VideoEncoder({
-      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-      error: (e) => (erro = e),
-    });
-    codificador.configure(configH264(codec, largura, altura));
+    let configurado = false; // o muxer já recebeu o avcC?
+    let doNavegador = false; // o avcC veio pronto do navegador (então os quadros vão sem mexer)
+    let quadros = 0;
+    const receber = (chunk: EncodedVideoChunk, meta?: EncodedVideoChunkMetadata) => {
+      if (erro) return;
+      try {
+        const desc = meta?.decoderConfig?.description;
+        if (!configurado && desc && (desc as ArrayBuffer).byteLength > 0 && formatoH264 === "avc") {
+          configurado = true;
+          doNavegador = true;
+        }
+        if (doNavegador) {
+          muxer.addVideoChunk(chunk, meta);
+        } else {
+          const bruto = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(bruto);
+          const { quadro, sps, pps } = normalizarQuadro(bruto);
+          let metaQuadro: EncodedVideoChunkMetadata | undefined;
+          if (!configurado) {
+            if (!sps.length || !pps.length) throw new SemConfigH264();
+            metaQuadro = {
+              decoderConfig: {
+                codec: codecDoSps(sps[0]),
+                codedWidth: largura,
+                codedHeight: altura,
+                description: montarAvcC(sps, pps),
+              },
+            };
+            configurado = true;
+          }
+          if (quadro.length) muxer.addVideoChunkRaw(quadro, chunk.type, chunk.timestamp, chunk.duration ?? 0, metaQuadro);
+        }
+        quadros++;
+      } catch (e) {
+        erro = e as Error;
+      }
+    };
+    const codificador = new VideoEncoder({ output: receber, error: (e) => (erro = e) });
+    codificador.configure({ ...configH264(codec, largura, altura), avc: { format: formatoH264 } });
     const total = duracao(dados);
     const n = Math.ceil(total * FPS_VIDEO);
     const dur = 1_000_000 / FPS_VIDEO;
-    for (let i = 0; i <= n; i++) {
-      if (erro) throw erro;
-      desenhar(ctx, dados, formato, Math.min(i / FPS_VIDEO, total), f, imagens);
-      const quadro = new VideoFrame(canvas, { timestamp: Math.round(i * dur), duration: Math.round(dur) });
-      codificador.encode(quadro, { keyFrame: i % (FPS_VIDEO * 2) === 0 });
-      quadro.close();
-      if (codificador.encodeQueueSize > 8 || i % 10 === 0) {
-        setStatus(`Gerando MP4… ${Math.round((i / n) * 100)}%`);
-        while (codificador.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 5));
-        await espera();
+    try {
+      for (let i = 0; i <= n; i++) {
+        if (erro) throw erro;
+        desenhar(ctx, dados, formato, Math.min(i / FPS_VIDEO, total), f, imagens);
+        const quadro = new VideoFrame(canvas, { timestamp: Math.round(i * dur), duration: Math.round(dur) });
+        codificador.encode(quadro, { keyFrame: i % (FPS_VIDEO * 2) === 0 });
+        quadro.close();
+        if (codificador.encodeQueueSize > 8 || i % 10 === 0) {
+          setStatus(`Gerando MP4… ${Math.round((i / n) * 100)}%`);
+          while (codificador.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 5));
+          await espera();
+        }
       }
+      await codificador.flush();
+    } finally {
+      if (codificador.state !== "closed") codificador.close();
     }
-    await codificador.flush();
-    codificador.close();
     if (erro) throw erro;
+    if (!configurado || quadros === 0) throw new SemConfigH264();
     muxer.finalize();
     return new Blob([muxer.target.buffer], { type: "video/mp4" });
   };
@@ -558,27 +621,49 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     setUltimo(null);
     try {
       let blob: Blob | null = null;
-      if (codecAtual) {
+      if (codecAtual && !mp4Falhou) {
+        // 1ª tentativa: o jeito normal; 2ª: Annex B com o avcC montado aqui (Firefox e afins).
+        for (const modo of ["avc", "annexb"] as const) {
+          try {
+            blob = await gerarMp4WebCodecs(codecAtual, modo);
+            break;
+          } catch (e) {
+            console.warn(`[Top BR] MP4 pelo WebCodecs (${modo}) falhou:`, e);
+          }
+        }
+        if (!blob) setMp4Falhou(true);
+      }
+      if (!blob && mp4Gravador) {
         try {
-          blob = await gerarMp4WebCodecs(codecAtual);
+          blob = await gravarEmTempoReal(mp4Gravador, "MP4");
+          if (!blob.size) blob = null;
         } catch (e) {
-          // Codificador falhou no meio (ex.: sem aceleração no aparelho): cai para a gravação em tempo real.
-          if (!mp4Gravador) throw e;
+          console.warn("[Top BR] MP4 pelo gravador falhou:", e);
+          blob = null;
         }
       }
-      if (!blob && mp4Gravador) blob = await gravarEmTempoReal(mp4Gravador, "MP4");
-      if (!blob) {
-        setStatus(
-          webm
-            ? "Este navegador não gera MP4. Baixe o WebM ou abra o Estúdio no Chrome, Edge ou Safari atualizados para ter o MP4."
-            : "Este navegador não gera vídeo. Baixe o GIF ou abra o Estúdio no Chrome, Edge ou Safari atualizados.",
-        );
+      if (blob) {
+        entregar(blob, `${nomeBase}.mp4`);
+        setStatus(`MP4 pronto (${tamanho(blob)}, ${largura}×${altura}). Pode mandar no WhatsApp, Instagram e X.`);
         return;
       }
-      entregar(blob, `${nomeBase}.mp4`);
-      setStatus(`MP4 pronto (${tamanho(blob)}, ${largura}×${altura}). Pode mandar no WhatsApp, Instagram e X.`);
+      // Sem MP4 neste navegador: grava o WebM na hora, sem a pessoa precisar clicar de novo.
+      if (webm) {
+        try {
+          const alt = await gravarEmTempoReal(webm, "WebM");
+          if (alt.size) {
+            entregar(alt, `${nomeBase}.webm`);
+            setStatus(AVISO_SEM_MP4_WEBM);
+            return;
+          }
+        } catch (e) {
+          console.warn("[Top BR] WebM de reserva falhou:", e);
+        }
+      }
+      setStatus(AVISO_SEM_VIDEO);
     } catch (e) {
-      setStatus(`Não foi possível gerar o MP4: ${(e as Error).message}`);
+      console.warn("[Top BR] MP4 falhou:", e);
+      setStatus(webm ? AVISO_SEM_MP4 : AVISO_SEM_VIDEO);
     } finally {
       setOcupado(false);
     }
@@ -593,7 +678,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       entregar(blob, `${nomeBase}.webm`);
       setStatus(`WebM pronto (${tamanho(blob)}, ${largura}×${altura}). Para WhatsApp e iPhone, prefira o MP4.`);
     } catch (e) {
-      setStatus(`Não foi possível gravar o WebM: ${(e as Error).message}`);
+      console.warn("[Top BR] WebM falhou:", e);
+      setStatus("Este navegador não conseguiu gravar o WebM. Baixe o GIF, ou abra o Estúdio no Chrome, Edge ou Safari.");
     } finally {
       setOcupado(false);
     }
