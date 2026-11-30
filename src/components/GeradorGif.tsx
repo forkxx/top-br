@@ -713,7 +713,10 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       const pos = pa + (pb - pa) * frac;
       const ea = a?.[1] ?? b?.[1] ?? 0;
       const eb = b?.[1] ?? ea;
-      const delta = (frac < 0.5 ? qa : qb).delta?.[j.id];
+      // A variação conta junto com o ELO: de 0 até o valor da próxima coleta, com o mesmo easing.
+      // Parada numa coleta, mostra a variação dela pronta.
+      const dB = qb.delta?.[j.id];
+      const delta = frac > 0 && i1 !== i0 ? (dB === undefined ? undefined : dB * frac) : qa.delta?.[j.id];
       const valor = ea + (eb - ea) * frac;
       return { j, pos, elo: d.nivel ? valor : Math.round(valor), real: frac < 0.5 ? a?.[0] : b?.[0], delta };
     })
@@ -843,9 +846,11 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     // No nível da W3Champions, com uma casa decimal (+0.4); menos de 0.05 conta como sem mudança.
     const tamVar = Math.round(base * (op.fontesMaiores ? 0.6 : 0.52));
     ctx.font = `800 ${story ? Math.max(36, tamVar) : tamVar}px ${f.titulo}`;
-    const dv = d.nivel && l.delta !== undefined && Math.abs(l.delta) < 0.05 ? 0 : l.delta;
+    // Durante a contagem o valor é fracionário: arredonda como o ELO (inteiro, ou uma casa no nível).
+    const absN = l.delta === undefined ? 0 : d.nivel ? Math.round(Math.abs(l.delta) * 10) / 10 : Math.round(Math.abs(l.delta));
+    const dv = absN === 0 ? 0 : Math.sign(l.delta!);
     ctx.fillStyle = dv ? (dv > 0 ? "#3ddc7a" : "#ff6070") : "rgba(232,240,234,0.55)";
-    const absV = dv ? (d.nivel ? Math.abs(dv).toFixed(1) : String(Math.abs(dv))) : "";
+    const absV = d.nivel ? absN.toFixed(1) : String(absN);
     ctx.fillText(!dv ? "–" : dv > 0 ? `+${absV}` : `−${absV}`, xVarElo, cy);
     if (op.pilulas && rotulo && rotulo !== "–") {
       pilula(ctx, rotulo, xPlaca + wPlaca - 14, cy, plate * 0.66, cor, `800 ${Math.round(base * 0.5)}px ${f.titulo}`);
