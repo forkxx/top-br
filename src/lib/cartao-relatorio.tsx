@@ -8,7 +8,7 @@
 // flexbox e estilos inline.
 
 import type { ReactNode } from "react";
-import { AMARELO, AvatarCartao, CAI, CLARO, IconeFaccaoCartao, LogoMarca, Moldura, SOBE, Triangulo, nickDoCartao, rgba, tituloCartao } from "./cartoes";
+import { AMARELO, AvatarCartao, CAI, CLARO, IconeFaccaoCartao, LogoMarca, Moldura, SOBE, Triangulo, nickDoCartao, rgba } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { FundoMundial, MarcaDagua, SeloJogo, estiloPainel } from "./cartao-mundial";
 import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
@@ -73,7 +73,7 @@ interface Disposicao {
 }
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
-  stories: { s: 1.25, p: 1.04, padding: "110px 60px 80px", titulo: 104, vao: 18, celulaEmColuna: true, dePara: true, pilulas: "linha", maxPilulas: 2 },
+  stories: { s: 1.25, p: 1.2, padding: "110px 60px 80px", titulo: 104, vao: 24, celulaEmColuna: true, dePara: true, pilulas: "linha", maxPilulas: 2 },
   feed: { s: 1, p: 0.86, padding: "46px 52px 30px", titulo: 60, vao: 10, celulaEmColuna: false, dePara: false, pilulas: "linha", maxPilulas: 2 },
   horizontal: { s: 1.1, p: 0.96, padding: "52px 72px 38px", titulo: 76, vao: 12, celulaEmColuna: false, dePara: true, pilulas: "coluna", maxPilulas: 2 },
 };
@@ -327,7 +327,6 @@ export function elementoRelatorio(formato: FormatoCartao) {
   const rel = relatorioDoDia();
   const jogos = [...rel.comDados, ...rel.semDados].map(jogoDe);
   const data = rel.ate ? diaMes(rel.ate) : "";
-  const rodape = rodapeGeral(rel.comDados.length ? rel.comDados.map(jogoDe) : rel.semDados.map(jogoDe));
 
   const cabecalho = (
     <div style={{ display: "flex", alignItems: "center", gap: 14 * s }}>
@@ -336,16 +335,6 @@ export function elementoRelatorio(formato: FormatoCartao) {
       {data ? <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, color: CLARO }}>{data}</div> : null}
     </div>
   );
-  const titulo =
-    formato === "stories" ? (
-      <div style={{ display: "flex", flexDirection: "column", margin: `${18 * s}px 0 ${22 * s}px` }}>
-        {tituloCartao("Relatório", D.titulo, GERAL, "0")}
-        {tituloCartao("do dia", D.titulo, GERAL, "0")}
-      </div>
-    ) : (
-      tituloCartao("Relatório do dia", D.titulo, GERAL, `${12 * s}px 0 ${16 * s}px`)
-    );
-
   const corpo: ReactNode = rel.comDados.length ? (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: D.vao }}>
       {rel.comDados.map((r) => (
@@ -363,10 +352,10 @@ export function elementoRelatorio(formato: FormatoCartao) {
   );
 
   return (
-    <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodape}>
+    <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita="">
       <FundoMundial formato={formato === "horizontal" ? "feed" : formato} largura={dim.largura} altura={dim.altura} jogos={jogos} />
       {cabecalho}
-      {titulo}
+      <div style={{ display: "flex", height: (formato === "stories" ? 40 : 22) * s }} />
       {corpo}
     </Moldura>
   );
