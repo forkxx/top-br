@@ -17,6 +17,7 @@ import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import { codecDoSps, montarAvcC, normalizarQuadro } from "@/lib/h264";
 import { useEffect, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
+import { LOGO_CHEVRONS, LOGO_SOMBRA } from "@/lib/marca";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const TOP = 15;
@@ -28,6 +29,9 @@ const FINAL = 3;
 const CAPA = 1.2;
 const SAIDA_CAPA = 0.35;
 const FUSAO_LOOP = 0.4;
+/** Zona segura do stories (px): o Instagram cobre o topo e a base (a mesma regra dos PNGs). */
+const STORIES_TOPO = 250;
+const STORIES_BASE = 340;
 const FPS_GIF = 15;
 const FPS_VIDEO = 30;
 
@@ -294,12 +298,78 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   ctx.textAlign = "left";
 }
 
+/** Ícone do jogo dentro de um selo quadrado na cor do jogo (o mesmo selo dos PNGs). */
+function pintarSelo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, icone: HTMLImageElement | null, x: number, y: number, tam: number) {
+  const g = ctx.createLinearGradient(x, y, x + tam, y + tam);
+  g.addColorStop(0, misturar(d.cor, "#ffffff", 0.18));
+  g.addColorStop(1, d.cor);
+  retangulo(ctx, x, y, tam, tam, tam * 0.22);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.5, tam * 0.03);
+  ctx.strokeStyle = "rgba(255,255,255,0.4)";
+  ctx.stroke();
+  if (icone) {
+    const m = tam * 0.78;
+    ctx.drawImage(icone, x + (tam - m) / 2, y + (tam - m) / 2, m, m);
+  }
+}
+
+/** Logo da marca (três chevrons com metal e sombra), desenhado com os mesmos traços dos PNGs. */
+function pintarLogo(ctx: CanvasRenderingContext2D, x: number, y: number, tam: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(tam / 48, tam / 48);
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = LOGO_SOMBRA.cor;
+  for (const c of LOGO_CHEVRONS) {
+    ctx.save();
+    ctx.translate(LOGO_SOMBRA.dx, LOGO_SOMBRA.dy);
+    ctx.stroke(new Path2D(c.d));
+    ctx.restore();
+  }
+  for (const c of LOGO_CHEVRONS) {
+    const g = ctx.createLinearGradient(0, 0, 0, 48);
+    g.addColorStop(0, c.claro);
+    g.addColorStop(1, c.escuro);
+    ctx.strokeStyle = g;
+    ctx.stroke(new Path2D(c.d));
+  }
+  ctx.restore();
+}
+
 /**
- * Título "TOP 15 DO DIA" (na animação por raça, "TOP 15 DO DIA · ORC" com o ícone da raça no fim da linha).
- * Nomes longos ("MORTO-VIVO", "ELFO NOTURNO") diminuem a fonte para caber em `maxLargura` sem quebrar.
+ * Rodapé único (igual ao dos PNGs): logo e TOP BR BY FORKXX à esquerda; fonte e dia/hora da coleta à direita.
+ * `yBase` é a linha de base do texto; no stories o rodapé inteiro fica acima da zona segura.
+ */
+function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes) {
+  const k = story ? 1.25 : 1;
+  const logo = 36 * k;
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  ctx.fillRect(margem, yBase - 52 * k, W - 2 * margem, 2);
+  pintarLogo(ctx, margem, yBase - logo + 6 * k, logo);
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 ${Math.round(32 * k)}px ${f.titulo}`;
+  ctx.fillText("TOP BR BY FORKXX", margem + logo + 12 * k, yBase);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "rgba(232,240,234,0.8)";
+  ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
+  ctx.fillText(`Dados: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W - margem, yBase);
+  ctx.restore();
+}
+
+/**
+ * Título "Top 15 do dia" (na animação por raça, "Top 15 do dia · Orc" com o ícone da raça no fim da linha),
+ * o mesmo nome do modelo no Estúdio. Nomes longos ("Morto-vivo", "Elfo Noturno") diminuem a fonte para
+ * caber em `maxLargura` sem quebrar.
  */
 function pintarTitulo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, imagens: Imagens, x: number, y: number, tam: number, maxLargura: number, f: Fontes) {
-  const titulo = `TOP 15 ${d.rotuloPeriodo.toUpperCase()}${d.raca ? ` · ${d.raca.toUpperCase()}` : ""}`;
+  const titulo = `Top 15 ${d.rotuloPeriodo}${d.raca ? ` · ${d.raca}` : ""}`;
   const iconeTitulo = d.raca ? (imagens.get(ICONE_TITULO)?.raca ?? null) : null;
   const ladoIcone = Math.round(tam * 0.78);
   const max = maxLargura - (iconeTitulo ? ladoIcone + 24 : 0);
@@ -420,7 +490,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   if (op.cabecalhoCompacto) {
     // Feed: ícone do jogo e título grande à esquerda; jogo e data empilhados à direita (sobra altura para as linhas).
     const tamIcone = op.icone && icone ? 96 : 0;
-    if (tamIcone) ctx.drawImage(icone!, margem, 36, tamIcone, tamIcone);
+    if (tamIcone) pintarSelo(ctx, d, icone, margem, 36, tamIcone);
     const xTitulo = margem + (tamIcone ? tamIcone + 20 : 0);
     ctx.fillStyle = "#ffffff";
     // O título divide a linha com o bloco do jogo e da data, à direita.
@@ -428,23 +498,27 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 250, yTopo: 34, s: 1, sigla: true, ...linhaTempo }, f);
     y0 = 150;
   } else {
-    const topo = story ? 150 : 70;
-    const tamIcone = op.icone && icone ? 150 : 0;
+    // Stories: tudo abaixo dos 250 px de cima (zona segura). Selo e título à esquerda, linha do tempo à direita.
+    const topo = story ? STORIES_TOPO + 36 : 70;
+    const tamIcone = op.icone && icone ? (story ? 104 : 150) : 0;
     const xTexto = margem + (tamIcone ? tamIcone + 24 : 0);
-    if (tamIcone) ctx.drawImage(icone!, margem, topo - 48, tamIcone, tamIcone);
+    if (tamIcone) {
+      if (story) pintarSelo(ctx, d, icone, margem, STORIES_TOPO, tamIcone);
+      else ctx.drawImage(icone!, margem, topo - 48, tamIcone, tamIcone);
+    }
     ctx.fillStyle = "#ffd60a";
-    ctx.font = `800 ${story ? 40 : 30}px ${f.titulo}`;
-    ctx.fillText(d.sigla.toUpperCase(), xTexto, topo);
+    ctx.font = `800 ${story ? 34 : 30}px ${f.titulo}`;
+    ctx.fillText(story ? `${d.nome.toUpperCase()} · RANKING BR` : d.sigla.toUpperCase(), xTexto, topo);
     ctx.fillStyle = "#ffffff";
-    pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 100 : 70), story ? 104 : 72, W - margem - xTexto, f);
+    pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 62 : 70), story ? 80 : 72, W - margem - xTexto - (story ? 330 : 0), f);
     ctx.fillStyle = "rgba(232,240,234,0.75)";
-    ctx.font = `500 ${story ? 34 : 26}px ${f.texto}`;
+    ctx.font = `500 ${story ? 28 : 26}px ${f.texto}`;
     const periodo = `${d.nome} · de ${dataCurta(q0.em)} a ${dataCurta(d.quadros[d.quadros.length - 1].em)}`;
     // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
-    ctx.fillText(periodo, tamIcone ? margem : xTexto, topo + (story ? 160 : 112) + (tamIcone ? 40 : 0));
-    // A sigla já vai ao lado do ícone, então a linha do tempo leva só a data.
-    if (story) pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 400, yTopo: 40, s: 1.35, sigla: false, ...linhaTempo }, f);
-    y0 = story ? 400 + (tamIcone ? 30 : 0) : 215;
+    ctx.fillText(periodo, tamIcone ? margem : xTexto, story ? STORIES_TOPO + 146 : topo + 112 + (tamIcone ? 40 : 0));
+    // O nome do jogo já vai na linha amarela, então a linha do tempo leva só a data.
+    if (story) pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 300, yTopo: STORIES_TOPO, s: 1.0, sigla: false, ...linhaTempo }, f);
+    y0 = story ? STORIES_TOPO + 176 : 215;
   }
 
   const colPos = margem + (story ? 70 : 54);
@@ -466,7 +540,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   }
 
   // Lista: no feed o top 3 ganha linhas 45% mais altas.
-  const yFim = story ? H - 200 : H - (op.cabecalhoCompacto ? 75 : 85);
+  const yFim = story ? H - STORIES_BASE - 80 : H - (op.cabecalhoCompacto ? 75 : 85);
   const pesos = Array.from({ length: TOP }, (_, i) => (op.podio && i < 3 ? 1.45 : 1));
   const unidade = (yFim - y0) / pesos.reduce((a, b) => a + b, 0);
   const pesoEm = (i: number) => pesos[Math.max(0, Math.min(TOP - 1, i))];
@@ -566,7 +640,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     avatar(ctx, foto, racaNoAvatar, xAvatar, y + plate / 2, tamAvatar, f.titulo, anel);
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
-    ctx.font = `${op.fontesMaiores ? 800 : 700} ${Math.round(base * (op.fontesMaiores ? 0.64 : 0.56))}px ${f.titulo}`;
+    // Stories: nick de 36 px no mínimo (o equivalente a 13 px na tela do celular).
+    ctx.font = `${op.fontesMaiores ? 800 : 700} ${Math.round(base * (op.fontesMaiores ? 0.64 : story ? 0.62 : 0.56))}px ${f.titulo}`;
     // Ordem: foto, ícone da raça (quando vai ao lado) e nick.
     const tamRaca = Math.min(plate, unidade * 0.82) * 0.72;
     const xRaca = xAvatar + tamAvatar + plate * 0.22;
@@ -615,14 +690,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   // Rodapé
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(232,240,234,0.7)";
-  ctx.font = `500 ${story ? 30 : 22}px ${f.texto}`;
-  ctx.fillText(`${d.rating} · Dados: ${d.fonte}`, margem, H - (story ? 110 : 34));
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `800 ${story ? 44 : 32}px ${f.titulo}`;
-  ctx.fillText("TOP BR", W - margem, H - (story ? 106 : 32));
-  ctx.textAlign = "left";
+  pintarRodape(ctx, d, W, margem, story ? H - STORIES_BASE - 10 : H - 30, story, f);
 
   // Capa sumindo por cima da lista que entra
   if (op.capa && t < tLista + SAIDA_CAPA) {

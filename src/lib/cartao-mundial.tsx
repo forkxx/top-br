@@ -6,12 +6,12 @@
 // (Satori): só flexbox e estilos inline. Sai em stories 9:16, feed 1:1 e horizontal 16:9.
 
 import type { ReactElement } from "react";
-import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, SOBE, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo } from "./cartoes";
+import { AvatarCartao, BandeiraBR, CAI, CLARO, Cabeca, SOBE, STORIES_BASE, STORIES_TOPO, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { GERAL } from "./cartoes-variacao";
 import { misturar } from "./carta";
 import { fonteDoJogo } from "./dados";
-import { diaMes } from "./formato";
+import { diaMes, diaMesHora } from "./formato";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { JOGOS, buscarJogo } from "./jogos";
 import { resumoHoje } from "./hoje";
@@ -44,8 +44,9 @@ function dadosMundial() {
   return { com, sem, data, fontes };
 }
 
-function rodape(fontes: string[], data: Date | null) {
-  return fontes.length ? `Dados: ${fontes.join(", ")}${data ? ` · ${diaMes(data)}` : ""}` : "";
+function rodape(fontes: string[], data: Date | null, curto = false) {
+  const quem = curto && fontes.length > 2 ? `${fontes.length} fontes` : fontes.join(", ");
+  return fontes.length ? `Dados: ${quem}${data ? ` · ${diaMesHora(data)}` : ""}` : "";
 }
 
 /** "StarCraft II fica de fora: a CBSC2 não informa a posição mundial." */
@@ -72,7 +73,7 @@ export function SeloJogo({ jogo, s }: { jogo: Jogo; s: number }) {
         borderRadius: 14 * s,
         background: `linear-gradient(160deg, ${misturar(jogo.cor, "#ffffff", 0.18)}, ${jogo.cor})`,
         color: jogo.corTexto,
-        fontFamily: "Barlow",
+        fontFamily: "Barlow, CJK",
         fontSize: 32 * s,
         letterSpacing: 1,
         boxShadow: `0 0 ${24 * s}px ${rgba(jogo.cor, 0.45)}`,
@@ -130,17 +131,12 @@ function melhores(m: MundialDoJogo, max = NOMES_POR_JOGO): NomeLista[] {
     .map((x) => ({ nick: nickDoCartao(x.linha.nick), mundial: x.mundial, fotoUrl: x.linha.fotoUrl, var7: x.variacao7d }));
 }
 
-/** Tamanho de fonte para o nick caber na largura (Inter semibold, ~0,57 em por letra). */
-function caberNick(texto: string, largura: number, base: number) {
-  return Math.max(base * 0.72, Math.min(base, Math.floor(largura / (texto.length * 0.57))));
-}
-
 function Numero({ total, tamanho, jogo }: { total: number; tamanho: number; jogo: Jogo }) {
   return (
     <div
       style={{
         display: "flex",
-        fontFamily: "Barlow",
+        fontFamily: "Barlow, CJK",
         fontSize: tamanho,
         lineHeight: 1,
         color: total > 0 ? "#ffffff" : rgba("#ffffff", 0.35),
@@ -165,7 +161,7 @@ function Variacao7d({ v, s }: { v: number | null; s: number }) {
         width: LARGURA_VAR * s,
         flexShrink: 0,
         justifyContent: "flex-end",
-        fontFamily: "Barlow",
+        fontFamily: "Barlow, CJK",
         fontSize: 16 * s,
         color: neutro ? rgba("#ffffff", 0.4) : v > 0 ? SOBE : CAI,
       }}
@@ -199,7 +195,7 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: NomeLista[]; j
         <div key={i} style={{ display: "flex", flexDirection: "column", gap: 1 * s, width: w }}>
           {g.map((n) => (
             <div key={`${n.mundial}-${n.nick}`} style={{ display: "flex", alignItems: "center", height: 22 * s, overflow: "hidden" }}>
-              <div style={{ display: "flex", width: larguraPos, flexShrink: 0, fontFamily: "Barlow", fontSize: 19 * s, color: corPos, letterSpacing: 0.5 }}>{`${jogo.posicaoMundialEstimada ? "~" : ""}#${n.mundial}`}</div>
+              <div style={{ display: "flex", width: larguraPos, flexShrink: 0, fontFamily: "Barlow, CJK", fontSize: 19 * s, color: corPos, letterSpacing: 0.5 }}>{`${jogo.posicaoMundialEstimada ? "~" : ""}#${n.mundial}`}</div>
               <div style={{ display: "flex", marginRight: 5 * s, flexShrink: 0 }}>
                 <AvatarCartao nome={n.nick} fotoUrl={n.fotoUrl} tamanho={Math.round(20 * s)} />
               </div>
@@ -207,7 +203,8 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: NomeLista[]; j
                 style={{
                   display: "block",
                   flex: 1,
-                  fontSize: caberNick(n.nick, w - larguraPos - 25 * s - LARGURA_VAR * s, 17 * s),
+                  // Mesmo tamanho para todos os nicks; o que não couber termina em "…".
+                  fontSize: 17 * s,
                   fontWeight: 600,
                   color: "#ffffff",
                   whiteSpace: "nowrap",
@@ -228,7 +225,7 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: NomeLista[]; j
 
 /** Aviso discreto de que a posição mundial do jogo é estimada (SC2). */
 function Estimada({ s }: { s: number }) {
-  return <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 11 * s, color: rgba("#ffffff", 0.55), letterSpacing: 1 }}>POSIÇÃO ESTIMADA</div>;
+  return <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 11 * s, color: rgba("#ffffff", 0.55), letterSpacing: 1 }}>POSIÇÃO ESTIMADA</div>;
 }
 
 /** "TOP 10  2 / TOP 100  7 / TOP 500  69" empilhados, no lugar onde ficava o MELHOR BR. */
@@ -238,7 +235,7 @@ function Contagens({ m, jogo, s, largura, alinhar = "stretch" }: { m: MundialDoJ
       {jogo.posicaoMundialEstimada ? <Estimada s={s} /> : null}
       {contagens(m).map((c) => (
         <div key={c.ate} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 28 * s, gap: 10 * s }}>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 17 * s, letterSpacing: 1.2 * s, color: CLARO }}>{`TOP ${c.ate}`}</div>
+          <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 17 * s, letterSpacing: 1.2 * s, color: CLARO }}>{`TOP ${c.ate}`}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 7 * s }}>
             <Numero total={c.total} tamanho={28 * s} jogo={jogo} />
             <BandeiraBR largura={Math.round(24 * s)} raio={Math.round(3 * s)} />
@@ -286,9 +283,47 @@ function PainelColuna({ m, jogo, s, largura, fn }: { m: MundialDoJogo; jogo: Jog
   );
 }
 
+/**
+ * Painel de um jogo no stories: selo e nome, o melhor brasileiro no mundial e os três contadores
+ * (top 10, 100 e 500) em número grande. A lista completa de nomes fica no feed e no 16:9.
+ */
+function PainelStories({ m, jogo, largura }: { m: MundialDoJogo; jogo: Jogo; largura: number }) {
+  const melhor = melhores(m, 1)[0];
+  const est = !!jogo.posicaoMundialEstimada;
+  return (
+    <div style={{ ...estiloPainel(jogo, 1.3), flexDirection: "column", width: largura, padding: "14px 26px 16px", gap: 6 }}>
+      <MarcaDagua jogo={jogo} tamanho={260} direita={-50} topo={-30} />
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <SeloJogo jogo={jogo} s={0.95} />
+        <div style={{ display: "flex", flex: 1, fontFamily: "Barlow, CJK", fontSize: 36, color: "#ffffff", lineHeight: 1 }}>{jogo.nome}</div>
+        {melhor ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 28, color: "#ffffff", fontWeight: 600, maxWidth: 420 }}>
+            <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 34, color: misturar(jogo.cor, "#ffffff", 0.5), flexShrink: 0 }}>{`${est ? "~" : ""}#${melhor.mundial}`}</div>
+            <div style={{ display: "block", minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{melhor.nick}</div>
+          </div>
+        ) : null}
+      </div>
+      <div style={{ display: "flex", alignItems: "flex-end" }}>
+        {contagens(m).map((c) => (
+          <div key={c.ate} style={{ display: "flex", flex: 1, alignItems: "flex-end", gap: 12 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+              <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 26, letterSpacing: 1.5, color: CLARO }}>{`TOP ${c.ate}`}</div>
+              <Numero total={c.total} tamanho={78} jogo={jogo} />
+            </div>
+            <div style={{ display: "flex", paddingBottom: 12 }}>
+              <BandeiraBR largura={36} raio={4} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {est ? <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 20, letterSpacing: 1, color: rgba("#ffffff", 0.6) }}>POSIÇÃO ESTIMADA</div> : null}
+    </div>
+  );
+}
+
 const DISPOSICAO: Record<FormatoCartao, { s: number; sp: number; fn: number; colunas: number; px: number; padding: string; vao: number }> = {
   feed: { s: 1, sp: 1, fn: 1, colunas: 3, px: 60, padding: "46px 60px 32px", vao: 10 },
-  stories: { s: 1.25, sp: 1.36, fn: 0.74, colunas: 3, px: 64, padding: "130px 64px 110px", vao: 20 },
+  stories: { s: 1.25, sp: 1.36, fn: 0.74, colunas: 3, px: 64, padding: `${STORIES_TOPO}px 64px ${STORIES_BASE}px`, vao: 18 },
   horizontal: { s: 1.1, sp: 1, fn: 1, colunas: 1, px: 80, padding: "56px 80px 44px", vao: 24 },
 };
 
@@ -309,7 +344,7 @@ export function FundoMundial({ formato, largura, altura, jogos }: { formato: For
   const box = { display: "flex", position: "absolute", left: 0, top: 0, width: largura, height: altura } as const;
   const horizontal = formato === "horizontal";
   // Área aproximada dos painéis, para as faixas ficarem atrás de cada jogo.
-  const area = horizontal ? { de: 80, ate: largura - 80 } : formato === "stories" ? { de: altura * 0.3, ate: altura * 0.83 } : { de: altura * 0.16, ate: altura * 0.92 };
+  const area = horizontal ? { de: 80, ate: largura - 80 } : formato === "stories" ? { de: STORIES_TOPO + 90, ate: altura - STORIES_BASE - 60 } : { de: altura * 0.16, ate: altura * 0.92 };
   const passo = (area.ate - area.de) / Math.max(1, jogos.length);
   const r = sorteio(42);
   const n = Math.round((largura * altura) / 19000);
@@ -343,20 +378,18 @@ export function FundoMundial({ formato, largura, altura, jogos }: { formato: For
   );
 }
 
-/** Cabeçalho: "[bandeira do Brasil] NO TOP MUNDIAL" (a marca fica só no rodapé). */
-function Cabecalho({ s, margem }: { s: number; margem: number }) {
-  const texto = { display: "flex", fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 } as const;
+/** Cabeçalho padrão: [bandeira do Brasil] "TODOS OS JOGOS · BRASIL NO TOP MUNDIAL" e o dia da coleta à direita. */
+function Cabecalho({ s, margem, data }: { s: number; margem: number; data: Date | null }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 14 * s, marginBottom: margem }}>
-      <BandeiraBR largura={Math.round(46 * s)} raio={Math.round(4 * s)} />
-      <div style={texto}>NO TOP MUNDIAL</div>
+    <div style={{ display: "flex", flexDirection: "column", marginBottom: margem }}>
+      <Cabeca jogo={GERAL} s={s} rotulo="BRASIL NO TOP MUNDIAL" direita={data ? diaMes(data) : undefined} icone={<BandeiraBR largura={Math.round(58 * s)} raio={Math.round(5 * s)} />} />
     </div>
   );
 }
 
 export function elementoMundial(formato: FormatoCartao): ReactElement {
   const dim = FORMATOS.find((f) => f.id === formato)!;
-  const { com } = dadosMundial();
+  const { com, data, fontes } = dadosMundial();
   // Feed com cinco jogos: título e vãos mais justos para os painéis caberem.
   const apertado = formato === "feed" && com.length > 4;
   const D = apertado ? { ...DISPOSICAO.feed, padding: "34px 60px 26px", vao: 6 } : DISPOSICAO[formato];
@@ -365,21 +398,23 @@ export function elementoMundial(formato: FormatoCartao): ReactElement {
   const horizontal = formato === "horizontal";
   const larguraColuna = Math.floor((util - D.vao * (com.length - 1)) / Math.max(1, com.length));
   return (
-    <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita="">
+    <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodape(fontes, data, true)}>
       <FundoMundial formato={formato} largura={dim.largura} altura={dim.altura} jogos={com.map(({ jogo }) => jogo)} />
-      <Cabecalho s={s} margem={(formato === "stories" ? 40 : 24) * s} />
+      <Cabecalho s={s} margem={(formato === "stories" ? 28 : 24) * s} data={data} />
       {com.length ? (
         <div style={{ display: "flex", flexDirection: horizontal ? "row" : "column", flex: 1, gap: D.vao, justifyContent: horizontal ? "flex-start" : "center", alignItems: horizontal ? "stretch" : "stretch" }}>
           {com.map(({ m, jogo }) =>
             horizontal ? (
               <PainelColuna key={jogo.id} m={m} jogo={jogo} s={D.sp} largura={larguraColuna} fn={D.fn} />
+            ) : formato === "stories" ? (
+              <PainelStories key={jogo.id} m={m} jogo={jogo} largura={util} />
             ) : (
               <PainelLinha key={jogo.id} m={m} jogo={jogo} s={D.sp} largura={util} fn={D.fn} colunas={D.colunas} />
             ),
           )}
         </div>
       ) : (
-        <div style={{ display: "flex", flex: 1, alignItems: "center", fontFamily: "Barlow", fontSize: 80 * s }}>Sem dados ainda</div>
+        <div style={{ display: "flex", flex: 1, alignItems: "center", fontFamily: "Barlow, CJK", fontSize: 80 * s }}>Sem dados ainda</div>
       )}
     </Moldura>
   );

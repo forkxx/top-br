@@ -19,7 +19,11 @@ import {
   IconeFaccaoCartao,
   Moldura,
   SOBE,
+  STORIES_BASE,
+  STORIES_TOPO,
+  SeloIcone,
   Triangulo,
+  TituloDuplo,
   VIDRO_PX,
   caber,
   chaveFundo,
@@ -30,12 +34,11 @@ import {
   rgba,
   rodapeTexto,
   svgFundoJogo,
-  tituloCartao,
 } from "./cartoes";
 import { FORMATOS, JOGO_TODOS, type FormatoCartao } from "./cartoes-config";
 import { fonteDoJogo } from "./dados";
 import { faccaoVisivel } from "./faccoes";
-import { comSinal, diaMes } from "./formato";
+import { comSinal, diaMesHora } from "./formato";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { JOGOS, buscarJogo, infoPeriodo } from "./jogos";
 import { dataDaColeta, rankingDoJogo } from "./ranking";
@@ -148,12 +151,14 @@ interface DisposicaoVariacao {
   lado: boolean;
   /** Pílula para o @ do jogador (stories). */
   marcar: boolean;
+  /** Tamanho fixo do nick nas listas, em px (36 no stories). */
+  nick: number;
 }
 
 const DISPOSICAO: Record<FormatoCartao, DisposicaoVariacao> = {
-  stories: { s: 1.25, padding: "130px 80px 110px", px: 80, titulo: 112, heroi: 1.0, lista: 1.06, n: 10, colunas: 1, lado: false, marcar: true },
-  feed: { s: 1, padding: "56px 72px 44px", px: 72, titulo: 66, heroi: 0.8, lista: 0.84, n: 9, colunas: 2, lado: false, marcar: false },
-  horizontal: { s: 1.1, padding: "72px 96px 56px", px: 96, titulo: 104, heroi: 1.12, lista: 1.0, n: 10, colunas: 1, lado: true, marcar: false },
+  stories: { s: 1.25, padding: `${STORIES_TOPO}px 80px ${STORIES_BASE}px`, px: 80, titulo: 96, heroi: 0.9, lista: 1.12, n: 8, colunas: 1, lado: false, marcar: true, nick: 36 },
+  feed: { s: 1, padding: "56px 72px 44px", px: 72, titulo: 66, heroi: 0.8, lista: 0.84, n: 9, colunas: 2, lado: false, marcar: false, nick: 24 },
+  horizontal: { s: 1.1, padding: "72px 96px 56px", px: 96, titulo: 104, heroi: 1.12, lista: 1.0, n: 10, colunas: 1, lado: true, marcar: false, nick: 32 },
 };
 
 /* ------------------------------------------------------------------ */
@@ -161,16 +166,7 @@ const DISPOSICAO: Record<FormatoCartao, DisposicaoVariacao> = {
 /* ------------------------------------------------------------------ */
 
 export function IconeJogo({ jogo, tamanho }: { jogo: Jogo; tamanho: number }) {
-  const icone = iconeJogoCartao(jogo.id);
-  if (!icone) {
-    return (
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: tamanho * 0.5, color: jogo.cor, width: tamanho, justifyContent: "center" }}>
-        {jogo.sigla}
-      </div>
-    );
-  }
-  // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
-  return <img src={icone} width={tamanho} height={tamanho} alt="" style={{ width: tamanho, height: tamanho, flexShrink: 0 }} />;
+  return <SeloIcone jogo={jogo} icone={iconeJogoCartao(jogo.id)} tamanho={tamanho} />;
 }
 
 /** Cabeçalho do cartão geral: os ícones dos jogos que entraram e "TODOS OS JOGOS". */
@@ -179,15 +175,15 @@ export function CabecaGeral({ jogos, s, direita }: { jogos: Jogo[]; s: number; d
   const dentro = new Set(jogos.map((j) => j.id));
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 * s }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 4 * s, margin: `${-10 * s}px 0` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 6 * s, margin: `${-10 * s}px 0` }}>
         {JOGOS.map((j) => (
           <div key={j.id} style={{ display: "flex", opacity: dentro.has(j.id) ? 1 : 0.28 }}>
-            <IconeJogo jogo={j} tamanho={44 * s} />
+            <IconeJogo jogo={j} tamanho={54 * s} />
           </div>
         ))}
       </div>
-      <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TODOS OS JOGOS</div>
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, color: CLARO }}>{direita}</div>
+      <div style={{ display: "flex", flex: 1, fontFamily: "Barlow, CJK", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TODOS OS JOGOS</div>
+      <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 30 * s, color: CLARO }}>{direita}</div>
     </div>
   );
 }
@@ -198,8 +194,8 @@ function Valor({ pontos, tamanho, unidade }: { pontos: number; tamanho: number; 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: tamanho * 0.14, color: cor }}>
       <Triangulo tamanho={tamanho * 0.56} cor={cor} paraBaixo={pontos < 0} />
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: tamanho, lineHeight: 1 }}>{comSinal(pontos)}</div>
-      {unidade ? <div style={{ display: "flex", fontFamily: "Barlow", fontSize: tamanho * 0.42, lineHeight: 1, color: "#fff", marginLeft: tamanho * 0.04 }}>{unidade}</div> : null}
+      <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: tamanho, lineHeight: 1 }}>{comSinal(pontos)}</div>
+      {unidade ? <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: tamanho * 0.42, lineHeight: 1, color: "#fff", marginLeft: tamanho * 0.04 }}>{unidade}</div> : null}
     </div>
   );
 }
@@ -229,7 +225,7 @@ function Heroi({ item, geral, largura, s, marcar }: { item: ItemVariacao; geral:
         <div style={{ display: "flex", flexDirection: "column", width: larguraTexto, gap: 8 * s }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 * s }}>
             {faccao ? <IconeFaccaoCartao jogoId={jogo.id} faccao={faccao} tamanho={Math.round(54 * s)} /> : null}
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: tamNick, lineHeight: 1, whiteSpace: "nowrap", overflow: "hidden" }}>
+            <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: tamNick, lineHeight: 1, whiteSpace: "nowrap", overflow: "hidden" }}>
               {l.conta.nickNoJogo}
             </div>
           </div>
@@ -250,6 +246,12 @@ function Heroi({ item, geral, largura, s, marcar }: { item: ItemVariacao; geral:
   );
 }
 
+/** Largura (escala 1) da coluna "AGORA" com a posição atual, nas listas de um jogo só. */
+const COLUNA_AGORA = 66;
+/** Largura (escala 1) da coluna da variação: só os pontos, ou pontos e percentual no cartão geral. */
+const VALOR = 104;
+const VALOR_GERAL = 152;
+
 /** Uma linha da lista: posição na lista, avatar, raça e nick, jogo (geral), @ (stories) e a variação. */
 function Linha({
   item,
@@ -258,6 +260,7 @@ function Linha({
   largura,
   s,
   marcar,
+  nickPx,
 }: {
   item: ItemVariacao;
   i: number;
@@ -265,30 +268,33 @@ function Linha({
   largura: number;
   s: number;
   marcar: boolean;
+  nickPx: number;
 }) {
   const { l, jogo } = item;
   const faccao = faccaoVisivel(jogo.id, racaAoLadoDoNick(l));
-  const c = { gap: 12, pos: 42, avatar: 50, faccao: 38, jogo: 40, pilula: 150, valor: geral ? 128 : 118 };
-  const fixos =
-    c.pos + c.avatar + (faccao ? c.faccao + 8 : 0) + (geral ? c.jogo + c.gap : 0) + (marcar ? c.pilula + c.gap : 0) + c.valor + c.gap * 3;
-  const sobraNick = largura - 2 * VIDRO_PX * s - fixos * s;
-  const tamNick = Math.max(18 * s, Math.min(32 * s, Math.floor(sobraNick / (l.conta.nickNoJogo.length * 0.58))));
+  const c = { gap: 12, pos: 42, avatar: 50, faccao: 38, jogo: 40, pilula: 150, valor: geral ? VALOR_GERAL : VALOR };
+  // Todos os nicks no mesmo tamanho; o que não couber termina em "…".
+  const tamNick = nickPx;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: c.gap * s, lineHeight: 1, height: 64 * s, ...estiloVidro(s, largura) }}>
-      <div style={{ display: "flex", width: c.pos * s, fontFamily: "Barlow", fontSize: 40 * s, color: AMARELO }}>{i}</div>
+      <div style={{ display: "flex", width: c.pos * s, fontFamily: "Barlow, CJK", fontSize: 40 * s, color: AMARELO }}>{i}</div>
       <AvatarCartao linha={l} nome={l.conta.nickNoJogo} fotoUrl={l.jogador.fotoUrl} tamanho={c.avatar * s} />
-      <div style={{ display: "flex", alignItems: "center", gap: 8 * s, flexGrow: 1, flexShrink: 1, flexBasis: 0, overflow: "hidden" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 * s, flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, overflow: "hidden" }}>
         {faccao ? <IconeFaccaoCartao jogoId={jogo.id} faccao={faccao} tamanho={c.faccao * s} /> : null}
-        <div style={{ display: "flex", fontWeight: 500, fontSize: tamNick, whiteSpace: "nowrap", overflow: "hidden" }}>{l.conta.nickNoJogo}</div>
+        <div style={{ display: "block", fontWeight: 500, fontSize: tamNick, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{l.conta.nickNoJogo}</div>
       </div>
       {geral ? <IconeJogo jogo={jogo} tamanho={c.jogo * s} /> : null}
       {marcar ? <EspacoMarcar altura={36 * s} traco={Math.max(2, 3 * s)} largura={c.pilula * s} estilo={{ flexShrink: 0 }} /> : null}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", width: c.valor * s, gap: 4 * s }}>
+      {/* Posição atual: coluna própria, em letra grande (o rótulo "AGORA" e a unidade ficam uma vez só no topo da lista). */}
+      {geral ? null : (
+        <div style={{ display: "flex", width: COLUNA_AGORA * s, justifyContent: "flex-end", fontFamily: "Barlow, CJK", fontSize: 32 * s, color: "#ffffff" }}>{`#${l.atual.posicaoBR}`}</div>
+      )}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", width: c.valor * s, gap: 2 * s }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 * s, color: item.pontos > 0 ? SOBE : CAI }}>
           <Triangulo tamanho={22 * s} cor={item.pontos > 0 ? SOBE : CAI} paraBaixo={item.pontos < 0} />
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 38 * s }}>{comSinal(item.pontos)}</div>
+          <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 38 * s }}>{comSinal(item.pontos)}</div>
         </div>
-        <div style={{ display: "flex", fontSize: 17 * s, color: CLARO }}>{geral ? `${jogo.rating} · ${pctComSinal(item.pct)}` : `${jogo.rating} · #${l.atual.posicaoBR}`}</div>
+        {geral ? <div style={{ display: "flex", fontSize: 20 * s, color: CLARO, whiteSpace: "nowrap" }}>{`${jogo.rating} · ${pctComSinal(item.pct)}`}</div> : null}
       </div>
     </div>
   );
@@ -302,6 +308,8 @@ function Lista({
   s,
   colunas,
   marcar,
+  unidade,
+  nickPx,
 }: {
   itens: ItemVariacao[];
   inicio: number;
@@ -310,6 +318,8 @@ function Lista({
   s: number;
   colunas: number;
   marcar: boolean;
+  unidade: string;
+  nickPx: number;
 }) {
   const porColuna = Math.ceil(itens.length / colunas);
   const vao = 28 * s;
@@ -318,8 +328,14 @@ function Lista({
     <div style={{ display: "flex", gap: vao, width: largura, alignItems: "flex-start" }}>
       {Array.from({ length: colunas }, (_, c) => (
         <div key={c} style={{ display: "flex", flexDirection: "column", gap: 8 * s, width: larguraColuna }}>
+          {geral ? null : (
+            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 12 * s, paddingRight: VIDRO_PX * s, fontFamily: "Barlow, CJK", fontSize: 21 * s, letterSpacing: 1.5, color: CLARO }}>
+              <div style={{ display: "flex", width: COLUNA_AGORA * s, justifyContent: "flex-end" }}>AGORA</div>
+              <div style={{ display: "flex", width: VALOR * s, justifyContent: "flex-end" }}>{unidade}</div>
+            </div>
+          )}
           {itens.slice(c * porColuna, (c + 1) * porColuna).map((it, k) => (
-            <Linha key={it.l.conta.id} item={it} i={inicio + c * porColuna + k} geral={geral} largura={larguraColuna} s={s} marcar={marcar} />
+            <Linha key={it.l.conta.id} item={it} i={inicio + c * porColuna + k} geral={geral} largura={larguraColuna} s={s} marcar={marcar} nickPx={nickPx} />
           ))}
         </div>
       ))}
@@ -330,29 +346,24 @@ function Lista({
 function Vazio({ titulo, detalhe, s }: { titulo: string; detalhe: string; s: number }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 18 * s }}>
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 64 * s, lineHeight: 1.05 }}>{titulo}</div>
+      <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 64 * s, lineHeight: 1.05 }}>{titulo}</div>
       {detalhe ? <div style={{ display: "flex", fontSize: 30 * s, color: CLARO, lineHeight: 1.35 }}>{detalhe}</div> : null}
     </div>
   );
 }
 
-/** Título "Maiores altas da semana": numa linha se couber, senão em duas (a 2ª em amarelo). */
-function Titulo({ texto, resto, tamanho, largura, jogo, s }: { texto: string; resto: string; tamanho: number; largura: number; jogo: Jogo; s: number }) {
-  const umaLinha = (texto.length + 1 + resto.length) * 0.5 * tamanho <= largura;
-  if (umaLinha) return tituloCartao(`${texto} ${resto}`, tamanho, jogo, `${18 * s}px 0 ${10 * s}px`);
-  return (
-    <div style={{ display: "flex", flexDirection: "column", margin: `${18 * s}px 0 ${10 * s}px` }}>
-      {tituloCartao(texto, tamanho, jogo, "0")}
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: tamanho * 0.62, lineHeight: 1, color: AMARELO, marginTop: 6 * s }}>{resto}</div>
-    </div>
-  );
+/** Título "Maiores altas" e, embaixo em amarelo, o período: sempre em duas linhas, nos três formatos. */
+function Titulo({ texto, resto, tamanho, jogo, s }: { texto: string; resto: string; tamanho: number; jogo: Jogo; s: number }) {
+  return <TituloDuplo texto={texto} resto={resto} tamanho={tamanho} jogo={jogo} margem={`${18 * s}px 0 ${10 * s}px`} />;
 }
 
-export function rodapeGeral(jogos: Jogo[]) {
+/** Rodapé dos cartões gerais; `curto` troca a lista por "4 fontes" quando são muitas (o rodapé é uma linha só). */
+export function rodapeGeral(jogos: Jogo[], curto = false) {
   const fontes = [...new Set(jogos.map((j) => fonteDoJogo(j.id) ?? j.fonte))];
   const datas = jogos.map((j) => dataDaColeta(j.id)).filter((d): d is Date => !!d);
   const data = datas.length ? new Date(Math.max(...datas.map((d) => d.getTime()))) : null;
-  return fontes.length ? `Dados: ${fontes.join(", ")}${data ? ` · ${diaMes(data)}` : ""}` : "";
+  const quem = curto && fontes.length > 2 ? `${fontes.length} fontes` : fontes.join(", ");
+  return fontes.length ? `Dados: ${quem}${data ? ` · ${diaMesHora(data)}` : ""}` : "";
 }
 
 /* ------------------------------------------------------------------ */
@@ -391,7 +402,7 @@ export function elementoVariacao({
   ) : (
     <Cabeca jogo={jogo} s={s} direita={info.rotulo.toUpperCase()} />
   );
-  const rodape = geral ? rodapeGeral(r.comHistorico.length ? r.comHistorico : r.semHistorico) : rodapeTexto(jogo);
+  const rodape = geral ? rodapeGeral(r.comHistorico.length ? r.comHistorico : r.semHistorico, true) : rodapeTexto(jogo);
   const larguraHeroi = D.lado ? Math.floor(util * 0.44) : util;
   const larguraLista = D.lado ? util - larguraHeroi - 64 * s : util;
   const titulo = (
@@ -399,7 +410,6 @@ export function elementoVariacao({
       texto={sobe ? "Maiores altas" : "Maiores quedas"}
       resto={info.curto}
       tamanho={D.titulo}
-      largura={larguraHeroi}
       jogo={jogo}
       s={s}
     />
@@ -434,7 +444,7 @@ export function elementoVariacao({
     const heroi = <Heroi item={itens[0]} geral={geral} largura={larguraHeroi} s={D.heroi} marcar={D.marcar} />;
     const resto = itens.slice(1);
     const lista = resto.length ? (
-      <Lista itens={resto} inicio={2} geral={geral} largura={larguraLista} s={D.lista} colunas={resto.length > 4 ? D.colunas : 1} marcar={D.marcar} />
+      <Lista itens={resto} inicio={2} geral={geral} largura={larguraLista} s={D.lista} colunas={resto.length > 4 ? D.colunas : 1} marcar={D.marcar} unidade={jogo.rating} nickPx={D.nick} />
     ) : null;
     corpo = D.lado ? (
       <div style={{ display: "flex", flex: 1, gap: 64 * s, alignItems: "stretch" }}>

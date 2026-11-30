@@ -1,0 +1,5 @@
+cjk-subconjunto.woff: subconjunto da fonte WenQuanYi Zen Hei (licença GPLv2 com a exceção de fontes, que
+permite embutir a fonte em documentos e imagens), sem hinting e só com os caracteres de cjk-cobertura.txt:
+GB2312 (chinês simplificado), Big5 nível 1 (chinês tradicional), JIS nível 1 (kanji), os 2.350 hangul
+do KS X 1001, kana, bopomofo, símbolos CJK e o cirílico. Serve de reserva nos PNGs dos cartões para nicks
+que não cabem nas fontes Barlow e Inter. Para refazer: ver docs/FONTE-CJK.md.

@@ -12,9 +12,11 @@ import {
   LogoMarca,
   paraCartao,
   rgba,
+  STORIES_BASE,
+  STORIES_TOPO,
 } from "./cartoes";
 import { fonteDoJogo } from "./dados";
-import { diaMes } from "./formato";
+import { diaMes, diaMesHora } from "./formato";
 import { JOGOS, buscarJogo } from "./jogos";
 import { MARCA_CARTAO } from "./marca";
 import { dataDaColeta, rankingDoJogo } from "./ranking";
@@ -46,7 +48,7 @@ function semanaTexto() {
 function fontes() {
   const lista = [...new Set(lideres().map(({ jogo }) => fonteDoJogo(jogo.id) ?? jogo.fonte))];
   const fim = fimDaSemana();
-  return `Dados: ${lista.join(", ")}${fim ? ` · ${diaMes(fim)}` : ""}`;
+  return `Dados: ${lista.join(", ")}${fim ? ` · ${diaMesHora(fim)}` : ""}`;
 }
 
 /** Posição de cada carta no leque, para `n` cartas numa largura útil `util`: o centro maior e por cima. */
@@ -194,7 +196,7 @@ function GradeChao({ largura, altura, y }: { largura: number; altura: number; y:
 
 const DISPOSICAO: Record<FormatoAbertura, { largura: number; altura: number; s: number; padding: string; px: number; topo: number }> = {
   feed: { largura: 1080, altura: 1350, s: 1, padding: "56px 50px 40px", px: 50, topo: 14 },
-  stories: { largura: 1080, altura: 1920, s: 1.2, padding: "130px 50px 110px", px: 50, topo: 18 },
+  stories: { largura: 1080, altura: 1920, s: 1.2, padding: `${STORIES_TOPO}px 50px ${STORIES_BASE}px`, px: 50, topo: 18 },
 };
 
 
@@ -207,7 +209,7 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
   const fim = fimDaSemana();
   const stories = formato === "stories";
   return (
-    <div style={{ display: "flex", width: largura, height: altura, position: "relative", fontFamily: "Inter", color: "#fff", background: ESCURO }}>
+    <div style={{ display: "flex", width: largura, height: altura, position: "relative", fontFamily: "Inter, CJK", color: "#fff", background: ESCURO }}>
       <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: largura, height: altura, background: "linear-gradient(160deg, #123a26 0%, #06140c 50%, #020604 100%)" }} />
       <div
         style={{
@@ -227,7 +229,7 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
         <div style={{ display: "flex", flexDirection: "column", padding: "0 10px" }}>
           {/* (Ideia 2) "RANKING" gigante e "DA SEMANA" numa faixa amarela levemente inclinada. */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginTop: 16 * s }}>
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: stories ? 240 : 190, lineHeight: 0.85, letterSpacing: -2, textShadow: `0 0 ${50 * s}px rgba(255,214,10,.45)` }}>
+            <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: stories ? 240 : 190, lineHeight: 0.85, letterSpacing: -2, textShadow: `0 0 ${50 * s}px rgba(255,214,10,.45)` }}>
               RANKING
             </div>
             <div
@@ -237,7 +239,7 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
                 padding: `${4 * s}px ${22 * s}px`,
                 background: AMARELO,
                 color: ESCURO,
-                fontFamily: "Barlow",
+                fontFamily: "Barlow, CJK",
                 fontSize: stories ? 80 : 64,
                 lineHeight: 1,
                 transform: "rotate(-2deg)",
@@ -246,7 +248,7 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
               DA SEMANA
             </div>
           </div>
-          {fim ? <div style={{ display: "flex", fontFamily: "Barlow", fontSize: stories ? 40 : 34, color: CLARO, marginTop: 14 * s }}>{semanaTexto()}</div> : null}
+          {fim ? <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: stories ? 40 : 34, color: CLARO, marginTop: 14 * s }}>{semanaTexto()}</div> : null}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, alignItems: "center", justifyContent: "center" }}>
           <Leque util={util} ls={ls} />
@@ -264,7 +266,7 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
           >
             <div style={{ display: "flex", alignItems: "center", gap: 12 * s }}>
               <LogoMarca tamanho={36 * s} />
-              <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 32 * s, color: "#fff" }}>{MARCA_CARTAO}</div>
+              <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 32 * s, color: "#fff" }}>{MARCA_CARTAO}</div>
             </div>
             {/* Chamada para o carrossel: os slides de cada jogo vêm depois desta capa. */}
             <div
@@ -276,7 +278,7 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
                 borderRadius: 999,
                 background: AMARELO,
                 color: ESCURO,
-                fontFamily: "Barlow",
+                fontFamily: "Barlow, CJK",
                 fontSize: 30 * s,
                 letterSpacing: 1,
                 boxShadow: `0 0 ${30 * s}px rgba(255,214,10,.45)`,
