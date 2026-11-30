@@ -26,7 +26,7 @@ export interface Relatorio {
   comDados: ResumoHoje[];
   /** Jogos ainda sem 24 h de coletas para comparar. */
   semDados: ResumoHoje[];
-  /** O jogo que mais mexeu (só quando há mais de um jogo para comparar e alguém trocou de posição). */
+  /** O jogo mais agitado pela pontuação do painel Hoje (só quando há mais de um jogo para comparar). */
   agitado: ResumoHoje | null;
   /** Soma das posições trocadas em todos os jogos com dados. */
   totalGiro: number;
@@ -36,9 +36,9 @@ export interface Relatorio {
 
 export function relatorioDoDia(): Relatorio {
   const todos = JOGOS.map((j) => resumoHoje(j.id));
-  const comDados = todos.filter((r) => r.temDados).sort((a, b) => b.giro - a.giro);
+  const comDados = todos.filter((r) => r.temDados).sort((a, b) => b.agitacao - a.agitacao || b.giro - a.giro);
   const semDados = todos.filter((r) => !r.temDados);
-  const agitado = comDados.length > 1 && comDados[0].giro > 0 ? comDados[0] : null;
+  const agitado = comDados.length > 1 && comDados[0].agitacao > 0 ? comDados[0] : null;
   const datas = comDados.map((r) => (r.ate ? new Date(r.ate).getTime() : 0)).filter(Boolean);
   return {
     comDados,
