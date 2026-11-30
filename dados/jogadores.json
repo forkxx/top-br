@@ -1,6 +1,8 @@
 {
   "regra": "pais",
-  "jogadores": [],
+  "jogadores": [
+    { "nick": "Tunison", "contas": [{ "jogo": "aom", "idExterno": "1073742472" }] }
+  ],
   "excluir": [
     { "jogo": "wc3", "idExterno": "Elfinho#21848", "motivo": "não é brasileiro" },
     { "jogo": "aoe2", "idExterno": "6097615", "motivo": "smurf de Oni.dogao (199170); fica só a conta de ELO maior" },
