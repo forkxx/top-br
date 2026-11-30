@@ -1557,6 +1557,19 @@ export function elementoCartaoJogador({
   );
 }
 
+/** Bandeira do Brasil desenhada em SVG: sai igual no build e no gerador do navegador, sem buscar nada. */
+export function BandeiraBR({ largura, raio = 0 }: { largura: number; raio?: number }) {
+  const altura = Math.round(largura * 0.7);
+  return (
+    <svg width={largura} height={altura} viewBox="0 0 100 70" style={{ borderRadius: raio, flexShrink: 0 }}>
+      <rect width="100" height="70" rx={(raio * 100) / largura} fill="#009c3b" />
+      <path d="M50 7 L93 35 L50 63 L7 35 Z" fill="#ffdf00" />
+      <circle cx="50" cy="35" r="16" fill="#002776" />
+      <path d="M34.6 31.5 Q50 27 65.6 37.5 L65 40 Q50 30 34.2 34.2 Z" fill="#ffffff" />
+    </svg>
+  );
+}
+
 /** Destaque do jogador no stories (1080×1920): foto grande, espaço para o @ e rating no centro. */
 function storiesDoJogador(jogo: Jogo, l: LinhaRanking, info: ReturnType<typeof infoPeriodo>, serie: number[]) {
   const s = 1.25;
@@ -1678,7 +1691,6 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
   if (!achada) return null;
   const l = paraCartao(achada);
   const { largura, altura } = CARTA;
-  const tier = tierDaCarta(l.atual.posicaoBR, jogo.cor, jogo.corTexto);
   // Moldura, foto e rótulos na cor do jogo, como as cartas do post de abertura; o selo segue ouro/prata/bronze.
   const tJogo = tierDaCarta(4, jogo.cor, jogo.corTexto);
   const icone = recursos().iconeJogo(jogoId);
@@ -1732,30 +1744,40 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
           // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
           <img src={icone} width={560} height={560} alt="" style={{ position: "absolute", right: -150, top: 330, opacity: 0.08 }} />
         ) : null}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        {/* Faixa do Brasil no topo: bandeira e "#N DO BRASIL" sobre um verde que some na cor do jogo. */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            margin: "-40px -52px 0",
+            padding: "22px 52px 22px 40px",
+            background: "linear-gradient(90deg, #0a6b31 0%, rgba(10,107,49,.55) 45%, rgba(10,107,49,0) 100%)",
+            position: "relative",
+          }}
+        >
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              minWidth: 150,
-              height: 104,
-              padding: "0 26px",
-              borderRadius: 24,
-              background: `linear-gradient(160deg, ${tier.claro}, ${tier.cor})`,
-              color: tier.texto,
-              fontFamily: "Barlow",
-              fontSize: 76,
+              position: "absolute",
+              left: 0,
+              bottom: 0,
+              width: "100%",
+              height: 5,
+              backgroundImage: "linear-gradient(90deg, #ffdf00 0%, rgba(255,223,0,.6) 50%, rgba(255,223,0,0) 100%)",
             }}
-          >
-            {`#${a.posicaoBR}`}
+          />
+          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+            <BandeiraBR largura={104} raio={10} />
+            <div style={{ display: "flex", alignItems: "baseline", gap: 14, fontFamily: "Barlow", color: "#ffdf00" }}>
+              <div style={{ display: "flex", fontSize: 84, lineHeight: 1 }}>{`#${a.posicaoBR}`}</div>
+              <div style={{ display: "flex", fontSize: 50, color: "#fff", letterSpacing: 2 }}>DO BRASIL</div>
+            </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            {icone ? (
-              // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
-              <img src={icone} width={112} height={112} alt="" />
-            ) : null}
-          </div>
+          {icone ? (
+            // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+            <img src={icone} width={112} height={112} alt="" />
+          ) : null}
         </div>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 30 }}>
           <div
