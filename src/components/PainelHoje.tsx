@@ -7,7 +7,7 @@ import { TOP_HOJE, resumoHoje, type ResumoHoje } from "@/lib/hoje";
 import { JOGOS, buscarJogo } from "@/lib/jogos";
 import type { JogoId, LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
-import { ChipJogo } from "./ChipJogo";
+import { IconeJogo } from "./IconeJogo";
 import { estiloDoJogo } from "./PaginaRanking";
 
 function Nome({ slug, nick, jogoId }: { slug: string; nick: string; jogoId: JogoId }) {
@@ -98,7 +98,7 @@ function CartaoHoje({ r, comTitulo, agitado }: { r: ResumoHoje; comTitulo: boole
     <article className={`hoje-cartao${agitado ? " hoje-agitado" : ""}`} style={estiloDoJogo(jogo)}>
       {comTitulo ? (
         <h3 className="hoje-jogo">
-          <ChipJogo jogo={jogo} /> {jogo.nome}
+          <IconeJogo id={jogo.id} className="hoje-jogo-icone" /> {jogo.nome}
           {agitado ? <span className="hoje-selo">Mais agitado do dia</span> : null}
         </h3>
       ) : null}
