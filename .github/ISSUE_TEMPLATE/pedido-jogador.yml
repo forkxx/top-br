@@ -1,0 +1,51 @@
+name: Incluir, corrigir ou remover um jogador
+description: Peça para entrar no ranking do Top BR, corrigir seus dados, juntar contas ou sair da lista.
+title: "Jogador: "
+labels: ["pedido-jogador"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta página é pública: não coloque e-mail, telefone ou outros dados pessoais aqui.
+        Se o pedido envolver informação que você não quer expor, use o outro canal indicado na página Sobre do site.
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que você quer?
+      options:
+        - Incluir no ranking (sou brasileiro e não apareço)
+        - Corrigir dados (nick, país, conta errada)
+        - Juntar contas (tenho mais de uma conta)
+        - Remover do ranking
+        - Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: jogo
+    attributes:
+      label: Jogo
+      options:
+        - Warcraft III
+        - Age of Mythology
+        - Age of Empires II
+        - Age of Empires IV
+        - StarCraft II
+    validations:
+      required: true
+  - type: input
+    id: nick
+    attributes:
+      label: Nick no jogo
+      placeholder: SeuNick
+    validations:
+      required: true
+  - type: input
+    id: perfil
+    attributes:
+      label: Link do perfil na fonte (W3Champions, aoe2insights, aoe4world etc.) ou no Top BR
+      description: Ajuda a achar a conta certa. Opcional para remoção.
+  - type: textarea
+    id: detalhes
+    attributes:
+      label: Detalhes
+      description: O que está errado, outras contas suas, ou qualquer informação útil.
