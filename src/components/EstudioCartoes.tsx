@@ -258,14 +258,6 @@ export function EstudioCartoes({
           />
         )}
         <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} />
-        {racas.length ? (
-          <Opcoes
-            legenda="Raça"
-            opcoes={[{ id: TODAS_RACAS, rotulo: "Todas" }, ...racas.map((r) => ({ id: r, rotulo: r, raca: jogo }))]}
-            valor={raca}
-            aoMudar={(v) => atualizar({ raca: v })}
-          />
-        ) : null}
         {ehJogador && jogadores[jogo].length ? (
           <label className="campo">
             <span>Jogador</span>
@@ -287,7 +279,20 @@ export function EstudioCartoes({
         </div>
       </div>
       {ehAnimacao ? (
-        <GeradorGif key={chaveAnimacao} dados={animacoes[chaveAnimacao]} />
+        <div className="animacao-coluna">
+          {/* WC3: ranking por raça logo acima da prévia, para ficar à vista. */}
+          {racas.length ? (
+            <div className="seletor-raca">
+              <Opcoes
+                legenda="Ranking por raça"
+                opcoes={[{ id: TODAS_RACAS, rotulo: "Todas" }, ...racas.map((r) => ({ id: r, rotulo: r, raca: jogo }))]}
+                valor={raca}
+                aoMudar={(v) => atualizar({ raca: v })}
+              />
+            </div>
+          ) : null}
+          <GeradorGif key={chaveAnimacao} dados={animacoes[chaveAnimacao]} />
+        </div>
       ) : ehInternacional ? (
         <div className="previas">
           {FORMATOS.map((f) => (

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bibliotecas de terceiros já compiladas (ex.: codificador H.264 do MP4).
+    "public/vendor/**",
   ]),
 ]);
 
