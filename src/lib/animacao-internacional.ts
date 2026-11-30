@@ -127,13 +127,14 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo): Da
   return {
     ...base,
     // Sem histórico do período inteiro, o título diz desde quando (nada de "7 days" com 16 h de dados).
-    rotuloPeriodo: cobreTudo ? ROTULO_EN[periodo] : `since ${diaMesEn.format(new Date(primeira))}`,
+    // Com uma coleta só, o título leva o dia dela ("Nov 30").
+    rotuloPeriodo: escolhidos.length < 2 ? diaMesEn.format(new Date(primeira)) : cobreTudo ? ROTULO_EN[periodo] : `since ${diaMesEn.format(new Date(primeira))}`,
     avisoRaca:
       escolhidos.length < 2
         ? "Só há uma coleta do top mundial até agora: a animação mostra a lista atual, sem variação."
         : cobreTudo
           ? null
-          : `O histórico do top mundial começou em ${dataHoraPt.format(new Date(lista[0].coletadoEm)).replace(",", " às")}, então a animação cobre desde lá e não ${info.texto} inteiros. O título diz "since" com a data.`,
+          : `O histórico do top mundial começou em ${dataHoraPt.format(new Date(lista[0].coletadoEm)).replace(",", " às")}, então a animação cobre desde lá, e não o período inteiro (${info.rotulo}). O título diz "since" com a data.`,
     jogadores,
     quadros,
   };

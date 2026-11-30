@@ -575,7 +575,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     ctx.fillStyle = "rgba(232,240,234,0.75)";
     ctx.font = `500 ${story ? 28 : 26}px ${f.texto}`;
     const tx = textos(d);
-    const periodo = `${d.nome} · ${tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}`;
+    const qFim = d.quadros[d.quadros.length - 1].em;
+    const periodo = q0.em === qFim ? `${d.nome} · ${dataCurta(qFim, d)}` : `${d.nome} · ${tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(qFim, d)}`;
     // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
     ctx.fillText(periodo, tamIcone ? margem : xTexto, story ? STORIES_TOPO + 146 : topo + 112 + (tamIcone ? 40 : 0));
     // O nome do jogo já vai na linha amarela, então a linha do tempo leva só a data.

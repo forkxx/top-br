@@ -81,7 +81,7 @@ function legendaAnimacaoEn(a: DadosAnimacao): string {
   const pais = (p: string | null | undefined) => {
     if (!p) return "";
     try {
-      return ` (${nomes.of(p.toUpperCase()) ?? p.toUpperCase()})`;
+      return ` (${(nomes.of(p.toUpperCase()) ?? p.toUpperCase()).replace(/ SAR China$/, "")})`;
     } catch {
       return ` (${p.toUpperCase()})`;
     }

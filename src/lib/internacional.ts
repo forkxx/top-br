@@ -63,7 +63,7 @@ const nomesPaises = new Intl.DisplayNames(["en"], { type: "region" });
 export function nomeDoPais(pais: string): string {
   const codigo = pais.toUpperCase();
   try {
-    return nomesPaises.of(codigo) ?? codigo;
+    return (nomesPaises.of(codigo) ?? codigo).replace(/ SAR China$/, "");
   } catch {
     return codigo;
   }
