@@ -70,7 +70,7 @@ function Item({ m, comJogo, foco }: { m: Mudanca; comJogo: boolean; foco: boolea
       <i className={classe} aria-hidden="true">
         {seta}
       </i>
-      {comJogo ? <ChipJogo jogo={jogo} comCor /> : null}
+      {comJogo ? <ChipJogo jogo={jogo} comCor soIcone /> : null}
       <span>
         {texto} <small>{m.janela}</small>
       </span>

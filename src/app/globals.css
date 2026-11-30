@@ -482,6 +482,7 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
 .faixa-item a:hover { text-decoration: underline; }
 .faixa-item small { color: #8fa598; font-size: 12px; }
 .faixa-item .chip-jogo { font-size: 12px; padding: 3px 5px 2px; }
+.faixa-item .chip-jogo-icone { padding: 3px 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .faixa-trilho { animation: faixa var(--duracao, 40s) linear infinite; }
   .faixa:hover .faixa-trilho, .faixa:focus-within .faixa-trilho { animation-play-state: paused; }
