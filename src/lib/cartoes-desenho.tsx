@@ -1679,16 +1679,18 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
   const l = paraCartao(achada);
   const { largura, altura } = CARTA;
   const tier = tierDaCarta(l.atual.posicaoBR, jogo.cor, jogo.corTexto);
+  // Moldura, foto e rótulos na cor do jogo, como as cartas do post de abertura; o selo segue ouro/prata/bronze.
+  const tJogo = tierDaCarta(4, jogo.cor, jogo.corTexto);
   const icone = recursos().iconeJogo(jogoId);
   const a = l.atual;
   const fotoUrl = recursos().foto(l.jogador.fotoUrl);
   const retrato = 480;
   const marcaFaccao = faccaoVisivel(jogoId, l.conta.faccaoPrincipal);
-  // Moldura colecionável (ideia 8): fundo escuro, borda metálica com ornamentos nos cantos e brilho interno.
+  // Moldura limpa, como as cartas do post de abertura: sem borda metálica, só sombra e brilho na cor do jogo.
   const fora = 18;
-  const borda = 20;
   const raio = 60;
-  const tamNick = caber(l.conta.nickNoJogo, larguraNick(jogoId, racaAoLadoDoNick(l), 860, 112), 112);
+  // Nick sozinho e maior, sem a linha "Brasil · #N no mundo".
+  const tamNick = caber(l.conta.nickNoJogo, larguraNick(jogoId, racaAoLadoDoNick(l), 860, 140), 140);
   return (
     <div
       style={{
@@ -1706,10 +1708,8 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
         style={{
           display: "flex",
           flex: 1,
-          padding: borda,
           borderRadius: raio,
-          background: metalico(tier),
-          boxShadow: `0 0 36px ${rgba(tier.cor, 0.5)}`,
+          boxShadow: `0 0 60px ${rgba(jogo.cor, 0.6)}`,
         }}
       >
       <div
@@ -1717,9 +1717,8 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          borderRadius: raio - borda,
-          border: `3px solid ${rgba(tier.escuro, 0.9)}`,
-          boxShadow: `inset 0 0 60px ${rgba(tier.claro, 0.32)}`,
+          borderRadius: raio,
+          boxShadow: `inset 0 0 60px ${rgba(tJogo.claro, 0.32)}`,
           background: `linear-gradient(180deg, ${misturar(jogo.cor, ESCURO, 0.45)} 0%, ${ESCURO} 46%, #040a07 100%)`,
           padding: "40px 52px 36px",
           position: "relative",
@@ -1766,7 +1765,8 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
               height: retrato + 24,
               borderRadius: 48,
               padding: 12,
-              background: `linear-gradient(160deg, ${tier.claro}, ${tier.escuro})`,
+              background: `linear-gradient(160deg, ${tJogo.claro}, ${tJogo.escuro})`,
+              boxShadow: `0 0 40px ${rgba(jogo.cor, 0.45)}`,
             }}
           >
             {fotoUrl ? (
@@ -1797,15 +1797,12 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
             <NickComSombra nick={l.conta.nickNoJogo} tamanho={tamNick} cor={jogo.cor} />
           </NickComRaca>
         </div>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, marginTop: 14, fontSize: 28, color: CLARO }}>
-          <div style={{ display: "flex" }}>{`Brasil${l.jogador.uf ? ` · ${l.jogador.uf}` : ""}${noMundo(l)}`}</div>
-        </div>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: "auto" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 36, color: tier.claro, letterSpacing: 3 }}>{jogo.rating}</div>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 36, color: tJogo.claro, letterSpacing: 3 }}>{jogo.rating}</div>
             <RatingBrilhante valor={a.elo} tamanho={180} cor={jogo.cor} />
           </div>
-          <GradeEstatisticas l={l} s={0.82} cor={tier.claro} colunas={2} largura={440} />
+          <GradeEstatisticas l={l} s={0.82} cor={tJogo.claro} colunas={2} largura={440} />
         </div>
         <div
           style={{
@@ -1829,14 +1826,6 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
         </div>
       </div>
       </div>
-      <OrnamentosCantos
-        t={tier}
-        tamanho={54}
-        x={fora + borda / 2 + raio * 0.3}
-        y={fora + borda / 2 + raio * 0.3}
-        largura={largura - 2 * fora - borda - raio * 0.6}
-        altura={altura - 2 * fora - borda - raio * 0.6}
-      />
     </div>
   );
 }
