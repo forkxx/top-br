@@ -2,7 +2,9 @@
 // coletas do período, do início da janela até agora. O navegador desenha e grava o GIF;
 // nada é pré-gerado no build.
 
-import { CONTAS, fonteDoJogo, snapshotsDoJogo } from "./dados";
+import { CONTAS, JOGADORES, fonteDoJogo, snapshotsDoJogo } from "./dados";
+import { faccaoVisivel } from "./faccoes";
+import { urlIconeFaccao } from "./icones-faccao";
 import { JOGOS, PERIODOS, buscarJogo, infoPeriodo } from "./jogos";
 import { snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
 import type { JogoId, Periodo } from "./tipos";
@@ -14,6 +16,10 @@ const MAX_QUADROS = 8;
 export interface JogadorAnimacao {
   id: string;
   nick: string;
+  /** URL original da foto (chave do <jogo>-fotos.json, onde ela vem embutida); null = sem foto. */
+  fotoUrl: string | null;
+  /** Ícone da raça no lugar da foto (só SC2, como nos cartões); null nos outros jogos. */
+  racaIcone: string | null;
 }
 
 export interface QuadroAnimacao {
@@ -37,7 +43,19 @@ export interface DadosAnimacao {
   quadros: QuadroAnimacao[];
 }
 
-const nickPorConta = new Map(CONTAS.map((c) => [c.id, c.nickNoJogo]));
+const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
+const fotoPorJogador = new Map(JOGADORES.map((j) => [j.id, j.fotoUrl ?? null]));
+
+function jogadorAnimacao(jogoId: JogoId, id: string): JogadorAnimacao {
+  const c = contaPorId.get(id);
+  const raca = jogoId === "sc2" && c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
+  return {
+    id,
+    nick: c?.nickNoJogo ?? id,
+    fotoUrl: c ? (fotoPorJogador.get(c.jogadorId) ?? null) : null,
+    racaIcone: raca ? urlIconeFaccao(jogoId, raca) : null,
+  };
+}
 
 export function dadosAnimacao(jogoId: JogoId, periodo: Periodo): DadosAnimacao {
   const jogo = buscarJogo(jogoId)!;
@@ -78,7 +96,7 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo): DadosAnimacao {
     for (const e of s.entradas) if (ids.has(e.contaId)) pos[e.contaId] = [e.posicaoBR, e.elo];
     return { em: s.coletadoEm, pos };
   });
-  return { ...base, jogadores: [...ids].map((id) => ({ id, nick: nickPorConta.get(id) ?? id })), quadros };
+  return { ...base, jogadores: [...ids].map((id) => jogadorAnimacao(jogoId, id)), quadros };
 }
 
 /** Todas as combinações de jogo e período, para o estúdio trocar sem recarregar. */

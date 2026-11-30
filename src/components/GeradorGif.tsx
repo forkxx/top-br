@@ -2,12 +2,15 @@
 
 // Animação do ranking: o top 15 subindo e descendo ao longo do período, desenhado num canvas
 // no navegador. O GIF (gifenc) e o vídeo (MediaRecorder) são gravados sob demanda, sem
-// nenhum arquivo pré-gerado no build. Sem fotos: imagens de outros sites bloqueariam a exportação.
+// nenhum arquivo pré-gerado no build. As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
+// dos cartões, já embutidas em data URI): imagem de outro site "contaminaria" o canvas e bloquearia
+// a exportação. Sem foto, o avatar mostra o "?" (ou a raça, no SC2).
 
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import { useEffect, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const TOP = 15;
 const INTRO = 1.2;
 const TRANSICAO = 0.9;
@@ -61,6 +64,70 @@ async function carregarFontes(f: { titulo: string; texto: string }) {
   }
 }
 
+type Imagens = Map<string, HTMLImageElement>;
+
+function abrirImagem(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = () => ok(null);
+    img.src = src;
+  });
+}
+
+/** Foto (ou ícone da raça) de cada jogador da animação, por id da conta. Falhas viram o "?". */
+async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
+  const saida: Imagens = new Map();
+  let fotos: Record<string, string> = {};
+  if (d.jogadores.some((j) => j.fotoUrl)) {
+    try {
+      const r = await fetch(`${BASE}/cartoes/dados/${d.jogoId}-fotos.json`);
+      if (r.ok) fotos = await r.json();
+    } catch {
+      // segue sem fotos
+    }
+  }
+  await Promise.all(
+    d.jogadores.map(async (j) => {
+      const foto = j.fotoUrl ? fotos[j.fotoUrl] : undefined;
+      const img = (foto ? await abrirImagem(foto) : null) ?? (j.racaIcone ? await abrirImagem(j.racaIcone) : null);
+      if (img) saida.set(j.id, img);
+    }),
+  );
+  return saida;
+}
+
+/** Avatar redondo: a foto cobrindo o círculo; o ícone da raça ou o "?" num círculo escuro. */
+function avatar(ctx: CanvasRenderingContext2D, img: HTMLImageElement | undefined, foto: boolean, x: number, cy: number, tam: number, fonte: string) {
+  const r = tam / 2;
+  const cx = x + r;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  if (img && foto) {
+    ctx.clip();
+    const lado = Math.min(img.naturalWidth, img.naturalHeight);
+    ctx.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, x, cy - r, tam, tam);
+  } else {
+    ctx.fillStyle = "#16251d";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, tam * 0.05);
+    ctx.strokeStyle = "#2b3d33";
+    ctx.stroke();
+    if (img) {
+      const t = tam * 0.74;
+      ctx.drawImage(img, cx - t / 2, cy - t / 2, t, t);
+    } else {
+      ctx.fillStyle = "#9fb0a6";
+      ctx.font = `700 ${Math.round(tam * 0.6)}px ${fonte}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("?", cx, cy + tam * 0.04);
+    }
+  }
+  ctx.restore();
+}
+
 function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -73,7 +140,7 @@ function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 const CORES_PODIO = ["#f5c542", "#c9d3db", "#d08a52"];
 
-function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: { titulo: string; texto: string }) {
+function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: { titulo: string; texto: string }, imagens: Imagens) {
   const { largura: W, altura: H } = FORMATOS[formato];
   const story = formato === "stories";
   ctx.save();
@@ -172,10 +239,17 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     ctx.fillStyle = "#ffffff";
     ctx.font = `700 ${Math.round(plate * 0.56)}px ${f.titulo}`;
     const cy = y + plate / 2 + 2;
+    const tamAvatar = plate * 0.76;
+    const img = imagens.get(l.j.id);
+    avatar(ctx, img, !!img && !!l.j.fotoUrl && img.src.startsWith("data:"), xPlaca + 22, y + plate / 2, tamAvatar, f.titulo);
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 ${Math.round(plate * 0.56)}px ${f.titulo}`;
+    const xNick = xPlaca + 22 + tamAvatar + plate * 0.28;
     let nick = l.j.nick;
-    const maxNick = wPlaca * 0.55;
+    const maxNick = wPlaca * 0.55 - (xNick - xPlaca - 26);
     while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
-    ctx.fillText(nick, xPlaca + 26, cy);
+    ctx.fillText(nick, xNick, cy);
 
     // Variação em relação ao início do período
     const inicio = q0.pos[l.j.id]?.[0];
@@ -246,6 +320,10 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
   const [status, setStatus] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const previa = useRef<HTMLCanvasElement>(null);
+  // Fotos carregadas uma vez por animação (a prévia e as exportações esperam por elas).
+  const [emCarga] = useState(() =>
+    typeof window === "undefined" || dados.indisponivel ? Promise.resolve<Imagens>(new Map()) : carregarImagens(dados),
+  );
   // O estúdio só existe no navegador (depende da URL), então dá para checar o suporte a vídeo já aqui.
   const [video] = useState(() => (typeof window === "undefined" ? null : tipoDeVideo()));
   const { largura, altura } = FORMATOS[formato];
@@ -262,12 +340,12 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     const total = duracao(dados);
     const inicio = performance.now();
     const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    carregarFontes(f).then(() => {
+    Promise.all([carregarFontes(f), emCarga]).then(([, imagens]) => {
       const passo = (agora: number) => {
         if (!vivo) return;
         const t = reduzir ? total : ((agora - inicio) / 1000) % (total + 0.8);
         ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
-        desenhar(ctx, dados, formato, Math.min(t, total), f);
+        desenhar(ctx, dados, formato, Math.min(t, total), f, imagens);
         if (!reduzir) quadro = requestAnimationFrame(passo);
       };
       quadro = requestAnimationFrame(passo);
@@ -276,13 +354,13 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       vivo = false;
       cancelAnimationFrame(quadro);
     };
-  }, [dados, formato]);
+  }, [dados, formato, emCarga]);
 
   const gerarGif = async () => {
     setOcupado(true);
     try {
       const f = fontes();
-      await carregarFontes(f);
+      const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
       // GIF em meia resolução: fica leve para mandar e o feed amplia sem perder muito.
       const escala = 0.5;
       const w = Math.round(largura * escala);
@@ -293,7 +371,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
       const pintar = (t: number) => {
         ctx.setTransform(escala, 0, 0, escala, 0, 0);
-        desenhar(ctx, dados, formato, t, f);
+        desenhar(ctx, dados, formato, t, f, imagens);
         return ctx.getImageData(0, 0, w, h).data;
       };
       // Paleta única, tirada do começo, do meio e do fim.
@@ -343,12 +421,12 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     setOcupado(true);
     try {
       const f = fontes();
-      await carregarFontes(f);
+      const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
       const canvas = document.createElement("canvas");
       canvas.width = largura;
       canvas.height = altura;
       const ctx = canvas.getContext("2d")!;
-      desenhar(ctx, dados, formato, 0, f);
+      desenhar(ctx, dados, formato, 0, f, imagens);
       const stream = canvas.captureStream(30);
       const gravador = new MediaRecorder(stream, { mimeType: tipo.mime, videoBitsPerSecond: 8_000_000 });
       const partes: Blob[] = [];
@@ -360,7 +438,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       await new Promise<void>((resolve) => {
         const passo = (agora: number) => {
           const t = (agora - inicio) / 1000;
-          desenhar(ctx, dados, formato, Math.min(t, total), f);
+          desenhar(ctx, dados, formato, Math.min(t, total), f, imagens);
           setStatus(`Gravando vídeo… ${Math.min(100, Math.round((t / total) * 100))}%`);
           if (t < total + 0.3) requestAnimationFrame(passo);
           else resolve();

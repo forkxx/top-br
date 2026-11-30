@@ -1,3 +1,4 @@
+import { dadosAnimacao } from "@/lib/animacao";
 import { fonteDoJogo } from "@/lib/dados";
 import { fotoPronta, prepararFotos } from "@/lib/fotos-cartao";
 import { iconeFaccaoCartao } from "@/lib/icones-faccao-cartao";
@@ -27,13 +28,19 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/dado
   if (!jogo) return new Response("Jogo não encontrado", { status: 404 });
   const id: JogoId = jogo.id;
   if (ehFotos) {
-    // Só as fotos de quem está no ranking (o mesmo top dos cartões), já em data URI.
+    // As fotos de quem está no ranking (o mesmo top dos cartões), já em data URI.
     await prepararFotos(id);
     const fotos: Record<string, string> = {};
     for (const l of rankingDoJogo(id, "7d")) {
       const f = l.jogador.fotoUrl ? fotoPronta(l.jogador.fotoUrl) : null;
       if (f) fotos[l.jogador.fotoUrl!] = f;
     }
+    // E as de quem aparece na animação do top 15 (pode ter saído do ranking atual).
+    for (const p of PERIODOS)
+      for (const j of dadosAnimacao(id, p.id).jogadores) {
+        const f = j.fotoUrl ? fotoPronta(j.fotoUrl) : null;
+        if (f) fotos[j.fotoUrl!] = f;
+      }
     return Response.json(fotos);
   }
   const ranking = {} as Record<Periodo, ReturnType<typeof rankingDoJogo>>;
