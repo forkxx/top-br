@@ -26,12 +26,12 @@
     "kbBaixados": 2627
   },
   "wc3": {
-    "ultimaTentativa": "2026-11-30T17:29:18.480Z",
-    "ultimoSucesso": "2026-11-30T17:29:18.480Z",
+    "ultimaTentativa": "2026-11-30T18:15:31.952Z",
+    "ultimoSucesso": "2026-11-30T18:15:31.952Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 217,
-    "duracaoS": 101.7,
+    "duracaoS": 96.6,
     "chamadas": 118,
     "novasTentativas": 0,
     "http429": 0,
