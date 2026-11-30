@@ -32,8 +32,7 @@ export default function Inicio() {
       </Cabecalho>
       <FaixaMudancas mudancas={mudancasGerais()} comJogo />
       <main>
-        <PainelHoje />
-        <section className="band superficie" aria-labelledby="top5">
+        <section className="band" aria-labelledby="top5">
           <div className="wrap">
             <h2 id="top5">Top 5 de cada jogo</h2>
             <p className="meta intro">Setas e mini gráficos mostram a semana.</p>
@@ -69,6 +68,7 @@ export default function Inicio() {
             </div>
           </div>
         </section>
+        <PainelHoje />
         <section className="band cards" aria-labelledby="pauta">
           <div className="wrap">
             <h2 id="pauta">Destaques da semana por jogo</h2>
