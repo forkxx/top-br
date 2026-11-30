@@ -1,7 +1,8 @@
 {
   "regra": "pais",
   "jogadores": [
-    { "nick": "Tunison", "contas": [{ "jogo": "aom", "idExterno": "1073742472" }] }
+    { "nick": "Tunison", "contas": [{ "jogo": "aom", "idExterno": "1073742472" }] },
+    { "nick": "Oni.FeAge", "contas": [{ "jogo": "aoe2", "idExterno": "300649" }] }
   ],
   "excluir": [
     { "jogo": "wc3", "idExterno": "Elfinho#21848", "motivo": "não é brasileiro" },
