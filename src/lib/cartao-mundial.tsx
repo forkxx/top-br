@@ -6,7 +6,7 @@
 // (Satori): só flexbox e estilos inline. Sai em stories 9:16, feed 1:1 e horizontal 16:9.
 
 import type { ReactElement } from "react";
-import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, SOBE, LogoMarca, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo } from "./cartoes";
+import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, SOBE, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { GERAL } from "./cartoes-variacao";
 import { misturar } from "./carta";
@@ -409,13 +409,11 @@ export function FundoMundial({ formato, largura, altura, jogos }: { formato: For
   );
 }
 
-/** Cabeçalho: chevron do site e "TOP BR · [bandeira do Brasil] NO TOP MUNDIAL". */
+/** Cabeçalho: "[bandeira do Brasil] NO TOP MUNDIAL" (a marca fica só no rodapé). */
 function Cabecalho({ s, margem }: { s: number; margem: number }) {
   const texto = { display: "flex", fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 } as const;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14 * s, marginBottom: margem }}>
-      <LogoMarca tamanho={44 * s} />
-      <div style={texto}>TOP BR ·</div>
       <BandeiraBR largura={Math.round(46 * s)} raio={Math.round(4 * s)} />
       <div style={texto}>NO TOP MUNDIAL</div>
     </div>

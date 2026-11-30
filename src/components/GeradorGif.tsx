@@ -252,7 +252,7 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   if (icone) ctx.drawImage(icone, W / 2 - 160, meio - 560, 320, 320);
   ctx.fillStyle = "#ffd60a";
   ctx.font = `800 64px ${f.titulo}`;
-  ctx.fillText(`TOP BR · ${d.nome.toUpperCase()}`, W / 2, meio - 140);
+  ctx.fillText(d.nome.toUpperCase(), W / 2, meio - 140);
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 250px ${f.titulo}`;
   ctx.fillText("TOP 15", W / 2, meio + 95);
@@ -337,7 +337,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     ctx.textAlign = "right";
     ctx.fillStyle = "#ffd60a";
     ctx.font = `800 34px ${f.titulo}`;
-    ctx.fillText(`TOP BR · ${d.sigla.toUpperCase()}`, W - margem, 70);
+    ctx.fillText(d.sigla.toUpperCase(), W - margem, 70);
     ctx.fillStyle = "#ffffff";
     ctx.font = `700 30px ${f.titulo}`;
     ctx.fillText(dataCanto, W - margem, 112);
@@ -350,7 +350,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     if (tamIcone) ctx.drawImage(icone!, margem, topo - 48, tamIcone, tamIcone);
     ctx.fillStyle = "#ffd60a";
     ctx.font = `800 ${story ? 40 : 30}px ${f.titulo}`;
-    ctx.fillText(`TOP BR · ${d.sigla.toUpperCase()}`, xTexto, topo);
+    ctx.fillText(d.sigla.toUpperCase(), xTexto, topo);
     ctx.fillStyle = "#ffffff";
     pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 100 : 70), story ? 104 : 72, W - margem - xTexto, f);
     ctx.fillStyle = "rgba(232,240,234,0.75)";

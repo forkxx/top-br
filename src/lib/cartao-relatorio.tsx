@@ -8,7 +8,7 @@
 // flexbox e estilos inline.
 
 import type { ReactNode } from "react";
-import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, IconeFaccaoCartao, LogoMarca, Moldura, SOBE, Triangulo, nickDoCartao, rgba } from "./cartoes";
+import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, IconeFaccaoCartao, Moldura, SOBE, Triangulo, nickDoCartao, rgba } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { FundoMundial, MarcaDagua, SeloJogo, estiloPainel } from "./cartao-mundial";
 import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
@@ -101,14 +101,16 @@ interface Disposicao {
   dePara: boolean;
   /** Pílulas do top 15 numa linha embaixo das células, ou numa coluna à direita (16:9). */
   pilulas: "linha" | "coluna";
+  /** Mostra "Top 15 sem entradas nem saídas" quando nada mudou (no feed some, para caber). */
+  avisoSemMudanca: boolean;
   /** Quantas pílulas cabem em cada lado (entraram / saíram) antes do "+N". */
   maxPilulas: number;
 }
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
-  stories: { s: 1.25, p: 1.12, padding: "110px 60px 80px", titulo: 104, vao: 18, celulaEmColuna: true, dePara: true, pilulas: "linha", maxPilulas: 2 },
-  feed: { s: 1, p: 0.86, padding: "46px 52px 30px", titulo: 60, vao: 10, celulaEmColuna: false, dePara: false, pilulas: "linha", maxPilulas: 2 },
-  horizontal: { s: 1.1, p: 0.96, padding: "52px 72px 38px", titulo: 76, vao: 12, celulaEmColuna: false, dePara: true, pilulas: "coluna", maxPilulas: 2 },
+  stories: { s: 1.25, p: 1.12, padding: "110px 60px 80px", titulo: 104, vao: 18, celulaEmColuna: true, dePara: true, pilulas: "linha", maxPilulas: 2, avisoSemMudanca: true },
+  feed: { s: 1, p: 0.84, padding: "42px 52px 28px", titulo: 60, vao: 9, celulaEmColuna: false, dePara: false, pilulas: "linha", maxPilulas: 2, avisoSemMudanca: false },
+  horizontal: { s: 1.1, p: 0.86, padding: "44px 72px 30px", titulo: 76, vao: 9, celulaEmColuna: false, dePara: true, pilulas: "coluna", maxPilulas: 2, avisoSemMudanca: true },
 };
 
 /* ------------------------------------------------------------------ */
@@ -235,6 +237,7 @@ function Mais({ n, p, cor }: { n: number; p: number; cor: string }) {
 function Pilulas({ r, D, emColuna, largura }: { r: ResumoHoje; D: Disposicao; emColuna: boolean; largura: number }) {
   const { p, maxPilulas: max } = D;
   if (!r.entraram.length && !r.sairam.length) {
+    if (!D.avisoSemMudanca) return null;
     return <div style={{ display: "flex", fontSize: 17 * p, color: rgba("#ffffff", 0.55) }}>{emColuna ? "Sem entradas nem saídas" : `Top ${TOP_HOJE} sem entradas nem saídas`}</div>;
   }
   const entraram = r.entraram.map((l) => ({ nick: nickDoCartao(l.nick), posicao: `#${l.posicao}` }));
@@ -362,11 +365,13 @@ function PainelJogo({ r, D, largura }: { r: ResumoHoje; D: Disposicao; largura: 
   const lateral = 128 * p;
   const vao = 18 * p;
   const colunaPilulas = D.pilulas === "coluna" ? 440 * p : 0;
-  const larguraCelulas = largura - 2 * pad - lateral - vao - (colunaPilulas ? colunaPilulas + vao : 0);
+  const larguraCelulas = largura - 2 * pad - lateral - 2 * p - 2 * vao - (colunaPilulas ? colunaPilulas + vao : 0);
   return (
     <div style={{ ...estiloPainel(jogo, p), alignItems: "flex-start", padding: `${14 * p}px ${pad}px`, gap: vao }}>
       <MarcaDagua jogo={jogo} tamanho={230 * p} direita={-40 * p} topo={-30 * p} />
       <LateralJogo r={r} jogo={jogo} p={p} largura={lateral} />
+      {/* Separador entre a coluna do jogo e as células. */}
+      <div style={{ display: "flex", width: 2 * p, alignSelf: "stretch", margin: `${4 * p}px 0`, borderRadius: 2, background: "rgba(255,255,255,0.16)", flexShrink: 0 }} />
       <div style={{ display: "flex", flexDirection: "column", width: larguraCelulas, gap: 12 * p }}>
         <div style={{ display: "flex", gap: 18 * p, width: larguraCelulas }}>
           <Celula tipo="alta" r={r} jogo={jogo} D={D} />
@@ -417,8 +422,7 @@ export function elementoRelatorio(formato: FormatoCartao) {
 
   const cabecalho = (
     <div style={{ display: "flex", alignItems: "center", gap: 14 * s }}>
-      <LogoMarca tamanho={44 * s} />
-      <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TOP BR · ÚLTIMAS 24 H</div>
+      <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>ÚLTIMAS 24 H</div>
       {data ? <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, color: CLARO }}>{data}</div> : null}
     </div>
   );

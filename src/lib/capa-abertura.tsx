@@ -225,10 +225,6 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
       <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: largura, height: D.topo, background: AMARELO }} />
       <div style={{ display: "flex", flexDirection: "column", width: largura, height: altura, padding: D.padding, position: "relative" }}>
         <div style={{ display: "flex", flexDirection: "column", padding: "0 10px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 * s }}>
-            <LogoMarca tamanho={52 * s} />
-            <div style={{ display: "flex", flex: 1, fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TOP BR</div>
-          </div>
           {/* (Ideia 2) "RANKING" gigante e "DA SEMANA" numa faixa amarela levemente inclinada. */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginTop: 16 * s }}>
             <div style={{ display: "flex", fontFamily: "Barlow", fontSize: stories ? 240 : 190, lineHeight: 0.85, letterSpacing: -2, textShadow: `0 0 ${50 * s}px rgba(255,214,10,.45)` }}>
