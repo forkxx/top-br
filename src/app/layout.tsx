@@ -3,10 +3,12 @@ import localFont from "next/font/local";
 import { Rodape } from "@/components/Rodape";
 import "./globals.css";
 
+// Pesos vizinhos dividem um arquivo (o navegador usa o mesmo desenho para os dois): 6 arquivos de
+// fonte em vez de 8, menos bytes disputando a rede no carregamento do celular.
+// Barlow 600 usa o arquivo 700; Inter 500 usa o arquivo 600.
 const barlow = localFont({
   src: [
-    { path: "./fonts/barlow-condensed-latin-600-normal.woff2", weight: "600" },
-    { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "700" },
+    { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "600 700" },
     // 800 e 800 itálico: títulos com cara de placar de transmissão.
     { path: "./fonts/barlow-condensed-latin-800-normal.woff2", weight: "800" },
     { path: "./fonts/barlow-condensed-latin-800-italic.woff2", weight: "800", style: "italic" },
@@ -18,8 +20,7 @@ const barlow = localFont({
 const inter = localFont({
   src: [
     { path: "./fonts/inter-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/inter-latin-500-normal.woff2", weight: "500" },
-    { path: "./fonts/inter-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/inter-latin-600-normal.woff2", weight: "500 600" },
     { path: "./fonts/inter-latin-700-normal.woff2", weight: "700" },
   ],
   variable: "--font-inter",

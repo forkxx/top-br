@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import { useMemo, useState, type CSSProperties } from "react";
 import type { JogoId } from "@/lib/tipos";
 import { Avatar } from "./Avatar";

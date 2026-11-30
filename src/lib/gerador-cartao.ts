@@ -71,7 +71,25 @@ function carregarJogo(jogoId: JogoId) {
   if (!p) {
     p = baixar(`/cartoes/dados/${jogoId}.json`)
       .then((r) => r.json() as Promise<DadosCartaoJogo>)
-      .then((d) => {
+      .then(async (d) => {
+        // Ícones das raças: o JSON traz o caminho; o Satori precisa da imagem embutida.
+        const icones = await Promise.all(
+          Object.entries(d.iconesFaccao).map(async ([nome, caminho]) => {
+            try {
+              const b = await (await baixar(caminho)).blob();
+              const dado = await new Promise<string>((ok, falha) => {
+                const leitor = new FileReader();
+                leitor.onload = () => ok(String(leitor.result));
+                leitor.onerror = () => falha(leitor.error);
+                leitor.readAsDataURL(b);
+              });
+              return [nome, dado] as const;
+            } catch {
+              return null; // sem o ícone, o cartão usa o desenho de reserva
+            }
+          }),
+        );
+        d.iconesFaccao = Object.fromEntries(icones.filter((x) => x !== null));
         jogos.set(jogoId, d);
         return d;
       })

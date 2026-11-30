@@ -1,7 +1,7 @@
 import { dadosAnimacao } from "@/lib/animacao";
 import { fonteDoJogo } from "@/lib/dados";
 import { fotoPronta, prepararFotos } from "@/lib/fotos-cartao";
-import { iconeFaccaoCartao } from "@/lib/icones-faccao-cartao";
+import { arquivoFaccao } from "@/lib/icones-faccao";
 import { iconeJogoCartao } from "@/lib/icones-jogo-cartao";
 import { JOGOS, PERIODOS, buscarJogo } from "@/lib/jogos";
 import { dataDaColeta, rankingDoJogo } from "@/lib/ranking";
@@ -9,8 +9,9 @@ import type { DadosCartaoJogo } from "@/lib/gerador-tipos";
 import type { JogoId, Periodo } from "@/lib/tipos";
 
 // Dados de um jogo para o gerador de cartões de jogador do navegador (um JSON por jogo, só baixado
-// quando alguém pede um cartão): o ranking dos três períodos e os
-// ícones já embutidos. As fotos ficam num segundo JSON (<jogo>-fotos.json), conferidas e embutidas
+// quando alguém pede um cartão): o ranking dos três períodos, o ícone do jogo embutido e o
+// endereço dos ícones das raças (arquivos de public/icones/racas, que o navegador guarda em cache e
+// o gerador converte; antes iam em base64 dentro do JSON e eram 134 KB só no wc3.json). As fotos ficam num segundo JSON (<jogo>-fotos.json), conferidas e embutidas
 // no build como nos PNGs, para o navegador não depender da fonte nem buscar nada fora do site.
 export const dynamic = "force-static";
 
@@ -50,8 +51,8 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/dado
   }
   const iconesFaccao: Record<string, string> = {};
   for (const f of faccoes) {
-    const img = iconeFaccaoCartao(id, f);
-    if (img) iconesFaccao[f] = img;
+    const arq = arquivoFaccao(id, f);
+    if (arq) iconesFaccao[f] = `/icones/racas/${arq}.png`;
   }
   const dados: DadosCartaoJogo = {
     jogo: id,

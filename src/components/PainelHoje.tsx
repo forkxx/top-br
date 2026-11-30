@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import type { CSSProperties, ReactNode } from "react";
 import { HORAS_ENTRE_COLETAS } from "@/lib/dados";
 import { racaAvatar } from "@/lib/faccoes";

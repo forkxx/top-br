@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import { Cabecalho } from "@/components/Cabecalho";
 
 export default function NaoEncontrado() {

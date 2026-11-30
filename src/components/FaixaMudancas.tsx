@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LinkIntencao";
 import type { CSSProperties, ReactNode } from "react";
 import { ChipJogo } from "./ChipJogo";
 import { buscarJogo } from "@/lib/jogos";
