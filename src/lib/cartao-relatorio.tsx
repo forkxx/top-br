@@ -484,7 +484,7 @@ export function elementoRelatorio(formato: FormatoCartao) {
   const util = dim.largura - 2 * px;
   const rel = relatorioDoDia();
   const jogos = [...rel.comDados, ...rel.semDados].map(jogoDe);
-  const cabecalho = <Cabeca jogo={GERAL} s={s} rotulo="RELATÓRIO DO DIA" direita="24 H" icone={<LogoMarca tamanho={58 * s} />} />;
+  const cabecalho = <Cabeca jogo={GERAL} s={s} rotulo="RELATÓRIO DO DIA" soRotulo direita="24 H" icone={<LogoMarca tamanho={58 * s} />} />;
   const corpo: ReactNode = rel.comDados.length ? (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: D.vao }}>
       <RotulosTopo D={D} largura={util} />

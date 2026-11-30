@@ -898,12 +898,12 @@ export function SeloIcone({ jogo, icone, tamanho, estilo = {} }: { jogo: Jogo; i
  * grande vem logo abaixo, quando o cartão tem um). `icone` troca o selo do jogo por outro ícone
  * (a marca, a bandeira) nos cartões gerais.
  */
-export function Cabeca({ jogo, s, direita, rotulo = "RANKING BR", icone }: { jogo: Jogo; s: number; direita?: string; rotulo?: string; icone?: ReactNode }) {
+export function Cabeca({ jogo, s, direita, rotulo = "RANKING BR", icone, soRotulo = false }: { jogo: Jogo; s: number; direita?: string; rotulo?: string; icone?: ReactNode; soRotulo?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 * s }}>
       {icone ?? <SeloIcone jogo={jogo} icone={recursos().iconeJogo(jogo.id)} tamanho={66 * s} estilo={{ margin: `${-10 * s}px 0` }} />}
       <div style={{ display: "flex", flex: 1, fontFamily: "Barlow, CJK", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>
-        {`${jogo.nome.toUpperCase()} · ${rotulo}`}
+        {soRotulo ? rotulo : `${jogo.nome.toUpperCase()} · ${rotulo}`}
       </div>
       {direita ? <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 30 * s, color: CLARO }}>{direita}</div> : null}
     </div>
