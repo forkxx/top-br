@@ -3,10 +3,10 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "lider" | "jogador" | "carta" | "animacao";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional" | "pontos">;
+export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "carta" | "animacao";
+export type ModeloRanking = Exclude<ModeloCartao, "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional" | "pontos">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
-export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
+export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
@@ -18,10 +18,8 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "subiu", rotulo: "Quem subiu" },
   { id: "caiu", rotulo: "Quem caiu" },
   { id: "pontos", rotulo: "Ganhos e perdas (geral)" },
-  { id: "lider", rotulo: "Líder do Brasil" },
-  { id: "jogador", rotulo: "Destaque do jogador" },
   { id: "carta", rotulo: "Carta do jogador" },
-  { id: "animacao", rotulo: "Animação do top 15 (GIF)" },
+  { id: "animacao", rotulo: "Animação do top 15 (MP4 e GIF)" },
 ];
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
@@ -62,15 +60,6 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function urlCartao(jogo: JogoId | typeof JOGO_TODOS, periodo: Periodo, modelo: ModeloCartao, formato: FormatoCartao) {
   return `${BASE}/cartoes/imagem/${jogo}/${periodo}/${modelo}/${formato}.png`;
-}
-
-/** Formatos do destaque do jogador: o quadrado do feed e o 9:16 do stories. */
-export const FORMATOS_JOGADOR = FORMATOS.filter((f) => f.id === "feed" || f.id === "stories");
-
-export function urlCartaoJogador(jogo: JogoId, periodo: Periodo, slug: string, formato: "feed" | "stories" = "feed") {
-  return formato === "stories"
-    ? `${BASE}/cartoes/jogador/${jogo}/${periodo}/stories/${slug}.png`
-    : `${BASE}/cartoes/jogador/${jogo}/${periodo}/${slug}.png`;
 }
 
 /** Carta colecionável: não depende do período, mostra a situação atual. */

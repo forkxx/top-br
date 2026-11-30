@@ -6,25 +6,15 @@
 import type { ReactElement } from "react";
 import {
   AMARELO,
+  CartaVitrine,
   CLARO,
   ESCURO,
-  IconeFaccaoCartao,
-  racaAoLadoDoNick,
-  racaNoAvatar,
-  SemFoto,
   LogoMarca,
-  NickComSombra,
-  RatingBrilhante,
-  caber,
   paraCartao,
   rgba,
 } from "./cartoes";
-import { misturar, tierDaCarta } from "./carta";
 import { fonteDoJogo } from "./dados";
-import { faccaoVisivel } from "./faccoes";
 import { diaMes } from "./formato";
-import { fotoPronta } from "./fotos-cartao";
-import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { JOGOS, buscarJogo } from "./jogos";
 import { MARCA_CARTAO } from "./marca";
 import { dataDaColeta, rankingDoJogo } from "./ranking";
@@ -57,128 +47,6 @@ function fontes() {
   const lista = [...new Set(lideres().map(({ jogo }) => fonteDoJogo(jogo.id) ?? jogo.fonte))];
   const fim = fimDaSemana();
   return `Dados: ${lista.join(", ")}${fim ? ` · ${diaMes(fim)}` : ""}`;
-}
-
-/** Carta do líder de um jogo: moldura metálica na cor do jogo e selo #1 dourado. */
-function CartaLider({ jogo, l, w, h, lado = 0 }: { jogo: Jogo; l: LinhaRanking; w: number; h: number; lado?: number }) {
-  const t = tierDaCarta(4, jogo.cor, jogo.corTexto);
-  const ouro = tierDaCarta(1, jogo.cor, jogo.corTexto);
-  const k = w / 300;
-  const raio = Math.round(30 * k);
-  const pad = Math.round(15 * k);
-  const fotoUrl = fotoPronta(l.jogador.fotoUrl);
-  const retrato = Math.round(w * 0.5);
-  // No SC2 sem foto, a raça já está no retrato e sai do lado do nick.
-  const faccao = faccaoVisivel(jogo.id, racaAoLadoDoNick(l));
-  const icone = iconeJogoCartao(jogo.id);
-  const nick = l.conta.nickNoJogo;
-  return (
-    <div style={{ display: "flex", position: "relative", width: w, height: h }}>
-      <div
-        style={{
-          display: "flex",
-          width: w,
-          height: h,
-          // Moldura minimalista: sem borda metálica, só a sombra e um brilho na cor do jogo.
-          borderRadius: raio,
-          boxShadow: `0 ${Math.round(18 * k)}px ${Math.round(40 * k)}px rgba(0,0,0,.6), 0 0 ${Math.round(40 * k)}px ${rgba(jogo.cor, 0.45)}`,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            flex: 1,
-            borderRadius: raio,
-            boxShadow: `inset 0 0 ${Math.round(40 * k)}px ${rgba(t.claro, 0.3)}`,
-            background: `linear-gradient(180deg, ${misturar(jogo.cor, ESCURO, 0.4)} 0%, ${ESCURO} 52%, #040a07 100%)`,
-            padding: `${pad}px ${pad}px ${Math.round(pad * 1.1)}px`,
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-          {icone ? (
-            // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
-            <img src={icone} width={w * 0.85} height={w * 0.85} alt="" style={{ position: "absolute", right: -w * 0.3, top: h * 0.36, opacity: 0.08 }} />
-          ) : null}
-          <div style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                height: 44 * k,
-                padding: `0 ${12 * k}px`,
-                borderRadius: 11 * k,
-                background: `linear-gradient(160deg, ${ouro.claro}, ${ouro.cor})`,
-                color: ouro.texto,
-                fontFamily: "Barlow",
-                fontSize: 34 * k,
-                lineHeight: 1,
-              }}
-            >
-              #1
-            </div>
-            {icone ? (
-              // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
-              <img src={icone} width={50 * k} height={50 * k} alt="" />
-            ) : null}
-          </div>
-          <div style={{ display: "flex", marginTop: 8 * k, padding: Math.round(5 * k), borderRadius: 22 * k, background: `linear-gradient(160deg, ${t.claro}, ${t.escuro})` }}>
-            {fotoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo ImageResponse
-              <img src={fotoUrl} width={retrato} height={retrato} alt="" style={{ borderRadius: 18 * k, objectFit: "cover" }} />
-            ) : (
-              <div
-                style={{
-                  display: "flex",
-                  width: retrato,
-                  height: retrato,
-                  borderRadius: 18 * k,
-                  background: "linear-gradient(180deg, #1b2b22, #0b1510)",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#6f8579",
-                  fontFamily: "Barlow",
-                  fontSize: retrato * 0.62,
-                }}
-              >
-                <SemFoto jogoId={jogo.id} raca={racaNoAvatar(l)} tamanho={retrato} />
-              </div>
-            )}
-          </div>
-          {/* Raça ao lado do nick, só no WC3 e no SC2 (faccaoVisivel). */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 * k, marginTop: 11 * k, maxWidth: w * 0.86 }}>
-            {faccao ? <IconeFaccaoCartao jogoId={jogo.id} faccao={faccao} tamanho={34 * k} /> : null}
-            <NickComSombra nick={nick} tamanho={caber(nick, w * (faccao ? 0.66 : 0.8), 44 * k)} cor={jogo.cor} />
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "auto", paddingTop: 6 * k }}>
-            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * k, color: t.claro, letterSpacing: 3 * k, marginBottom: 3 * k }}>{jogo.rating}</div>
-            <RatingBrilhante valor={l.atual.elo} tamanho={72 * k} cor={jogo.cor} alinhar="center" />
-          </div>
-          {/* (Ideia 9) Tarja com o nome do jogo na base da carta, na cor do jogo. */}
-          <div
-            style={{
-              display: "flex",
-              alignSelf: "stretch",
-              // Nas cartas das laterais, o nome encosta no lado que a carta vizinha não cobre.
-              justifyContent: lado < 0 ? "flex-start" : lado > 0 ? "flex-end" : "center",
-              margin: `${10 * k}px ${-pad}px ${-Math.round(pad * 1.1)}px`,
-              padding: `${6 * k}px ${14 * k}px`,
-              background: jogo.cor,
-              color: jogo.corTexto,
-              fontFamily: "Barlow",
-              // Encolhe o nome para caber inteiro nas cartas menores das pontas.
-              fontSize: Math.min(22 * k, (w * 0.7) / (jogo.nome.length * 0.6)),
-              letterSpacing: 2 * k,
-            }}
-          >
-            {jogo.nome.toUpperCase()}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 /** Posição de cada carta no leque, para `n` cartas numa largura útil `util`: o centro maior e por cima. */
@@ -292,7 +160,7 @@ function Leque({ util, ls }: { util: number; ls: { jogo: Jogo; l: LinhaRanking }
         const { jogo, l } = ls[i];
         return (
           <div key={jogo.id} style={{ display: "flex", position: "absolute", left: p.cx - p.w / 2, top: p.dy + 30, transform: `rotate(${p.giro}deg)` }}>
-            <CartaLider jogo={jogo} l={l} w={p.w} h={p.h} lado={Math.sign(p.giro)} />
+            <CartaVitrine jogo={jogo} l={l} w={p.w} h={p.h} lado={Math.sign(p.giro)} />
           </div>
         );
       })}

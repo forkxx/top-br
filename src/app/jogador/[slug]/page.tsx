@@ -202,20 +202,6 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                   <Link className="btn" href={hrefRanking(jogo.id)}>
                     Ranking de {jogo.sigla}
                   </Link>
-                  {a && comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
-                    <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=7d&modelo=jogador&jogador=${jogador.slug}`}>
-                      Cartão de destaque do jogador
-                    </Link>
-                  ) : null}
-                  {a && comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
-                    <GerarCartaoPerfil
-                      jogo={jogo.id}
-                      slug={jogador.slug}
-                      modelo="stories"
-                      rotulo="Baixar stories (PNG)"
-                      arquivo={`topbr-${jogo.id}-7d-${jogador.slug}-stories.png`}
-                    />
-                  ) : null}
                   <LinksExternos links={linksDaConta(p.conta)} />
                 </div>
               </div>

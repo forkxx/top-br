@@ -1,13 +1,16 @@
 "use client";
 
 // Animação do ranking: o top 15 subindo e descendo ao longo do período, desenhado num canvas
-// no navegador. O GIF (gifenc) e o vídeo (MediaRecorder) são gravados sob demanda, sem
-// nenhum arquivo pré-gerado no build. As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
+// no navegador. O GIF (gifenc), o MP4 (WebCodecs + mp4-muxer, H.264) e o WebM (MediaRecorder) são
+// gerados sob demanda, sem nenhum arquivo pré-gerado no build nem servidor. O MP4 é o formato que abre
+// no WhatsApp, no iPhone e no Instagram; quando o navegador não tem codificador H.264 no WebCodecs,
+// tenta o MediaRecorder em MP4 (tempo real) e, sem isso, avisa e sugere o WebM. As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
 // dos cartões, já embutidas em data URI): imagem de outro site "contaminaria" o canvas e bloquearia
 // a exportação. Sem foto, o avatar mostra o "?" (ou a raça, no SC2);
 // no WC3 (e no SC2 com foto) o ícone da raça vai entre a foto e o nick.
 
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
+import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import { useEffect, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
 
@@ -18,6 +21,7 @@ const TRANSICAO = 0.9;
 const PAUSA = 0.3;
 const FINAL = 3;
 const FPS_GIF = 15;
+const FPS_VIDEO = 30;
 
 type Formato = "feed" | "stories";
 const FORMATOS: Record<Formato, { largura: number; altura: number; rotulo: string }> = {
@@ -311,18 +315,36 @@ function baixar(blob: Blob, nome: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-function tipoDeVideo(): { mime: string; ext: string } | null {
+/** MediaRecorder: o primeiro tipo aceito da lista (o WebM sai sempre por aqui; o MP4, só como reserva). */
+function tipoGravador(lista: readonly string[]): string | null {
   if (typeof MediaRecorder === "undefined") return null;
-  for (const [mime, ext] of [
-    ["video/mp4;codecs=avc1.42E01E", "mp4"],
-    ["video/mp4", "mp4"],
-    ["video/webm;codecs=vp9", "webm"],
-    ["video/webm", "webm"],
-  ] as const) {
-    if (MediaRecorder.isTypeSupported(mime)) return { mime, ext };
+  return lista.find((m) => MediaRecorder.isTypeSupported(m)) ?? null;
+}
+const MIMES_WEBM = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"] as const;
+const MIMES_MP4 = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"] as const;
+
+/** Perfis H.264 tentados no WebCodecs, do melhor para o mais compatível (todos cobrem 1080×1920 a 30 fps). */
+const PERFIS_H264 = ["avc1.640028", "avc1.4D0028", "avc1.42E028", "avc1.42002A"];
+
+function configH264(codec: string, w: number, h: number): VideoEncoderConfig {
+  return { codec, width: w, height: h, bitrate: 8_000_000, framerate: FPS_VIDEO, avc: { format: "avc" } };
+}
+
+/** Primeiro perfil H.264 que o WebCodecs deste navegador aceita no tamanho pedido, ou null. */
+async function codecH264(w: number, h: number): Promise<string | null> {
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") return null;
+  for (const codec of PERFIS_H264) {
+    try {
+      const r = await VideoEncoder.isConfigSupported(configH264(codec, w, h));
+      if (r.supported) return codec;
+    } catch {
+      // perfil recusado; tenta o próximo
+    }
   }
   return null;
 }
+
+type ModoMp4 = "webcodecs" | "gravador" | null;
 
 const espera = () => new Promise((r) => setTimeout(r, 0));
 
@@ -336,8 +358,37 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     typeof window === "undefined" || dados.indisponivel ? Promise.resolve<Imagens>(new Map()) : carregarImagens(dados),
   );
   // O estúdio só existe no navegador (depende da URL), então dá para checar o suporte a vídeo já aqui.
-  const [video] = useState(() => (typeof window === "undefined" ? null : tipoDeVideo()));
+  const [webm] = useState(() => (typeof window === "undefined" ? null : tipoGravador(MIMES_WEBM)));
+  const [mp4Gravador] = useState(() => (typeof window === "undefined" ? null : tipoGravador(MIMES_MP4)));
+  // Suporte ao H.264 no WebCodecs: a checagem é assíncrona e depende do tamanho (feed ou stories).
+  const [h264, setH264] = useState<{ formato: Formato; codec: string | null } | null>(null);
+  // Último arquivo gerado, para o botão "Compartilhar" (WhatsApp, Instagram…) no celular.
+  const [ultimo, setUltimo] = useState<File | null>(null);
   const { largura, altura } = FORMATOS[formato];
+  const codecAtual = h264?.formato === formato ? h264.codec : undefined;
+  const modoMp4: ModoMp4 = codecAtual ? "webcodecs" : mp4Gravador ? "gravador" : null;
+  const podeCompartilhar = (arq: File) => {
+    try {
+      return typeof navigator.canShare === "function" && navigator.canShare({ files: [arq] });
+    } catch {
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    let vivo = true;
+    const { largura: w, altura: h } = FORMATOS[formato];
+    codecH264(w, h).then((codec) => vivo && setH264({ formato, codec }));
+    return () => {
+      vivo = false;
+    };
+  }, [formato]);
+
+  const entregar = (blob: Blob, nome: string) => {
+    baixar(blob, nome);
+    const arq = new File([blob], nome, { type: blob.type });
+    setUltimo(podeCompartilhar(arq) ? arq : null);
+  };
   const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao-${formato}`;
 
   // Prévia em loop (meia resolução)
@@ -417,7 +468,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       }
       gif.finish();
       const blob = new Blob([gif.bytes()], { type: "image/gif" });
-      baixar(blob, `${nomeBase}.gif`);
+      entregar(blob, `${nomeBase}.gif`);
       setStatus(`GIF pronto (${(blob.size / 1024 / 1024).toFixed(1)} MB, ${w}×${h}).`);
     } catch (e) {
       setStatus(`Não foi possível gerar o GIF: ${(e as Error).message}`);
@@ -426,48 +477,145 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     }
   };
 
-  const gravarVideo = async () => {
-    const tipo = video;
-    if (!tipo) return;
+  /** MP4 pelo WebCodecs: quadro a quadro, sem esperar o tempo real (costuma levar poucos segundos). */
+  const gerarMp4WebCodecs = async (codec: string) => {
+    const f = fontes();
+    const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
+    const canvas = document.createElement("canvas");
+    canvas.width = largura;
+    canvas.height = altura;
+    const ctx = canvas.getContext("2d")!;
+    const muxer = new Muxer({
+      target: new ArrayBufferTarget(),
+      video: { codec: "avc", width: largura, height: altura, frameRate: FPS_VIDEO },
+      fastStart: "in-memory",
+    });
+    let erro: Error | null = null;
+    const codificador = new VideoEncoder({
+      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+      error: (e) => (erro = e),
+    });
+    codificador.configure(configH264(codec, largura, altura));
+    const total = duracao(dados);
+    const n = Math.ceil(total * FPS_VIDEO);
+    const dur = 1_000_000 / FPS_VIDEO;
+    for (let i = 0; i <= n; i++) {
+      if (erro) throw erro;
+      desenhar(ctx, dados, formato, Math.min(i / FPS_VIDEO, total), f, imagens);
+      const quadro = new VideoFrame(canvas, { timestamp: Math.round(i * dur), duration: Math.round(dur) });
+      codificador.encode(quadro, { keyFrame: i % (FPS_VIDEO * 2) === 0 });
+      quadro.close();
+      if (codificador.encodeQueueSize > 8 || i % 10 === 0) {
+        setStatus(`Gerando MP4… ${Math.round((i / n) * 100)}%`);
+        while (codificador.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 5));
+        await espera();
+      }
+    }
+    await codificador.flush();
+    codificador.close();
+    if (erro) throw erro;
+    muxer.finalize();
+    return new Blob([muxer.target.buffer], { type: "video/mp4" });
+  };
+
+  /** Grava a animação em tempo real com o MediaRecorder (WebM, ou MP4 quando é a única saída). */
+  const gravarEmTempoReal = async (mime: string, rotulo: string) => {
+    const f = fontes();
+    const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
+    const canvas = document.createElement("canvas");
+    canvas.width = largura;
+    canvas.height = altura;
+    const ctx = canvas.getContext("2d")!;
+    desenhar(ctx, dados, formato, 0, f, imagens);
+    const stream = canvas.captureStream(FPS_VIDEO);
+    const gravador = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+    const partes: Blob[] = [];
+    gravador.ondataavailable = (e) => e.data.size && partes.push(e.data);
+    const terminou = new Promise<void>((r) => (gravador.onstop = () => r()));
+    const total = duracao(dados);
+    gravador.start();
+    const inicio = performance.now();
+    await new Promise<void>((resolve) => {
+      const passo = (agora: number) => {
+        const t = (agora - inicio) / 1000;
+        desenhar(ctx, dados, formato, Math.min(t, total), f, imagens);
+        setStatus(`Gravando ${rotulo}… ${Math.min(100, Math.round((t / total) * 100))}%`);
+        if (t < total + 0.3) requestAnimationFrame(passo);
+        else resolve();
+      };
+      requestAnimationFrame(passo);
+    });
+    gravador.stop();
+    await terminou;
+    stream.getTracks().forEach((tr) => tr.stop());
+    return new Blob(partes, { type: mime.split(";")[0] });
+  };
+
+  const tamanho = (blob: Blob) => `${(blob.size / 1024 / 1024).toFixed(1)} MB`;
+
+  const gerarMp4 = async () => {
     setOcupado(true);
+    setUltimo(null);
     try {
-      const f = fontes();
-      const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
-      const canvas = document.createElement("canvas");
-      canvas.width = largura;
-      canvas.height = altura;
-      const ctx = canvas.getContext("2d")!;
-      desenhar(ctx, dados, formato, 0, f, imagens);
-      const stream = canvas.captureStream(30);
-      const gravador = new MediaRecorder(stream, { mimeType: tipo.mime, videoBitsPerSecond: 8_000_000 });
-      const partes: Blob[] = [];
-      gravador.ondataavailable = (e) => e.data.size && partes.push(e.data);
-      const terminou = new Promise<void>((r) => (gravador.onstop = () => r()));
-      const total = duracao(dados);
-      gravador.start();
-      const inicio = performance.now();
-      await new Promise<void>((resolve) => {
-        const passo = (agora: number) => {
-          const t = (agora - inicio) / 1000;
-          desenhar(ctx, dados, formato, Math.min(t, total), f, imagens);
-          setStatus(`Gravando vídeo… ${Math.min(100, Math.round((t / total) * 100))}%`);
-          if (t < total + 0.3) requestAnimationFrame(passo);
-          else resolve();
-        };
-        requestAnimationFrame(passo);
-      });
-      gravador.stop();
-      await terminou;
-      stream.getTracks().forEach((tr) => tr.stop());
-      const blob = new Blob(partes, { type: tipo.mime.split(";")[0] });
-      baixar(blob, `${nomeBase}.${tipo.ext}`);
-      setStatus(`Vídeo pronto (${tipo.ext.toUpperCase()}, ${(blob.size / 1024 / 1024).toFixed(1)} MB).`);
+      let blob: Blob | null = null;
+      if (codecAtual) {
+        try {
+          blob = await gerarMp4WebCodecs(codecAtual);
+        } catch (e) {
+          // Codificador falhou no meio (ex.: sem aceleração no aparelho): cai para a gravação em tempo real.
+          if (!mp4Gravador) throw e;
+        }
+      }
+      if (!blob && mp4Gravador) blob = await gravarEmTempoReal(mp4Gravador, "MP4");
+      if (!blob) {
+        setStatus(
+          webm
+            ? "Este navegador não gera MP4. Baixe o WebM ou abra o Estúdio no Chrome, Edge ou Safari atualizados para ter o MP4."
+            : "Este navegador não gera vídeo. Baixe o GIF ou abra o Estúdio no Chrome, Edge ou Safari atualizados.",
+        );
+        return;
+      }
+      entregar(blob, `${nomeBase}.mp4`);
+      setStatus(`MP4 pronto (${tamanho(blob)}, ${largura}×${altura}). Pode mandar no WhatsApp, Instagram e X.`);
     } catch (e) {
-      setStatus(`Não foi possível gravar o vídeo: ${(e as Error).message}`);
+      setStatus(`Não foi possível gerar o MP4: ${(e as Error).message}`);
     } finally {
       setOcupado(false);
     }
   };
+
+  const gravarWebm = async () => {
+    if (!webm) return;
+    setOcupado(true);
+    setUltimo(null);
+    try {
+      const blob = await gravarEmTempoReal(webm, "WebM");
+      entregar(blob, `${nomeBase}.webm`);
+      setStatus(`WebM pronto (${tamanho(blob)}, ${largura}×${altura}). Para WhatsApp e iPhone, prefira o MP4.`);
+    } catch (e) {
+      setStatus(`Não foi possível gravar o WebM: ${(e as Error).message}`);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const compartilhar = async () => {
+    if (!ultimo) return;
+    try {
+      await navigator.share({ files: [ultimo], title: "Top BR" });
+    } catch {
+      // cancelado pela pessoa ou recusado pelo sistema; o arquivo já foi baixado
+    }
+  };
+
+  const textoPadrao =
+    modoMp4 === "webcodecs"
+      ? `MP4 e WebM em ${largura}×${altura}; o MP4 sai em poucos segundos e abre no WhatsApp, iPhone e Instagram. O GIF sai em ${largura / 2}×${altura / 2}.`
+      : modoMp4 === "gravador"
+        ? `MP4 e WebM em ${largura}×${altura}, gravados em tempo real (uns ${Math.round(duracao(dados))} s). O GIF sai em ${largura / 2}×${altura / 2}.`
+        : h264 === null || codecAtual === undefined
+          ? `Verificando se este navegador gera MP4… O GIF sai em ${largura / 2}×${altura / 2}.`
+          : `Este navegador não gera MP4 (use Chrome, Edge ou Safari atualizados). ${webm ? `O WebM sai em ${largura}×${altura}, mas não abre no WhatsApp nem no iPhone. ` : ""}O GIF sai em ${largura / 2}×${altura / 2}.`;
 
   if (dados.indisponivel) {
     return (
@@ -494,18 +642,25 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
           <b>Animação do top 15</b> · {Math.round(duracao(dados))} s · {dados.quadros.length} coletas
         </p>
         <div className="acoes">
-          <button className="btn forte" type="button" onClick={gerarGif} disabled={ocupado}>
+          <button className="btn forte" type="button" onClick={gerarMp4} disabled={ocupado || (codecAtual === undefined && !mp4Gravador)}>
+            Baixar MP4
+          </button>
+          <button className="btn" type="button" onClick={gerarGif} disabled={ocupado}>
             Baixar GIF
           </button>
-          {video ? (
-            <button className="btn" type="button" onClick={gravarVideo} disabled={ocupado}>
-              Baixar vídeo ({video.ext.toUpperCase()})
+          {webm ? (
+            <button className="btn" type="button" onClick={gravarWebm} disabled={ocupado}>
+              Baixar WebM
+            </button>
+          ) : null}
+          {ultimo && !ocupado ? (
+            <button className="btn" type="button" onClick={compartilhar}>
+              Compartilhar {ultimo.name.split(".").pop()?.toUpperCase()}
             </button>
           ) : null}
         </div>
         <p className="meta" role="status" aria-live="polite">
-          {status ||
-            `O GIF sai em ${largura / 2}×${altura / 2}; o vídeo, em ${largura}×${altura}, é gravado em tempo real (uns ${Math.round(duracao(dados))} s).`}
+          {status || textoPadrao}
         </p>
       </div>
     </div>

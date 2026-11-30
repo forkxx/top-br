@@ -38,6 +38,6 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imag
   const elemento =
     modelo === "subiu" || modelo === "caiu"
       ? elementoVariacao({ alvo: jogo, periodo, modelo, formato })
-      : elementoCartao({ jogoId: jogo, periodo, modelo, formato });
+      : elementoCartao({ jogoId: jogo, periodo, formato });
   return new ImageResponse(elemento, opcoes);
 }

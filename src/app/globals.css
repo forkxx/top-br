@@ -307,7 +307,6 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .previa button.btn:disabled { opacity: 0.6; cursor: progress; }
 .gerado { flex-basis: 100%; display: grid; gap: 8px; justify-items: start; }
 .gerado img { display: block; width: 100%; max-width: 300px; height: auto; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
-.gerado-feed img { max-width: 360px; }
 .gerado .acoes { margin-top: 4px; }
 .gerado .meta { margin: 0; font-size: 13px; }
 .carta-acoes .gerado { justify-items: center; }
@@ -525,7 +524,6 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
 }
 .carta-acoes { justify-content: center; margin-top: 14px; }
 .previas.carta { grid-template-columns: minmax(0, 460px); }
-.previas.jogador { grid-template-columns: minmax(0, 560px) minmax(0, 300px); }
 
 @media (max-width: 900px) {
   .main, .pgrid, .estudio { grid-template-columns: minmax(0, 1fr); }
@@ -543,7 +541,7 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
   .chips-periodo .chip { padding: 6px 10px; }
   .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .numeros div:first-child { grid-column: 1 / -1; }
-  .grade-jogos, .previas, .previas.carta, .previas.jogador { grid-template-columns: minmax(0, 1fr); }
+  .grade-jogos, .previas, .previas.carta { grid-template-columns: minmax(0, 1fr); }
   .jog-txt { max-width: 38vw; }
   .filtro-faccao { flex-direction: column; align-items: stretch; gap: 6px; }
   .faixa-rotulo { padding-left: 16px; font-size: 12px; }

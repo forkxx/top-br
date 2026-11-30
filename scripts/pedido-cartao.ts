@@ -66,9 +66,7 @@ function normalizarSlug(v: string) {
 
 function links(jogo: string, slug: string) {
   return [
-    `- Estúdio: ${SITE}/cartoes/?jogo=${jogo}&periodo=7d&modelo=jogador&jogador=${slug}`,
-    `- Destaque feed (7 dias): ${SITE}/cartoes/jogador/${jogo}/7d/${slug}.png`,
-    `- Destaque stories (7 dias): ${SITE}/cartoes/jogador/${jogo}/7d/stories/${slug}.png`,
+    `- Estúdio: ${SITE}/cartoes/?jogo=${jogo}&periodo=7d&modelo=carta&jogador=${slug}`,
     `- Carta: ${SITE}/cartoes/carta/${jogo}/${slug}.png`,
   ].join("\n");
 }

@@ -22,7 +22,7 @@ function useCartao(jogo: JogoId, slug: string, periodo: Periodo, modelo: ModeloG
     let vivo = true;
     let url = "";
     carregar()
-      .then((g) => g.gerarCartao(jogo, slug, periodo, modelo))
+      .then((g) => g.gerarCartao(jogo, slug))
       .then((blob) => {
         if (!vivo) return;
         if (!blob) return setResultado({ chave, estado: { fase: "erro" } });
@@ -204,7 +204,7 @@ export function useLegendaGerada(jogo: JogoId, slug: string, periodo: Periodo, m
     if (!ativo || !slug) return;
     let vivo = true;
     carregar()
-      .then((g) => g.legendaGerada(jogo, slug, periodo, modelo))
+      .then((g) => g.legendaGerada(jogo, slug))
       .then((texto) => vivo && setLegenda({ chave, texto }))
       .catch(() => vivo && setLegenda({ chave, texto: "" }));
     return () => {
