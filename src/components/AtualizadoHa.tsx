@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { dataHora } from "@/lib/formato";
-import { COLETA_MANUAL_URL } from "@/lib/marca";
 
 function relativo(ms: number) {
   const min = Math.max(0, Math.round(ms / 60_000));
@@ -13,7 +12,7 @@ function relativo(ms: number) {
   return `há ${Math.round(h / 24)} dias`;
 }
 
-/** Selo "Atualizado há X min", com link para disparar a coleta manual no GitHub Actions. No HTML estático sai a data; no navegador, o tempo relativo. */
+/** Selo informativo "Atualizado há X min" do topo (o link para disparar a coleta fica só na pílula do rodapé). No HTML estático sai a data; no navegador, o tempo relativo. */
 export function AtualizadoHa({ iso, className = "" }: { iso: string; className?: string }) {
   const [agora, setAgora] = useState<number | null>(null);
   useEffect(() => {
@@ -24,15 +23,9 @@ export function AtualizadoHa({ iso, className = "" }: { iso: string; className?:
   }, []);
   const data = new Date(iso);
   return (
-    <a
-      className={`atualizado ${className}`}
-      href={COLETA_MANUAL_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`Coleta de ${dataHora(data)} (horário de Brasília). Clique para atualizar agora no GitHub (Run workflow)`}
-    >
+    <span className={`atualizado ${className}`} title={`Coleta de ${dataHora(data)} (horário de Brasília)`}>
       <i aria-hidden="true" />
       <time dateTime={iso}>{agora === null ? `Atualizado em ${dataHora(data)}` : `Atualizado ${relativo(agora - data.getTime())}`}</time>
-    </a>
+    </span>
   );
 }

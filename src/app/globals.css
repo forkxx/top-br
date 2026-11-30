@@ -727,7 +727,7 @@ td.num .var { justify-content: flex-end; }
 /* Com título: o cabeçalho vira uma faixa na cor do jogo */
 .hoje-cartao:has(> .hoje-jogo) { border-top: 0; padding-top: 0; }
 .hoje-jogo { display: flex; align-items: center; gap: 8px; font-size: 22px; text-transform: uppercase; margin: 0 -16px 12px; padding: 11px 16px; background: linear-gradient(90deg, var(--jogo), color-mix(in srgb, var(--jogo) 35%, var(--bg))); color: var(--jogo-texto); }
-.hoje-jogo .chip-jogo { background: rgba(0, 0, 0, 0.25); color: #fff; }
+.hoje-jogo .hoje-jogo-icone { width: 32px; height: 32px; margin: -4px 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
 /* O jogo que mais mexeu no dia */
 .hoje-cartao.hoje-agitado { box-shadow: 0 0 0 2px var(--jogo), var(--sombra-2); }
 .hoje-selo { margin-left: auto; flex: none; background: var(--yellow); color: #14210f; font-family: var(--fonte-texto); font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; padding: 3px 9px; border-radius: 999px; box-shadow: var(--sombra-1); }
