@@ -12,12 +12,13 @@ import { AMARELO, AvatarCartao, CAI, CLARO, IconeFaccaoCartao, LogoMarca, Moldur
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { FundoMundial, MarcaDagua, SeloJogo, estiloPainel } from "./cartao-mundial";
 import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
-import { misturar } from "./carta";
 import { faccaoVisivel } from "./faccoes";
 import { recursos } from "./recursos-cartao";
 import { dataHora, diaMes } from "./formato";
 import { TOP_HOJE, resumoHoje, type ResumoHoje } from "./hoje";
+import { infoDoSnapshot } from "./dados";
 import { JOGOS, buscarJogo } from "./jogos";
+import { rankingVisivel, snapshotAtual, snapshotInicioPeriodo } from "./ranking";
 import type { Jogo, LinhaVisivel } from "./tipos";
 
 /* ------------------------------------------------------------------ */
@@ -50,6 +51,38 @@ export function relatorioDoDia(): Relatorio {
 
 const jogoDe = (r: ResumoHoje) => buscarJogo(r.jogoId)!;
 
+/** O #1 BR do jogo agora, com o ELO/MMR ganho ou perdido nas 24 h (null se ele não tem histórico). */
+export function liderDoDia(r: ResumoHoje): { l: LinhaVisivel; variacao: number | null } | null {
+  const l = rankingVisivel(r.jogoId, "24h")[0];
+  if (!l) return null;
+  return { l, variacao: l.novo || l.semHistorico ? null : l.variacaoElo };
+}
+
+/** Faixas mundiais do relatório. */
+export const FAIXAS_RELATORIO = [100, 500] as const;
+
+export interface FaixaMundialDia {
+  ate: number;
+  total: number;
+  /** Quantos brasileiros a mais (ou a menos) que na coleta de 24 h atrás; null sem comparação (outra temporada ou sem posição antes). */
+  variacao: number | null;
+}
+
+/** Brasileiros no top 100 e top 500 mundial agora e a variação desde a coleta usada nas 24 h. Vazio se a fonte não informa a posição mundial. */
+export function mundialDoDia(r: ResumoHoje): FaixaMundialDia[] {
+  const atual = snapshotAtual(r.jogoId);
+  const posicoes = (entradas: { posicaoMundial?: number | null }[]) => entradas.map((e) => e.posicaoMundial).filter((n): n is number => typeof n === "number" && n > 0);
+  const agora = atual ? posicoes(atual.entradas) : [];
+  if (!agora.length) return [];
+  const inicio = r.temDados ? snapshotInicioPeriodo(r.jogoId, "24h") : undefined;
+  const mesma = inicio && atual && infoDoSnapshot(inicio.id)?.temporada === infoDoSnapshot(atual.id)?.temporada;
+  const antes = mesma ? posicoes(inicio.entradas) : [];
+  return FAIXAS_RELATORIO.map((ate) => {
+    const total = agora.filter((n) => n <= ate).length;
+    return { ate, total, variacao: antes.length ? total - antes.filter((n) => n <= ate).length : null };
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Disposição por formato                                              */
 /* ------------------------------------------------------------------ */
@@ -73,7 +106,7 @@ interface Disposicao {
 }
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
-  stories: { s: 1.25, p: 1.2, padding: "110px 60px 80px", titulo: 104, vao: 24, celulaEmColuna: true, dePara: true, pilulas: "linha", maxPilulas: 2 },
+  stories: { s: 1.25, p: 1.12, padding: "110px 60px 80px", titulo: 104, vao: 18, celulaEmColuna: true, dePara: true, pilulas: "linha", maxPilulas: 2 },
   feed: { s: 1, p: 0.86, padding: "46px 52px 30px", titulo: 60, vao: 10, celulaEmColuna: false, dePara: false, pilulas: "linha", maxPilulas: 2 },
   horizontal: { s: 1.1, p: 0.96, padding: "52px 72px 38px", titulo: 76, vao: 12, celulaEmColuna: false, dePara: true, pilulas: "coluna", maxPilulas: 2 },
 };
@@ -255,15 +288,51 @@ function Pilulas({ r, D, emColuna, largura }: { r: ResumoHoje; D: Disposicao; em
   );
 }
 
-/** Coluna do jogo: selo e quantas posições foram trocadas (no lugar do "MELHOR BR" do mundial). */
+/** "▲14" / "▼8" / "=" na cor da alta ou da queda, em Barlow. */
+function SetaVariacao({ v, p, tamanho }: { v: number | null; p: number; tamanho: number }) {
+  if (v === null) return null;
+  const cor = v > 0 ? SOBE : v < 0 ? CAI : rgba("#ffffff", 0.5);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 3 * p, color: cor, flexShrink: 0 }}>
+      {v !== 0 ? <Triangulo tamanho={tamanho * 0.5} cor={cor} paraBaixo={v < 0} /> : null}
+      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: tamanho, lineHeight: 1 }}>{v === 0 ? "=" : String(Math.abs(v))}</div>
+    </div>
+  );
+}
+
+/** Coluna do jogo: selo e o líder (#1 BR) com foto, nick e o ELO/MMR ganho ou perdido no dia. */
 function LateralJogo({ r, jogo, p, largura }: { r: ResumoHoje; jogo: Jogo; p: number; largura: number }) {
+  const lider = liderDoDia(r);
   return (
     <div style={{ display: "flex", flexDirection: "column", width: largura, flexShrink: 0, gap: 8 * p }}>
       <SeloJogo jogo={jogo} s={p * 0.78} />
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 15 * p, color: AMARELO, letterSpacing: 1 }}>TROCAS</div>
-        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 38 * p, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{String(r.giro)}</div>
-      </div>
+      {lider ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 * p, minWidth: 0 }}>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: AMARELO }}>LÍDER</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 * p }}>
+            <Avatar l={lider.l} tamanho={36 * p} />
+            <SetaVariacao v={lider.variacao} p={p} tamanho={28 * p} />
+          </div>
+          <Corta tamanho={17 * p}>{nickDoCartao(lider.l.nick)}</Corta>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Brasileiros no top 100 e no top 500 mundial, com a seta da variação no dia. */
+function MundialDia({ r, p }: { r: ResumoHoje; p: number }) {
+  const faixas = mundialDoDia(r);
+  if (!faixas.length) return null;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 22 * p }}>
+      {faixas.map((f) => (
+        <div key={f.ate} style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{`BR NO TOP ${f.ate} MUNDIAL`}</div>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * p, lineHeight: 1, color: "#fff" }}>{String(f.total)}</div>
+          <SetaVariacao v={f.variacao} p={p} tamanho={22 * p} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -288,6 +357,7 @@ function PainelJogo({ r, D, largura }: { r: ResumoHoje; D: Disposicao; largura: 
           <Celula tipo="elo" r={r} jogo={jogo} D={D} />
         </div>
         {D.pilulas === "linha" ? <Pilulas r={r} D={D} emColuna={false} largura={larguraCelulas} /> : null}
+        <MundialDia r={r} p={p} />
       </div>
       {colunaPilulas ? (
         <div style={{ display: "flex", flexDirection: "column", width: colunaPilulas, gap: 6 * p }}>
@@ -375,12 +445,19 @@ export function legendaRelatorio(): string {
     const jogo = jogoDe(r);
     const linhas = [`\n🎮 ${jogo.nome}`];
     const { maiorAlta: a, maiorQueda: q, maisElo: e } = r;
+    const lider = liderDoDia(r);
+    if (lider) linhas.push(`👑 Líder: ${lider.l.nick}, ${lider.l.elo} ${jogo.rating}${lider.variacao === null ? "" : ` (${lider.variacao > 0 ? "+" : lider.variacao < 0 ? "−" : ""}${Math.abs(lider.variacao)} no dia)`}`);
     linhas.push(a ? `📈 Maior alta: ${a.nick}, #${a.posicaoAnterior} → #${a.posicao} (subiu ${a.variacaoPosicao})` : "📈 Ninguém subiu");
     linhas.push(q ? `📉 Maior queda: ${q.nick}, #${q.posicaoAnterior} → #${q.posicao} (caiu ${-q.variacaoPosicao})` : "📉 Ninguém caiu");
     linhas.push(e ? `⚡ Mais ${jogo.rating}: ${e.nick}, +${e.variacaoElo} (${e.elo - e.variacaoElo} → ${e.elo})` : `⚡ Ninguém ganhou ${jogo.rating}`);
     if (r.entraram.length) linhas.push(`↗️ Entraram no top ${TOP_HOJE}: ${r.entraram.map((l) => `${l.nick} (#${l.posicao})`).join(", ")}`);
     if (r.sairam.length) linhas.push(`↘️ Saíram do top ${TOP_HOJE}: ${r.sairam.map((x) => `${x.nick} (${x.agora === null ? "fora do ranking" : `#${x.agora}`})`).join(", ")}`);
     if (!r.entraram.length && !r.sairam.length) linhas.push(`Top ${TOP_HOJE} sem entradas nem saídas.`);
+    const mundial = mundialDoDia(r);
+    if (mundial.length) {
+      const var_ = (v: number | null) => (v === null || v === 0 ? "" : ` (${v > 0 ? "+" : "−"}${Math.abs(v)} no dia)`);
+      linhas.push(`🌎 No ranking mundial: ${mundial.map((f) => `${f.total} no top ${f.ate}${var_(f.variacao)}`).join(", ")}`);
+    }
     partes.push(linhas.join("\n"));
   }
   if (rel.semDados.length) partes.push(`\nAinda sem 24 h de histórico para comparar: ${siglas(rel.semDados.map(jogoDe))}.`);
