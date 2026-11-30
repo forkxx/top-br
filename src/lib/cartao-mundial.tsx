@@ -5,7 +5,7 @@
 // (Satori): só flexbox e estilos inline. Sai em stories 9:16, feed 1:1 e horizontal 16:9.
 
 import type { ReactElement } from "react";
-import { AMARELO, AvatarCartao, CAI, CLARO, SOBE, LogoMarca, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo, tituloCartao } from "./cartoes";
+import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, SOBE, LogoMarca, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { GERAL } from "./cartoes-variacao";
 import { misturar } from "./carta";
@@ -392,12 +392,15 @@ export function FundoMundial({ formato, largura, altura, jogos }: { formato: For
   );
 }
 
-/** Cabeçalho: chevron do site e "TOP BR · RANKING MUNDIAL". */
-function Cabecalho({ s }: { s: number }) {
+/** Cabeçalho: chevron do site e "TOP BR · [bandeira do Brasil] NO TOP MUNDIAL". */
+function Cabecalho({ s, margem }: { s: number; margem: number }) {
+  const texto = { display: "flex", fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 } as const;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 14 * s }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 14 * s, marginBottom: margem }}>
       <LogoMarca tamanho={44 * s} />
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 34 * s, color: AMARELO, letterSpacing: 1 }}>TOP BR · RANKING MUNDIAL</div>
+      <div style={texto}>TOP BR ·</div>
+      <BandeiraBR largura={Math.round(46 * s)} raio={Math.round(4 * s)} />
+      <div style={texto}>NO TOP MUNDIAL</div>
     </div>
   );
 }
@@ -409,21 +412,11 @@ export function elementoMundial(formato: FormatoCartao): ReactElement {
   const util = dim.largura - 2 * D.px;
   const { com } = dadosMundial();
   const horizontal = formato === "horizontal";
-  const titulo =
-    formato === "stories" ? (
-      <div style={{ display: "flex", flexDirection: "column", margin: `${18 * s}px 0 ${26 * s}px` }}>
-        {tituloCartao("Brasileiros", D.titulo, GERAL, "0")}
-        {tituloCartao("Tops Mundiais", D.titulo, GERAL, "0")}
-      </div>
-    ) : (
-      tituloCartao("Brasileiros Tops Mundiais", D.titulo, GERAL, `${12 * s}px 0 ${20 * s}px`)
-    );
   const larguraColuna = Math.floor((util - D.vao * (com.length - 1)) / Math.max(1, com.length));
   return (
     <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita="">
       <FundoMundial formato={formato} largura={dim.largura} altura={dim.altura} jogos={com.map(({ jogo }) => jogo)} />
-      <Cabecalho s={s} />
-      {titulo}
+      <Cabecalho s={s} margem={(formato === "stories" ? 40 : 24) * s} />
       {com.length ? (
         <div style={{ display: "flex", flexDirection: horizontal ? "row" : "column", flex: 1, gap: D.vao, justifyContent: horizontal ? "flex-start" : "center", alignItems: horizontal ? "stretch" : "stretch" }}>
           {com.map(({ m, jogo }) =>
@@ -457,7 +450,7 @@ export function legendaMundial(): string {
       .join("; ");
     return `${jogo.sigla}: ${contagem}.${nomes ? ` ${nomes}.` : ""}`;
   });
-  const partes = [`Brasileiros Tops Mundiais${data ? ` (${diaMes(data)})` : ""}: quantos brasileiros estão no top 10, 100 e 500 do ranking mundial, e quem são.`, ...linhas];
+  const partes = [`Brasil no top mundial${data ? ` (${diaMes(data)})` : ""}: quantos brasileiros estão no top 10, 100 e 500 do ranking mundial, e quem são.`, ...linhas];
   const nota = notaFora(sem);
   if (nota) partes.push(nota);
   partes.push(`${rodape(fontes, data)}.`);
