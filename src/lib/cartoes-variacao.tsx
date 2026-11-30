@@ -101,7 +101,7 @@ function itensDoJogo(jogoId: JogoId, periodo: Periodo, sobe: boolean): { itens: 
 }
 
 /** Maiores altas (ou quedas) de rating: de um jogo, por pontos; de todos os jogos, por percentual. */
-export function variacoes(alvo: JogoOuTodos, periodo: Periodo, sobe: boolean): ResultadoVariacao {
+export function variacoes(alvo: JogoOuTodos, periodo: Periodo, sobe: boolean, criterio: "auto" | "pontos" = "auto"): ResultadoVariacao {
   const ids = alvo === TODOS ? JOGOS.map((j) => j.id) : [alvo];
   const comHistorico: Jogo[] = [];
   const semHistorico: Jogo[] = [];
@@ -112,7 +112,7 @@ export function variacoes(alvo: JogoOuTodos, periodo: Periodo, sobe: boolean): R
     if (r.historico === false) semHistorico.push(buscarJogo(id)!);
     todos.push(...r.itens);
   }
-  const chave = (x: ItemVariacao) => (alvo === TODOS ? Math.abs(x.pct) : Math.abs(x.pontos));
+  const chave = (x: ItemVariacao) => (alvo === TODOS && criterio === "auto" ? Math.abs(x.pct) : Math.abs(x.pontos));
   const itens = todos
     .sort((a, b) => chave(b) - chave(a) || Math.abs(b.pontos) - Math.abs(a.pontos) || a.l.atual.posicaoBR - b.l.atual.posicaoBR)
     .slice(0, MAXIMO);
@@ -126,7 +126,7 @@ export function pctComSinal(p: number) {
   return `${p >= 0 ? "+" : "−"}${fmtPct.format(Math.abs(p))}%`;
 }
 
-const siglas = (js: Jogo[]) => js.map((j) => j.sigla).join(", ");
+export const siglas = (js: Jogo[]) => js.map((j) => j.sigla).join(", ");
 
 /* ------------------------------------------------------------------ */
 /* Disposição por formato                                              */
@@ -160,7 +160,7 @@ const DISPOSICAO: Record<FormatoCartao, DisposicaoVariacao> = {
 /* Peças                                                               */
 /* ------------------------------------------------------------------ */
 
-function IconeJogo({ jogo, tamanho }: { jogo: Jogo; tamanho: number }) {
+export function IconeJogo({ jogo, tamanho }: { jogo: Jogo; tamanho: number }) {
   const icone = iconeJogoCartao(jogo.id);
   if (!icone) {
     return (
@@ -174,7 +174,7 @@ function IconeJogo({ jogo, tamanho }: { jogo: Jogo; tamanho: number }) {
 }
 
 /** Cabeçalho do cartão geral: os ícones dos jogos que entraram e "TODOS OS JOGOS". */
-function CabecaGeral({ jogos, s, direita }: { jogos: Jogo[]; s: number; direita: string }) {
+export function CabecaGeral({ jogos, s, direita }: { jogos: Jogo[]; s: number; direita: string }) {
   // Todos os jogos do site; os que ainda não entraram na comparação ficam apagados.
   const dentro = new Set(jogos.map((j) => j.id));
   return (
@@ -348,7 +348,7 @@ function Titulo({ texto, resto, tamanho, largura, jogo, s }: { texto: string; re
   );
 }
 
-function rodapeGeral(jogos: Jogo[]) {
+export function rodapeGeral(jogos: Jogo[]) {
   const fontes = [...new Set(jogos.map((j) => fonteDoJogo(j.id) ?? j.fonte))];
   const datas = jogos.map((j) => dataDaColeta(j.id)).filter((d): d is Date => !!d);
   const data = datas.length ? new Date(Math.max(...datas.map((d) => d.getTime()))) : null;

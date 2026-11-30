@@ -18,6 +18,7 @@ import {
   urlCartao,
   urlInternacional,
   urlMundial,
+  urlPontos,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
@@ -175,12 +176,16 @@ export function EstudioCartoes({
   const ehAnimacao = modelo === "animacao";
   const ehMundial = modelo === "mundial";
   const ehInternacional = modelo === "internacional";
-  const semJogo = ehAbertura || ehMundial;
+  // Ganhos e perdas: sempre todos os jogos juntos, só o período muda.
+  const ehPontos = modelo === "pontos";
+  const semJogo = ehAbertura || ehMundial || ehPontos;
   const legenda =
     (ehAbertura
       ? legendas["abertura"]
       : ehMundial
       ? legendas["mundial"]
+      : ehPontos
+      ? legendas[`pontos|${periodo}`]
       : ehInternacional
       ? legendas[`${jogo}|internacional`]
       : ehAnimacao
@@ -213,7 +218,7 @@ export function EstudioCartoes({
             aoMudar={(v) => atualizar({ jogo: v })}
           />
         )}
-        {ehCarta || ehCapa || semJogo || ehInternacional ? null : (
+        {ehCarta || ehCapa || (semJogo && !ehPontos) || ehInternacional ? null : (
           <Opcoes
             legenda="Período"
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
@@ -255,6 +260,21 @@ export function EstudioCartoes({
               rotulo={f.rotulo}
               medida={f.medida}
               arquivo={`topbr-${jogo}-top15-internacional-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
+      ) : ehPontos ? (
+        <div className="previas">
+          {FORMATOS.map((f) => (
+            <Previa
+              key={`pontos-${periodo}-${f.id}`}
+              src={urlPontos(periodo, f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-ganhos-e-perdas-${periodo}-${f.id}.png`}
               classe={f.id}
             />
           ))}

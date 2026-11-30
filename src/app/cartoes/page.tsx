@@ -6,6 +6,7 @@ import { MODELOS_GERAIS, MODELOS_RANKING, legendaCapa, legendaCartao } from "@/l
 import { legendaAbertura } from "@/lib/capa-abertura";
 import { legendaMundial } from "@/lib/cartao-mundial";
 import { legendaInternacional } from "@/lib/cartao-internacional";
+import { legendaPontos } from "@/lib/cartao-pontos";
 import { TODOS, legendaVariacao } from "@/lib/cartoes-variacao";
 import { JOGOS, PERIODOS } from "@/lib/jogos";
 import { rankingDoJogo } from "@/lib/ranking";
@@ -28,6 +29,7 @@ export default function Page() {
       }
     }
   }
+  for (const p of PERIODOS) legendas[`pontos|${p.id}`] = legendaPontos(p.id);
   for (const p of PERIODOS) for (const m of MODELOS_GERAIS) legendas[`${TODOS}|${p.id}|${m}`] = legendaVariacao(TODOS, p.id, m);
   const animacoes = todasAnimacoes();
   for (const [k, a] of Object.entries(animacoes)) legendas[`${k}|animacao`] = legendaAnimacao(a);

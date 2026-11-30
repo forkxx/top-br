@@ -3,8 +3,8 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "lider" | "jogador" | "carta" | "animacao";
-export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional">;
+export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "lider" | "jogador" | "carta" | "animacao";
+export type ModeloRanking = Exclude<ModeloCartao, "jogador" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional" | "pontos">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["jogador", "carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
@@ -17,6 +17,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "internacional", rotulo: "Top 15 internacional" },
   { id: "subiu", rotulo: "Quem subiu" },
   { id: "caiu", rotulo: "Quem caiu" },
+  { id: "pontos", rotulo: "Ganhos e perdas (geral)" },
   { id: "lider", rotulo: "Líder do Brasil" },
   { id: "jogador", rotulo: "Destaque do jogador" },
   { id: "carta", rotulo: "Carta do jogador" },
@@ -25,7 +26,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "internacional",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "internacional" && m.id !== "pontos",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
@@ -107,4 +108,9 @@ export function urlMundial(formato: FormatoCartao) {
 /** Cartão "Top 15 internacional": o top 15 mundial do jogo, com o país de cada um. Não depende do período. */
 export function urlInternacional(jogo: JogoId, formato: FormatoCartao) {
   return `${BASE}/cartoes/internacional/${jogo}/${formato}.png`;
+}
+
+/** Cartão geral "Ganhos e perdas": os 10 maiores ganhos e perdas de pontos de rating, todos os jogos juntos. Depende só do período. */
+export function urlPontos(periodo: Periodo, formato: FormatoCartao) {
+  return `${BASE}/cartoes/pontos/${periodo}/${formato}.png`;
 }
