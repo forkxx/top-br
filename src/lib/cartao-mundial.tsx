@@ -13,6 +13,7 @@ import { fonteDoJogo } from "./dados";
 import { diaMes } from "./formato";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { JOGOS, buscarJogo } from "./jogos";
+import { resumoHoje } from "./hoje";
 import { mundialDoJogo, type MundialDoJogo } from "./mundial";
 import type { Jogo } from "./tipos";
 
@@ -24,7 +25,17 @@ export async function prepararCamadasMundial() {
 function dadosMundial() {
   // Todos os brasileiros com posição mundial (não só os 25 da tabela), para listar o top 100 inteiro.
   const todos = JOGOS.map((j) => mundialDoJogo(j.id, 1000));
-  const com = todos.filter((m) => m.temPosicao).map((m) => ({ m, jogo: buscarJogo(m.jogoId)! }));
+  // Ordem dos painéis: o ranking mais movimentado do dia primeiro, pela mesma pontuação de agitação
+  // do painel Hoje (lib/hoje.ts). Jogo sem coleta de 24 h atrás vai para o fim; empate segue a ordem de JOGOS.
+  const resumos = new Map(JOGOS.map((j) => [j.id, resumoHoje(j.id)]));
+  const com = todos
+    .filter((m) => m.temPosicao)
+    .sort((a, b) => {
+      const ra = resumos.get(a.jogoId)!;
+      const rb = resumos.get(b.jogoId)!;
+      return Number(rb.temDados) - Number(ra.temDados) || rb.agitacao - ra.agitacao || rb.giro - ra.giro;
+    })
+    .map((m) => ({ m, jogo: buscarJogo(m.jogoId)! }));
   const sem = todos.filter((m) => !m.temPosicao).map((m) => ({ m, jogo: buscarJogo(m.jogoId)! }));
   const datas = com.map(({ m }) => m.coletadoEm).filter((d): d is string => !!d).map((d) => new Date(d).getTime());
   const data = datas.length ? new Date(Math.max(...datas)) : null;
