@@ -11,7 +11,8 @@
 import type { ReactNode } from "react";
 import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, Cabeca, IconeFaccaoCartao, LogoMarca, Moldura, SOBE, STORIES_BASE, STORIES_TOPO, Triangulo, nickDoCartao, rgba } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
-import { FundoMundial, SeloJogo, estiloPainel } from "./cartao-mundial";
+import { SeloJogo, estiloPainel } from "./cartao-mundial";
+import { FundoHexagonos } from "./fundo-hexagonos";
 import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
 import { faccaoVisivel } from "./faccoes";
 import { recursos } from "./recursos-cartao";
@@ -483,7 +484,6 @@ export function elementoRelatorio(formato: FormatoCartao) {
   const px = parseInt(D.padding.split(" ")[1], 10);
   const util = dim.largura - 2 * px;
   const rel = relatorioDoDia();
-  const jogos = [...rel.comDados, ...rel.semDados].map(jogoDe);
   const cabecalho = <Cabeca jogo={GERAL} s={s} rotulo="RELATÓRIO DO DIA" soRotulo direita="24 H" icone={<LogoMarca tamanho={58 * s} />} />;
   const corpo: ReactNode = rel.comDados.length ? (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: D.vao }}>
@@ -504,7 +504,7 @@ export function elementoRelatorio(formato: FormatoCartao) {
 
   return (
     <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeGeral(rel.comDados.map(jogoDe), true)}>
-      <FundoMundial formato={formato === "horizontal" ? "feed" : formato} largura={dim.largura} altura={dim.altura} jogos={jogos} />
+      <FundoHexagonos formato={formato} largura={dim.largura} altura={dim.altura} />
       {cabecalho}
       <div style={{ display: "flex", height: (formato === "stories" ? 40 : 22) * s }} />
       {corpo}
