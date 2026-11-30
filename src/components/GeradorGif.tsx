@@ -24,7 +24,7 @@ const INTRO = 1.2;
 const TRANSICAO = 0.9;
 const PAUSA = 0.3;
 const FINAL = 3;
-/** Stories: capa de abertura parada, o tempo que ela leva para sumir e a fusão final com a capa (loop). */
+/** Capa de abertura parada, o tempo que ela leva para sumir e a fusão final com a capa (loop). */
 const CAPA = 1.2;
 const SAIDA_CAPA = 0.35;
 const FUSAO_LOOP = 0.4;
@@ -45,17 +45,17 @@ const suave = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2,
 /**
  * O visual de cada formato (escolhido pelo Max a partir das prévias de 30/11/2026).
  * Feed: fontes maiores, cabeçalho compacto, top 3 em ouro/prata/bronze, fotos maiores com aro e colunas com rótulo.
- * Stories: capa de abertura, variação em pílulas, entrada em cascata, fundo rico, ícone do jogo e loop sem tranco.
+ * Feed e stories: capa de abertura, variação em pílulas, entrada em cascata, fundo rico, ícone do jogo e loop sem tranco.
  */
 const VISUAL: Record<
   Formato,
   { fontesMaiores: boolean; cabecalhoCompacto: boolean; podio: boolean; fotosGrandes: boolean; colunas: boolean; pilulas: boolean; capa: boolean; cascata: boolean; fundoRico: boolean; icone: boolean; loop: boolean }
 > = {
-  feed: { fontesMaiores: true, cabecalhoCompacto: true, podio: true, fotosGrandes: true, colunas: true, pilulas: false, capa: false, cascata: false, fundoRico: false, icone: false, loop: false },
+  feed: { fontesMaiores: true, cabecalhoCompacto: true, podio: true, fotosGrandes: true, colunas: true, pilulas: true, capa: true, cascata: true, fundoRico: true, icone: true, loop: true },
   stories: { fontesMaiores: false, cabecalhoCompacto: false, podio: false, fotosGrandes: false, colunas: false, pilulas: true, capa: true, cascata: true, fundoRico: true, icone: true, loop: true },
 };
 
-/** Segundos até a lista aparecer (a capa do stories vem antes). */
+/** Segundos até a lista aparecer (a capa de abertura vem antes). */
 const inicioLista = (formato: Formato) => (VISUAL[formato].capa ? CAPA : 0);
 
 function duracao(d: DadosAnimacao, formato: Formato) {
@@ -261,29 +261,34 @@ function misturar(a: string, b: string, p: number) {
   return "#" + [0, 1, 2].map((i) => Math.round(n(a, i) * (1 - p) + n(b, i) * p).toString(16).padStart(2, "0")).join("");
 }
 
-/** Capa de abertura do stories: ícone do jogo, TOP 15 e o período. */
+/** Capa de abertura: ícone do jogo, TOP 15 e o período (no feed quadrado, tudo mais junto para caber em 1080 px). */
 function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number, f: Fontes, icone: HTMLImageElement | null) {
-  const meio = H / 2;
+  const quadrada = H <= W;
+  // Stories: posições a partir do meio da tela. Feed: a mesma ordem, encolhida e subida.
+  const e = quadrada ? 0.74 : 1;
+  const meio = quadrada ? H / 2 + 40 : H / 2;
+  const y = (dy: number) => meio + dy * e;
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  if (icone) ctx.drawImage(icone, W / 2 - 160, meio - 560, 320, 320);
+  const ladoIcone = 320 * e;
+  if (icone) ctx.drawImage(icone, W / 2 - ladoIcone / 2, y(quadrada ? -520 : -560), ladoIcone, ladoIcone);
   ctx.fillStyle = "#ffd60a";
-  ctx.font = `800 64px ${f.titulo}`;
-  ctx.fillText(d.nome.toUpperCase(), W / 2, meio - 140);
+  ctx.font = `800 ${Math.round(64 * e)}px ${f.titulo}`;
+  ctx.fillText(d.nome.toUpperCase(), W / 2, y(-140));
   ctx.fillStyle = "#ffffff";
-  ctx.font = `800 250px ${f.titulo}`;
-  ctx.fillText("TOP 15", W / 2, meio + 95);
+  ctx.font = `800 ${Math.round(250 * e)}px ${f.titulo}`;
+  ctx.fillText("TOP 15", W / 2, y(95));
   ctx.fillStyle = d.cor;
-  ctx.font = `800 140px ${f.titulo}`;
-  ctx.fillText(d.rotuloPeriodo.toUpperCase(), W / 2, meio + 240);
+  ctx.font = `800 ${Math.round(140 * e)}px ${f.titulo}`;
+  ctx.fillText(d.rotuloPeriodo.toUpperCase(), W / 2, y(240));
   if (d.raca) {
     ctx.fillStyle = "#ffffff";
-    ctx.font = `800 72px ${f.titulo}`;
-    ctx.fillText(d.raca.toUpperCase(), W / 2, meio + 330);
+    ctx.font = `800 ${Math.round(72 * e)}px ${f.titulo}`;
+    ctx.fillText(d.raca.toUpperCase(), W / 2, y(330));
   }
   ctx.fillStyle = "rgba(232,240,234,0.75)";
-  ctx.font = `500 38px ${f.texto}`;
-  ctx.fillText(`${dataCurta(d.quadros[0].em)} → ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W / 2, meio + (d.raca ? 410 : 340));
+  ctx.font = `500 ${Math.round(38 * (quadrada ? 0.84 : 1))}px ${f.texto}`;
+  ctx.fillText(`${dataCurta(d.quadros[0].em)} → ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W / 2, y(d.raca ? 410 : 340));
   ctx.textAlign = "left";
 }
 
@@ -329,7 +334,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   ctx.save();
   ctx.clearRect(0, 0, W, H);
   pintarFundo(ctx, d, W, H, op.fundoRico);
-  // Capa de abertura (stories): parada até tLista e some enquanto a lista entra.
+  // Capa de abertura: parada até tLista e some enquanto a lista entra.
   if (op.capa && t < tLista) {
     pintarCapa(ctx, d, W, H, f, icone);
     ctx.restore();
@@ -347,10 +352,13 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   ctx.textBaseline = "alphabetic";
   let y0: number;
   if (op.cabecalhoCompacto) {
-    // Feed: título grande à esquerda; jogo e data empilhados à direita (sobra altura para as linhas).
+    // Feed: ícone do jogo e título grande à esquerda; jogo e data empilhados à direita (sobra altura para as linhas).
+    const tamIcone = op.icone && icone ? 96 : 0;
+    if (tamIcone) ctx.drawImage(icone!, margem, 36, tamIcone, tamIcone);
+    const xTitulo = margem + (tamIcone ? tamIcone + 20 : 0);
     ctx.fillStyle = "#ffffff";
     // O título divide a linha com o bloco do jogo e da data, à direita.
-    pintarTitulo(ctx, d, imagens, margem, 118, 92, W - 2 * margem - 250, f);
+    pintarTitulo(ctx, d, imagens, xTitulo, 118, 92, W - margem - xTitulo - 250, f);
     ctx.textAlign = "right";
     ctx.fillStyle = "#ffd60a";
     ctx.font = `800 34px ${f.titulo}`;
@@ -560,14 +568,14 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   ctx.fillText("TOP BR", W - margem, H - (story ? 106 : 32));
   ctx.textAlign = "left";
 
-  // Capa sumindo por cima da lista que entra (stories)
+  // Capa sumindo por cima da lista que entra
   if (op.capa && t < tLista + SAIDA_CAPA) {
     ctx.globalAlpha = 1 - (t - tLista) / SAIDA_CAPA;
     pintarFundo(ctx, d, W, H, op.fundoRico);
     pintarCapa(ctx, d, W, H, f, icone);
     ctx.globalAlpha = 1;
   }
-  // Loop sem tranco (stories): no fim, funde com o primeiro quadro (a capa).
+  // Loop sem tranco: no fim, funde com o primeiro quadro (a capa).
   if (op.loop && t > total - FUSAO_LOOP) {
     ctx.globalAlpha = Math.min(1, (t - (total - FUSAO_LOOP)) / FUSAO_LOOP);
     pintarFundo(ctx, d, W, H, op.fundoRico);
