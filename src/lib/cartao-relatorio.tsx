@@ -77,7 +77,7 @@ interface Disposicao {
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
   stories: { s: 1.2, p: 1.0, padding: "92px 60px 68px", px: 60, titulo: 90, colunaJogo: false, celulaEmColuna: true, avatar: true, dePara: true, top15: "linha" },
-  feed: { s: 1, p: 0.9, padding: "50px 52px 36px", px: 52, titulo: 64, colunaJogo: true, celulaEmColuna: false, avatar: false, dePara: false, top15: "contagem" },
+  feed: { s: 1, p: 0.9, padding: "50px 52px 36px", px: 52, titulo: 64, colunaJogo: true, celulaEmColuna: false, avatar: true, dePara: false, top15: "contagem" },
   horizontal: { s: 1, p: 1, padding: "52px 72px 40px", px: 72, titulo: 76, colunaJogo: true, celulaEmColuna: false, avatar: true, dePara: true, top15: "coluna" },
 };
 
@@ -108,8 +108,8 @@ function Avatar({ l, tamanho }: { l: LinhaVisivel; tamanho: number }) {
       </div>
     );
   }
-  // Sem foto, o "?" só ocuparia o espaço do nick: fica de fora.
-  return recursos().foto(l.fotoUrl) ? <AvatarCartao nome={l.nick} fotoUrl={l.fotoUrl} tamanho={tamanho} /> : null;
+  // Sem foto: o "?", como no painel Hoje do site.
+  return <AvatarCartao nome={l.nick} fotoUrl={l.fotoUrl} tamanho={tamanho} />;
 }
 
 /** Texto numa linha só, que corta com reticências se não couber. */
@@ -153,7 +153,7 @@ function Celula({ tipo, r, jogo, D }: { tipo: TipoCelula; r: ResumoHoje; jogo: J
       ) : l ? (
         <div style={{ display: "flex", alignItems: "center", gap: 12 * p, minWidth: 0 }}>
           {numero}
-          {D.avatar ? <Avatar l={l} tamanho={44 * p} /> : null}
+          {D.avatar ? <Avatar l={l} tamanho={46 * p} /> : null}
           <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: 3 * p }}>
             <Corta tamanho={22 * p}>{nickDoCartao(l.nick)}</Corta>
             {D.dePara ? <Corta tamanho={16 * p} cor={CLARO} peso={500}>{dePara}</Corta> : null}
