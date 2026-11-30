@@ -104,4 +104,10 @@ export interface ListaCurada {
   regra: "pais" | "lista";
   jogadores: JogadorCurado[];
   excluir: (ContaCurada & { motivo?: string })[];
+  /**
+   * Contas da mesma pessoa no mesmo jogo: fica só a de ELO mais alto na coleta mais recente em que
+   * cada uma apareceu; as outras saem como se estivessem em `excluir` (ranking, perfis, cartões e
+   * mundial). Se a conta que hoje está abaixo passar a outra, ela é que passa a aparecer.
+   */
+  mesmaPessoa?: { jogo: ContaCurada["jogo"]; contas: string[]; motivo?: string }[];
 }
