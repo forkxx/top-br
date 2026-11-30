@@ -1,7 +1,8 @@
 // Cartão geral "Relatório do dia": o mais importante das últimas 24 h de todos os jogos num cartão
-// só, no visual do cartão "Brasil no mundial" (fundo escuro com partículas, painéis com borda e
-// brilho na cor do jogo, selo do jogo). Por jogo: a maior alta, a maior queda e o maior ganho de
-// ELO/MMR, com foto, nick e de → para, e pílulas com quem entrou e saiu do top 15.
+// só, no fundo do cartão "Brasil no mundial". Cada jogo é uma linha zebrada com a barra da cor do
+// jogo à esquerda: selo e líder, e três caixas (mais ELO/MMR, maior alta e maior queda) com foto,
+// nick e de → para. Os rótulos das caixas aparecem uma vez só no topo. Embaixo, as pílulas de quem
+// entrou e saiu do top 15 e os brasileiros no top 100/500 mundial.
 //
 // Usa exatamente os números do painel "Hoje" do site (resumoHoje). Jogo sem coleta de 24 h atrás
 // para comparar aparece com um aviso, sem números. Desenhado pelo ImageResponse (Satori): só
@@ -10,7 +11,7 @@
 import type { ReactNode } from "react";
 import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, IconeFaccaoCartao, Moldura, SOBE, Triangulo, nickDoCartao, rgba } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
-import { FundoMundial, MarcaDagua, SeloJogo, estiloPainel } from "./cartao-mundial";
+import { FundoMundial, SeloJogo, estiloPainel } from "./cartao-mundial";
 import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
 import { faccaoVisivel } from "./faccoes";
 import { recursos } from "./recursos-cartao";
@@ -95,22 +96,22 @@ interface Disposicao {
   padding: string;
   titulo: number;
   vao: number;
-  /** Nick embaixo do número, com a largura toda da célula (stories). */
-  celulaEmColuna: boolean;
   /** "#81 → #75" embaixo do nick. */
   dePara: boolean;
-  /** Pílulas do top 15 numa linha embaixo das células, ou numa coluna à direita (16:9). */
-  pilulas: "linha" | "coluna";
   /** Mostra "Top 15 sem entradas nem saídas" quando nada mudou (no feed some, para caber). */
   avisoSemMudanca: boolean;
+  /** "TOP 100" em vez de "TOP 100 MUNDIAL" nas pílulas do mundial, para caberem na linha do top 15. */
+  mundialCurto: boolean;
+  /** Mundial na mesma linha das pílulas do top 15; no stories, que tem altura de sobra, ele vai numa linha própria. */
+  mundialNaLinha: boolean;
   /** Quantas pílulas cabem em cada lado (entraram / saíram) antes do "+N". */
   maxPilulas: number;
 }
 
 const DISPOSICAO: Record<FormatoCartao, Disposicao> = {
-  stories: { s: 1.25, p: 1.12, padding: "110px 60px 80px", titulo: 104, vao: 18, celulaEmColuna: true, dePara: true, pilulas: "linha", maxPilulas: 2, avisoSemMudanca: true },
-  feed: { s: 1, p: 0.84, padding: "42px 52px 28px", titulo: 60, vao: 9, celulaEmColuna: false, dePara: false, pilulas: "linha", maxPilulas: 2, avisoSemMudanca: false },
-  horizontal: { s: 1.1, p: 0.86, padding: "44px 72px 30px", titulo: 76, vao: 9, celulaEmColuna: false, dePara: true, pilulas: "coluna", maxPilulas: 2, avisoSemMudanca: true },
+  stories: { s: 1.25, p: 1.2, padding: "110px 60px 80px", titulo: 104, vao: 12, dePara: true, mundialCurto: false, mundialNaLinha: false, maxPilulas: 2, avisoSemMudanca: true },
+  feed: { s: 1, p: 0.84, padding: "42px 52px 28px", titulo: 60, vao: 6, dePara: false, mundialCurto: true, mundialNaLinha: true, maxPilulas: 2, avisoSemMudanca: false },
+  horizontal: { s: 1.1, p: 0.8, padding: "44px 72px 30px", titulo: 76, vao: 6, dePara: true, mundialCurto: false, mundialNaLinha: true, maxPilulas: 3, avisoSemMudanca: true },
 };
 
 /* ------------------------------------------------------------------ */
@@ -141,51 +142,55 @@ function Corta({ children, tamanho, cor = "#fff", peso = 600 }: { children: Reac
 
 type TipoCelula = "alta" | "queda" | "elo";
 
-/** Uma das três células do jogo: rótulo, número grande, foto, nick e de → para. */
+const ROTULO: Record<TipoCelula, string> = { elo: "MAIS ELO/MMR", alta: "MAIOR ALTA", queda: "MAIOR QUEDA" };
+/** Ordem das células: o maior ganho de ELO/MMR primeiro. */
+const ORDEM_CELULAS: TipoCelula[] = ["elo", "alta", "queda"];
+const corDe = (tipo: TipoCelula) => (tipo === "queda" ? CAI : SOBE);
+
+/** Uma das três células do jogo, numa caixa na cor do destaque: número grande, foto, nick embaixo e de → para. */
 function Celula({ tipo, r, jogo, D }: { tipo: TipoCelula; r: ResumoHoje; jogo: Jogo; D: Disposicao }) {
   const { p } = D;
   const l = tipo === "alta" ? r.maiorAlta : tipo === "queda" ? r.maiorQueda : r.maisElo;
-  const cor = tipo === "queda" ? CAI : SOBE;
-  const rotulo = tipo === "alta" ? "MAIOR ALTA" : tipo === "queda" ? "MAIOR QUEDA" : `MAIS ${jogo.rating}`;
+  const cor = corDe(tipo);
   const vazio = tipo === "alta" ? "Ninguém subiu" : tipo === "queda" ? "Ninguém caiu" : `Ninguém ganhou ${jogo.rating}`;
   const valor = l ? (tipo === "elo" ? `+${l.variacaoElo}` : `${Math.abs(l.variacaoPosicao)}`) : "";
   const dePara = l ? (tipo === "elo" ? `${l.elo - l.variacaoElo} → ${l.elo}` : `#${l.posicaoAnterior} → #${l.posicao}`) : "";
-  const numero = l ? (
-    <div style={{ display: "flex", alignItems: "center", gap: 4 * p, color: cor, flexShrink: 0 }}>
-      {tipo === "elo" ? null : <Triangulo tamanho={22 * p} cor={cor} paraBaixo={tipo === "queda"} />}
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 46 * p, lineHeight: 1, textShadow: `0 0 ${14 * p}px ${rgba(cor, 0.55)}` }}>{valor}</div>
-    </div>
-  ) : null;
   return (
-    <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: 4 * p }}>
-      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{rotulo}</div>
-      {/* Barra fina na cor da célula, como as barras das faixas do Brasil no mundial. */}
-      <div style={{ display: "flex", width: "100%", height: 4 * p, borderRadius: 9, background: "rgba(255,255,255,.1)" }}>
-        <div style={{ display: "flex", width: l ? "38%" : "0%", height: 4 * p, borderRadius: 9, background: cor, boxShadow: `0 0 ${8 * p}px ${cor}` }} />
-      </div>
-      {l && D.celulaEmColuna ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 * p, minWidth: 0, marginTop: 2 * p }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
-            {numero}
-            <Avatar l={l} tamanho={40 * p} />
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 0,
+        gap: 4 * p,
+        padding: `${8 * p}px ${11 * p}px`,
+        borderRadius: 12 * p,
+        border: `${1.5 * p}px solid ${rgba(cor, 0.35)}`,
+        background: rgba(cor, 0.07),
+      }}
+    >
+      {l ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 * p, color: cor, flexShrink: 0 }}>
+            {tipo === "elo" ? null : <Triangulo tamanho={22 * p} cor={cor} paraBaixo={tipo === "queda"} />}
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 46 * p, lineHeight: 1, textShadow: `0 0 ${14 * p}px ${rgba(cor, 0.55)}` }}>{valor}</div>
           </div>
-          <Corta tamanho={24 * p}>{nickDoCartao(l.nick)}</Corta>
-          {D.dePara ? <Corta tamanho={17 * p} cor={CLARO} peso={500}>{dePara}</Corta> : null}
+          <Avatar l={l} tamanho={40 * p} />
         </div>
-      ) : l ? (
-        <div style={{ display: "flex", alignItems: "center", gap: 10 * p, minWidth: 0, marginTop: 2 * p }}>
-          {numero}
-          <Avatar l={l} tamanho={42 * p} />
-          <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: 3 * p }}>
-            <Corta tamanho={21 * p}>{nickDoCartao(l.nick)}</Corta>
-            {D.dePara ? <Corta tamanho={16 * p} cor={CLARO} peso={500}>{dePara}</Corta> : null}
-          </div>
-        </div>
-      ) : (
-        <div style={{ display: "flex", fontSize: 19 * p, color: rgba("#ffffff", 0.55), height: 46 * p, alignItems: "center" }}>{vazio}</div>
-      )}
+      ) : null}
+      {l ? <Corta tamanho={22 * p}>{nickDoCartao(l.nick)}</Corta> : null}
+      {l && D.dePara ? <Corta tamanho={17 * p} cor={CLARO} peso={500}>{dePara}</Corta> : null}
+      {l ? null : <div style={{ display: "flex", fontSize: 19 * p, color: rgba("#ffffff", 0.55), height: 46 * p, alignItems: "center" }}>{vazio}</div>}
     </div>
   );
+}
+
+/** Vão entre as células, com uma linha fina no meio. */
+const VAO_CELULAS = 12;
+function Divisor({ p }: { p: number }) {
+  return <div style={{ display: "flex", width: 1.5 * p, alignSelf: "stretch", background: "rgba(255,255,255,0.18)", flexShrink: 0 }} />;
 }
 
 function IconeSeta({ entrou, tamanho, cor }: { entrou: boolean; tamanho: number; cor: string }) {
@@ -331,11 +336,11 @@ function LateralJogo({ r, jogo, p, largura }: { r: ResumoHoje; jogo: Jogo; p: nu
 }
 
 /** Brasileiros no top 100 e no top 500 mundial, com a seta da variação no dia. */
-function MundialDia({ r, p }: { r: ResumoHoje; p: number }) {
+function MundialDia({ r, p, curto }: { r: ResumoHoje; p: number; curto: boolean }) {
   const faixas = mundialDoDia(r);
   if (!faixas.length) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8 * p, flexShrink: 0 }}>
       {faixas.map((f) => (
         <div
           key={f.ate}
@@ -350,7 +355,7 @@ function MundialDia({ r, p }: { r: ResumoHoje; p: number }) {
             background: "rgba(255,255,255,0.07)",
           }}
         >
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{`TOP ${f.ate} MUNDIAL`}</div>
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{curto ? `TOP ${f.ate}` : `TOP ${f.ate} MUNDIAL`}</div>
           <BandeiraBR largura={Math.round(26 * p)} raio={3 * p} />
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 26 * p, lineHeight: 1, color: "#fff" }}>{String(f.total)}</div>
           <SetaVariacao v={f.variacao} p={p} tamanho={19 * p} />
@@ -360,36 +365,94 @@ function MundialDia({ r, p }: { r: ResumoHoje; p: number }) {
   );
 }
 
-/** Painel de um jogo com dados. */
-function PainelJogo({ r, D, largura }: { r: ResumoHoje; D: Disposicao; largura: number }) {
+/** Linha embaixo das células: rótulo TOP 15, pílulas de quem entrou e saiu, e o mundial à direita. */
+function LinhaTop15({ r, D, largura, semMundial = false }: { r: ResumoHoje; D: Disposicao; largura: number; semMundial?: boolean }) {
   const { p } = D;
-  const jogo = jogoDe(r);
+  const temPilulas = r.entraram.length > 0 || r.sairam.length > 0;
+  const mundial = mundialDoDia(r);
+  if (!temPilulas && !mundial.length && !D.avisoSemMudanca) return null;
+  const rotulo = temPilulas ? 66 * p : 0;
+  if (!D.mundialNaLinha) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 * p, width: largura }}>
+        {temPilulas || D.avisoSemMudanca ? <LinhaTop15 r={r} D={{ ...D, mundialNaLinha: true }} largura={largura} semMundial /> : null}
+        <MundialDia r={r} p={p} curto={D.mundialCurto} />
+      </div>
+    );
+  }
+  const larguraMundial = mundial.length && !semMundial ? mundial.length * (D.mundialCurto ? 180 : 262) * p + (mundial.length - 1) * 8 * p : 0;
+  const larguraPilulas = largura - rotulo - (larguraMundial ? larguraMundial + 12 * p : 0);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12 * p, width: largura }}>
+      {rotulo ? <div style={{ display: "flex", width: rotulo - 12 * p, flexShrink: 0, fontFamily: "Barlow", fontSize: 18 * p, letterSpacing: 1.2 * p, color: CLARO }}>{`TOP ${TOP_HOJE}`}</div> : null}
+      {temPilulas || !mundial.length || semMundial ? (
+        <div style={{ display: "flex", width: larguraPilulas, minWidth: 0 }}>
+          <Pilulas r={r} D={larguraMundial && D.mundialCurto ? { ...D, maxPilulas: Math.min(D.maxPilulas, 1) } : D} emColuna={false} largura={larguraPilulas} />
+        </div>
+      ) : null}
+      {semMundial ? null : <MundialDia r={r} p={p} curto={D.mundialCurto} />}
+    </div>
+  );
+}
+
+/** Medidas horizontais do painel, usadas também para alinhar os rótulos do topo com as células. */
+function medidasPainel(p: number, largura: number) {
+  const barra = 8 * p;
   const pad = 22 * p;
   const lateral = 128 * p;
   const vao = 18 * p;
-  const colunaPilulas = D.pilulas === "coluna" ? 440 * p : 0;
-  const larguraCelulas = largura - 2 * pad - lateral - 2 * p - 2 * vao - (colunaPilulas ? colunaPilulas + vao : 0);
+  const esquerdaCelulas = barra + pad + lateral + vao + 2 * p + vao;
+  return { barra, pad, lateral, vao, esquerdaCelulas, larguraCelulas: largura - esquerdaCelulas - pad };
+}
+
+/** Painel de um jogo com dados: uma linha zebrada com a barra da cor do jogo à esquerda. */
+function PainelJogo({ r, D, largura, indice }: { r: ResumoHoje; D: Disposicao; largura: number; indice: number }) {
+  const { p } = D;
+  const jogo = jogoDe(r);
+  const { barra, pad, lateral, vao, larguraCelulas } = medidasPainel(p, largura);
+  const celulas: ReactNode[] = [];
+  ORDEM_CELULAS.forEach((t, k) => {
+    if (k) celulas.push(<Divisor key={`d${k}`} p={p} />);
+    celulas.push(<Celula key={t} tipo={t} r={r} jogo={jogo} D={D} />);
+  });
   return (
-    <div style={{ ...estiloPainel(jogo, p), alignItems: "flex-start", padding: `${14 * p}px ${pad}px`, gap: vao }}>
-      <MarcaDagua jogo={jogo} tamanho={230 * p} direita={-40 * p} topo={-30 * p} />
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        width: largura,
+        padding: `${12 * p}px ${pad}px`,
+        gap: vao,
+        borderRadius: 10 * p,
+        borderLeft: `${barra}px solid ${jogo.cor}`,
+        background: indice % 2 ? "rgba(255,255,255,0.035)" : "rgba(255,255,255,0.09)",
+      }}
+    >
       <LateralJogo r={r} jogo={jogo} p={p} largura={lateral} />
-      {/* Separador entre a coluna do jogo e as células. */}
       <div style={{ display: "flex", width: 2 * p, alignSelf: "stretch", margin: `${4 * p}px 0`, borderRadius: 2, background: "rgba(255,255,255,0.16)", flexShrink: 0 }} />
-      <div style={{ display: "flex", flexDirection: "column", width: larguraCelulas, gap: 12 * p }}>
-        <div style={{ display: "flex", gap: 18 * p, width: larguraCelulas }}>
-          <Celula tipo="alta" r={r} jogo={jogo} D={D} />
-          <Celula tipo="queda" r={r} jogo={jogo} D={D} />
-          <Celula tipo="elo" r={r} jogo={jogo} D={D} />
-        </div>
-        {D.pilulas === "linha" ? <Pilulas r={r} D={D} emColuna={false} largura={larguraCelulas} /> : null}
-        <MundialDia r={r} p={p} />
+      <div style={{ display: "flex", flexDirection: "column", width: larguraCelulas, gap: 10 * p }}>
+        <div style={{ display: "flex", gap: VAO_CELULAS * p, width: larguraCelulas }}>{celulas}</div>
+        <LinhaTop15 r={r} D={D} largura={larguraCelulas} />
       </div>
-      {colunaPilulas ? (
-        <div style={{ display: "flex", flexDirection: "column", width: colunaPilulas, gap: 6 * p }}>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{`TOP ${TOP_HOJE}`}</div>
-          <Pilulas r={r} D={D} emColuna largura={colunaPilulas} />
-        </div>
-      ) : null}
+    </div>
+  );
+}
+
+/** Rótulos das três colunas, uma vez só acima das linhas dos jogos, alinhados com as células. */
+function RotulosTopo({ D, largura }: { D: Disposicao; largura: number }) {
+  const { p } = D;
+  const { esquerdaCelulas, larguraCelulas } = medidasPainel(p, largura);
+  return (
+    <div style={{ display: "flex", width: largura, marginBottom: 2 * p }}>
+      <div style={{ display: "flex", width: esquerdaCelulas, flexShrink: 0 }} />
+      <div style={{ display: "flex", gap: (2 * VAO_CELULAS + 1.5) * p, width: larguraCelulas }}>
+        {ORDEM_CELULAS.map((t) => (
+          <div key={t} style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexBasis: 0, gap: 4 * p }}>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 20 * p, letterSpacing: 1.5 * p, color: CLARO }}>{ROTULO[t]}</div>
+            <div style={{ display: "flex", width: "38%", height: 4 * p, borderRadius: 9, background: corDe(t), boxShadow: `0 0 ${8 * p}px ${corDe(t)}` }} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -431,8 +494,9 @@ export function elementoRelatorio(formato: FormatoCartao) {
   );
   const corpo: ReactNode = rel.comDados.length ? (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: D.vao }}>
-      {rel.comDados.map((r) => (
-        <PainelJogo key={r.jogoId} r={r} D={D} largura={util} />
+      <RotulosTopo D={D} largura={util} />
+      {rel.comDados.map((r, i) => (
+        <PainelJogo key={r.jogoId} r={r} D={D} largura={util} indice={i} />
       ))}
       {rel.semDados.map((r) => (
         <PainelSemDados key={r.jogoId} r={r} D={D} />
@@ -471,9 +535,9 @@ export function legendaRelatorio(): string {
     const { maiorAlta: a, maiorQueda: q, maisElo: e } = r;
     const lider = liderDoDia(r);
     if (lider) linhas.push(`👑 Líder: ${lider.l.nick}, ${lider.l.elo} ${jogo.rating}${lider.variacao === null ? "" : ` (${lider.variacao > 0 ? "+" : lider.variacao < 0 ? "−" : ""}${Math.abs(lider.variacao)} no dia)`}`);
+    linhas.push(e ? `⚡ Mais ${jogo.rating}: ${e.nick}, +${e.variacaoElo} (${e.elo - e.variacaoElo} → ${e.elo})` : `⚡ Ninguém ganhou ${jogo.rating}`);
     linhas.push(a ? `📈 Maior alta: ${a.nick}, #${a.posicaoAnterior} → #${a.posicao} (subiu ${a.variacaoPosicao})` : "📈 Ninguém subiu");
     linhas.push(q ? `📉 Maior queda: ${q.nick}, #${q.posicaoAnterior} → #${q.posicao} (caiu ${-q.variacaoPosicao})` : "📉 Ninguém caiu");
-    linhas.push(e ? `⚡ Mais ${jogo.rating}: ${e.nick}, +${e.variacaoElo} (${e.elo - e.variacaoElo} → ${e.elo})` : `⚡ Ninguém ganhou ${jogo.rating}`);
     if (r.entraram.length) linhas.push(`↗️ Entraram no top ${TOP_HOJE}: ${r.entraram.map((l) => `${l.nick} (#${l.posicao})`).join(", ")}`);
     if (r.sairam.length) linhas.push(`↘️ Saíram do top ${TOP_HOJE}: ${r.sairam.map((x) => `${x.nick} (${x.agora === null ? "fora do ranking" : `#${x.agora}`})`).join(", ")}`);
     if (!r.entraram.length && !r.sairam.length) linhas.push(`Top ${TOP_HOJE} sem entradas nem saídas.`);
