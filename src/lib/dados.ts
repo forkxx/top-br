@@ -86,13 +86,20 @@ LISTA.jogadores.forEach((j, i) => j.contas.forEach((c) => curadoPorConta.set(cha
 const excluidas = new Set(LISTA.excluir.map((c) => chave(c.jogo, c.idExterno)));
 
 // Contas da mesma pessoa (`mesmaPessoa` na lista): vale o ELO da aparição mais recente de cada conta
-// nas coletas; todas menos a de ELO mais alto entram na exclusão.
+// nas coletas; todas menos a de ELO mais alto entram na exclusão. No SC2, conta com MMR desta
+// temporada ganha de conta com MMR de temporada anterior, qualquer que seja o MMR.
 {
-  const eloRecente = new Map<string, number>();
-  for (const jogo of JOGOS_IDS) for (const s of BRUTOS[jogo]) for (const e of s.entradas) eloRecente.set(chave(jogo, e.idExterno), e.elo);
+  const recente = new Map<string, { elo: number; antiga: boolean }>();
+  for (const jogo of JOGOS_IDS)
+    for (const s of BRUTOS[jogo]) for (const e of s.entradas) recente.set(chave(jogo, e.idExterno), { elo: e.elo, antiga: !!e.temporadaAnterior });
+  const ganha = (a: string, b: string) => {
+    const x = recente.get(a)!;
+    const y = recente.get(b)!;
+    return x.antiga !== y.antiga ? !x.antiga : x.elo > y.elo;
+  };
   for (const g of LISTA.mesmaPessoa ?? []) {
-    const ks = g.contas.map((id) => chave(g.jogo, id)).filter((k) => eloRecente.has(k));
-    const melhor = ks.reduce<string | null>((m, k) => (m === null || eloRecente.get(k)! > eloRecente.get(m)! ? k : m), null);
+    const ks = g.contas.map((id) => chave(g.jogo, id)).filter((k) => recente.has(k));
+    const melhor = ks.reduce<string | null>((m, k) => (m === null || ganha(k, m) ? k : m), null);
     for (const k of ks) if (k !== melhor) excluidas.add(k);
   }
 }

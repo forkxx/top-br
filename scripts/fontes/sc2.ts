@@ -6,7 +6,9 @@
 // Cada item é uma conta/raça de um usuário inscrito ("Join the Ranking", login pela Battle.net):
 //   { id, race, mmr, league, userId, createdAt, updatedAt, user: { name } }
 // Não vem id da Battle.net, vitórias/derrotas, posição mundial nem foto. Um mesmo usuário aparece
-// uma vez por raça ou conta; aqui fica a entrada de maior MMR de cada usuário, como nos outros jogos.
+// uma vez por raça ou conta; aqui fica a entrada de maior MMR de cada usuário, dando preferência ao
+// MMR desta temporada (pedido do Max): o MMR de temporadas anteriores só vale para quem não jogou
+// a atual, e essa entrada sai com `temporadaAnterior: true`.
 // Todos são da comunidade brasileira inscrita na CBSC2, então entram com país BR.
 //
 // Posição mundial ESTIMADA: o MMR da CBSC2 é o mesmo MMR da Battle.net que o SC2Pulse lê, então a
@@ -52,25 +54,37 @@ export const sc2: Fonte = {
     validar(Array.isArray(itens) && itens.length > 0, "ladder vazia ou não é uma lista");
     validar(itens.every((i) => typeof i.mmr === "number" && typeof i.userId === "string"), "item sem mmr ou userId");
 
+    // Início da temporada atual (SC2Pulse): separa o MMR desta temporada do MMR que a CBSC2 guarda
+    // de temporadas anteriores. Se o SC2Pulse falhar, fica a regra antiga (maior MMR de cada usuário).
+    let info: { temporada: number; inicio: string } | null = null;
+    try {
+      info = await infoTemporada();
+    } catch (erro) {
+      console.warn(`  temporada atual (SC2Pulse) não veio: ${(erro as Error).message}`);
+    }
+    const daTemporada = (i: ItemLadder) => !info || (i.updatedAt ?? "") >= info.inicio;
+
+    // Uma entrada por usuário: a de maior MMR desta temporada; sem nenhuma desta temporada, a de
+    // maior MMR das anteriores (marcada com temporadaAnterior).
     const melhor = new Map<string, ItemLadder>();
     for (const i of itens) {
       const antes = melhor.get(i.userId);
-      if (!antes || antes.mmr < i.mmr) melhor.set(i.userId, i);
+      const melhorQue = !antes || (daTemporada(i) && !daTemporada(antes)) || (daTemporada(i) === daTemporada(antes) && antes.mmr < i.mmr);
+      if (melhorQue) melhor.set(i.userId, i);
     }
 
-    // Posição mundial estimada pelo SC2Pulse. Se falhar, a coleta BR segue sem posição mundial.
+    // Posição mundial estimada pelo SC2Pulse, só para MMR desta temporada. Se falhar, a coleta BR segue sem ela.
     let posicoes = new Map<number, number>();
-    let inicio: string | null = null;
-    try {
-      const info = await infoTemporada();
-      inicio = info.inicio;
-      const daTemporada = [...melhor.values()].filter((i) => (i.updatedAt ?? "") >= info.inicio).map((i) => i.mmr);
-      posicoes = await posicoesMundiaisPorMmr(info.temporada, daTemporada);
-      console.log(`  posição mundial estimada (SC2Pulse): ${posicoes.size} MMRs de ${daTemporada.length} contas da temporada`);
-    } catch (erro) {
-      console.warn(`  posição mundial estimada (SC2Pulse) não veio: ${(erro as Error).message}`);
+    if (info) {
+      try {
+        const mmrs = [...melhor.values()].filter(daTemporada).map((i) => i.mmr);
+        posicoes = await posicoesMundiaisPorMmr(info.temporada, mmrs);
+        console.log(`  posição mundial estimada (SC2Pulse): ${posicoes.size} MMRs de ${mmrs.length} contas da temporada`);
+      } catch (erro) {
+        console.warn(`  posição mundial estimada (SC2Pulse) não veio: ${(erro as Error).message}`);
+      }
     }
-    const posicaoDe = (i: ItemLadder) => (inicio && (i.updatedAt ?? "") >= inicio ? (posicoes.get(i.mmr) ?? null) : null);
+    const posicaoDe = (i: ItemLadder) => (info && daTemporada(i) ? (posicoes.get(i.mmr) ?? null) : null);
 
     const entradas: (EntradaColetada & { liga: string | null })[] = [...melhor.values()]
       .sort((a, b) => b.mmr - a.mmr)
@@ -85,6 +99,7 @@ export const sc2: Fonte = {
         faccao: RACAS[(i.race ?? "").toLowerCase()] ?? null,
         avatar: null,
         liga: LIGAS[(i.league ?? "").toLowerCase()] ?? null,
+        ...(daTemporada(i) ? {} : { temporadaAnterior: true }),
       }));
 
     const ids = new Set(entradas.map((e) => e.idExterno.toLowerCase()));

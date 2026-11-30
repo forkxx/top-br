@@ -23,6 +23,8 @@ export interface EntradaColetada {
   avatar: string | null;
   /** WC3: as outras raças da conta com MMR próprio (só as com o mínimo de partidas), da de maior MMR para a menor. */
   outrasRacas?: OutraRaca[];
+  /** SC2: o MMR é de uma temporada anterior (a conta não jogou a atual). Perde para MMR desta temporada na regra de mesma pessoa. */
+  temporadaAnterior?: boolean;
 }
 
 /** Uma raça secundária da conta, com o MMR e as partidas dessa raça na temporada. */
