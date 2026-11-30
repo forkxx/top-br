@@ -35,4 +35,5 @@ e só depois algo é implementado.
 - As prévias reproduzem o desenho atual do componente (ex.: `desenhar()` do `GeradorGif.tsx`) com as variações ligadas
   por opções, para que o HOJE seja fiel ao que o site gera.
 - Texto em português do Brasil, nas folhas e na resposta.
+- Gerador de referência (canvas + Playwright) da rodada do GIF 1:1: `/mnt/project-files/gif-1x1-20-ideias/gerador/`.
 - Quadros de movimento mostram o tempo em segundos com vírgula ("1,2 s").
