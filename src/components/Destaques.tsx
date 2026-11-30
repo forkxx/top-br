@@ -4,9 +4,8 @@ import { destaquesDoRanking } from "@/lib/destaques";
 import { comSeta } from "@/lib/formato";
 import { racaAvatar } from "@/lib/faccoes";
 import { rotuloRating } from "@/lib/jogos";
-import type { Jogo, LinhaVisivel } from "@/lib/tipos";
+import type { LinhaVisivel } from "@/lib/tipos";
 import { Avatar } from "./Avatar";
-import { ChipJogo } from "./ChipJogo";
 
 export type TipoDestaque = "alta" | "queda" | "elo" | "novo" | "lider";
 
@@ -70,14 +69,12 @@ export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDes
   return semDados ? itens.map((i) => ({ ...i, vazio: "Sem dados ainda para o período" })) : itens;
 }
 
-/** Cartão de um destaque. `sigla` e `cor` aparecem nos destaques gerais, que misturam jogos. */
+/** Cartão de um destaque. */
 export function CartaoDestaque({
   item,
-  jogo,
   indice,
 }: {
   item: ItemDestaque;
-  jogo?: Pick<Jogo, "id" | "sigla" | "cor" | "corTexto">;
   /** Ordem na cascata de entrada. */
   indice?: number;
 }) {
@@ -86,9 +83,6 @@ export function CartaoDestaque({
     <div className={`hl hl-${item.tipo} entrada`} style={{ "--i": indice ?? 0 } as CSSProperties}>
       <div className="hl-topo">
         <small>{item.titulo}</small>
-        {jogo ? (
-<ChipJogo jogo={jogo} comCor />
-        ) : null}
       </div>
       {l ? (
         <div className="hl-corpo">

@@ -148,22 +148,6 @@ export function rankingPorPeriodo(jogoId: JogoId): Record<Periodo, LinhaVisivel[
   return Object.fromEntries(PERIODOS.map((p) => [p.id, rankingVisivel(jogoId, p.id)])) as Record<Periodo, LinhaVisivel[]>;
 }
 
-/** Destaques somando todos os jogos: quem mais subiu, caiu e ganhou ELO, e as estreias. */
-export function destaquesGerais(periodo: Periodo) {
-  const todas = JOGOS.flatMap((j) => rankingVisivel(j.id, periodo));
-  const veteranos = todas.filter((l) => !l.novo && !l.semHistorico);
-  const ordenar = (f: (l: LinhaVisivel) => number) => veteranos.slice().sort((a, b) => f(b) - f(a));
-  const alta = ordenar((l) => l.variacaoPosicao)[0];
-  const queda = ordenar((l) => -l.variacaoPosicao)[0];
-  const elo = ordenar((l) => l.variacaoElo)[0];
-  return {
-    maiorAlta: alta && alta.variacaoPosicao > 0 ? alta : null,
-    maiorQueda: queda && queda.variacaoPosicao < 0 ? queda : null,
-    maisElo: elo && elo.variacaoElo > 0 ? elo : null,
-    estreantes: todas.filter((l) => l.novo).sort((a, b) => a.posicao - b.posicao),
-  };
-}
-
 export function buscarJogadorPorSlug(slug: string): Jogador | undefined {
   return JOGADORES.find((j) => j.slug === slug);
 }
