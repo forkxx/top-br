@@ -24,6 +24,10 @@ const INTRO = 1.2;
 const TRANSICAO = 0.9;
 const PAUSA = 0.3;
 const FINAL = 3;
+/** Stories: capa de abertura parada, o tempo que ela leva para sumir e a fusão final com a capa (loop). */
+const CAPA = 1.2;
+const SAIDA_CAPA = 0.35;
+const FUSAO_LOOP = 0.4;
 const FPS_GIF = 15;
 const FPS_VIDEO = 30;
 
@@ -38,15 +42,31 @@ const dataCurta = (iso: string) => fmt.format(new Date(iso)).replace(",", " às"
 
 const suave = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-function duracao(d: DadosAnimacao) {
-  return INTRO + Math.max(0, d.quadros.length - 1) * (TRANSICAO + PAUSA) + FINAL;
+/**
+ * O visual de cada formato (escolhido pelo Max a partir das prévias de 30/11/2026).
+ * Feed: fontes maiores, cabeçalho compacto, top 3 em ouro/prata/bronze, fotos maiores com aro e colunas com rótulo.
+ * Stories: capa de abertura, variação em pílulas, entrada em cascata, fundo rico, ícone do jogo e loop sem tranco.
+ */
+const VISUAL: Record<
+  Formato,
+  { fontesMaiores: boolean; cabecalhoCompacto: boolean; podio: boolean; fotosGrandes: boolean; colunas: boolean; pilulas: boolean; capa: boolean; cascata: boolean; fundoRico: boolean; icone: boolean; loop: boolean }
+> = {
+  feed: { fontesMaiores: true, cabecalhoCompacto: true, podio: true, fotosGrandes: true, colunas: true, pilulas: false, capa: false, cascata: false, fundoRico: false, icone: false, loop: false },
+  stories: { fontesMaiores: false, cabecalhoCompacto: false, podio: false, fotosGrandes: false, colunas: false, pilulas: true, capa: true, cascata: true, fundoRico: true, icone: true, loop: true },
+};
+
+/** Segundos até a lista aparecer (a capa do stories vem antes). */
+const inicioLista = (formato: Formato) => (VISUAL[formato].capa ? CAPA : 0);
+
+function duracao(d: DadosAnimacao, formato: Formato) {
+  return inicioLista(formato) + INTRO + Math.max(0, d.quadros.length - 1) * (TRANSICAO + PAUSA) + FINAL;
 }
 
 /** Em que ponto da animação estamos: índice do quadro-chave (fracionário durante a transição). */
-function progresso(d: DadosAnimacao, t: number) {
+function progresso(d: DadosAnimacao, t: number, formato: Formato) {
   const k = d.quadros.length;
-  if (t <= INTRO || k < 2) return 0;
-  let resto = t - INTRO;
+  let resto = t - inicioLista(formato) - INTRO;
+  if (resto <= 0 || k < 2) return 0;
   for (let i = 0; i < k - 1; i++) {
     if (resto < TRANSICAO) return i + suave(resto / TRANSICAO);
     resto -= TRANSICAO;
@@ -73,6 +93,9 @@ async function carregarFontes(f: { titulo: string; texto: string }) {
   }
 }
 
+/** Chave do ícone do jogo no mapa de imagens (fica em `foto`). */
+const ICONE_JOGO = "#icone-jogo";
+
 type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null }>;
 
 function abrirImagem(src: string): Promise<HTMLImageElement | null> {
@@ -96,6 +119,8 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
       // segue sem fotos
     }
   }
+  const icone = await abrirImagem(`${BASE}/icones/jogos/${d.jogoId}.webp`);
+  saida.set(ICONE_JOGO, { foto: icone, raca: null });
   await Promise.all(
     d.jogadores.map(async (j) => {
       const dado = j.fotoUrl ? fotos[j.fotoUrl] : undefined;
@@ -107,7 +132,16 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
 }
 
 /** Avatar redondo: a foto cobrindo o círculo; sem ela, o ícone da raça (SC2) ou o "?" num círculo escuro. */
-function avatar(ctx: CanvasRenderingContext2D, foto: HTMLImageElement | null, raca: HTMLImageElement | null, x: number, cy: number, tam: number, fonte: string) {
+function avatar(
+  ctx: CanvasRenderingContext2D,
+  foto: HTMLImageElement | null,
+  raca: HTMLImageElement | null,
+  x: number,
+  cy: number,
+  tam: number,
+  fonte: string,
+  anel: string | null = null,
+) {
   const r = tam / 2;
   const cx = x + r;
   ctx.save();
@@ -135,6 +169,14 @@ function avatar(ctx: CanvasRenderingContext2D, foto: HTMLImageElement | null, ra
     }
   }
   ctx.restore();
+  if (anel) {
+    // Aro em volta da foto (feed: ouro/prata/bronze no top 3, discreto nos demais).
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = tam * 0.08;
+    ctx.strokeStyle = anel;
+    ctx.stroke();
+  }
 }
 
 function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -148,56 +190,191 @@ function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 const CORES_PODIO = ["#f5c542", "#c9d3db", "#d08a52"];
+type Fontes = { titulo: string; texto: string };
 
-function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: { titulo: string; texto: string }, imagens: Imagens) {
-  const { largura: W, altura: H } = FORMATOS[formato];
-  const story = formato === "stories";
-  ctx.save();
-  ctx.clearRect(0, 0, W, H);
-  // Fundo: verde-escuro do site com um brilho na cor do jogo.
+/** Fundo verde-escuro com o brilho na cor do jogo; no stories, degradê mais rico com listras finas e vinheta. */
+function pintarFundo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number, rico: boolean) {
   ctx.fillStyle = "#0b120e";
   ctx.fillRect(0, 0, W, H);
-  const brilho = ctx.createRadialGradient(W * 0.85, H * 0.05, 0, W * 0.85, H * 0.05, W * 1.1);
-  brilho.addColorStop(0, d.cor + "99");
-  brilho.addColorStop(1, d.cor + "00");
-  ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, W, H);
+  if (rico) {
+    const base = ctx.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, misturar(d.cor, "#0b120e", 0.82));
+    base.addColorStop(0.55, "#0d110c");
+    base.addColorStop(1, "#070a08");
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, W, H);
+    const brilho = ctx.createRadialGradient(W * 0.5, H * 0.18, 0, W * 0.5, H * 0.18, W * 0.85);
+    brilho.addColorStop(0, d.cor + "55");
+    brilho.addColorStop(1, d.cor + "00");
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.globalAlpha = 0.05;
+    ctx.strokeStyle = d.cor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = -H; x < W; x += 28) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + H, H);
+    }
+    ctx.stroke();
+    ctx.restore();
+    const vinheta = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    vinheta.addColorStop(0, "rgba(0,0,0,0)");
+    vinheta.addColorStop(1, "rgba(0,0,0,0.55)");
+    ctx.fillStyle = vinheta;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const brilho = ctx.createRadialGradient(W * 0.85, H * 0.05, 0, W * 0.85, H * 0.05, W * 1.1);
+    brilho.addColorStop(0, d.cor + "99");
+    brilho.addColorStop(1, d.cor + "00");
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, W, H);
+  }
   ctx.fillStyle = d.cor;
   ctx.fillRect(0, 0, W, 12);
+}
 
-  const margem = 60;
-  const p = progresso(d, t);
-  const k = Math.round(p);
-  const fim = t >= duracao(d) - FINAL;
+/** Mistura duas cores #rrggbb (p = peso da segunda). */
+function misturar(a: string, b: string, p: number) {
+  const n = (c: string, i: number) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+  return "#" + [0, 1, 2].map((i) => Math.round(n(a, i) * (1 - p) + n(b, i) * p).toString(16).padStart(2, "0")).join("");
+}
 
-  // Cabeçalho
-  const topo = story ? 150 : 70;
+/** Capa de abertura do stories: ícone do jogo, TOP 15 e o período. */
+function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number, f: Fontes, icone: HTMLImageElement | null) {
+  const meio = H / 2;
+  ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
+  if (icone) ctx.drawImage(icone, W / 2 - 160, meio - 560, 320, 320);
   ctx.fillStyle = "#ffd60a";
-  ctx.font = `800 ${story ? 40 : 30}px ${f.titulo}`;
-  ctx.fillText(`TOP BR · ${d.sigla.toUpperCase()}`, margem, topo);
+  ctx.font = `800 64px ${f.titulo}`;
+  ctx.fillText(`TOP BR · ${d.nome.toUpperCase()}`, W / 2, meio - 140);
   ctx.fillStyle = "#ffffff";
-  ctx.font = `800 ${story ? 104 : 72}px ${f.titulo}`;
-  ctx.fillText(`TOP 15 ${d.rotuloPeriodo.toUpperCase()}`, margem, topo + (story ? 100 : 70));
+  ctx.font = `800 250px ${f.titulo}`;
+  ctx.fillText("TOP 15", W / 2, meio + 95);
+  ctx.fillStyle = d.cor;
+  ctx.font = `800 140px ${f.titulo}`;
+  ctx.fillText(d.rotuloPeriodo.toUpperCase(), W / 2, meio + 240);
   ctx.fillStyle = "rgba(232,240,234,0.75)";
-  ctx.font = `500 ${story ? 34 : 26}px ${f.texto}`;
+  ctx.font = `500 38px ${f.texto}`;
+  ctx.fillText(`${dataCurta(d.quadros[0].em)} → ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W / 2, meio + 340);
+  ctx.textAlign = "left";
+}
+
+/** Pílula colorida da variação (▲ verde, ▼ vermelho, NOVO azul), alinhada pela direita. */
+function pilula(ctx: CanvasRenderingContext2D, texto: string, xDir: number, cy: number, h: number, cor: string, fonte: string) {
+  ctx.font = fonte;
+  const w = ctx.measureText(texto).width + h * 0.8;
+  retangulo(ctx, xDir - w, cy - h / 2, w, h, h / 2);
+  ctx.fillStyle = cor + "33";
+  ctx.fill();
+  ctx.fillStyle = cor;
+  ctx.textAlign = "center";
+  ctx.fillText(texto, xDir - w / 2, cy + 1);
+}
+
+function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: Fontes, imagens: Imagens) {
+  const { largura: W, altura: H } = FORMATOS[formato];
+  const story = formato === "stories";
+  const op = VISUAL[formato];
+  const icone = imagens.get(ICONE_JOGO)?.foto ?? null;
+  const total = duracao(d, formato);
+  const tLista = op.capa ? CAPA : 0;
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  pintarFundo(ctx, d, W, H, op.fundoRico);
+  // Capa de abertura (stories): parada até tLista e some enquanto a lista entra.
+  if (op.capa && t < tLista) {
+    pintarCapa(ctx, d, W, H, f, icone);
+    ctx.restore();
+    return;
+  }
+  const margem = 60;
+  const p = progresso(d, t, formato);
+  const k = Math.round(p);
+  const fim = t >= total - FINAL;
   const q0 = d.quadros[0];
   const qk = d.quadros[k];
-  ctx.fillText(`${d.nome} · de ${dataCurta(q0.em)} a ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, margem, topo + (story ? 160 : 112));
+  const dataCanto = fim ? "AGORA" : dataCurta(qk.em).toUpperCase();
 
-  // Data da coleta mostrada, no canto
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `700 ${story ? 40 : 30}px ${f.titulo}`;
-  ctx.fillText(fim ? "AGORA" : dataCurta(qk.em).toUpperCase(), W - margem, topo);
-  ctx.textAlign = "left";
+  // Cabeçalho
+  ctx.textBaseline = "alphabetic";
+  let y0: number;
+  if (op.cabecalhoCompacto) {
+    // Feed: título grande à esquerda; jogo e data empilhados à direita (sobra altura para as linhas).
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 92px ${f.titulo}`;
+    ctx.fillText(`TOP 15 ${d.rotuloPeriodo.toUpperCase()}`, margem, 118);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffd60a";
+    ctx.font = `800 34px ${f.titulo}`;
+    ctx.fillText(`TOP BR · ${d.sigla.toUpperCase()}`, W - margem, 70);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 30px ${f.titulo}`;
+    ctx.fillText(dataCanto, W - margem, 112);
+    ctx.textAlign = "left";
+    y0 = 150;
+  } else {
+    const topo = story ? 150 : 70;
+    const tamIcone = op.icone && icone ? 150 : 0;
+    const xTexto = margem + (tamIcone ? tamIcone + 24 : 0);
+    if (tamIcone) ctx.drawImage(icone!, margem, topo - 48, tamIcone, tamIcone);
+    ctx.fillStyle = "#ffd60a";
+    ctx.font = `800 ${story ? 40 : 30}px ${f.titulo}`;
+    ctx.fillText(`TOP BR · ${d.sigla.toUpperCase()}`, xTexto, topo);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${story ? 104 : 72}px ${f.titulo}`;
+    ctx.fillText(`TOP 15 ${d.rotuloPeriodo.toUpperCase()}`, xTexto, topo + (story ? 100 : 70));
+    ctx.fillStyle = "rgba(232,240,234,0.75)";
+    ctx.font = `500 ${story ? 34 : 26}px ${f.texto}`;
+    const periodo = `${d.nome} · de ${dataCurta(q0.em)} a ${dataCurta(d.quadros[d.quadros.length - 1].em)}`;
+    // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
+    ctx.fillText(periodo, tamIcone ? margem : xTexto, topo + (story ? 160 : 112) + (tamIcone ? 40 : 0));
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 ${story ? 40 : 30}px ${f.titulo}`;
+    ctx.fillText(dataCanto, W - margem, topo);
+    ctx.textAlign = "left";
+    y0 = story ? 400 + (tamIcone ? 30 : 0) : 215;
+  }
 
-  // Lista
-  const y0 = story ? 400 : 215;
-  const yFim = story ? H - 200 : H - 85;
-  const altura = (yFim - y0) / TOP;
-  const plate = altura * 0.82;
   const colPos = margem + (story ? 70 : 54);
+  const xPlaca = colPos;
+  const wPlaca = W - margem - xPlaca;
+  const recuoElo = story ? 170 : op.colunas ? 160 : 140;
+  const xElo = xPlaca + wPlaca - recuoElo;
+  // Rótulos das colunas (feed)
+  if (op.colunas) {
+    ctx.font = `700 20px ${f.texto}`;
+    ctx.fillStyle = "rgba(232,240,234,0.5)";
+    ctx.fillText("#", margem + 10, y0 + 14);
+    ctx.fillText("JOGADOR", xPlaca + 22, y0 + 14);
+    ctx.textAlign = "right";
+    ctx.fillText(d.rating.toUpperCase(), xElo, y0 + 14);
+    ctx.fillText("POSIÇÃO", xPlaca + wPlaca - 22, y0 + 14);
+    ctx.textAlign = "left";
+    y0 += 26;
+  }
+
+  // Lista: no feed o top 3 ganha linhas 45% mais altas.
+  const yFim = story ? H - 200 : H - (op.cabecalhoCompacto ? 75 : 85);
+  const pesos = Array.from({ length: TOP }, (_, i) => (op.podio && i < 3 ? 1.45 : 1));
+  const unidade = (yFim - y0) / pesos.reduce((a, b) => a + b, 0);
+  const pesoEm = (i: number) => pesos[Math.max(0, Math.min(TOP - 1, i))];
+  /** y do topo de uma posição (fracionária durante a troca) e a altura da linha ali. */
+  const yDe = (pos: number) => {
+    const i = Math.floor(pos - 1);
+    let y = y0;
+    for (let n = 0; n < Math.min(i, TOP); n++) y += pesos[n] * unidade;
+    if (i >= TOP) y += (i - TOP) * unidade;
+    return y + (pos - 1 - i) * pesoEm(i) * unidade;
+  };
+  const alturaEm = (pos: number) => {
+    const i = Math.floor(pos - 1);
+    const fr = pos - 1 - i;
+    return (pesoEm(i) * (1 - fr) + pesoEm(i + 1) * fr) * unidade;
+  };
   const i0 = Math.floor(p);
   const i1 = Math.min(d.quadros.length - 1, i0 + 1);
   const frac = p - i0;
@@ -206,9 +383,10 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
 
   // Números fixos das posições
   for (let i = 0; i < TOP; i++) {
-    const y = y0 + i * altura + plate / 2;
+    const plate = pesos[i] * unidade * 0.82;
+    const y = yDe(i + 1) + plate / 2;
     ctx.fillStyle = i < 3 ? CORES_PODIO[i] : "rgba(232,240,234,0.55)";
-    ctx.font = `800 ${Math.round(plate * 0.62)}px ${f.titulo}`;
+    ctx.font = `800 ${Math.round(unidade * 0.82 * (op.fontesMaiores ? 0.7 : 0.62) * (pesos[i] > 1 ? 1.3 : 1))}px ${f.titulo}`;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     ctx.fillText(String(i + 1), colPos - 12, y + 2);
@@ -233,43 +411,64 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     .filter((l) => l.pos < TOP + 1.4)
     .sort((x, y) => y.pos - x.pos);
   const colunaRaca = d.jogadores.some((j) => j.racaIcone && !j.racaNoAvatar);
-  const xPlaca = colPos;
-  const wPlaca = W - margem - xPlaca;
   for (const l of linhas) {
-    const y = y0 + (l.pos - 1) * altura;
-    const alfa = Math.max(0, Math.min(1, TOP + 1 - l.pos));
+    const y = yDe(l.pos);
+    const plate = alturaEm(l.pos) * 0.82;
+    const posR = Math.round(l.pos);
+    const medalha = op.podio && posR <= 3 ? CORES_PODIO[posR - 1] : null;
+    // Altura de referência das letras (no top 3 do feed, 30% maior).
+    const base = unidade * 0.82 * (medalha ? 1.3 : 1);
+    let alfa = Math.max(0, Math.min(1, TOP + 1 - l.pos));
+    let desloc = 0;
+    if (op.cascata && t < tLista + INTRO) {
+      // Entrada em cascata: cada linha desliza da direita um pouco depois da de cima.
+      const a = Math.max(0, Math.min(1, (t - tLista - (posR - 1) * 0.055) / 0.35));
+      alfa *= a;
+      desloc = (1 - suave(a)) * 140;
+    }
+    if (alfa <= 0) continue;
+    ctx.save();
     ctx.globalAlpha = alfa;
+    ctx.translate(desloc, 0);
     retangulo(ctx, xPlaca, y, wPlaca, plate, plate * 0.22);
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fillStyle = op.colunas ? (posR % 2 ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.045)") : "rgba(255,255,255,0.08)";
     ctx.fill();
-    ctx.fillStyle = d.cor;
+    if (medalha) {
+      const g = ctx.createLinearGradient(xPlaca, 0, xPlaca + wPlaca, 0);
+      g.addColorStop(0, medalha + "55");
+      g.addColorStop(1, medalha + "08");
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = medalha + "aa";
+      ctx.stroke();
+    }
+    ctx.fillStyle = medalha ?? d.cor;
     retangulo(ctx, xPlaca, y, 8, plate, 4);
     ctx.fill();
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `700 ${Math.round(plate * 0.56)}px ${f.titulo}`;
     const cy = y + plate / 2 + 2;
-    const tamAvatar = plate * 0.76;
+    const xAvatar = xPlaca + (op.fotosGrandes ? 16 : 22);
+    const tamAvatar = plate * (op.fotosGrandes ? 0.9 : 0.76);
     const img = imagens.get(l.j.id);
     const foto = img?.foto ?? null;
     // A raça vai no avatar (SC2 sem foto) ou ao lado do nick (WC3, e SC2 com foto), como nos cartões.
     const racaNoAvatar = !foto && l.j.racaNoAvatar ? (img?.raca ?? null) : null;
     const racaAoLado = racaNoAvatar ? null : (img?.raca ?? null);
-    avatar(ctx, foto, racaNoAvatar, xPlaca + 22, y + plate / 2, tamAvatar, f.titulo);
+    const anel = op.fotosGrandes ? (medalha ?? (posR <= 3 ? CORES_PODIO[posR - 1] : "rgba(255,255,255,0.25)")) : null;
+    avatar(ctx, foto, racaNoAvatar, xAvatar, y + plate / 2, tamAvatar, f.titulo, anel);
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
-    ctx.font = `700 ${Math.round(plate * 0.56)}px ${f.titulo}`;
+    ctx.font = `${op.fontesMaiores ? 800 : 700} ${Math.round(base * (op.fontesMaiores ? 0.64 : 0.56))}px ${f.titulo}`;
     // Ordem: foto, ícone da raça (quando vai ao lado) e nick.
-    const tamRaca = plate * 0.72;
-    const xRaca = xPlaca + 22 + tamAvatar + plate * 0.22;
+    const tamRaca = Math.min(plate, unidade * 0.82) * 0.72;
+    const xRaca = xAvatar + tamAvatar + plate * 0.22;
     if (racaAoLado) ctx.drawImage(racaAoLado, xRaca, y + (plate - tamRaca) / 2, tamRaca, tamRaca);
     // No WC3 o espaço da raça fica reservado mesmo sem ícone (ex.: aleatório), para os nicks alinharem.
-    const xNick = racaAoLado || colunaRaca ? xRaca + tamRaca + plate * 0.22 : xPlaca + 22 + tamAvatar + plate * 0.28;
+    const xNick = racaAoLado || colunaRaca ? xRaca + tamRaca + plate * 0.22 : xAvatar + tamAvatar + plate * 0.28;
     let nick = l.j.nick;
-    const maxNick = wPlaca * 0.55 - (xNick - xPlaca - 26);
+    const maxNick = xElo - 110 - xNick;
     while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
     ctx.fillText(nick, xNick, cy);
-
     // Variação em relação ao início do período
     const inicio = q0.pos[l.j.id]?.[0];
     const agora = l.real;
@@ -285,19 +484,22 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       } else rotulo = "–";
     }
     ctx.textAlign = "right";
-    ctx.font = `700 ${Math.round(plate * 0.58)}px ${f.titulo}`;
+    ctx.font = `${op.fontesMaiores ? 800 : 700} ${Math.round(base * (op.fontesMaiores ? 0.64 : 0.58))}px ${f.titulo}`;
     ctx.fillStyle = "#ffffff";
-    const xElo = xPlaca + wPlaca - (story ? 170 : 140);
     ctx.fillText(String(l.elo), xElo, cy);
-    ctx.fillStyle = cor;
-    ctx.fillText(rotulo, xPlaca + wPlaca - 22, cy);
-    ctx.textAlign = "left";
-    ctx.globalAlpha = 1;
+    if (op.pilulas && rotulo && rotulo !== "–") {
+      pilula(ctx, rotulo, xPlaca + wPlaca - 14, cy, plate * 0.66, cor, `800 ${Math.round(base * 0.5)}px ${f.titulo}`);
+    } else {
+      ctx.fillStyle = cor;
+      ctx.fillText(rotulo, xPlaca + wPlaca - 22, cy);
+    }
+    ctx.restore();
   }
   ctx.restore();
 
   // Rodapé
   ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
   ctx.fillStyle = "rgba(232,240,234,0.7)";
   ctx.font = `500 ${story ? 30 : 22}px ${f.texto}`;
   ctx.fillText(`${d.rating} · Dados: ${d.fonte}`, margem, H - (story ? 110 : 34));
@@ -305,6 +507,22 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${story ? 44 : 32}px ${f.titulo}`;
   ctx.fillText("TOP BR", W - margem, H - (story ? 106 : 32));
+  ctx.textAlign = "left";
+
+  // Capa sumindo por cima da lista que entra (stories)
+  if (op.capa && t < tLista + SAIDA_CAPA) {
+    ctx.globalAlpha = 1 - (t - tLista) / SAIDA_CAPA;
+    pintarFundo(ctx, d, W, H, op.fundoRico);
+    pintarCapa(ctx, d, W, H, f, icone);
+    ctx.globalAlpha = 1;
+  }
+  // Loop sem tranco (stories): no fim, funde com o primeiro quadro (a capa).
+  if (op.loop && t > total - FUSAO_LOOP) {
+    ctx.globalAlpha = Math.min(1, (t - (total - FUSAO_LOOP)) / FUSAO_LOOP);
+    pintarFundo(ctx, d, W, H, op.fundoRico);
+    if (op.capa) pintarCapa(ctx, d, W, H, f, icone);
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 
@@ -474,7 +692,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     let quadro = 0;
     let vivo = true;
     const f = fontes();
-    const total = duracao(dados);
+    const total = duracao(dados, formato);
     const inicio = performance.now();
     const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     Promise.all([carregarFontes(f), emCarga]).then(([, imagens]) => {
@@ -511,9 +729,9 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         desenhar(ctx, dados, formato, t, f, imagens);
         return ctx.getImageData(0, 0, w, h).data;
       };
-      // Paleta única, tirada do começo, do meio e do fim.
-      const total = duracao(dados);
-      const amostras = [0, total / 2, total].map(pintar);
+      // Paleta única, tirada do começo, do meio, da lista final e do último quadro.
+      const total = duracao(dados, formato);
+      const amostras = [0, total / 2, total - FINAL, total].map(pintar);
       const junta = new Uint8ClampedArray(amostras.reduce((s, a) => s + a.length, 0));
       let o = 0;
       for (const a of amostras) {
@@ -522,17 +740,29 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       }
       const paleta = quantize(junta, 256);
       const gif = GIFEncoder();
-      // Quadros: parado nas pausas (um quadro longo), animado nas transições.
-      const trechos: { t: number; ms: number }[] = [{ t: 0, ms: INTRO * 1000 }];
-      let t = INTRO;
+      // Quadros: parado nas pausas (um quadro longo), animado nas transições, na entrada e na fusão final.
+      const trechos: { t: number; ms: number }[] = [];
+      const parado = (t: number, seg: number) => trechos.push({ t, ms: seg * 1000 });
+      const animado = (de: number, ate: number) => {
+        const n = Math.max(1, Math.round((ate - de) * FPS_GIF));
+        for (let j = 1; j <= n; j++) trechos.push({ t: de + (j / n) * (ate - de) - 0.0001, ms: ((ate - de) * 1000) / n });
+      };
+      const visual = VISUAL[formato];
+      const capa = inicioLista(formato);
+      if (capa) parado(0, capa);
+      if (visual.cascata || visual.capa) animado(capa, capa + INTRO);
+      else parado(0, INTRO);
+      let t = capa + INTRO;
       for (let i = 0; i < dados.quadros.length - 1; i++) {
-        const n = Math.round(TRANSICAO * FPS_GIF);
-        for (let j = 1; j <= n; j++) trechos.push({ t: t + (j / n) * TRANSICAO - 0.0001, ms: 1000 / FPS_GIF });
+        animado(t, t + TRANSICAO);
         t += TRANSICAO;
-        trechos.push({ t: t + PAUSA / 2, ms: PAUSA * 1000 });
+        parado(t + PAUSA / 2, PAUSA);
         t += PAUSA;
       }
-      trechos.push({ t: total, ms: FINAL * 1000 });
+      if (visual.loop) {
+        parado(total - FUSAO_LOOP - 0.0001, FINAL - FUSAO_LOOP);
+        animado(total - FUSAO_LOOP, total);
+      } else parado(total, FINAL);
       for (let i = 0; i < trechos.length; i++) {
         const px = pintar(trechos[i].t);
         gif.writeFrame(applyPalette(px, paleta), w, h, { palette: i === 0 ? paleta : undefined, delay: trechos[i].ms, repeat: 0 });
@@ -623,7 +853,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     };
     const codificador = new VideoEncoder({ output: receber, error: (e) => (erro = e) });
     codificador.configure({ ...configH264(codec, largura, altura), avc: { format: formatoH264 } });
-    const total = duracao(dados);
+    const total = duracao(dados, formato);
     const n = Math.ceil(total * FPS_VIDEO);
     const dur = 1_000_000 / FPS_VIDEO;
     try {
@@ -670,7 +900,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       cod.speed = 10;
       cod.groupOfPictures = FPS_VIDEO * 2;
       cod.initialize();
-      const total = duracao(dados);
+      const total = duracao(dados, formato);
       const n = Math.ceil(total * FPS_VIDEO);
       for (let i = 0; i <= n; i++) {
         desenhar(ctx, dados, formato, Math.min(i / FPS_VIDEO, total), f, imagens);
@@ -704,7 +934,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     const partes: Blob[] = [];
     gravador.ondataavailable = (e) => e.data.size && partes.push(e.data);
     const terminou = new Promise<void>((r) => (gravador.onstop = () => r()));
-    const total = duracao(dados);
+    const total = duracao(dados, formato);
     gravador.start();
     const inicio = performance.now();
     await new Promise<void>((resolve) => {
@@ -834,7 +1064,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         : modoMp4 === "wasm"
           ? `MP4 em ${largura}×${altura} pelo codificador do site (leva uns 10 a 30 s neste navegador) e abre no WhatsApp, iPhone e Instagram. O GIF sai em ${largura / 2}×${altura / 2}.`
           : modoMp4 === "gravador"
-            ? `MP4 e WebM em ${largura}×${altura}, gravados em tempo real (uns ${Math.round(duracao(dados))} s). O GIF sai em ${largura / 2}×${altura / 2}.`
+            ? `MP4 e WebM em ${largura}×${altura}, gravados em tempo real (uns ${Math.round(duracao(dados, formato))} s). O GIF sai em ${largura / 2}×${altura / 2}.`
             : `Este navegador não gera MP4 (use Chrome, Edge ou Safari atualizados). ${webm ? `O WebM sai em ${largura}×${altura}, mas não abre no WhatsApp nem no iPhone. ` : ""}O GIF sai em ${largura / 2}×${altura / 2}.`;
 
   if (dados.indisponivel) {
@@ -859,7 +1089,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
           <canvas ref={previa} width={largura / 2} height={altura / 2} aria-label={`Prévia da animação do top 15 de ${dados.nome}`} />
         </div>
         <p>
-          <b>Animação do top 15</b> · {Math.round(duracao(dados))} s · {dados.quadros.length} coletas
+          <b>Animação do top 15</b> · {Math.round(duracao(dados, formato))} s · {dados.quadros.length} coletas
         </p>
         <div className="acoes">
           <button className="btn forte" type="button" onClick={gerarMp4} disabled={ocupado || codecsAtuais === undefined || modoMp4 === null}>
