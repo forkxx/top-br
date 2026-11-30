@@ -181,6 +181,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                         faccao={faccaoVisivel(jogo.id, p.conta.faccaoPrincipal)}
                         corFaccao={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
                         atual={a}
+                        variacao24h={p.variacao24h}
                       />
                       {comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
                         <div className="acoes carta-acoes">
