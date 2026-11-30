@@ -75,6 +75,11 @@ const curadoPorConta = new Map<string, number>();
 LISTA.jogadores.forEach((j, i) => j.contas.forEach((c) => curadoPorConta.set(chave(c.jogo, c.idExterno), i)));
 const excluidas = new Set(LISTA.excluir.map((c) => chave(c.jogo, c.idExterno)));
 
+/** Conta na lista de exclusão (não brasileiro, conta extra ou hacker): fica fora também do top mundial. */
+export function contaExcluida(jogo: JogoId, idExterno: string) {
+  return excluidas.has(chave(jogo, idExterno));
+}
+
 function entra(jogo: JogoId, e: EntradaColetada) {
   const k = chave(jogo, e.idExterno);
   if (curadoPorConta.has(k)) return true;
