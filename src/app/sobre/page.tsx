@@ -3,7 +3,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { HORAS_ENTRE_COLETAS, LISTA } from "@/lib/dados";
 import type { JogoId } from "@/lib/tipos";
 import { JOGOS } from "@/lib/jogos";
-import { FORMULARIO_JOGADOR_URL, URL_PEDIDO_JOGADOR } from "@/lib/marca";
+import { FORMULARIO_JOGADOR_URL } from "@/lib/marca";
 
 export const metadata: Metadata = { title: "Sobre" };
 
@@ -98,25 +98,11 @@ export default function Page() {
             pedida (LGPD).
           </p>
           <p className="acoes-pedido">
-            {FORMULARIO_JOGADOR_URL && (
-              <a className="btn forte" href={FORMULARIO_JOGADOR_URL} target="_blank" rel="noopener noreferrer">
-                Fazer um pedido
-              </a>
-            )}
-            <a
-              className={FORMULARIO_JOGADOR_URL ? "btn link-externo" : "btn forte"}
-              href={URL_PEDIDO_JOGADOR}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {FORMULARIO_JOGADOR_URL ? "Pedir pelo GitHub" : "Fazer um pedido (conta no GitHub)"}
+            <a className="btn forte" href={FORMULARIO_JOGADOR_URL} target="_blank" rel="noopener noreferrer">
+              Fazer um pedido
             </a>
           </p>
-          <p>
-            {FORMULARIO_JOGADOR_URL
-              ? "O formulário não pede conta e só a equipe do Top BR vê as respostas. O pedido pelo GitHub fica público."
-              : "O pedido abre um formulário no GitHub, que pede uma conta gratuita e fica público: não coloque dados pessoais nele."}
-          </p>
+          <p>O formulário não pede conta e só a equipe do Top BR vê as respostas.</p>
         </div>
       </main>
     </>

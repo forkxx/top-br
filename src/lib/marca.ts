@@ -44,7 +44,7 @@ export function urlPedirCartao(jogo?: string, slug?: string, nick?: string) {
 
 /**
  * Formulário sem conta (Google Forms, Tally etc.) para incluir, corrigir ou remover um jogador.
- * Vazio enquanto não existir: aí a página Sobre mostra só o formulário do GitHub.
+ * É o único caminho de pedido mostrado na página Sobre.
  */
 export const FORMULARIO_JOGADOR_URL = "https://forms.gle/4AcXM9R22xpQCypF7";
 
