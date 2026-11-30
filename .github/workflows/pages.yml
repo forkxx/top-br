@@ -15,6 +15,10 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # O site fica em https://<usuário>.github.io/<repositório>/
+  NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+
 jobs:
   # O lint roda à parte e não segura a publicação: em 28 a 30/11, 16 das 19 publicações que
   # falharam pararam no lint, e a coleta das 08:19 de 30/11 só foi ao ar 13 min depois.
@@ -30,6 +34,63 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
+  # Etapa rápida: as páginas com os dados novos e os cartões da publicação anterior.
+  # O ranking novo vai ao ar em ~1 a 2 min, sem esperar os cartões (build sem cartões: ~30 s).
+  rapido:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cartões da publicação anterior
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache-cartoes
+          key: cartoes-${{ github.run_id }}
+          restore-keys: cartoes-
+      - name: Build sem desenhar cartões
+        run: npx next build
+        env:
+          CARTOES_ADIADOS: "1"
+      - name: Pôr os cartões anteriores no lugar
+        run: |
+          if [ -d .cache-cartoes/ultimo-site/cartoes ]; then
+            # Só troca os marcadores das rotas de cartão; arquivos novos do build (JSON etc.) ficam.
+            (cd .cache-cartoes/ultimo-site && find cartoes -type f \( -name '*.png' -o -name '*.webp' \) -print0) |
+              while IFS= read -r -d '' f; do
+                if [ -f "out/$f" ] || [ "${f##*.}" = webp ]; then mkdir -p "out/$(dirname "$f")"; cp ".cache-cartoes/ultimo-site/$f" "out/$f"; fi
+              done
+          else
+            echo "Sem cartões anteriores no cache: a etapa rápida não publica."
+            echo "pular=1" >> "$GITHUB_ENV"
+          fi
+      - if: env.pular != '1'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: site-rapido
+          path: out
+
+  publicar-rapido:
+    if: github.event_name != 'pull_request'
+    needs: rapido
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: site-rapido
+        continue-on-error: true
+
+  # Etapa completa: desenha só os cartões que mudaram (cache por conteúdo em .cache-cartoes,
+  # ver src/lib/png-cartao.ts), comprime em PNG de 256 cores e gera as prévias WebP.
   build:
     runs-on: ubuntu-latest
     steps:
@@ -39,19 +100,36 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache-cartoes
+          key: cartoes-${{ github.run_id }}
+          restore-keys: cartoes-
       - name: Build estático
         run: npm run build
-        env:
-          # O site fica em https://<usuário>.github.io/<repositório>/
-          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      - name: Guardar os cartões para a próxima publicação
+        if: github.event_name != 'pull_request'
+        run: |
+          # Entradas do cache não usadas neste build (desenhos antigos) saem.
+          find .cache-cartoes -maxdepth 1 -type f -mmin +90 -delete || true
+          rm -rf .cache-cartoes/ultimo-site && mkdir -p .cache-cartoes/ultimo-site
+          cp -r out/cartoes .cache-cartoes/ultimo-site/
+          du -sh .cache-cartoes
+      - if: github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache-cartoes
+          key: cartoes-${{ github.run_id }}
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: out
 
   deploy:
-    if: github.event_name != 'pull_request'
-    needs: build
+    # Roda mesmo se a etapa rápida falhar ou for pulada.
+    if: always() && github.event_name != 'pull_request' && needs.build.result == 'success'
+    # Depois da etapa rápida, para a versão completa ser sempre a última a ir ao ar.
+    needs: [build, publicar-rapido]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

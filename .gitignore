@@ -42,3 +42,4 @@ next-env.d.ts
 
 # cache das requisições condicionais da coleta (guardado pelo actions/cache)
 /.cache-http/
+/.cache-cartoes/

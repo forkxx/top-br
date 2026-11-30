@@ -1,0 +1,143 @@
+// PNG dos cartões no build, com cache por conteúdo e compressão.
+//
+// 1. Cache por conteúdo: o desenho (a árvore do Satori, com fotos e camadas já embutidas) vira um
+//    hash, junto com a "versão do desenho" (hash dos arquivos de código, fontes e ícones usados).
+//    Se o hash já estiver em .cache-cartoes/ (guardado entre builds pelo actions/cache), o PNG
+//    pronto é reaproveitado sem passar pelo Satori nem pelo resvg. Dois builds com os mesmos dados
+//    dão PNGs idênticos byte a byte, então o reaproveitamento não muda nada no resultado. Em
+//    30/11/2026, entre duas coletas seguidas, 80 dos 206 cartões não mudaram.
+// 2. Compressão: o PNG cheio do resvg (média 1,87 MB) sai em PNG com paleta de 256 cores e
+//    pontilhado (libimagequant, via sharp): ~89% menor, mesmo formato e mesmo tamanho em pixels.
+// 3. Prévia leve: uma cópia WebP (qualidade 90) do desenho original fica no cache, indexada pelo
+//    hash do PNG final; scripts/pos-build-cartoes.mjs a copia para o lado de cada PNG em out/
+//    (o Estúdio mostra a WebP e o botão de baixar continua entregando o PNG).
+
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ImageResponse } from "next/og";
+import type { ReactElement } from "react";
+import sharp from "sharp";
+import { fotoPronta } from "./fotos-cartao";
+
+type Opcoes = ConstructorParameters<typeof ImageResponse>[1];
+
+const RAIZ = process.cwd();
+export const PASTA_CACHE_CARTOES = join(RAIZ, ".cache-cartoes");
+/** Pastas e arquivos que mudam o desenho: qualquer mudança neles invalida o cache inteiro. */
+const ENTRADAS_DA_VERSAO = ["src/lib", "src/app/cartoes", "assets", "public/icones", "package-lock.json"];
+/** Mude para forçar um cache novo (por exemplo, ao trocar a compressão). */
+const FORMATO = "png256-dither1-webp90-v1";
+
+let versao: string | null = null;
+
+function arquivosDe(caminho: string, saida: string[]) {
+  if (!existsSync(caminho)) return;
+  if (statSync(caminho).isFile()) {
+    saida.push(caminho);
+    return;
+  }
+  for (const nome of readdirSync(caminho).sort()) arquivosDe(join(caminho, nome), saida);
+}
+
+/** Hash dos arquivos que definem o desenho dos cartões (calculado uma vez por processo). */
+function versaoDoDesenho() {
+  if (versao) return versao;
+  const h = createHash("sha1").update(FORMATO);
+  const arquivos: string[] = [];
+  for (const e of ENTRADAS_DA_VERSAO) arquivosDe(join(RAIZ, e), arquivos);
+  for (const f of arquivos) h.update(f.slice(RAIZ.length)).update(readFileSync(f));
+  versao = h.digest("hex");
+  return versao;
+}
+
+/**
+ * Hash do desenho: a árvore de elementos em JSON. Componentes viram o próprio nome (o código deles
+ * está na versão do desenho) e cada URL de foto leva junto se a foto carregou neste build, para
+ * um cartão desenhado com "?" não ser reaproveitado quando a foto voltar.
+ */
+function hashDoDesenho(elemento: ReactElement, opcoes: Opcoes) {
+  const json = JSON.stringify(
+    { elemento, largura: opcoes?.width, altura: opcoes?.height },
+    (_chave, valor) => {
+      if (typeof valor === "function") return `componente:${valor.displayName ?? valor.name ?? "?"}`;
+      if (typeof valor === "symbol") return String(valor);
+      if (typeof valor === "string" && /^https?:\/\//.test(valor)) return `${valor}#${fotoPronta(valor) ? "ok" : "sem"}`;
+      return valor;
+    },
+  );
+  return createHash("sha1").update(versaoDoDesenho()).update(json).digest("hex");
+}
+
+function lerDoCache(arquivo: string): Buffer | null {
+  if (!existsSync(arquivo)) return null;
+  try {
+    const agora = new Date();
+    utimesSync(arquivo, agora, agora); // marca como usado neste build (o workflow limpa os não usados)
+    return readFileSync(arquivo);
+  } catch {
+    return null;
+  }
+}
+
+function gravarNoCache(arquivo: string, bytes: Buffer) {
+  try {
+    mkdirSync(PASTA_CACHE_CARTOES, { recursive: true });
+    writeFileSync(arquivo, bytes);
+  } catch {
+    // O cache é só economia de tempo: se não der para gravar, o cartão sai do mesmo jeito.
+  }
+}
+
+const estatisticas = { reaproveitados: 0, desenhados: 0 };
+
+/** PNG comprimido do cartão (do cache ou desenhado agora), como resposta da rota estática. */
+export async function respostaCartao(elemento: ReactElement, opcoes: Opcoes): Promise<Response> {
+  const hash = hashDoDesenho(elemento, opcoes);
+  const arquivo = join(PASTA_CACHE_CARTOES, `${hash}.png`);
+  let png = lerDoCache(arquivo);
+  if (png) {
+    estatisticas.reaproveitados++;
+  } else {
+    const bruto = Buffer.from(await new ImageResponse(elemento, opcoes).arrayBuffer());
+    const [comprimido, webp] = await Promise.all([
+      sharp(bruto).png({ palette: true, colours: 256, dither: 1, effort: 7, compressionLevel: 9 }).toBuffer(),
+      sharp(bruto).webp({ quality: 90, effort: 4 }).toBuffer(),
+    ]);
+    png = comprimido;
+    estatisticas.desenhados++;
+    gravarNoCache(arquivo, png);
+    gravarNoCache(join(PASTA_CACHE_CARTOES, `${createHash("sha1").update(png).digest("hex")}.webp`), webp);
+  }
+  return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png" } });
+}
+
+/**
+ * Camada fixa (fundo, moldura) desenhada pelo ImageResponse, sem compressão (ela entra dentro de
+ * outros cartões), com o mesmo cache por conteúdo.
+ */
+export async function pngBrutoComCache(elemento: ReactElement, opcoes: Opcoes): Promise<Buffer> {
+  const arquivo = join(PASTA_CACHE_CARTOES, `${hashDoDesenho(elemento, opcoes)}.camada.png`);
+  const guardado = lerDoCache(arquivo);
+  if (guardado) return guardado;
+  const bruto = Buffer.from(await new ImageResponse(elemento, opcoes).arrayBuffer());
+  gravarNoCache(arquivo, bruto);
+  return bruto;
+}
+
+export function estatisticasCartoes() {
+  return { ...estatisticas };
+}
+
+/**
+ * Publicação em duas etapas (.github/workflows/pages.yml): na etapa rápida (CARTOES_ADIADOS=1) as
+ * rotas de cartão não desenham nada e devolvem um marcador; o workflow põe no lugar os cartões da
+ * publicação anterior, e a etapa completa troca pelos novos minutos depois.
+ */
+export function cartoesAdiados() {
+  return process.env.CARTOES_ADIADOS === "1";
+}
+
+export function cartaoAdiado() {
+  return new Response("cartão adiado para a etapa completa da publicação", { headers: { "Content-Type": "image/png" } });
+}

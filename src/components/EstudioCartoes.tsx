@@ -71,7 +71,11 @@ function Opcoes<T extends string>({
   );
 }
 
-/** Prévia de um cartão, com esqueleto enquanto o PNG carrega. */
+/**
+ * Prévia de um cartão, com esqueleto enquanto a imagem carrega. A prévia mostra a cópia WebP
+ * (gerada no build ao lado de cada PNG, ~95% menor) e o botão de baixar entrega o PNG.
+ * Se a WebP não abrir, a prévia cai no PNG.
+ */
 function Previa({
   src,
   largura,
@@ -90,17 +94,29 @@ function Previa({
   classe: string;
 }) {
   const [pronto, setPronto] = useState(false);
+  const [semWebp, setSemWebp] = useState(false);
   const img = useRef<HTMLImageElement>(null);
+  const previa = semWebp || !src.endsWith(".png") ? src : src.replace(/\.png$/, ".webp");
   useEffect(() => {
-    // A imagem pode ter carregado antes de o React assumir a página.
-    if (img.current?.complete && img.current.naturalWidth > 0) setPronto(true);
-  }, [src]);
+    // A imagem pode ter carregado (ou falhado) antes de o React assumir a página.
+    const el = img.current;
+    if (el?.complete && el.naturalWidth > 0) setPronto(true);
+    else if (el?.complete && previa !== src) setSemWebp(true);
+  }, [src, previa]);
   return (
     <div className={`previa ${classe}`}>
       <div className={`previa-moldura${pronto ? " pronta" : ""}`} style={{ aspectRatio: `${largura} / ${altura}` }}>
         {pronto ? null : <span className="esq previa-esq" aria-hidden="true" />}
         {/* eslint-disable-next-line @next/next/no-img-element -- a imagem já é o PNG final */}
-        <img ref={img} src={src} width={largura} height={altura} alt={`Prévia do cartão ${rotulo}`} onLoad={() => setPronto(true)} />
+        <img
+          ref={img}
+          src={previa}
+          width={largura}
+          height={altura}
+          alt={`Prévia do cartão ${rotulo}`}
+          onLoad={() => setPronto(true)}
+          onError={() => (previa !== src ? setSemWebp(true) : undefined)}
+        />
       </div>
       <p>
         <b>{rotulo}</b> · {medida}

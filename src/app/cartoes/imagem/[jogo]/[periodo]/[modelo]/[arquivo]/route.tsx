@@ -1,4 +1,4 @@
-import { ImageResponse } from "next/og";
+import { cartaoAdiado, cartoesAdiados, respostaCartao } from "@/lib/png-cartao";
 import { FORMATOS, MODELOS_GERAIS, MODELOS_RANKING, ehFormato, ehModeloRanking, prepararCamadas, elementoCartao } from "@/lib/cartoes";
 import { TODOS, ehJogoOuTodos, elementoVariacao, prepararCamadasGerais } from "@/lib/cartoes-variacao";
 import { FONTES_CARTAO } from "@/lib/fontes-cartao";
@@ -22,6 +22,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imagem/[jogo]/[periodo]/[modelo]/[arquivo]">) {
+  if (cartoesAdiados()) return cartaoAdiado();
   const { jogo, periodo, modelo, arquivo } = await params;
   const formato = arquivo.replace(/\.png$/, "");
   if (!ehJogoOuTodos(jogo) || !ehPeriodo(periodo) || !ehModeloRanking(modelo) || !arquivo.endsWith(".png") || !ehFormato(formato)) {
@@ -32,12 +33,12 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imag
   if (jogo === TODOS) {
     if (modelo !== "subiu" && modelo !== "caiu") return new Response("Cartão não encontrado", { status: 404 });
     await Promise.all([...JOGOS.map((j) => prepararFotos(j.id)), prepararCamadasGerais()]);
-    return new ImageResponse(elementoVariacao({ alvo: TODOS, periodo, modelo, formato }), opcoes);
+    return respostaCartao(elementoVariacao({ alvo: TODOS, periodo, modelo, formato }), opcoes);
   }
   await Promise.all([prepararFotos(jogo), prepararCamadas(jogo)]);
   const elemento =
     modelo === "subiu" || modelo === "caiu"
       ? elementoVariacao({ alvo: jogo, periodo, modelo, formato })
       : elementoCartao({ jogoId: jogo, periodo, formato });
-  return new ImageResponse(elemento, opcoes);
+  return respostaCartao(elemento, opcoes);
 }

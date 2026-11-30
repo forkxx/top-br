@@ -1,4 +1,4 @@
-import { ImageResponse } from "next/og";
+import { cartaoAdiado, cartoesAdiados, respostaCartao } from "@/lib/png-cartao";
 import { FORMATOS } from "@/lib/cartoes-config";
 import { elementoMundial, prepararCamadasMundial } from "@/lib/cartao-mundial";
 import { FONTES_CARTAO } from "@/lib/fontes-cartao";
@@ -13,9 +13,10 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/mundial/[arquivo]">) {
+  if (cartoesAdiados()) return cartaoAdiado();
   const { arquivo } = await params;
   const dim = FORMATOS.find((f) => `${f.id}.png` === arquivo);
   if (!dim) return new Response("Cartão não encontrado", { status: 404 });
   await Promise.all([prepararCamadasMundial(), ...JOGOS.map((j) => prepararFotos(j.id))]);
-  return new ImageResponse(elementoMundial(dim.id), { width: dim.largura, height: dim.altura, fonts: FONTES_CARTAO });
+  return respostaCartao(elementoMundial(dim.id), { width: dim.largura, height: dim.altura, fonts: FONTES_CARTAO });
 }
