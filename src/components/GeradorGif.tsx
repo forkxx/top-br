@@ -713,10 +713,11 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       const pos = pa + (pb - pa) * frac;
       const ea = a?.[1] ?? b?.[1] ?? 0;
       const eb = b?.[1] ?? ea;
-      // A variação conta junto com o ELO: de 0 até o valor da próxima coleta, com o mesmo easing.
-      // Parada numa coleta, mostra a variação dela pronta.
-      const dB = qb.delta?.[j.id];
-      const delta = frac > 0 && i1 !== i0 ? (dB === undefined ? undefined : dB * frac) : qa.delta?.[j.id];
+      // A variação de cada coleta fica na tela e, na troca, anima direto do valor anterior para o
+      // novo (ex.: +10 → −12), com o mesmo easing do ELO, sem voltar a zero. Sem valor conta como 0.
+      const dA = qa.delta?.[j.id];
+      const dB = i1 !== i0 ? qb.delta?.[j.id] : dA;
+      const delta = dA === undefined && dB === undefined ? undefined : (dA ?? 0) + ((dB ?? 0) - (dA ?? 0)) * frac;
       const valor = ea + (eb - ea) * frac;
       return { j, pos, elo: d.nivel ? valor : Math.round(valor), real: frac < 0.5 ? a?.[0] : b?.[0], delta };
     })
