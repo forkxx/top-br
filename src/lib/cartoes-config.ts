@@ -12,15 +12,15 @@ export type FormatoCartao = "stories" | "feed" | "horizontal";
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "relatorio", rotulo: "Relatório do dia" },
   { id: "abertura", rotulo: "Capa de abertura" },
-  { id: "mundial", rotulo: "Brasil no mundial" },
-  { id: "capa", rotulo: "Capa do jogo" },
+  { id: "mundial", rotulo: "Brasil no top mundial" },
+  { id: "capa", rotulo: "Top 3 (capa do jogo)" },
   { id: "top10", rotulo: "Top 15" },
   { id: "internacional", rotulo: "Top 15 internacional" },
-  { id: "subiu", rotulo: "Quem subiu" },
-  { id: "caiu", rotulo: "Quem caiu" },
-  { id: "pontos", rotulo: "Ganhos e perdas (geral)" },
+  { id: "subiu", rotulo: "Maiores altas" },
+  { id: "caiu", rotulo: "Maiores quedas" },
+  { id: "pontos", rotulo: "Ganhos e perdas" },
   { id: "carta", rotulo: "Carta do jogador" },
-  { id: "animacao", rotulo: "Animação do top 15 (MP4 e GIF)" },
+  { id: "animacao", rotulo: "Top 15 em animação (MP4 e GIF)" },
 ];
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */

@@ -2,6 +2,8 @@
 // coletas do período, do início da janela até agora. O navegador desenha e grava o GIF;
 // nada é pré-gerado no build.
 
+import "./recursos-servidor";
+import { nickDoCartao } from "./cartoes-desenho";
 import { CONTAS, JOGADORES, fonteDoJogo, snapshotsDoJogo } from "./dados";
 import { faccaoVisivel } from "./faccoes";
 import { urlIconeFaccao } from "./icones-faccao";
@@ -68,7 +70,8 @@ function jogadorAnimacao(jogoId: JogoId, id: string, racaFiltro: string | null =
   const raca = racaFiltro ?? principal;
   return {
     id,
-    nick: c?.nickNoJogo ?? id,
+    // O mesmo nick dos PNGs (letras que as fontes não desenham saem), para o jogador não ter dois nomes.
+    nick: nickDoCartao(c?.nickNoJogo ?? id),
     fotoUrl: c ? (fotoPorJogador.get(c.jogadorId) ?? null) : null,
     racaIcone: raca ? urlIconeFaccao(jogoId, raca) : null,
     racaNoAvatar: jogoId === "sc2",

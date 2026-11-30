@@ -28,6 +28,13 @@ export function diaMes(d: Date): string {
   return fmtDia.format(d);
 }
 
+const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" });
+
+/** "30/11 às 05:20": o formato único de dia e hora da coleta nos cartões (horário de Brasília). */
+export function diaMesHora(d: Date): string {
+  return `${fmtDia.format(d)} às ${fmtHora.format(d)}`;
+}
+
 export function taxaVitoria(v: number, d: number): number {
   return v + d === 0 ? 0 : Math.round((v / (v + d)) * 100);
 }

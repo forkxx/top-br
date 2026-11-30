@@ -3,11 +3,16 @@
 
 import { bandeiraCartao } from "./bandeiras-cartao";
 import { fonteDoJogo } from "./dados";
+import { usarCoberturaExtra } from "./cartoes-desenho";
+import { COBERTURA_CJK } from "./fontes-cartao";
 import { fotoPronta } from "./fotos-cartao";
 import { iconeFaccaoCartao } from "./icones-faccao-cartao";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { dataDaColeta, rankingDoJogo, serieDaConta } from "./ranking";
 import { usarRecursos } from "./recursos-cartao";
+
+// No build, os PNGs têm a fonte de reserva para chinês, coreano, japonês e cirílico: esses nicks ficam como são.
+usarCoberturaExtra((c) => COBERTURA_CJK.has(c));
 
 usarRecursos({
   ranking: rankingDoJogo,

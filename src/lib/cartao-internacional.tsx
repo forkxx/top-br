@@ -14,6 +14,7 @@ import type { JogoId, LinhaRanking } from "./tipos";
 const ROTULO_CABECA = "WORLD RANKING";
 
 const dataEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Sao_Paulo" });
+const dataHoraEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" });
 /** "Nov 29" */
 const diaMesEn = (iso: string) => dataEn.format(new Date(iso));
 
@@ -73,7 +74,7 @@ function Bandeira({ pais, tamanho }: { pais: string | null; tamanho: number }) {
         display: "flex",
         background: AMARELO,
         color: ESCURO,
-        fontFamily: "Inter",
+        fontFamily: "Inter, CJK",
         fontWeight: 700,
         fontSize: tamanho * 0.62,
         borderRadius: 6,
@@ -89,7 +90,7 @@ function rodape(jogoId: JogoId) {
   const t = topoMundial(jogoId);
   const jogo = buscarJogo(jogoId)!;
   const fonte = fonteEn(t?.fonte ?? jogo.fonte);
-  return `Data: ${fonte}${t ? ` · ${diaMesEn(t.coletadoEm)}` : ""}`;
+  return `Data: ${fonte}${t ? ` · ${dataHoraEn.format(new Date(t.coletadoEm))} (BRT)` : ""}`;
 }
 
 export function elementoInternacional({ jogoId, formato }: { jogoId: JogoId; formato: FormatoCartao }) {
