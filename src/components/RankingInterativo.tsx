@@ -318,7 +318,7 @@ export function RankingInterativo({
                   </td>
                   <td className="num elo">{l.elo}</td>
                   {comVar ? <td className="num">{l.principal || l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td> : null}
-                  <td className="num hide-m civ">{!l.principal && l.mundial ? `#${l.mundial}` : "–"}</td>
+                  <td className="num hide-m civ">{!l.principal && l.mundial ? `${jogo.posicaoMundialEstimada ? "~" : ""}#${l.mundial}` : "–"}</td>
                 </tr>
               ))}
             </tbody>

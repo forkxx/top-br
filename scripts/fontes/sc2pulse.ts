@@ -50,9 +50,17 @@ interface Grupo {
 }
 
 async function temporadaAtual(): Promise<number> {
-  const lista = await buscarJson<{ battlenetId: number; region: string }[]>(`${BASE}/season/list/all`, { pausaMs: PAUSA });
+  return (await infoTemporada()).temporada;
+}
+
+/** Temporada atual (número da Battle.net nas Américas) e o início mais tardio dela entre Américas, Europa e Coreia. */
+export async function infoTemporada(): Promise<{ temporada: number; inicio: string }> {
+  const lista = await buscarJson<{ battlenetId: number; region: string; start?: string }[]>(`${BASE}/season/list/all`, { pausaMs: PAUSA });
   validar(Array.isArray(lista) && lista.length > 0, "lista de temporadas vazia");
-  return Math.max(...lista.filter((s) => s.region === "US").map((s) => s.battlenetId));
+  const temporada = Math.max(...lista.filter((s) => s.region === "US").map((s) => s.battlenetId));
+  const inicios = lista.filter((s) => s.battlenetId === temporada && REGIOES.includes(s.region) && s.start).map((s) => s.start!);
+  validar(inicios.length > 0, "temporada atual sem data de início");
+  return { temporada, inicio: inicios.sort().at(-1)! };
 }
 
 /** Raça com mais partidas na temporada. */
@@ -201,4 +209,31 @@ export async function topoMundialSc2Pulse(): Promise<{ temporada: string; entrad
     return { ...e, posicaoMundial: i + 1 };
   });
   return { temporada: String(temporada), entradas };
+}
+
+/**
+ * Posição mundial estimada de cada MMR no ladder 1v1 da temporada atual do SC2Pulse (Américas,
+ * Europa, Coreia e China juntas). Para cada MMR, pede a primeira página do ladder mundial ordenado
+ * pelo MMR a partir dele (o cursor de paginação da própria API) e usa o `globalRank` do primeiro
+ * time com MMR igual ou menor: é a posição que o SC2Pulse mostra para esse MMR. O SC2Pulse conta
+ * times, ou seja, cada raça de cada conta; por jogador a posição seria um pouco melhor.
+ * Uma chamada por MMR diferente (dentro do limite de 4 chamadas por segundo da API).
+ */
+export async function posicoesMundiaisPorMmr(temporada: number, mmrs: number[]): Promise<Map<number, number>> {
+  const ligas = ["GRANDMASTER", "MASTER", "DIAMOND", "PLATINUM", "GOLD", "SILVER", "BRONZE"].map((l) => `&league=${l}`).join("");
+  const regioes = [...REGIOES, "CN"].map((r) => `&region=${r}`).join("");
+  const posicoes = new Map<number, number>();
+  for (const mmr of [...new Set(mmrs)].sort((a, b) => b - a)) {
+    // Cursor {rating: mmr + 1, id: 0}: a página começa no primeiro time com MMR <= mmr.
+    const depois = Buffer.from(JSON.stringify({ id: 0, rating: mmr + 1 })).toString("base64");
+    const url =
+      `${BASE}/teams?season=${temporada}&queue=LOTV_1V1&teamType=ARRANGED${regioes}${ligas}&sort=-rating` +
+      `&after=${encodeURIComponent(depois)}`;
+    const pagina: { result: Time[] } = await buscarJson(url, { pausaMs: 300 });
+    validar(Array.isArray(pagina?.result), "página do ladder mundial sem lista");
+    const t = pagina.result[0];
+    if (!t || typeof t.globalRank !== "number" || t.rating > mmr) continue;
+    posicoes.set(mmr, t.globalRank);
+  }
+  return posicoes;
 }
