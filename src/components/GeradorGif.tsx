@@ -4,7 +4,8 @@
 // no navegador. O GIF (gifenc) e o vídeo (MediaRecorder) são gravados sob demanda, sem
 // nenhum arquivo pré-gerado no build. As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
 // dos cartões, já embutidas em data URI): imagem de outro site "contaminaria" o canvas e bloquearia
-// a exportação. Sem foto, o avatar mostra o "?" (ou a raça, no SC2).
+// a exportação. Sem foto, o avatar mostra o "?" (ou a raça, no SC2);
+// no WC3 (e no SC2 com foto) o ícone da raça vai ao lado do nick.
 
 import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import { useEffect, useRef, useState } from "react";
@@ -64,7 +65,7 @@ async function carregarFontes(f: { titulo: string; texto: string }) {
   }
 }
 
-type Imagens = Map<string, HTMLImageElement>;
+type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null }>;
 
 function abrirImagem(src: string): Promise<HTMLImageElement | null> {
   return new Promise((ok) => {
@@ -75,7 +76,7 @@ function abrirImagem(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** Foto (ou ícone da raça) de cada jogador da animação, por id da conta. Falhas viram o "?". */
+/** Foto e ícone da raça de cada jogador da animação, por id da conta. Falhas viram o "?". */
 async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
   const saida: Imagens = new Map();
   let fotos: Record<string, string> = {};
@@ -89,34 +90,34 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
   }
   await Promise.all(
     d.jogadores.map(async (j) => {
-      const foto = j.fotoUrl ? fotos[j.fotoUrl] : undefined;
-      const img = (foto ? await abrirImagem(foto) : null) ?? (j.racaIcone ? await abrirImagem(j.racaIcone) : null);
-      if (img) saida.set(j.id, img);
+      const dado = j.fotoUrl ? fotos[j.fotoUrl] : undefined;
+      const [foto, raca] = await Promise.all([dado ? abrirImagem(dado) : null, j.racaIcone ? abrirImagem(j.racaIcone) : null]);
+      saida.set(j.id, { foto, raca });
     }),
   );
   return saida;
 }
 
-/** Avatar redondo: a foto cobrindo o círculo; o ícone da raça ou o "?" num círculo escuro. */
-function avatar(ctx: CanvasRenderingContext2D, img: HTMLImageElement | undefined, foto: boolean, x: number, cy: number, tam: number, fonte: string) {
+/** Avatar redondo: a foto cobrindo o círculo; sem ela, o ícone da raça (SC2) ou o "?" num círculo escuro. */
+function avatar(ctx: CanvasRenderingContext2D, foto: HTMLImageElement | null, raca: HTMLImageElement | null, x: number, cy: number, tam: number, fonte: string) {
   const r = tam / 2;
   const cx = x + r;
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  if (img && foto) {
+  if (foto) {
     ctx.clip();
-    const lado = Math.min(img.naturalWidth, img.naturalHeight);
-    ctx.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, x, cy - r, tam, tam);
+    const lado = Math.min(foto.naturalWidth, foto.naturalHeight);
+    ctx.drawImage(foto, (foto.naturalWidth - lado) / 2, (foto.naturalHeight - lado) / 2, lado, lado, x, cy - r, tam, tam);
   } else {
     ctx.fillStyle = "#16251d";
     ctx.fill();
     ctx.lineWidth = Math.max(1, tam * 0.05);
     ctx.strokeStyle = "#2b3d33";
     ctx.stroke();
-    if (img) {
+    if (raca) {
       const t = tam * 0.74;
-      ctx.drawImage(img, cx - t / 2, cy - t / 2, t, t);
+      ctx.drawImage(raca, cx - t / 2, cy - t / 2, t, t);
     } else {
       ctx.fillStyle = "#9fb0a6";
       ctx.font = `700 ${Math.round(tam * 0.6)}px ${fonte}`;
@@ -241,15 +242,21 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     const cy = y + plate / 2 + 2;
     const tamAvatar = plate * 0.76;
     const img = imagens.get(l.j.id);
-    avatar(ctx, img, !!img && !!l.j.fotoUrl && img.src.startsWith("data:"), xPlaca + 22, y + plate / 2, tamAvatar, f.titulo);
+    const foto = img?.foto ?? null;
+    // A raça vai no avatar (SC2 sem foto) ou ao lado do nick (WC3, e SC2 com foto), como nos cartões.
+    const racaNoAvatar = !foto && l.j.racaNoAvatar ? (img?.raca ?? null) : null;
+    const racaAoLado = racaNoAvatar ? null : (img?.raca ?? null);
+    avatar(ctx, foto, racaNoAvatar, xPlaca + 22, y + plate / 2, tamAvatar, f.titulo);
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
     ctx.font = `700 ${Math.round(plate * 0.56)}px ${f.titulo}`;
     const xNick = xPlaca + 22 + tamAvatar + plate * 0.28;
+    const tamRaca = plate * 0.72;
     let nick = l.j.nick;
-    const maxNick = wPlaca * 0.55 - (xNick - xPlaca - 26);
+    const maxNick = wPlaca * 0.55 - (xNick - xPlaca - 26) - (racaAoLado ? tamRaca + plate * 0.2 : 0);
     while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
     ctx.fillText(nick, xNick, cy);
+    if (racaAoLado) ctx.drawImage(racaAoLado, xNick + ctx.measureText(nick).width + plate * 0.2, y + (plate - tamRaca) / 2, tamRaca, tamRaca);
 
     // Variação em relação ao início do período
     const inicio = q0.pos[l.j.id]?.[0];

@@ -18,8 +18,10 @@ export interface JogadorAnimacao {
   nick: string;
   /** URL original da foto (chave do <jogo>-fotos.json, onde ela vem embutida); null = sem foto. */
   fotoUrl: string | null;
-  /** Ícone da raça no lugar da foto (só SC2, como nos cartões); null nos outros jogos. */
+  /** Ícone da raça (WC3 e SC2, os jogos que mostram facção); null nos outros ou sem ícone. */
   racaIcone: string | null;
+  /** SC2: sem foto, a raça entra no lugar do "?" (como nos cartões); senão vai ao lado do nick. */
+  racaNoAvatar: boolean;
 }
 
 export interface QuadroAnimacao {
@@ -48,12 +50,13 @@ const fotoPorJogador = new Map(JOGADORES.map((j) => [j.id, j.fotoUrl ?? null]));
 
 function jogadorAnimacao(jogoId: JogoId, id: string): JogadorAnimacao {
   const c = contaPorId.get(id);
-  const raca = jogoId === "sc2" && c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
+  const raca = c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
   return {
     id,
     nick: c?.nickNoJogo ?? id,
     fotoUrl: c ? (fotoPorJogador.get(c.jogadorId) ?? null) : null,
     racaIcone: raca ? urlIconeFaccao(jogoId, raca) : null,
+    racaNoAvatar: jogoId === "sc2",
   };
 }
 
