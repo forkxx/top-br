@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AtualizadoHa } from "@/components/AtualizadoHa";
 import { Cabecalho } from "@/components/Cabecalho";
-import { CartaoDestaque, itensDestaque } from "@/components/Destaques";
+import { CartaoDestaque, destaquesSemDados, itensDestaque, TEXTO_SEM_DESTAQUES } from "@/components/Destaques";
 import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { SeletorJogo } from "@/components/SeletorJogo";
 import { Sparkline } from "@/components/Sparkline";
@@ -44,7 +44,7 @@ export default function Inicio() {
                     <h3>{jogo.nome}</h3>
                   </div>
                   {linhas.length === 0 ? <p className="meta">Sem dados ainda: a primeira coleta deste jogo não deu certo.</p> : null}
-                  <ol>
+                  <ol className={semVar(linhas) ? "sem-var" : undefined}>
                     {linhas.slice(0, 5).map((l) => (
                       <li key={l.id} className={l.posicao === 1 ? "linha-lider" : undefined}>
                         <b>{l.posicao}</b>
@@ -54,7 +54,7 @@ export default function Inicio() {
                         </span>
                         <Sparkline pontos={l.serie} largura={48} altura={18} rotulo={jogo.rating} />
                         <span className="cj-elo num">{l.elo}</span>
-                        <VariacaoPosicao linha={l} />
+                        {semVar(linhas) ? null : <VariacaoPosicao linha={l} />}
                       </li>
                     ))}
                   </ol>
@@ -78,11 +78,15 @@ export default function Inicio() {
                 <h3>
                   <ChipJogo jogo={jogo} /> {jogo.nome}
                 </h3>
-                <div className="pauta">
-                  {itensDestaque(linhas, semana.naJanela).map((item, i) => (
-                    <CartaoDestaque key={item.tipo} item={item} indice={i} />
-                  ))}
-                </div>
+                {destaquesSemDados(linhas) ? (
+                  <p className="pauta-vazia">{TEXTO_SEM_DESTAQUES}</p>
+                ) : (
+                  <div className="pauta">
+                    {itensDestaque(linhas, semana.naJanela).map((item, i) => (
+                      <CartaoDestaque key={item.tipo} item={item} indice={i} />
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
             <div className="acoes">
@@ -95,4 +99,10 @@ export default function Inicio() {
       </main>
     </>
   );
+}
+
+/** Sem histórico da semana para o top 5 do jogo, a coluna de variação só teria traços. */
+function semVar(linhas: { semHistorico?: boolean }[]) {
+  const top = linhas.slice(0, 5);
+  return top.length > 0 && top.every((l) => l.semHistorico);
 }

@@ -51,7 +51,17 @@ function lerSnapshots(jogo: JogoId): SnapshotColetado[] {
     .sort()
     .map((f) => lerJson<SnapshotColetado>(join(pasta, f), null as never))
     .filter((s) => s && Array.isArray(s.entradas))
+    .map((s) => ({ ...s, entradas: s.entradas.map((e) => ({ ...e, nick: limparNick(e.nick) })) }))
     .sort((a, b) => a.coletadoEm.localeCompare(b.coletadoEm));
+}
+
+/**
+ * Alguns nicks do Age of Mythology vêm com marcação de cor do jogo ("<color=0,1,1,0,0,.4>Kalash",
+ * "<color8,88,88>Shalnak"). A marcação sai do nick em todo o site, nos cartões e no slug.
+ */
+export function limparNick(nick: string) {
+  const limpo = nick.replace(/<\/?(?:color|size|b|i|u|s)(?:[=\s\d#][^>]*)?>/gi, "").trim();
+  return limpo || nick;
 }
 
 /**

@@ -217,7 +217,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .btn.forte { background: var(--yellow); border-color: var(--yellow); color: #14210f; }
 .btn.forte:hover { background: #ffe14d; color: #14210f; }
-.btn.link-externo { border-style: dashed; font-weight: 500; }
+.btn.link-externo { font-weight: 500; }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .mostrar-mais { display: flex; justify-content: center; margin-top: 12px; }
 .mostrar-mais .btn { width: 100%; max-width: 360px; text-align: center; box-sizing: border-box; }
@@ -229,6 +229,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .cartao-jogo ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cartao-jogo li { display: grid; grid-template-columns: 1.2em 28px minmax(0, 1fr) auto 3.2em 3.4em; gap: 8px; align-items: center; font-size: 14px; }
 .cartao-jogo li > :last-child { justify-self: end; }
+.cartao-jogo ol.sem-var li { grid-template-columns: 1.2em 28px minmax(0, 1fr) auto 3.2em; }
 .cj-elo { text-align: right; }
 .cartao-jogo li b { font: 700 20px var(--fonte-titulo); }
 .cj-nick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -237,11 +238,16 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .cartao-jogo .rodape-cartao { margin-top: auto; padding-top: 6px; }
 .pauta { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 12px; }
 .pauta-jogo { margin-top: 28px; }
+.pauta-vazia { margin: 0; padding: 10px 14px; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--raio); background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.pauta-jogo h3:has(+ .pauta-vazia) { margin-bottom: 8px; }
 .pauta-jogo h3 { margin-bottom: 12px; font-size: 26px; text-transform: uppercase; }
 .pauta-jogo .hl { background: var(--bg); }
 
 /* Perfil */
 .ph { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 20px; }
+/* Perfil: a linha de apoio fica alinhada com o nome, à direita da foto (72px + espaço do título). */
+.ph-perfil { margin: 6px 0 0 calc(72px + clamp(12px, 2vw, 20px)); }
+@media (max-width: 600px) { .ph-perfil { margin-left: 0; } }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 12px; margin-bottom: 20px; }
 .stat { border-left: 3px solid var(--jogo); padding: 4px 12px; }
 .stat b { display: block; font: 700 clamp(26px, 3vw, 36px) var(--fonte-titulo); }
@@ -275,7 +281,15 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .lista-jogadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 12px; list-style: none; margin: 20px 0 0; padding: 0; }
 .lista-jogadores a { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-decoration: none; background: var(--surface); }
 .lista-jogadores a:hover { border-color: var(--hdr); }
-.lista-jogadores b { display: block; }
+.lista-jogadores a > span:last-child { min-width: 0; }
+.busca-jogadores { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 0; }
+.busca-jogadores input { flex: 1 1 260px; min-width: 0; font: 500 16px var(--fonte-texto); color: var(--ink); background: var(--bg); padding: 11px 16px; border: 1px solid var(--line); border-radius: 999px; }
+.busca-jogadores input:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.busca-jogadores .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.busca-jogadores .chip .icone-jogo { width: 20px; height: 20px; object-fit: contain; }
+.busca-resumo { margin: 8px 0 0; min-height: 1.2em; font-size: 14px; }
+.destaque-numero { color: var(--ink); }
+.lista-jogadores b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Cartões */
 .cards { background: var(--cardbg); }
@@ -643,7 +657,7 @@ td.num .var { justify-content: flex-end; }
 .chip small { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700; }
 .chip:hover { border-color: var(--jogo); }
 .chip[aria-current="page"], .chip[aria-pressed="true"] { background: var(--jogo); border-color: var(--jogo); color: var(--jogo-texto); box-shadow: 0 4px 12px color-mix(in srgb, var(--jogo) 35%, transparent); }
-.chip[aria-current="page"] small, .chip[aria-pressed="true"] small { background: color-mix(in srgb, var(--jogo-texto) 18%, transparent); color: inherit; opacity: 1; }
+.chip[aria-current="page"] small, .chip[aria-pressed="true"] small, .filtro-opcoes button.chip[aria-pressed="true"] small { background: color-mix(in srgb, var(--jogo-texto) 22%, transparent); color: inherit; opacity: 1; }
 .chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .chips-periodo { flex-wrap: wrap; }
 .filtro-opcoes button.chip { padding: 6px 11px; }
@@ -724,7 +738,7 @@ td.num .var { justify-content: flex-end; }
 .hoje-cartao::after { content: ""; position: absolute; z-index: -1; right: -34px; bottom: -34px; width: 200px; height: 200px; background: var(--jogo-icone) center / contain no-repeat; opacity: 0.08; pointer-events: none; }
 /* Com título: o cabeçalho vira uma faixa na cor do jogo */
 .hoje-cartao:has(> .hoje-jogo) { border-top: 0; padding-top: 0; }
-.hoje-jogo { display: flex; align-items: center; gap: 8px; font-size: 22px; text-transform: uppercase; margin: 0 -16px 12px; padding: 11px 16px; background: linear-gradient(90deg, var(--jogo), color-mix(in srgb, var(--jogo) 35%, var(--bg))); color: var(--jogo-texto); }
+.hoje-jogo { display: flex; align-items: center; gap: 8px; font-size: 22px; text-transform: uppercase; margin: 0 -16px 12px; padding: 11px 16px; background: var(--jogo); color: var(--jogo-texto); }
 .hoje-jogo .hoje-jogo-icone { width: 32px; height: 32px; margin: -4px 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
 /* O jogo que mais mexeu no dia */
 .hoje-cartao.hoje-agitado { box-shadow: 0 0 0 2px var(--jogo), var(--sombra-2); }
@@ -741,7 +755,7 @@ td.num .var { justify-content: flex-end; }
 .hoje-bloco-rotulo { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .hoje-bloco-valor { font: 700 32px/1 var(--fonte-titulo); color: var(--up); font-variant-numeric: tabular-nums; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--up) 15%, transparent); }
 .hoje-bloco.down .hoje-bloco-valor { color: var(--down); background: color-mix(in srgb, var(--down) 15%, transparent); }
-.hoje-bloco-nome { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+.hoje-bloco-nome { font-size: 13.5px; font-weight: 600; line-height: 1.25; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hoje-bloco-depara { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hoje-bloco-depara b { color: var(--ink); }
 .hoje-bloco-vazio { font-size: 13px; color: var(--muted); padding: 14px 0; }
@@ -759,11 +773,14 @@ td.num .var { justify-content: flex-end; }
 .hoje-linha dt { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .hoje-linha dd { margin: 0 0 0 19px; font-size: 14px; overflow-wrap: anywhere; }
 .hoje-linha dd a { font-weight: 600; }
+/* Nick com link: o mesmo estilo em todo o site (negrito, sem sublinhado, sublinha no hover). */
+.hoje-bloco-nome a, .hoje-linha dd a, .mundo-nick a { text-decoration: none; }
+.hoje-bloco-nome a:hover, .hoje-linha dd a:hover, .mundo-nick a:hover { text-decoration: underline; }
 .hoje-calmo { margin: 12px 0 0; justify-self: start; display: inline-block; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 999px; padding: 5px 12px; }
 .hoje-vazio { margin: 0; color: var(--muted); font-size: 14px; }
 .hoje-janela { margin: 10px 0 0; font-size: 12px; }
 .hoje-um { padding-bottom: 0; }
-.hoje-um .hoje-blocos { max-width: 44em; }
+.hoje-um .hoje-bloco { padding: 14px 10px; }
 @media (max-width: 420px) {
   .hoje-cartao { padding-left: 12px; padding-right: 12px; }
   .hoje-jogo { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
@@ -790,10 +807,17 @@ td.num .var { justify-content: flex-end; }
 .mundo-nick { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mundo-nick a { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mundo-tabela th.num, .mundo-tabela td.num { text-align: right; }
+/* Coluna do nick encolhe com reticências (sem isso, nick longo alarga a tabela no celular). */
+.mundo-tabela td.mundo-col-nick { width: 100%; max-width: 0; }
+/* Números no mesmo estilo das tabelas do ranking */
+.mundo-tabela td.num { font: 700 20px/1.1 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.mundo-tabela td.num.mundo-br { font-size: 17px; color: var(--muted); }
 .mundo-jogo + .mundo-jogo { border-top: 1px solid var(--line); }
 @media (max-width: 600px) {
   .mundo-tabela td, .mundo-tabela th { padding: 7px 4px; font-size: 14px; }
   .mundo-tabela .pos { font-size: 19px; width: 3.4em; }
+  .mundo-tabela td.num { font-size: 17px; }
+  .mundo-tabela td.num.mundo-br { font-size: 15px; }
 }
 
 /* ───────── Linha do tempo do jogador ───────── */

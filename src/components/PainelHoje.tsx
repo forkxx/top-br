@@ -11,7 +11,11 @@ import { IconeJogo } from "./IconeJogo";
 import { estiloDoJogo } from "./PaginaRanking";
 
 function Nome({ slug, nick, jogoId }: { slug: string; nick: string; jogoId: JogoId }) {
-  return <Link href={`/jogador/${slug}#${jogoId}`}>{nick}</Link>;
+  return (
+    <Link href={`/jogador/${slug}#${jogoId}`} title={nick}>
+      {nick}
+    </Link>
+  );
 }
 
 /** Ícones dos rótulos (traço simples, herdam a cor do texto). */

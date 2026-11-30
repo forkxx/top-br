@@ -50,9 +50,11 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
 
   return (
     <>
-      <Cabecalho titulo={jogador.nick}>
-        <div className="ph" style={{ marginBottom: 0 }}>
-          <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} posicao={melhorPosicao} raca={racaDoAvatar} />
+      <Cabecalho
+        titulo={jogador.nick}
+        icone={<Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} posicao={melhorPosicao} raca={racaDoAvatar} />}
+      >
+        <div className="ph ph-perfil">
           <p className="lead" style={{ margin: 0 }}>
             Brasil{jogador.uf ? ` · ${jogador.uf}` : ""}
             {jogador.verificado

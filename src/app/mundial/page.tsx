@@ -61,6 +61,8 @@ export default function Page() {
         </section>
         {com.map((m) => {
           const jogo = buscarJogo(m.jogoId)!;
+          // Sem histórico de 7 dias para ninguém, a coluna só teria traços: fica de fora.
+          const comVariacao = m.linhas.some((x) => x.variacao7d !== null);
           return (
             <section key={m.jogoId} id={`mundo-${m.jogoId}`} className="band mundo-jogo" style={estiloDoJogo(jogo)} aria-labelledby={`mt-${m.jogoId}`}>
               <div className="wrap">
@@ -68,7 +70,7 @@ export default function Page() {
                   <ChipJogo jogo={jogo} comCor /> {jogo.nome}
                 </h2>
                 <p className="meta intro">
-                  Os {m.linhas.length} brasileiros mais bem colocados no mundo. Variação: posições mundiais ganhas ou perdidas em 7 dias.
+                  Os {m.linhas.length} brasileiros mais bem colocados no mundo. {comVariacao ? "Variação: posições mundiais ganhas ou perdidas em 7 dias." : "A variação de 7 dias aparece quando o histórico de coletas cobrir o período."}
                 </p>
                 <div className="tabela-card">
                   <table className="mundo-tabela">
@@ -78,24 +80,28 @@ export default function Page() {
                         <th>Jogador</th>
                         <th className="num">BR</th>
                         <th className="num">{jogo.rating}</th>
-                        <th className="num">7 dias</th>
+                        {comVariacao ? <th className="num">7 dias</th> : null}
                       </tr>
                     </thead>
                     <tbody>
                       {m.linhas.map(({ linha: l, mundial, variacao7d }, i) => (
                         <tr key={l.id} className="entrada" style={{ "--i": i } as CSSProperties}>
                           <td className="pos">#{mundial}</td>
-                          <td>
+                          <td className="mundo-col-nick">
                             <span className="mundo-nick">
                               <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={30} raca={racaAvatar(jogo.id, l)} />
-                              <Link href={`/jogador/${l.slug}#${jogo.id}`}>{l.nick}</Link>
+                              <Link href={`/jogador/${l.slug}#${jogo.id}`} title={l.nick}>
+                                {l.nick}
+                              </Link>
                             </span>
                           </td>
-                          <td className="num">#{l.posicao}</td>
+                          <td className="num mundo-br">#{l.posicao}</td>
                           <td className="num">{l.elo}</td>
-                          <td className="num">
-                            <Variacao v={variacao7d} />
-                          </td>
+                          {comVariacao ? (
+                            <td className="num">
+                              <Variacao v={variacao7d} />
+                            </td>
+                          ) : null}
                         </tr>
                       ))}
                     </tbody>

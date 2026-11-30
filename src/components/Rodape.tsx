@@ -32,7 +32,7 @@ function statusDasFontes(): FonteStatus[] {
 }
 
 /** Brasileiros diferentes na coleta mais recente de cada jogo (contas do mesmo jogador contam uma vez). */
-function contarBrasileiros() {
+export function contarBrasileiros() {
   const jogadorDaConta = new Map(CONTAS.map((c) => [c.id, c.jogadorId]));
   const jogadores = new Set<string>();
   const jogos = jogosComDados();

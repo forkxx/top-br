@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import type { CSSProperties } from "react";
-import { Avatar } from "@/components/Avatar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { JOGADORES, LISTA } from "@/lib/dados";
-import { buscarJogo } from "@/lib/jogos";
+import { buscarJogo, JOGOS } from "@/lib/jogos";
 import { contasDoJogador } from "@/lib/ranking";
-import { IconeJogo } from "@/components/IconeJogo";
+import { ListaJogadores } from "@/components/ListaJogadores";
+import { contarBrasileiros } from "@/components/Rodape";
 
 export const metadata: Metadata = { title: "Jogadores" };
 
@@ -14,6 +12,8 @@ export default function Page() {
   const jogadores = JOGADORES.map((j) => ({ jogador: j, contas: contasDoJogador(j.id) }))
     .filter((x) => x.contas.length > 0)
     .sort((a, b) => a.jogador.nick.localeCompare(b.jogador.nick, "pt-BR"));
+  const fmt = new Intl.NumberFormat("pt-BR");
+  const noRanking = contarBrasileiros().jogadores;
   return (
     <>
       <Cabecalho
@@ -23,31 +23,23 @@ export default function Page() {
       <main className="band">
         <div className="wrap">
           <p className="meta" style={{ fontSize: 15, margin: 0 }}>
-            {jogadores.length} jogadores.{" "}
+            <b className="destaque-numero">{fmt.format(jogadores.length)} jogadores</b> acompanhados
+            {noRanking > 0 && noRanking !== jogadores.length ? `, dos quais ${fmt.format(noRanking)} aparecem na coleta mais recente` : ""}.{" "}
             {LISTA.regra === "pais"
               ? "Entram as contas com país BR no perfil da fonte, mais as da lista curada do Top BR. No StarCraft II, os inscritos na ladder da CBSC2."
               : "Entram só as contas da lista curada do Top BR."}
           </p>
-          <ul className="lista-jogadores">
-            {jogadores.map(({ jogador, contas }, i) => (
-              <li key={jogador.id} className="entrada" style={{ "--i": i } as CSSProperties}>
-                <Link href={`/jogador/${jogador.slug}`}>
-                  <Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={44} />
-                  <span>
-                    <b>{jogador.nick}</b>
-                    <span className="meta jogos-jogador">
-                      {contas.map((c) => (
-                        <span key={c.id}>
-                          <IconeJogo id={c.jogoId} />
-                          {buscarJogo(c.jogoId)!.sigla}
-                        </span>
-                      ))}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ListaJogadores
+            jogadores={jogadores.map(({ jogador, contas }) => ({
+              id: jogador.id,
+              slug: jogador.slug,
+              nick: jogador.nick,
+              fotoUrl: jogador.fotoUrl,
+              uf: jogador.uf,
+              jogos: contas.map((c) => ({ id: c.jogoId, sigla: buscarJogo(c.jogoId)!.sigla })),
+            }))}
+            jogos={JOGOS.filter((g) => jogadores.some((x) => x.contas.some((c) => c.jogoId === g.id))).map((g) => ({ id: g.id, sigla: g.sigla }))}
+          />
         </div>
       </main>
     </>

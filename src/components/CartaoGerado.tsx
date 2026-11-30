@@ -159,7 +159,7 @@ export function GerarCartaoPerfil({
   }, [estado.fase]);
   if (!ativo) {
     return (
-      <button className="btn" type="button" onClick={() => setAtivo(true)}>
+      <button className="btn forte" type="button" onClick={() => setAtivo(true)}>
         {rotulo}
       </button>
     );

@@ -58,7 +58,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
             </dd>
           </div>
         </dl>
-        {coleta ? <AtualizadoHa iso={coleta.toISOString()} /> : null}
+        {coleta ? <AtualizadoHa iso={coleta.toISOString()} rotulo={`Coleta do ${jogo.sigla}`} /> : null}
       </Cabecalho>
       <FaixaMudancas mudancas={mudancasDoJogo(jogo.id)} />
       <PainelHoje jogoId={jogo.id} />

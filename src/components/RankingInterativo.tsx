@@ -107,6 +107,8 @@ export function RankingInterativo({
   const podio = useRef<HTMLDivElement>(null);
   const linhas = dados[periodo];
   const info = periodos.find((p) => p.id === periodo)!;
+  // Período sem histórico: as colunas de variação só teriam traços, então saem da tabela.
+  const comVar = !info.semHistorico;
   const opcoes = useMemo(() => opcoesFaccao(dados[periodoInicial]), [dados, periodoInicial]);
   const filtrando = faccao !== null && opcoes.some((o) => o.id === faccao);
 
@@ -255,7 +257,7 @@ export function RankingInterativo({
             <thead>
               <tr>
                 <th scope="col">#</th>
-                <th scope="col">Var.</th>
+                {comVar ? <th scope="col">Var.</th> : null}
                 <th scope="col">Jogador</th>
                 <th scope="col" className="hide-s">
                   Tendência
@@ -263,9 +265,11 @@ export function RankingInterativo({
                 <th scope="col" className="num">
                   {jogo.rating}
                 </th>
-                <th scope="col" className="num">
-                  Var. {jogo.rating}
-                </th>
+                {comVar ? (
+                  <th scope="col" className="num">
+                    Var. {jogo.rating}
+                  </th>
+                ) : null}
                 <th scope="col" className="num hide-m">
                   Mundial
                 </th>
@@ -291,7 +295,7 @@ export function RankingInterativo({
                       l.posicao
                     )}
                   </td>
-                  <td>{l.principal ? <span className="same">–</span> : <VariacaoPosicao linha={l} />}</td>
+                  {comVar ? <td>{l.principal ? <span className="same">–</span> : <VariacaoPosicao linha={l} />}</td> : null}
                   <td>
                     <div className="jog">
                       <Avatar nome={l.nick} fotoUrl={l.fotoUrl} uf={l.uf} tamanho={36} posicao={filtrando ? i + 1 : l.posicao} raca={racaAvatar(jogo.id, l)} />
@@ -305,18 +309,6 @@ export function RankingInterativo({
                               ✔
                             </span>
                           ) : null}
-                          {l.perfilExterno ? (
-                            <a
-                              className="externo"
-                              href={l.perfilExterno.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={`Ver no ${l.perfilExterno.site}`}
-                            >
-                              <span aria-hidden="true">↗</span>
-                              <span className="sr-only">Ver {l.nick} no {l.perfilExterno.site} (abre em nova aba)</span>
-                            </a>
-                          ) : null}
                         </span>
                       </span>
                     </div>
@@ -325,7 +317,7 @@ export function RankingInterativo({
                     <Sparkline pontos={l.principal ? [] : l.serie} rotulo={jogo.rating} />
                   </td>
                   <td className="num elo">{l.elo}</td>
-                  <td className="num">{l.principal || l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td>
+                  {comVar ? <td className="num">{l.principal || l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td> : null}
                   <td className="num hide-m civ">{!l.principal && l.mundial ? `#${l.mundial}` : "–"}</td>
                 </tr>
               ))}

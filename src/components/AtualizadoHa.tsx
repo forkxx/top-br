@@ -13,7 +13,8 @@ function relativo(ms: number) {
 }
 
 /** Selo informativo "Atualizado há X min" do topo (o link para disparar a coleta fica só na pílula do rodapé). No HTML estático sai a data; no navegador, o tempo relativo. */
-export function AtualizadoHa({ iso, className = "" }: { iso: string; className?: string }) {
+/** `rotulo` troca o "Atualizado" (ex.: "Coleta do WC3" na página do jogo, para não confundir com o selo geral do rodapé). */
+export function AtualizadoHa({ iso, className = "", rotulo = "Atualizado" }: { iso: string; className?: string; rotulo?: string }) {
   const [agora, setAgora] = useState<number | null>(null);
   useEffect(() => {
     const tique = () => setAgora(Date.now());
@@ -25,7 +26,7 @@ export function AtualizadoHa({ iso, className = "" }: { iso: string; className?:
   return (
     <span className={`atualizado ${className}`} title={`Coleta de ${dataHora(data)} (horário de Brasília)`}>
       <i aria-hidden="true" />
-      <time dateTime={iso}>{agora === null ? `Atualizado em ${dataHora(data)}` : `Atualizado ${relativo(agora - data.getTime())}`}</time>
+      <time dateTime={iso}>{agora === null ? `${rotulo} em ${dataHora(data)}` : `${rotulo} ${relativo(agora - data.getTime())}`}</time>
     </span>
   );
 }

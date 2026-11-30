@@ -27,7 +27,7 @@ export function AtualizadoLocal({ iso }: { iso: string }) {
     return (
       <a className="atualizado" href={COLETA_MANUAL_URL} target="_blank" rel="noopener noreferrer" title="Clique para atualizar agora no GitHub (Run workflow)">
         <i aria-hidden="true" />
-        <time dateTime={iso}>Atualizado em {dataHora(data)}</time>
+        <time dateTime={iso}>Última coleta geral em {dataHora(data)}</time>
       </a>
     );
   }
@@ -45,7 +45,7 @@ export function AtualizadoLocal({ iso }: { iso: string }) {
     >
       <i aria-hidden="true" />
       <time dateTime={iso}>
-        Atualizado {relativo(agora - data.getTime())} · {dia}
+        Última coleta geral {relativo(agora - data.getTime())} · {dia}
         {hora}
       </time>
     </a>

@@ -19,6 +19,13 @@ export interface ItemDestaque {
   vazio: string;
 }
 
+/** Sem histórico no período: os quatro destaques ficariam vazios, então vira uma linha só. */
+export function destaquesSemDados(linhas: LinhaVisivel[]) {
+  return linhas.length === 0 || !!linhas[0].semHistorico;
+}
+
+export const TEXTO_SEM_DESTAQUES = "Sem destaques ainda: o histórico de coletas ainda não cobre o período.";
+
 export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDestaque[] {
   const d = destaquesDoRanking(linhas);
   const semDados = linhas.length === 0 || linhas[0].semHistorico;
@@ -107,9 +114,11 @@ export function Destaques({ linhas, naJanela, titulo }: { linhas: LinhaVisivel[]
   return (
     <aside className="side" aria-label={titulo ?? "Destaques do período"}>
       {titulo ? <h3 className="side-titulo">{titulo}</h3> : null}
-      {itensDestaque(linhas, naJanela).map((item, i) => (
-        <CartaoDestaque item={item} key={item.tipo} indice={i + 3} />
-      ))}
+      {destaquesSemDados(linhas) ? (
+        <p className="pauta-vazia">{TEXTO_SEM_DESTAQUES}</p>
+      ) : (
+        itensDestaque(linhas, naJanela).map((item, i) => <CartaoDestaque item={item} key={item.tipo} indice={i + 3} />)
+      )}
     </aside>
   );
 }
