@@ -19,7 +19,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "caiu", rotulo: "Quem caiu" },
   { id: "pontos", rotulo: "Ganhos e perdas (geral)" },
   { id: "carta", rotulo: "Carta do jogador" },
-  { id: "animacao", rotulo: "Animação do top 15 (GIF)" },
+  { id: "animacao", rotulo: "Animação do top 15 (MP4 e GIF)" },
 ];
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
