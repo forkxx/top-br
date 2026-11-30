@@ -219,6 +219,20 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: Faixa["nomes"]
   );
 }
 
+/** O brasileiro mais bem colocado no mundo neste jogo: "MELHOR BR", a posição grande e o nick. */
+function MelhorBr({ m, jogo, s, largura }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number }) {
+  const x = m.linhas[0];
+  if (!x) return null;
+  const nick = nickDoCartao(x.linha.nick);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", marginTop: 10 * s }}>
+      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 14 * s, color: AMARELO, letterSpacing: 1 }}>MELHOR BR</div>
+      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 40 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`#${x.mundial}`}</div>
+      <div style={{ display: "block", width: largura, fontSize: caberNick(nick, largura, 17 * s), fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nick}</div>
+    </div>
+  );
+}
+
 /** Linha de um jogo (feed e stories): selo à esquerda e as faixas em colunas, com os nomes embaixo. */
 function PainelLinha({
   m,
@@ -247,8 +261,9 @@ function PainelLinha({
   return (
     <div style={{ ...estiloPainel(jogo, s), alignItems: "flex-start", padding: `${12 * s}px ${pad}px` }}>
       <MarcaDagua jogo={jogo} tamanho={220 * s} direita={-40 * s} topo={-20 * s} />
-      <div style={{ display: "flex", width: lateral, paddingTop: 2 * s }}>
+      <div style={{ display: "flex", flexDirection: "column", width: lateral, paddingTop: 2 * s }}>
         <SeloJogo jogo={jogo} s={s * 0.74} />
+        <MelhorBr m={m} jogo={jogo} s={s} largura={lateral} />
       </div>
       {faixas.map((f) => {
         const c = colunas[f.ate] ?? 1;
@@ -268,6 +283,22 @@ function PainelLinha({
   );
 }
 
+/** No 16:9, o melhor BR fica à direita do selo, alinhado à direita. */
+function MelhorColuna({ m, jogo, s, largura }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number }) {
+  const x = m.linhas[0];
+  if (!x) return null;
+  const nick = nickDoCartao(x.linha.nick);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", maxWidth: largura }}>
+      <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 15 * s, color: AMARELO, letterSpacing: 1 }}>MELHOR BR</div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6 * s }}>
+        <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * s, lineHeight: 1, color: misturar(jogo.cor, "#ffffff", 0.45) }}>{`#${x.mundial}`}</div>
+        <div style={{ display: "flex", fontSize: caberNick(nick, largura - 60 * s, 18 * s), fontWeight: 700 }}>{nick}</div>
+      </div>
+    </div>
+  );
+}
+
 /** Coluna de um jogo (horizontal): selo em cima e as quatro faixas empilhadas, com os nomes embaixo. */
 function PainelColuna({ m, jogo, s, numero, largura, fn }: { m: MundialDoJogo; jogo: Jogo; s: number; numero: number; largura: number; fn: number }) {
   const faixas = faixasComNomes(m);
@@ -275,8 +306,9 @@ function PainelColuna({ m, jogo, s, numero, largura, fn }: { m: MundialDoJogo; j
   return (
     <div style={{ ...estiloPainel(jogo, s), flexDirection: "column", width: largura, padding: `${18 * s}px ${pad}px` }}>
       <MarcaDagua jogo={jogo} tamanho={300 * s} direita={-70 * s} topo={-40 * s} />
-      <div style={{ display: "flex", marginBottom: 6 * s }}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 6 * s }}>
         <SeloJogo jogo={jogo} s={s * 0.9} />
+        <MelhorColuna m={m} jogo={jogo} s={s} largura={largura - 2 * pad - 170 * s} />
       </div>
       {faixas.map((f) => (
         <div key={f.ate} style={{ display: "flex", flexDirection: "column", borderTop: `${1.5 * s}px solid rgba(255,255,255,0.1)`, padding: `${8 * s}px 0 ${6 * s}px` }}>
