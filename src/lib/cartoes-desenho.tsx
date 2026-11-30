@@ -385,6 +385,7 @@ function ListaCurta({
   lado,
   nickPx,
   pilulaPx = PILULA_LISTA.largura,
+  podio = false,
 }: {
   linhas: LinhaRanking[];
   s: number;
@@ -407,6 +408,8 @@ function ListaCurta({
   nickPx?: number;
   /** Largura da pílula de marcar (@), em px antes da escala. */
   pilulaPx?: number;
+  /** 1º, 2º e 3º com borda em ouro, prata e bronze, na mesma largura e fonte das outras linhas (stories). */
+  podio?: boolean;
 }) {
   if (colunas > 1) {
     const vao = 40 * s;
@@ -443,7 +446,17 @@ function ListaCurta({
         const subiu = serie.length > 1 && serie[serie.length - 1] >= serie[0];
         const lider = l.atual.posicaoBR === 1;
         // O líder ganha uma faixa com brilho dourado, para se destacar no print.
-        const brilho = lider
+        const tier = podio && l.atual.posicaoBR <= 3 ? tierDaCarta(l.atual.posicaoBR, "#ffffff", "#000000") : null;
+        const brilho = tier
+          ? {
+              ...estiloVidro(s, largura),
+              // A borda mais grossa come do padding, para o conteúdo ficar alinhado com as outras linhas.
+              padding: `${4 * s - (Math.max(2, 3 * s) - Math.max(1, 1.5 * s))}px ${VIDRO_PX * s - (Math.max(2, 3 * s) - Math.max(1, 1.5 * s))}px`,
+              border: `${Math.max(2, 3 * s)}px solid ${tier.cor}`,
+              backgroundImage: `linear-gradient(90deg, ${rgba(tier.cor, 0.3)} 0%, ${rgba(tier.cor, 0.1)} 50%, ${rgba(tier.cor, 0.04)} 100%)`,
+              boxShadow: `0 0 ${14 * s}px ${rgba(tier.cor, 0.45)}`,
+            }
+          : lider
           ? {
               background: `linear-gradient(90deg, ${rgba("#ffd60a", 0.34)} 0%, ${rgba("#e0a21b", 0.16)} 45%, rgba(255,214,10,0) 100%)`,
               border: `${Math.max(1, 2 * s)}px solid ${rgba("#ffd60a", 0.55)}`,
@@ -1051,12 +1064,13 @@ export function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, 
       lado={opcoes.lado}
     />
   ) : null;
-  // Stories: a lista inteira em linhas largas (nick de 36 px no mínimo; o top 3 em linhas maiores, no lugar do pódio),
+  // Stories: a lista inteira em linhas largas, todas com a mesma fonte (nick de 36 px); o top 3 se destaca pela borda
+  // em ouro, prata e bronze, no lugar do pódio,
   // tudo dentro da zona segura.
   const listaStories =
     formato === "stories" ? (
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 14 * s, paddingTop: 16 * s }}>
-        <ListaCurta linhas={linhas.slice(0, 3)} s={1.28} periodo={periodo} largura={util} grafico={false} espaco={0.7} marcar vidro compacto lado={opcoes.lado} nickPx={44} pilulaPx={130} />
+        <ListaCurta linhas={linhas.slice(0, 3)} s={1} periodo={periodo} largura={util} grafico={false} espaco={0.6} marcar vidro compacto podio lado={opcoes.lado} nickPx={36} pilulaPx={150} />
         {resto.length ? <ListaCurta linhas={resto} s={1} periodo={periodo} largura={util} grafico={false} espaco={0.6} marcar vidro compacto lado={opcoes.lado} nickPx={36} pilulaPx={150} /> : null}
       </div>
     ) : null;
