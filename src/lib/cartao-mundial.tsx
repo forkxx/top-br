@@ -47,7 +47,7 @@ function notaFora(sem: { jogo: Jogo }[]) {
 }
 
 /** Selo do jogo: ícone e sigla sobre a cor do jogo, como na página Mundial. */
-function SeloJogo({ jogo, s }: { jogo: Jogo; s: number }) {
+export function SeloJogo({ jogo, s }: { jogo: Jogo; s: number }) {
   const icone = iconeJogoCartao(jogo.id);
   return (
     <div
@@ -76,7 +76,7 @@ function SeloJogo({ jogo, s }: { jogo: Jogo; s: number }) {
 }
 
 /** Painel de um jogo: borda superior na cor do jogo e fundo escuro translúcido. */
-function estiloPainel(jogo: Jogo, s: number) {
+export function estiloPainel(jogo: Jogo, s: number) {
   return {
     display: "flex",
     borderRadius: 22 * s,
@@ -170,7 +170,7 @@ function BarraFaixa({ total, ate, jogo, s }: { total: number; ate: number; jogo:
 }
 
 /** Ícone grande do jogo como marca d'água no canto do painel. */
-function MarcaDagua({ jogo, tamanho, direita, topo }: { jogo: Jogo; tamanho: number; direita: number; topo: number }) {
+export function MarcaDagua({ jogo, tamanho, direita, topo }: { jogo: Jogo; tamanho: number; direita: number; topo: number }) {
   const icone = iconeJogoCartao(jogo.id);
   if (!icone) return null;
   // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
@@ -343,7 +343,7 @@ function sorteio(semente: number) {
  * Fundo do cartão: base quase preta com brilho verde no topo, uma faixa de luz suave na cor de cada
  * jogo atrás do painel dele (em linhas no feed e no stories, em colunas no 16:9) e partículas douradas.
  */
-function FundoMundial({ formato, largura, altura, jogos }: { formato: FormatoCartao; largura: number; altura: number; jogos: Jogo[] }) {
+export function FundoMundial({ formato, largura, altura, jogos }: { formato: FormatoCartao; largura: number; altura: number; jogos: Jogo[] }) {
   const box = { display: "flex", position: "absolute", left: 0, top: 0, width: largura, height: altura } as const;
   const horizontal = formato === "horizontal";
   // Área aproximada dos painéis, para as faixas ficarem atrás de cada jogo.
