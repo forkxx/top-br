@@ -1,4 +1,4 @@
-// Gerador de cartões de jogador no navegador (destaque no feed e no stories e carta colecionável).
+// Gerador de cartões de jogador no navegador (carta colecionável).
 // Usa o mesmo desenho dos PNGs do build (cartoes-desenho.tsx) e o mesmo Satori que o ImageResponse
 // do Next usa. O SVG vira PNG pelo próprio navegador (canvas); se o navegador não deixar, cai no
 // resvg (WebAssembly, ~1,4 MB, só baixado nesse caso). Este módulo só é baixado quando alguém pede
@@ -10,25 +10,15 @@ import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import {
   CARTA,
   elementoCarta,
-  elementoCartaoJogador,
   legendaCarta,
-  legendaCartaoJogador,
-  prepararCamadasDoJogador,
-  type Renderizador,
 } from "./cartoes-desenho";
 import type { DadosCartaoJogo } from "./gerador-tipos";
 import { usarRecursos } from "./recursos-cartao";
-import type { JogoId, Periodo } from "./tipos";
+import type { JogoId } from "./tipos";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-export type ModeloGerado = "feed" | "stories" | "carta";
-
-export const MEDIDAS_GERADAS: Record<ModeloGerado, { largura: number; altura: number }> = {
-  feed: { largura: 1080, altura: 1080 },
-  stories: { largura: 1080, altura: 1920 },
-  carta: CARTA,
-};
+export type ModeloGerado = "carta";
 
 type Fonte = { name: string; data: ArrayBuffer; weight: 500 | 700; style: "normal" };
 
@@ -94,12 +84,6 @@ function carregarJogo(jogoId: JogoId) {
   return p;
 }
 
-function paraDataUri(bytes: Uint8Array, tipo: string) {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return `data:${tipo};base64,${btoa(bin)}`;
-}
-
 const fotosEmCarga = new Map<JogoId, Promise<void>>();
 
 /** Fotos conferidas e embutidas no build (as mesmas dos PNGs); só baixadas quando o jogador tem foto. */
@@ -122,7 +106,8 @@ function carregarFotos(jogoId: JogoId) {
 
 usarRecursos({
   ranking: (j, p) => jogos.get(j)?.ranking[p] ?? [],
-  serie: (contaId, j, p) => jogos.get(j)?.series[p][contaId] ?? [],
+  // A carta não desenha série de rating.
+  serie: () => [],
   dataColeta: (j) => {
     const d = jogos.get(j)?.dataColeta;
     return d ? new Date(d) : null;
@@ -179,32 +164,21 @@ async function svgParaPng(svg: string, largura: number, altura: number): Promise
   return rasterizarComResvg(svg, largura);
 }
 
-async function blobParaDataUri(b: Blob) {
-  return paraDataUri(new Uint8Array(await b.arrayBuffer()), "image/png");
-}
-
-const renderizarCamada: Renderizador = async (elemento, largura, altura) => {
-  const svg = await satori(elemento, { width: largura, height: altura, fonts: await carregarFontes() });
-  return blobParaDataUri(await svgParaPng(svg, largura, altura));
-};
-
 /** Legenda sugerida para o cartão, igual à do estúdio. */
-export async function legendaGerada(jogoId: JogoId, slug: string, periodo: Periodo, modelo: ModeloGerado) {
+export async function legendaGerada(jogoId: JogoId, slug: string) {
   await carregarJogo(jogoId);
-  return modelo === "carta" ? legendaCarta(jogoId, slug) : legendaCartaoJogador(jogoId, periodo, slug);
+  return legendaCarta(jogoId, slug);
 }
 
 /** Gera o PNG do cartão do jogador. null se o jogador não estiver no ranking do jogo. */
-export async function gerarCartao(jogoId: JogoId, slug: string, periodo: Periodo, modelo: ModeloGerado): Promise<Blob | null> {
+export async function gerarCartao(jogoId: JogoId, slug: string): Promise<Blob | null> {
   const [, dados] = await Promise.all([carregarFontes(), carregarJogo(jogoId)]);
-  const linha = dados.ranking[modelo === "carta" ? "7d" : periodo].find((l) => l.jogador.slug === slug);
+  const linha = dados.ranking["7d"].find((l) => l.jogador.slug === slug);
   if (!linha) return null;
   if (linha.jogador.fotoUrl) await carregarFotos(jogoId);
-  // Como no build: o destaque usa as camadas fixas já prontas; a carta desenha tudo direto.
-  if (modelo !== "carta") await prepararCamadasDoJogador(jogoId, linha.atual.posicaoBR, modelo, renderizarCamada);
-  const elemento = modelo === "carta" ? elementoCarta({ jogoId, slug }) : elementoCartaoJogador({ jogoId, periodo, slug, formato: modelo });
+  const elemento = elementoCarta({ jogoId, slug });
   if (!elemento) return null;
-  const { largura, altura } = MEDIDAS_GERADAS[modelo];
+  const { largura, altura } = CARTA;
   const svg = await satori(elemento, { width: largura, height: altura, fonts: await carregarFontes() });
   return svgParaPng(svg, largura, altura);
 }

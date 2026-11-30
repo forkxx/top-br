@@ -49,7 +49,7 @@ Regras de uso: User-Agent genérico do projeto (`top-br-coleta/1.0`), pausa entr
 
 ### Cartões de jogador: gerados no navegador
 
-Os cartões de ranking (top 15, quem subiu, quem caiu, líder, capas) saem no build. Os de jogador (destaque no feed e no stories e carta colecionável) são gerados **na hora, no navegador**, para qualquer jogador do top 100 de cada jogo: no perfil (botões "Baixar stories" e "Baixar carta") e no Estúdio de cartões (modelos Destaque do jogador e Carta do jogador).
+Os cartões de ranking (top 15, quem subiu, quem caiu, capas) saem no build. A carta colecionável do jogador é gerada **na hora, no navegador**, para qualquer jogador do top 100 de cada jogo: no perfil (botão "Baixar carta") e no Estúdio de cartões (modelo Carta do jogador).
 
 - O desenho é o mesmo dos PNGs do build (`src/lib/cartoes-desenho.tsx`, desenhado pelo Satori). Ele não lê dados nem arquivos: pergunta tudo a `src/lib/recursos-cartao.ts`, que no build é preenchido por `recursos-servidor.ts` e no navegador por `gerador-cartao.ts`.
 - O navegador só baixa o gerador quando alguém pede um cartão: o JSON do jogo (`/cartoes/dados/<jogo>.json`, ranking dos 3 períodos, séries e ícones), as fotos já conferidas no build (`/cartoes/dados/<jogo>-fotos.json`, só se o jogador tiver foto) e as fontes (`/cartoes/gerador/`). Nada é buscado fora do site.
@@ -99,9 +99,7 @@ node --experimental-strip-types scripts/coletar.ts aoe4   # ou sem argumentos pa
 | `/jogador/[slug]` | Perfil: ELO ou MMR, posição BR e mundial, melhor posição, pico, gráfico de 30 dias e últimas partidas em cada jogo |
 | `/jogadores` | Lista de todos os jogadores acompanhados |
 | `/cartoes` | Estúdio de cartões: escolhe jogo, período e modelo, baixa o PNG e copia a legenda |
-| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`, `lider`; `stories` 1080×1920, `feed` 1080×1080 ou `horizontal` 1920×1080) |
-| `/cartoes/jogador/[jogo]/[periodo]/[slug].png` | Cartão quadrado (1080×1080) de destaque do jogador (ELO ou MMR grande, variação e mini gráfico) |
-| `/cartoes/jogador/[jogo]/[periodo]/stories/[slug].png` | O mesmo destaque no stories (1080×1920), com foto grande e espaço tracejado para o @ do jogador |
+| `/cartoes/imagem/[jogo]/[periodo]/[modelo]/[formato].png` | O PNG do cartão (`top10`, `subiu`, `caiu`; `stories` 1080×1920, `feed` 1080×1080 ou `horizontal` 1920×1080) |
 | `/sobre` | Como o ranking funciona, fontes e regra de nacionalidade |
 
 ## Estrutura

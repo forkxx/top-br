@@ -7,7 +7,6 @@ import {
   FORMATOS,
   FORMATOS_ABERTURA,
   FORMATOS_CAPA,
-  FORMATOS_JOGADOR,
   JOGO_TODOS,
   MODELOS,
   MODELOS_DE_JOGADOR,
@@ -131,7 +130,8 @@ export function EstudioCartoes({
   const busca = useSearchParams();
   const j = busca.get("jogo") ?? "";
   const p = busca.get("periodo") ?? "";
-  const m = busca.get("modelo") ?? "";
+  // Links antigos do destaque do jogador (modelo removido) abrem a carta do jogador.
+  const m = busca.get("modelo") === "jogador" ? "carta" : busca.get("modelo") ?? "";
   const jg = busca.get("jogador") ?? "";
   const jogoInicial: JogoId = ehJogoId(j) ? j : JOGOS[0].id;
   const [jogoEscolhido, setJogo] = useState<JogoEscolhido>(j === JOGO_TODOS && ehModeloGeral(m) ? JOGO_TODOS : jogoInicial);
@@ -170,7 +170,7 @@ export function EstudioCartoes({
   const ehJogador = MODELOS_DE_JOGADOR.includes(modelo);
   const ehCarta = modelo === "carta";
   // Cartões de jogador: gerados na hora no navegador, para qualquer jogador do ranking.
-  const legendaJogador = useLegendaGerada(jogo, jogador, periodo, ehCarta ? "carta" : "feed", ehJogador && !foraDoTop);
+  const legendaJogador = useLegendaGerada(jogo, jogador, periodo, "carta", ehJogador && !foraDoTop);
   const ehCapa = modelo === "capa";
   const ehAbertura = modelo === "abertura";
   const ehAnimacao = modelo === "animacao";
@@ -349,27 +349,6 @@ export function EstudioCartoes({
             arquivo={`topbr-carta-${jogo}-${jogador}.png`}
             classe="feed"
           />
-        </div>
-      ) : ehJogador ? (
-        <div className="previas jogador">
-          {[...FORMATOS_JOGADOR].reverse().map((f) => {
-            const fmt = f.id === "stories" ? "stories" : "feed";
-            return (
-              <PreviaGerada
-                key={`${jogo}-${periodo}-${jogador}-${fmt}`}
-                jogo={jogo}
-                slug={jogador}
-                periodo={periodo}
-                modelo={fmt}
-                largura={f.largura}
-                altura={f.altura}
-                rotulo={`Destaque do jogador ${fmt === "stories" ? "9:16" : "1:1"}`}
-                medida={f.medida}
-                arquivo={`topbr-${jogo}-${periodo}-${jogador}${fmt === "stories" ? "-stories" : ""}.png`}
-                classe={fmt}
-              />
-            );
-          })}
         </div>
       ) : (
         <div className="previas">
