@@ -167,6 +167,8 @@ export interface PerfilConta {
   /** ELO dos últimos 30 dias, um ponto por coleta. */
   historico: { coletadoEm: string; elo: number }[];
   variacao30d: number | null;
+  /** ELO ganho ou perdido nas últimas 24 h; null sem coleta de 24 h atrás para comparar. */
+  variacao24h: number | null;
 }
 
 export function perfilDaConta(conta: Conta): PerfilConta {
@@ -180,6 +182,9 @@ export function perfilDaConta(conta: Conta): PerfilConta {
   const atual = lista[lista.length - 1]?.entradas.find((x) => x.contaId === conta.id) ?? null;
   const desde = inicio?.coletadoEm ?? "";
   const historico = pontos.filter((p) => p.coletadoEm >= desde).map(({ coletadoEm, elo }) => ({ coletadoEm, elo }));
+  const antes24h = temHistorico(conta.jogoId, "24h")
+    ? snapshotInicioPeriodo(conta.jogoId, "24h")?.entradas.find((x) => x.contaId === conta.id)
+    : undefined;
   return {
     conta,
     atual,
@@ -187,6 +192,7 @@ export function perfilDaConta(conta: Conta): PerfilConta {
     picoElo: pontos.length ? Math.max(...pontos.map((p) => p.elo)) : null,
     historico,
     variacao30d: historico.length > 1 && atual ? atual.elo - historico[0].elo : null,
+    variacao24h: antes24h && atual ? atual.elo - antes24h.elo : null,
   };
 }
 
