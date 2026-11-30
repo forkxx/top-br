@@ -7,6 +7,7 @@ import { legendaAbertura } from "@/lib/capa-abertura";
 import { legendaMundial } from "@/lib/cartao-mundial";
 import { legendaInternacional } from "@/lib/cartao-internacional";
 import { legendaPontos } from "@/lib/cartao-pontos";
+import { legendaRelatorio } from "@/lib/cartao-relatorio";
 import { TODOS, legendaVariacao } from "@/lib/cartoes-variacao";
 import { JOGOS, PERIODOS } from "@/lib/jogos";
 import { rankingDoJogo } from "@/lib/ranking";
@@ -16,7 +17,7 @@ import { todasAnimacoes, type DadosAnimacao } from "@/lib/animacao";
 export const metadata: Metadata = { title: "Estúdio de cartões" };
 
 export default function Page() {
-  const legendas: Record<string, string> = { abertura: legendaAbertura(), mundial: legendaMundial() };
+  const legendas: Record<string, string> = { relatorio: legendaRelatorio(), abertura: legendaAbertura(), mundial: legendaMundial() };
   const jogadores = {} as Record<JogoId, { slug: string; nick: string; posicao: number }[]>;
   for (const j of JOGOS) {
     // Cartões de jogador saem para todo o ranking: gerados no navegador, com a legenda calculada lá.

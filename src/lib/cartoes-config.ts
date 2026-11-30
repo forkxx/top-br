@@ -3,13 +3,14 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "carta" | "animacao";
-export type ModeloRanking = Exclude<ModeloCartao, "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional" | "pontos">;
+export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "carta" | "animacao";
+export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional" | "pontos">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
 
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
+  { id: "relatorio", rotulo: "Relatório do dia" },
   { id: "abertura", rotulo: "Capa de abertura" },
   { id: "mundial", rotulo: "Brasil no mundial" },
   { id: "capa", rotulo: "Capa do jogo" },
@@ -24,7 +25,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "internacional" && m.id !== "pontos",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "internacional" && m.id !== "pontos",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
@@ -102,4 +103,9 @@ export function urlInternacional(jogo: JogoId, formato: FormatoCartao) {
 /** Cartão geral "Ganhos e perdas": os 10 maiores ganhos e perdas de pontos de rating, todos os jogos juntos. Depende só do período. */
 export function urlPontos(periodo: Periodo, formato: FormatoCartao) {
   return `${BASE}/cartoes/pontos/${periodo}/${formato}.png`;
+}
+
+/** Cartão geral "Relatório do dia": o resumo das últimas 24 h de todos os jogos (os dados do painel Hoje). Não depende do jogo nem do período. */
+export function urlRelatorio(formato: FormatoCartao) {
+  return `${BASE}/cartoes/relatorio/${formato}.png`;
 }

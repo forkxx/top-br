@@ -18,6 +18,7 @@ import {
   urlInternacional,
   urlMundial,
   urlPontos,
+  urlRelatorio,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
@@ -178,9 +179,13 @@ export function EstudioCartoes({
   const ehInternacional = modelo === "internacional";
   // Ganhos e perdas: sempre todos os jogos juntos, só o período muda.
   const ehPontos = modelo === "pontos";
-  const semJogo = ehAbertura || ehMundial || ehPontos;
+  // Relatório do dia: sempre todos os jogos e as últimas 24 h.
+  const ehRelatorio = modelo === "relatorio";
+  const semJogo = ehAbertura || ehMundial || ehPontos || ehRelatorio;
   const legenda =
-    (ehAbertura
+    (ehRelatorio
+      ? legendas["relatorio"]
+      : ehAbertura
       ? legendas["abertura"]
       : ehMundial
       ? legendas["mundial"]
@@ -275,6 +280,21 @@ export function EstudioCartoes({
               rotulo={f.rotulo}
               medida={f.medida}
               arquivo={`topbr-ganhos-e-perdas-${periodo}-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
+      ) : ehRelatorio ? (
+        <div className="previas">
+          {FORMATOS.map((f) => (
+            <Previa
+              key={`relatorio-${f.id}`}
+              src={urlRelatorio(f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-relatorio-do-dia-${f.id}.png`}
               classe={f.id}
             />
           ))}
