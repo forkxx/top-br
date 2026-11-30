@@ -106,12 +106,15 @@ jobs:
           key: cartoes-${{ github.run_id }}
           restore-keys: cartoes-
       - name: Build estático
-        run: npm run build
+        run: |
+          mkdir -p .cache-cartoes && touch .cache-cartoes/.inicio-do-build
+          npm run build
       - name: Guardar os cartões para a próxima publicação
         if: github.event_name != 'pull_request'
         run: |
-          # Entradas do cache não usadas neste build (desenhos antigos) saem.
-          find .cache-cartoes -maxdepth 1 -type f -mmin +90 -delete || true
+          # Entradas do cache que este build não usou (desenhos antigos) saem: quem foi lido ou
+          # gravado agora tem data mais nova que o marcador.
+          find .cache-cartoes -maxdepth 1 -type f ! -name '.inicio-do-build' ! -newer .cache-cartoes/.inicio-do-build -delete || true
           rm -rf .cache-cartoes/ultimo-site && mkdir -p .cache-cartoes/ultimo-site
           cp -r out/cartoes .cache-cartoes/ultimo-site/
           du -sh .cache-cartoes
