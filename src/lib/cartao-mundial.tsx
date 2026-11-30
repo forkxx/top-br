@@ -239,7 +239,10 @@ function Contagens({ m, jogo, s, largura, alinhar = "stretch" }: { m: MundialDoJ
       {contagens(m).map((c) => (
         <div key={c.ate} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 28 * s, gap: 10 * s }}>
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 17 * s, letterSpacing: 1.2 * s, color: CLARO }}>{`TOP ${c.ate}`}</div>
-          <Numero total={c.total} tamanho={28 * s} jogo={jogo} />
+          <div style={{ display: "flex", alignItems: "center", gap: 7 * s }}>
+            <Numero total={c.total} tamanho={28 * s} jogo={jogo} />
+            <BandeiraBR largura={Math.round(24 * s)} raio={Math.round(3 * s)} />
+          </div>
         </div>
       ))}
     </div>
@@ -249,9 +252,9 @@ function Contagens({ m, jogo, s, largura, alinhar = "stretch" }: { m: MundialDoJ
 /** Linha de um jogo (feed e stories): selo e contagens à esquerda, os melhores brasileiros em colunas à direita. */
 function PainelLinha({ m, jogo, s, largura, fn, colunas }: { m: MundialDoJogo; jogo: Jogo; s: number; largura: number; fn: number; colunas: number }) {
   const pad = 22 * s;
-  const lateral = 112 * s;
-  const vao = 20 * s;
-  const util = largura - 2 * pad - lateral - vao;
+  const lateral = 140 * s;
+  const vao = 18 * s;
+  const util = largura - 2 * pad - lateral - 2 * vao - 2 * s;
   return (
     <div style={{ ...estiloPainel(jogo, s), alignItems: "flex-start", padding: `${12 * s}px ${pad}px` }}>
       <MarcaDagua jogo={jogo} tamanho={220 * s} direita={-40 * s} topo={-20 * s} />
@@ -259,7 +262,9 @@ function PainelLinha({ m, jogo, s, largura, fn, colunas }: { m: MundialDoJogo; j
         <SeloJogo jogo={jogo} s={s * 0.74} />
         <Contagens m={m} jogo={jogo} s={s} largura={lateral} />
       </div>
-      <div style={{ display: "flex", marginLeft: vao, width: util }}>
+      {/* Separador entre a coluna do jogo e a lista, como no relatório do dia. */}
+      <div style={{ display: "flex", width: 2 * s, alignSelf: "stretch", margin: `${4 * s}px ${vao}px`, borderRadius: 2, background: "rgba(255,255,255,0.16)", flexShrink: 0 }} />
+      <div style={{ display: "flex", width: util }}>
         <Nomes nomes={melhores(m)} jogo={jogo} s={s * fn} largura={util} colunas={colunas} />
       </div>
     </div>
@@ -273,8 +278,8 @@ function PainelColuna({ m, jogo, s, largura, fn }: { m: MundialDoJogo; jogo: Jog
     <div style={{ ...estiloPainel(jogo, s), flexDirection: "column", width: largura, padding: `${18 * s}px ${pad}px` }}>
       <MarcaDagua jogo={jogo} tamanho={300 * s} direita={-70 * s} topo={-40 * s} />
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", paddingBottom: 10 * s, marginBottom: 6 * s, borderBottom: `${1.5 * s}px solid rgba(255,255,255,0.1)` }}>
-        <SeloJogo jogo={jogo} s={s * 0.9} />
-        <Contagens m={m} jogo={jogo} s={s} largura={Math.min(150 * s, largura - 2 * pad - 180 * s)} alinhar="flex-end" />
+        <SeloJogo jogo={jogo} s={s * 0.72} />
+        <Contagens m={m} jogo={jogo} s={s * 0.9} largura={Math.min(160 * s, largura - 2 * pad - 136 * s)} alinhar="flex-end" />
       </div>
       <Nomes nomes={melhores(m)} jogo={jogo} s={s * fn} largura={largura - 2 * pad} />
     </div>
