@@ -311,7 +311,10 @@ function LateralJogo({ r, jogo, p, largura }: { r: ResumoHoje; jogo: Jogo; p: nu
       <SeloJogo jogo={jogo} s={p * 0.78} />
       {lider ? (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 * p, minWidth: 0, width: largura }}>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: AMARELO }}>LÍDER</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 * p }}>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: AMARELO }}>LÍDER</div>
+            <BandeiraBR largura={Math.round(22 * p)} raio={2 * p} />
+          </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 * p, maxWidth: largura, minWidth: 0 }}>
             <Avatar l={lider.l} tamanho={28 * p} />
             <Corta tamanho={16 * p}>{nickDoCartao(lider.l.nick)}</Corta>
