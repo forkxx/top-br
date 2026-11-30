@@ -8,7 +8,7 @@
 // flexbox e estilos inline.
 
 import type { ReactNode } from "react";
-import { AMARELO, AvatarCartao, CAI, CLARO, IconeFaccaoCartao, LogoMarca, Moldura, SOBE, Triangulo, nickDoCartao, rgba } from "./cartoes";
+import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, IconeFaccaoCartao, LogoMarca, Moldura, SOBE, Triangulo, nickDoCartao, rgba } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { FundoMundial, MarcaDagua, SeloJogo, estiloPainel } from "./cartao-mundial";
 import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
@@ -307,13 +307,17 @@ function LateralJogo({ r, jogo, p, largura }: { r: ResumoHoje; jogo: Jogo; p: nu
     <div style={{ display: "flex", flexDirection: "column", width: largura, flexShrink: 0, gap: 8 * p }}>
       <SeloJogo jogo={jogo} s={p * 0.78} />
       {lider ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 * p, minWidth: 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 * p, minWidth: 0, width: largura }}>
           <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: AMARELO }}>LÍDER</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 * p }}>
-            <Avatar l={lider.l} tamanho={36 * p} />
-            <SetaVariacao v={lider.variacao} p={p} tamanho={28 * p} />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 * p, maxWidth: largura, minWidth: 0 }}>
+            <Avatar l={lider.l} tamanho={28 * p} />
+            <Corta tamanho={16 * p}>{nickDoCartao(lider.l.nick)}</Corta>
           </div>
-          <Corta tamanho={17 * p}>{nickDoCartao(lider.l.nick)}</Corta>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 5 * p }}>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 28 * p, lineHeight: 1, color: "#fff" }}>{String(lider.l.elo)}</div>
+            <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 15 * p, letterSpacing: 1, color: CLARO }}>{jogo.rating}</div>
+          </div>
+          {lider.variacao ? <SetaVariacao v={lider.variacao} p={p} tamanho={22 * p} /> : null}
         </div>
       ) : null}
     </div>
@@ -325,12 +329,25 @@ function MundialDia({ r, p }: { r: ResumoHoje; p: number }) {
   const faixas = mundialDoDia(r);
   if (!faixas.length) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 22 * p }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
       {faixas.map((f) => (
-        <div key={f.ate} style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{`BR NO TOP ${f.ate} MUNDIAL`}</div>
-          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 30 * p, lineHeight: 1, color: "#fff" }}>{String(f.total)}</div>
-          <SetaVariacao v={f.variacao} p={p} tamanho={22 * p} />
+        <div
+          key={f.ate}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 9 * p,
+            height: 36 * p,
+            padding: `0 ${14 * p}px`,
+            borderRadius: 999,
+            border: `${1.5 * p}px solid rgba(255,255,255,0.22)`,
+            background: "rgba(255,255,255,0.07)",
+          }}
+        >
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{`TOP ${f.ate} MUNDIAL`}</div>
+          <BandeiraBR largura={Math.round(26 * p)} raio={3 * p} />
+          <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 26 * p, lineHeight: 1, color: "#fff" }}>{String(f.total)}</div>
+          <SetaVariacao v={f.variacao} p={p} tamanho={19 * p} />
         </div>
       ))}
     </div>
