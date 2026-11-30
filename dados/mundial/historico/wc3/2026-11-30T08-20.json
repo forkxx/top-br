@@ -1,0 +1,24 @@
+{
+  "jogo": "wc3",
+  "fonte": "W3Champions",
+  "modo": "1v1",
+  "temporada": "25",
+  "coletadoEm": "2026-11-30T08:20:05.035Z",
+  "entradas": [
+    {"idExterno":"Medusa#31315","nick":"Medusa","elo":2902,"posicaoMundial":1,"vitorias":417,"derrotas":53,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2"},
+    {"idExterno":"Jens#11592","nick":"Jens","elo":2819,"posicaoMundial":2,"vitorias":326,"derrotas":76,"pais":"cl","faccao":"Elfo Noturno","avatar":null,"outrasRacas":[{"faccao":"Morto-vivo","elo":2423,"vitorias":72,"derrotas":34}]},
+    {"idExterno":"oneORC#2880","nick":"oneORC","elo":2812,"posicaoMundial":3,"vitorias":256,"derrotas":28,"pais":"hk","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_2.jpg?v=2"},
+    {"idExterno":"전소인#3190","nick":"전소인","elo":2809,"posicaoMundial":4,"vitorias":87,"derrotas":11,"pais":"kr","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_1.jpg?v=2"},
+    {"idExterno":"IFFI#1561","nick":"IFFI","elo":2806,"posicaoMundial":5,"vitorias":33,"derrotas":5,"pais":"hk","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12047.jpg?v=2"},
+    {"idExterno":"StarBuck#2732","nick":"StarBuck","elo":2803,"posicaoMundial":6,"vitorias":56,"derrotas":7,"pais":"si","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_5016.jpg?v=2","outrasRacas":[{"faccao":"Elfo Noturno","elo":2577,"vitorias":16,"derrotas":4}]},
+    {"idExterno":"KAHO#31819","nick":"KAHO","elo":2800,"posicaoMundial":7,"vitorias":34,"derrotas":7,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_14.jpg?v=2"},
+    {"idExterno":"SooooK#31962","nick":"SooooK","elo":2794,"posicaoMundial":8,"vitorias":134,"derrotas":20,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","outrasRacas":[{"faccao":"Orc","elo":2521,"vitorias":45,"derrotas":10}]},
+    {"idExterno":"drǃbucki#2383","nick":"drǃbucki","elo":2786,"posicaoMundial":9,"vitorias":118,"derrotas":23,"pais":"si","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_75.jpg?v=2","outrasRacas":[{"faccao":"Orc","elo":2646,"vitorias":42,"derrotas":17},{"faccao":"Elfo Noturno","elo":2575,"vitorias":54,"derrotas":17}]},
+    {"idExterno":"qiuqiuLoveU#3668","nick":"qiuqiuLoveU","elo":2762,"posicaoMundial":10,"vitorias":87,"derrotas":11,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2"},
+    {"idExterno":"ixi#21573","nick":"ixi","elo":2746,"posicaoMundial":11,"vitorias":33,"derrotas":8,"pais":"de","faccao":"Morto-vivo","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2","outrasRacas":[{"faccao":"Aleatório","elo":2550,"vitorias":101,"derrotas":61}]},
+    {"idExterno":"noname#114787","nick":"noname","elo":2741,"posicaoMundial":12,"vitorias":21,"derrotas":6,"pais":"hk","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_3.jpg?v=2"},
+    {"idExterno":"mayhem#12806","nick":"mayhem","elo":2724,"posicaoMundial":13,"vitorias":245,"derrotas":62,"pais":"cl","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/HUMAN_1.jpg?v=2","outrasRacas":[{"faccao":"Morto-vivo","elo":2192,"vitorias":30,"derrotas":15}]},
+    {"idExterno":"Moon#35134","nick":"Moon","elo":2712,"posicaoMundial":14,"vitorias":70,"derrotas":9,"pais":"kr","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/STARTER_1.jpg?v=2"},
+    {"idExterno":"FoCuS#31324","nick":"FoCuS","elo":2707,"posicaoMundial":15,"vitorias":8,"derrotas":3,"pais":"kr","faccao":"Orc","avatar":null}
+  ]
+}

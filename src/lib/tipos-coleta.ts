@@ -25,6 +25,11 @@ export interface EntradaColetada {
   outrasRacas?: OutraRaca[];
   /** SC2: o MMR é de uma temporada anterior (a conta não jogou a atual). Perde para MMR desta temporada na regra de mesma pessoa. */
   temporadaAnterior?: boolean;
+  /**
+   * WC3: pontos de ranking da W3Champions (`rankingPoints` do ladder) da raça desta entrada. O site deles
+   * mostra o nível como a parte inteira (63,7 = nível 63) e a barra como a parte fracionária (70%).
+   */
+  nivel?: number;
 }
 
 /** Uma raça secundária da conta, com o MMR e as partidas dessa raça na temporada. */
@@ -63,6 +68,11 @@ export interface TopoMundialColetado {
   coletadoEm: string;
   /** Contas na ordem do ranking mundial; `posicaoMundial` é a posição nessa lista. */
   entradas: EntradaColetada[];
+  /**
+   * WC3: o top pela ordem da W3Champions (nível, ou seja, pontos de ranking), uma linha por conta com a
+   * raça de maior nível. Desde 30/11/2026; coletas anteriores não têm.
+   */
+  porNivel?: EntradaColetada[];
 }
 
 /** Situação de cada fonte: `dados/estado.json`. */

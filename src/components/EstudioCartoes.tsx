@@ -213,6 +213,9 @@ export function EstudioCartoes({
   const ehCapa = modelo === "capa";
   const ehAbertura = modelo === "abertura";
   const ehAnimacao = modelo === "animacao";
+  // Top 15 internacional em animação (inglês): no WC3, pelo nível da W3Champions.
+  const ehAnimacaoIntl = modelo === "animacao-internacional";
+  const chaveIntl = `intl|${jogo}|${periodo}`;
   // WC3: a animação também sai por raça, com a posição na raça como no filtro do site.
   const racas = ehAnimacao && !todos ? racasDaAnimacao(animacoes, jogo) : [];
   const raca = racas.includes(racaEscolhida) ? racaEscolhida : TODAS_RACAS;
@@ -237,6 +240,8 @@ export function EstudioCartoes({
       ? legendas[`${jogo}|internacional`]
       : ehAnimacao
       ? legendas[`${chaveAnimacao}|animacao`]
+      : ehAnimacaoIntl
+      ? legendas[`${chaveIntl}|animacao`]
       : ehCapa
       ? legendas[`${jogo}|capa`]
       : ehJogador
@@ -308,6 +313,10 @@ export function EstudioCartoes({
             </div>
           ) : null}
           <GeradorGif key={chaveAnimacao} dados={animacoes[chaveAnimacao]} />
+        </div>
+      ) : ehAnimacaoIntl ? (
+        <div className="animacao-coluna">
+          <GeradorGif key={chaveIntl} dados={animacoes[chaveIntl]} />
         </div>
       ) : ehInternacional ? (
         <div className="previas">

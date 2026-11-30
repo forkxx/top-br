@@ -48,6 +48,8 @@ function urlRetrato(info: { selectedRace?: number | null; pictureId?: number | n
 
 interface ItemLadder {
   race?: number;
+  /** Pontos de ranking: o site da W3Champions mostra a parte inteira como nível e a fracionária como a barra. */
+  rankingPoints?: number;
   player?: { mmr: number; wins: number; losses: number; name?: string };
   playersInfo?: {
     battleTag: string;
@@ -124,6 +126,7 @@ export const wc3: Fonte = {
             pais: paisDe(info),
             faccao: RACAS[item.race ?? -1] ?? null,
             avatar: urlRetrato(info),
+            ...(typeof item.rankingPoints === "number" && Number.isFinite(item.rankingPoints) ? { nivel: Math.round(item.rankingPoints * 1000) / 1000 } : {}),
           });
         }
       }
@@ -134,7 +137,17 @@ export const wc3: Fonte = {
     const curadasMin = new Set(curadas.map((c) => c.toLowerCase()));
     const entradas = todas.filter((e) => e.pais === "br" || curadasMin.has(e.idExterno.toLowerCase()));
     console.log(`  ${entradas.filter((e) => e.avatar).length} de ${entradas.length} contas com retrato`);
+    // Top pelo nível (a ordem da página de rankings da W3Champions): uma linha por conta, com a raça de
+    // maior nível. A página deles lista conta e raça separadas; aqui a mesma pessoa não aparece duas vezes.
+    const porNivel = [...porConta.values()]
+      .map((racas) => racas.filter((e) => typeof e.nivel === "number"))
+      .filter((racas) => racas.length)
+      .map((racas) => racas.reduce((a, b) => (b.nivel! > a.nivel! || (b.nivel === a.nivel && b.elo > a.elo) ? b : a)))
+      .sort((a, b) => b.nivel! - a.nivel! || b.elo - a.elo)
+      .slice(0, TAMANHO_TOPO_MUNDIAL)
+      .map((e, i) => ({ ...e, posicaoMundial: i + 1 }));
+    console.log(`  top por nível: ${porNivel.length} contas${porNivel.length ? "" : " (o ladder não trouxe rankingPoints)"}`);
     // Top mundial: as primeiras contas pelo MMR, de qualquer país (o país vem do perfil no W3Champions).
-    return { temporada: String(temporada), entradas, topoMundial: { entradas: todas.slice(0, TAMANHO_TOPO_MUNDIAL) } };
+    return { temporada: String(temporada), entradas, topoMundial: { entradas: todas.slice(0, TAMANHO_TOPO_MUNDIAL), porNivel } };
   },
 };

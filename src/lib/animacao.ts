@@ -26,6 +26,9 @@ export interface JogadorAnimacao {
   racaNoAvatar: boolean;
   /** Animação por raça: o jogador entra pela raça secundária (com o MMR dela), como no filtro do site. */
   segundaRaca?: boolean;
+  /** Animação internacional: país do jogador (minúsculas) e a bandeira em data URI (null = sem desenho, vai a sigla). */
+  pais?: string | null;
+  bandeira?: string | null;
 }
 
 export interface QuadroAnimacao {
@@ -64,6 +67,10 @@ export interface DadosAnimacao {
   avisoRaca: string | null;
   jogadores: JogadorAnimacao[];
   quadros: QuadroAnimacao[];
+  /** "en" na animação do top 15 internacional (textos em inglês e bandeiras); ausente = top 15 BR em português. */
+  idioma?: "en";
+  /** WC3 internacional: o número é o nível da W3Champions (pontos de ranking), desenhado como a barra de nível deles. */
+  nivel?: boolean;
 }
 
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));

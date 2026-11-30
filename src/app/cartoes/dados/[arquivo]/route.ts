@@ -1,6 +1,7 @@
 import { dadosAnimacao } from "@/lib/animacao";
+import { dadosAnimacaoInternacional } from "@/lib/animacao-internacional";
 import { fonteDoJogo } from "@/lib/dados";
-import { fotoPronta, prepararFotos } from "@/lib/fotos-cartao";
+import { fotoPronta, prepararFotos, prepararFotosAvulsas } from "@/lib/fotos-cartao";
 import { arquivoFaccao } from "@/lib/icones-faccao";
 import { iconeJogoCartao } from "@/lib/icones-jogo-cartao";
 import { JOGOS, PERIODOS, buscarJogo } from "@/lib/jogos";
@@ -39,6 +40,13 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/dado
         const f = j.fotoUrl ? fotoPronta(j.fotoUrl) : null;
         if (f) fotos[j.fotoUrl!] = f;
       }
+    // E as do top 15 internacional em animação (contas de qualquer país), conferidas como no cartão internacional.
+    const intl = PERIODOS.flatMap((p) => dadosAnimacaoInternacional(id, p.id).jogadores);
+    await prepararFotosAvulsas(intl.map((j) => j.fotoUrl));
+    for (const j of intl) {
+      const f = j.fotoUrl ? fotoPronta(j.fotoUrl) : null;
+      if (f) fotos[j.fotoUrl!] = f;
+    }
     return Response.json(fotos);
   }
   const ranking = {} as Record<Periodo, ReturnType<typeof rankingDoJogo>>;

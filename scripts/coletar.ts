@@ -71,6 +71,7 @@ async function coletarJogo(jogo: JogoId, estado: EstadoColeta, avisar: string[])
           temporada: topoMundial.temporada === undefined ? temporada : topoMundial.temporada,
           coletadoEm: agora,
           entradas: top,
+          ...(topoMundial.porNivel?.length ? { porNivel: topoMundial.porNivel.map((e, i) => ({ ...e, posicaoMundial: i + 1 })) } : {}),
         });
         const comPais = top.filter((e) => e.pais).length;
         console.log(`  top mundial: ${top.length} contas (${comPais} com país)`);

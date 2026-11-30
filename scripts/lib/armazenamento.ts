@@ -71,14 +71,35 @@ export function gravarSnapshot(s: SnapshotColetado) {
   writeFileSync(arquivoPerfis(s.jogo), `{\n${ids.map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(perfis[id])}`).join(",\n")}\n}\n`);
 }
 
-/** Grava o top mundial do jogo em `dados/mundial/<jogo>.json` (substitui o anterior; o git guarda o histórico). */
+/** Coletas do top mundial guardadas para a animação internacional (variação de posição e de rating). */
+export const DIAS_HISTORICO_MUNDIAL = 31;
+
+function textoTopoMundial(t: TopoMundialColetado) {
+  const { entradas, porNivel, ...cabecalho } = t;
+  const corpo = JSON.stringify(cabecalho, null, 2).replace(/\n}$/, "");
+  const lista = (l: typeof entradas) => l.map((e) => "    " + JSON.stringify(e)).join(",\n");
+  const nivel = porNivel?.length ? `,\n  "porNivel": [\n${lista(porNivel)}\n  ]` : "";
+  return `${corpo},\n  "entradas": [\n${lista(entradas)}\n  ]${nivel}\n}\n`;
+}
+
+/** Nome do arquivo de uma coleta no histórico do top mundial ("2026-11-30T17-29.json"). */
+export const arquivoHistoricoMundial = (coletadoEm: string) => `${coletadoEm.slice(0, 16).replace(":", "-")}.json`;
+
+/**
+ * Grava o top mundial do jogo em `dados/mundial/<jogo>.json` (substitui o anterior) e uma cópia em
+ * `dados/mundial/historico/<jogo>/`, de onde sai a animação internacional. Cópias com mais de
+ * DIAS_HISTORICO_MUNDIAL dias são apagadas.
+ */
 export function gravarTopoMundial(t: TopoMundialColetado) {
   const pasta = join(PASTA_DADOS, "mundial");
   mkdirSync(pasta, { recursive: true });
-  const { entradas, ...cabecalho } = t;
-  const corpo = JSON.stringify(cabecalho, null, 2).replace(/\n}$/, "");
-  const linhas = entradas.map((e) => "    " + JSON.stringify(e)).join(",\n");
-  writeFileSync(join(pasta, `${t.jogo}.json`), `${corpo},\n  "entradas": [\n${linhas}\n  ]\n}\n`);
+  const texto = textoTopoMundial(t);
+  writeFileSync(join(pasta, `${t.jogo}.json`), texto);
+  const hist = join(pasta, "historico", t.jogo);
+  mkdirSync(hist, { recursive: true });
+  writeFileSync(join(hist, arquivoHistoricoMundial(t.coletadoEm)), texto);
+  const limite = arquivoHistoricoMundial(new Date(Date.parse(t.coletadoEm) - DIAS_HISTORICO_MUNDIAL * 86_400_000).toISOString());
+  for (const f of readdirSync(hist)) if (f.endsWith(".json") && f < limite) rmSync(join(hist, f));
 }
 
 export function listarSnapshots(jogo: JogoId): string[] {

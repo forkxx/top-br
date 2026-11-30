@@ -3,8 +3,8 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "carta" | "animacao";
-export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "internacional" | "pontos">;
+export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "carta" | "animacao" | "animacao-internacional";
+export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "animacao-internacional" | "internacional" | "pontos">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
@@ -21,11 +21,12 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "pontos", rotulo: "Ganhos e perdas" },
   { id: "carta", rotulo: "Carta do jogador" },
   { id: "animacao", rotulo: "Top 15 em animação (MP4 e GIF)" },
+  { id: "animacao-internacional", rotulo: "Top 15 internacional em animação (inglês)" },
 ];
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "internacional" && m.id !== "pontos",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "animacao-internacional" && m.id !== "internacional" && m.id !== "pontos",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */

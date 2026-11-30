@@ -42,9 +42,20 @@ const FORMATOS: Record<Formato, { largura: number; altura: number; rotulo: strin
 };
 
 const fmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-const dataCurta = (iso: string) => fmt.format(new Date(iso)).replace(",", " às");
+const fmtEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" });
+/** "29/11 às 17:30" ou, na animação internacional (inglês), "Nov 29, 17:30". */
+const dataCurta = (iso: string, d?: DadosAnimacao) => (d?.idioma === "en" ? fmtEn.format(new Date(iso)) : fmt.format(new Date(iso)).replace(",", " às"));
 const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-const fmtDia = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+const fmtDiaPt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+const fmtDiaEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Sao_Paulo" });
+const diaCurto = (iso: string, d: DadosAnimacao) => (d.idioma === "en" ? fmtDiaEn : fmtDiaPt).format(new Date(iso)).toUpperCase();
+
+/** Textos desenhados na animação: português no top 15 BR, inglês no top 15 internacional. */
+const TEXTOS = {
+  pt: { jogador: "JOGADOR", posicao: "POSIÇÃO", novo: "NOVO", agora: "AGORA", dados: "Dados", de: "de", a: "a", ranking: "RANKING BR" },
+  en: { jogador: "PLAYER", posicao: "RANK", novo: "NEW", agora: "NOW", dados: "Data", de: "from", a: "to", ranking: "WORLD RANKING" },
+};
+const textos = (d: DadosAnimacao) => TEXTOS[d.idioma ?? "pt"];
 
 const suave = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
@@ -102,7 +113,7 @@ async function carregarFontes(f: { titulo: string; texto: string }) {
 /** Chave do ícone do jogo no mapa de imagens (fica em `foto`). */
 const ICONE_JOGO = "#icone-jogo";
 
-type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null }>;
+type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null; bandeira?: HTMLImageElement | null }>;
 /** Chave do ícone da raça do título (animação por raça) no mapa de imagens. */
 const ICONE_TITULO = "__raca-titulo";
 
@@ -132,8 +143,12 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
   await Promise.all(
     d.jogadores.map(async (j) => {
       const dado = j.fotoUrl ? fotos[j.fotoUrl] : undefined;
-      const [foto, raca] = await Promise.all([dado ? abrirImagem(dado) : null, j.racaIcone ? abrirImagem(j.racaIcone) : null]);
-      saida.set(j.id, { foto, raca });
+      const [foto, raca, bandeira] = await Promise.all([
+        dado ? abrirImagem(dado) : null,
+        j.racaIcone ? abrirImagem(j.racaIcone) : null,
+        j.bandeira ? abrirImagem(j.bandeira) : null,
+      ]);
+      saida.set(j.id, { foto, raca, bandeira });
     }),
   );
   if (d.racaIconeTitulo) saida.set(ICONE_TITULO, { foto: null, raca: await abrirImagem(d.racaIconeTitulo) });
@@ -287,14 +302,18 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   ctx.fillStyle = d.cor;
   ctx.font = `800 ${Math.round(140 * e)}px ${f.titulo}`;
   ctx.fillText(d.rotuloPeriodo.toUpperCase(), W / 2, y(240));
-  if (d.raca) {
+  // Linha extra: a raça (animação por raça) ou WORLD RANKING (internacional).
+  const extra = d.raca ?? (d.idioma === "en" ? textos(d).ranking : null);
+  if (extra) {
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 ${Math.round(72 * e)}px ${f.titulo}`;
-    ctx.fillText(d.raca.toUpperCase(), W / 2, y(330));
+    ctx.fillText(extra.toUpperCase(), W / 2, y(330));
   }
   ctx.fillStyle = "rgba(232,240,234,0.75)";
   ctx.font = `500 ${Math.round(38 * (quadrada ? 0.84 : 1))}px ${f.texto}`;
-  ctx.fillText(`${dataCurta(d.quadros[0].em)} → ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W / 2, y(d.raca ? 410 : 340));
+  const q0 = d.quadros[0].em;
+  const q1 = d.quadros[d.quadros.length - 1].em;
+  ctx.fillText(q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} → ${dataCurta(q1, d)}`, W / 2, y(extra ? 410 : 340));
   ctx.textAlign = "left";
 }
 
@@ -359,7 +378,7 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   ctx.textAlign = "right";
   ctx.fillStyle = "rgba(232,240,234,0.8)";
   ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
-  ctx.fillText(`Dados: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W - margem, yBase);
+  ctx.fillText(`${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " BRT" : ""}`, W - margem, yBase);
   ctx.restore();
 }
 
@@ -369,7 +388,7 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
  * caber em `maxLargura` sem quebrar.
  */
 function pintarTitulo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, imagens: Imagens, x: number, y: number, tam: number, maxLargura: number, f: Fontes) {
-  const titulo = `Top 15 ${d.rotuloPeriodo}${d.raca ? ` · ${d.raca}` : ""}`;
+  const titulo = d.idioma === "en" ? `World Top 15 · ${d.rotuloPeriodo}` : `Top 15 ${d.rotuloPeriodo}${d.raca ? ` · ${d.raca}` : ""}`;
   const iconeTitulo = d.raca ? (imagens.get(ICONE_TITULO)?.raca ?? null) : null;
   const ladoIcone = Math.round(tam * 0.78);
   const max = maxLargura - (iconeTitulo ? ladoIcone + 24 : 0);
@@ -420,7 +439,7 @@ function pintarLinhaTempo(
   ctx.textAlign = "right";
   ctx.fillStyle = "#ffffff";
   ctx.font = `700 ${Math.round(30 * s)}px ${f.titulo}`;
-  ctx.fillText(fmtDia.format(new Date(d.quadros[o.atual].em)), xDir, yTexto);
+  ctx.fillText(diaCurto(d.quadros[o.atual].em, d), xDir, yTexto);
   // Barra
   const x0 = xEsq + 12 * s;
   const x1 = xDir - 12 * s;
@@ -442,7 +461,7 @@ function pintarLinhaTempo(
   ctx.fillStyle = "rgba(11,18,14,0.75)";
   for (const m of ms.slice(1, -1)) ctx.fillRect(x0 + ((m - ms[0]) / vao) * (x1 - x0) - 1.5 * s, yBarra - h / 2, 3 * s, h);
   // Etiqueta com a hora da coleta atual
-  const rotulo = o.fim ? "AGORA" : fmtHora.format(new Date(d.quadros[o.atual].em));
+  const rotulo = o.fim ? textos(d).agora : fmtHora.format(new Date(d.quadros[o.atual].em));
   ctx.font = `800 ${Math.round(20 * s)}px ${f.titulo}`;
   const wp = ctx.measureText(rotulo).width + 18 * s;
   const hp = 28 * s;
@@ -457,6 +476,48 @@ function pintarLinhaTempo(
   ctx.fillText(rotulo, xp + wp / 2, yp + hp / 2 + 1);
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
+}
+
+/**
+ * Barra de nível da W3Champions (WC3 internacional), como na página de rankings deles: o nível é a parte inteira
+ * dos pontos de ranking e a barra dourada enche com a parte fracionária (63,7 = nível 63, barra em 70%).
+ */
+function barraNivel(ctx: CanvasRenderingContext2D, pontos: number, x: number, cy: number, w: number, h: number, f: Fontes) {
+  const nivel = Math.floor(pontos);
+  const fracao = Math.max(0, Math.min(1, pontos - nivel));
+  const y = cy - h / 2;
+  const r = h * 0.18;
+  ctx.save();
+  retangulo(ctx, x, y, w, h, r);
+  ctx.fillStyle = "#0a0a08";
+  ctx.fill();
+  if (fracao > 0) {
+    ctx.save();
+    retangulo(ctx, x, y, w, h, r);
+    ctx.clip();
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, "#2a2208");
+    g.addColorStop(0.45, "#f2c230");
+    g.addColorStop(0.55, "#f2c230");
+    g.addColorStop(1, "#2a2208");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w * fracao, h);
+    ctx.restore();
+  }
+  retangulo(ctx, x, y, w, h, r);
+  ctx.lineWidth = Math.max(1.5, h * 0.05);
+  ctx.strokeStyle = "rgba(255,255,255,0.7)";
+  ctx.stroke();
+  ctx.font = `800 ${Math.round(h * 0.82)}px ${f.titulo}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(3, h * 0.14);
+  ctx.strokeStyle = "#000000";
+  ctx.strokeText(String(nivel), x + w / 2, cy + 1);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(String(nivel), x + w / 2, cy + 1);
+  ctx.restore();
 }
 
 function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: Fontes, imagens: Imagens) {
@@ -508,12 +569,13 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     }
     ctx.fillStyle = "#ffd60a";
     ctx.font = `800 ${story ? 34 : 30}px ${f.titulo}`;
-    ctx.fillText(story ? `${d.nome.toUpperCase()} · RANKING BR` : d.sigla.toUpperCase(), xTexto, topo);
+    ctx.fillText(story ? `${d.nome.toUpperCase()} · ${textos(d).ranking}` : d.sigla.toUpperCase(), xTexto, topo);
     ctx.fillStyle = "#ffffff";
     pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 62 : 70), story ? 80 : 72, W - margem - xTexto - (story ? 330 : 0), f);
     ctx.fillStyle = "rgba(232,240,234,0.75)";
     ctx.font = `500 ${story ? 28 : 26}px ${f.texto}`;
-    const periodo = `${d.nome} · de ${dataCurta(q0.em)} a ${dataCurta(d.quadros[d.quadros.length - 1].em)}`;
+    const tx = textos(d);
+    const periodo = `${d.nome} · ${tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}`;
     // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
     ctx.fillText(periodo, tamIcone ? margem : xTexto, story ? STORIES_TOPO + 146 : topo + 112 + (tamIcone ? 40 : 0));
     // O nome do jogo já vai na linha amarela, então a linha do tempo leva só a data.
@@ -528,18 +590,25 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   const recuoElo = story ? 330 : op.colunas ? 260 : 250;
   const xElo = xPlaca + wPlaca - recuoElo;
   const xVarElo = xPlaca + wPlaca - (story ? 160 : 140);
+  /** Largura da barra de nível da W3Champions (WC3 internacional). */
+  const larguraNivel = story ? 150 : 128;
   // Rótulos das colunas (no stories só os da direita, para dizer o que é cada número)
   if (op.colunas || story) {
     ctx.font = `700 ${story ? 24 : 20}px ${f.texto}`;
     ctx.fillStyle = "rgba(232,240,234,0.5)";
     if (op.colunas) {
       ctx.fillText("#", margem + 10, y0 + 14);
-      ctx.fillText("JOGADOR", xPlaca + 22, y0 + 14);
+      ctx.fillText(textos(d).jogador, xPlaca + 22, y0 + 14);
     }
     ctx.textAlign = "right";
-    ctx.fillText(d.rating.toUpperCase(), xElo, y0 + 14);
+    // Nível (WC3 internacional): o rótulo fica no meio da barra.
+    if (d.nivel) {
+      ctx.textAlign = "center";
+      ctx.fillText(d.rating.toUpperCase(), xElo - larguraNivel / 2, y0 + 14);
+      ctx.textAlign = "right";
+    } else ctx.fillText(d.rating.toUpperCase(), xElo, y0 + 14);
     ctx.fillText("VAR.", xVarElo, y0 + 14);
-    ctx.fillText("POSIÇÃO", xPlaca + wPlaca - 22, y0 + 14);
+    ctx.fillText(textos(d).posicao, xPlaca + wPlaca - 22, y0 + 14);
     ctx.textAlign = "left";
     y0 += story ? 30 : 26;
   }
@@ -594,7 +663,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       const ea = a?.[1] ?? b?.[1] ?? 0;
       const eb = b?.[1] ?? ea;
       const delta = (frac < 0.5 ? qa : qb).delta?.[j.id];
-      return { j, pos, elo: Math.round(ea + (eb - ea) * frac), real: frac < 0.5 ? a?.[0] : b?.[0], delta };
+      const valor = ea + (eb - ea) * frac;
+      return { j, pos, elo: d.nivel ? valor : Math.round(valor), real: frac < 0.5 ? a?.[0] : b?.[0], delta };
     })
     .filter((l) => l.pos < TOP + 1.4)
     .sort((x, y) => y.pos - x.pos);
@@ -655,9 +725,41 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     // No WC3 o espaço da raça fica reservado mesmo sem ícone (ex.: aleatório), para os nicks alinharem.
     const xNick = racaAoLado || colunaRaca ? xRaca + tamRaca + plate * 0.22 : xAvatar + tamAvatar + plate * 0.28;
     let nick = l.j.nick;
-    const maxNick = xElo - 110 - xNick;
+    // Internacional: bandeira do país (4:3) logo depois do nick; sem desenho, a sigla do país.
+    const refBandeira = Math.min(plate, unidade * 0.82);
+    const hBandeira = Math.round(refBandeira * 0.42);
+    const wBandeira = Math.round((hBandeira * 4) / 3);
+    const temPais = d.idioma === "en" && !!l.j.pais;
+    const maxNick = xElo - (d.nivel ? larguraNivel + 30 : 110) - xNick - (temPais ? wBandeira + refBandeira * 0.3 : 0);
     while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
     ctx.fillText(nick, xNick, cy);
+    if (temPais) {
+      const xB = xNick + ctx.measureText(nick).width + refBandeira * 0.25;
+      const imgB = img?.bandeira ?? null;
+      if (imgB) {
+        ctx.save();
+        retangulo(ctx, xB, cy - hBandeira / 2, wBandeira, hBandeira, Math.max(2, hBandeira * 0.14));
+        ctx.clip();
+        ctx.drawImage(imgB, xB, cy - hBandeira / 2, wBandeira, hBandeira);
+        ctx.restore();
+        retangulo(ctx, xB, cy - hBandeira / 2, wBandeira, hBandeira, Math.max(2, hBandeira * 0.14));
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.stroke();
+      } else {
+        const fonteNick = ctx.font;
+        ctx.font = `700 ${Math.round(hBandeira * 0.8)}px ${f.texto}`;
+        const sigla = l.j.pais!.toUpperCase();
+        const ws = ctx.measureText(sigla).width + hBandeira * 0.5;
+        retangulo(ctx, xB, cy - hBandeira / 2, ws, hBandeira, hBandeira * 0.2);
+        ctx.fillStyle = "#ffd60a";
+        ctx.fill();
+        ctx.fillStyle = "#0b120e";
+        ctx.fillText(sigla, xB + hBandeira * 0.25, cy + 1);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = fonteNick;
+      }
+    }
     // Por raça: quem entra pela raça secundária ganha a pílula OFFRACE.
     if (l.j.segundaRaca) {
       const ref = Math.min(plate, unidade * 0.82);
@@ -672,7 +774,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       // Por raça, sem a posição na raça no início do período: traço, nada inventado.
       if (!d.variacaoComprovada) rotulo = "–";
       else if (!inicio || inicio > TOP) {
-        rotulo = "NOVO";
+        rotulo = textos(d).novo;
         cor = "#86a3ff";
       } else if (inicio !== agora) {
         rotulo = inicio > agora ? `▲ ${inicio - agora}` : `▼ ${agora - inicio}`;
@@ -684,13 +786,16 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     const tamElo = Math.round(base * (op.fontesMaiores ? 0.64 : 0.58));
     ctx.font = `${op.fontesMaiores ? 800 : 700} ${story ? Math.max(36, tamElo) : tamElo}px ${f.titulo}`;
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(String(l.elo), xElo, cy);
+    if (d.nivel) barraNivel(ctx, l.elo, xElo - larguraNivel, cy, larguraNivel, Math.min(plate, unidade * 0.82) * 0.62, f);
+    else ctx.fillText(String(l.elo), xElo, cy);
     // Variação do ELO desde a coleta anterior: +24 verde, −18 vermelho, "–" sem mudança ou sem dado.
+    // No nível da W3Champions, com uma casa decimal (+0.4); menos de 0.05 conta como sem mudança.
     const tamVar = Math.round(base * (op.fontesMaiores ? 0.6 : 0.52));
     ctx.font = `800 ${story ? Math.max(36, tamVar) : tamVar}px ${f.titulo}`;
-    const dv = l.delta;
+    const dv = d.nivel && l.delta !== undefined && Math.abs(l.delta) < 0.05 ? 0 : l.delta;
     ctx.fillStyle = dv ? (dv > 0 ? "#3ddc7a" : "#ff6070") : "rgba(232,240,234,0.55)";
-    ctx.fillText(!dv ? "–" : dv > 0 ? `+${dv}` : `−${-dv}`, xVarElo, cy);
+    const absV = dv ? (d.nivel ? Math.abs(dv).toFixed(1) : String(Math.abs(dv))) : "";
+    ctx.fillText(!dv ? "–" : dv > 0 ? `+${absV}` : `−${absV}`, xVarElo, cy);
     if (op.pilulas && rotulo && rotulo !== "–") {
       pilula(ctx, rotulo, xPlaca + wPlaca - 14, cy, plate * 0.66, cor, `800 ${Math.round(base * 0.5)}px ${f.titulo}`);
     } else {
@@ -886,7 +991,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")}`
     : "";
-  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${sufixoRaca}-${formato}`;
+  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${dados.idioma === "en" ? "-world" : ""}${sufixoRaca}-${formato}`;
 
   // Prévia em loop (meia resolução)
   useEffect(() => {
@@ -1290,10 +1395,16 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
           ))}
         </div>
         <div className="previa-moldura pronta" style={{ aspectRatio: `${largura} / ${altura}` }}>
-          <canvas ref={previa} width={largura / 2} height={altura / 2} aria-label={`Prévia da animação do top 15 de ${dados.nome}${dados.raca ? ` (${dados.raca})` : ""}`} />
+          <canvas
+            ref={previa}
+            width={largura / 2}
+            height={altura / 2}
+            aria-label={`Prévia da animação do top 15 ${dados.idioma === "en" ? "internacional " : ""}de ${dados.nome}${dados.raca ? ` (${dados.raca})` : ""}`}
+          />
         </div>
         <p>
-          <b>Animação do top 15{dados.raca ? ` · ${dados.raca}` : ""}</b> · {Math.round(duracao(dados, formato))} s · {dados.quadros.length} coletas
+          <b>Animação do top 15{dados.idioma === "en" ? " internacional (em inglês)" : ""}{dados.raca ? ` · ${dados.raca}` : ""}</b> · {Math.round(duracao(dados, formato))} s ·{" "}
+          {dados.quadros.length} {dados.quadros.length === 1 ? "coleta" : "coletas"}
         </p>
         {dados.avisoRaca ? <p className="meta gif-aviso">{dados.avisoRaca}</p> : null}
         <div className="acoes">

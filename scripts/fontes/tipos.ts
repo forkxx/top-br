@@ -5,7 +5,7 @@ export interface ResultadoFonte {
   temporada: string | null;
   entradas: EntradaColetada[];
   /** Top mundial (todas as nacionalidades), quando a fonte permite. Falhar aqui não derruba a coleta BR. */
-  topoMundial?: { fonte?: string; temporada?: string | null; entradas: EntradaColetada[] } | null;
+  topoMundial?: { fonte?: string; temporada?: string | null; entradas: EntradaColetada[]; porNivel?: EntradaColetada[] } | null;
 }
 
 /** Quantas contas do topo mundial são guardadas para os cartões internacionais. */
