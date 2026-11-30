@@ -3,7 +3,7 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { contaExcluida, limparNick, nickExibido } from "./dados";
+import { contaExcluida, limparNick, nickExibido, paisExibido } from "./dados";
 import type { JogoId } from "./tipos";
 import type { TopoMundialColetado } from "./tipos-coleta";
 
@@ -18,7 +18,7 @@ function lerTopo(jogoId: JogoId, arquivo: string): TopoMundialColetado | null {
     const t = JSON.parse(readFileSync(arquivo, "utf8")) as TopoMundialColetado;
     const limpar = (l: unknown) =>
       Array.isArray(l)
-        ? (l as TopoMundialColetado["entradas"]).filter((e) => !contaExcluida(jogoId, e.idExterno)).map((e) => ({ ...e, nick: nickExibido(jogoId, e.idExterno, limparNick(e.nick)) }))
+        ? (l as TopoMundialColetado["entradas"]).filter((e) => !contaExcluida(jogoId, e.idExterno)).map((e) => ({ ...e, nick: nickExibido(jogoId, e.idExterno, limparNick(e.nick)), pais: paisExibido(jogoId, e.idExterno, e.pais) }))
         : [];
     const entradas = limpar(t?.entradas);
     const porNivel = limpar(t?.porNivel);

@@ -133,4 +133,10 @@ export interface ListaCurada {
    * nos cartões e nas animações, qualquer que seja o nick dela no jogo.
    */
   mesmaPessoa?: { jogo: ContaCurada["jogo"]; contas: string[]; nick?: string; motivo?: string }[];
+  /**
+   * País corrigido à mão (código ISO de 2 letras, minúsculo) para contas cujo país na fonte está
+   * errado. Vale sobre qualquer coleta, inclusive as antigas do histórico: top mundial, cartões e
+   * animações internacionais.
+   */
+  paisCorrigido?: (ContaCurada & { pais: string; motivo?: string })[];
 }

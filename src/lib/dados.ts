@@ -118,6 +118,14 @@ export function nickExibido(jogo: JogoId, idExterno: string, nick: string) {
   return nickPrincipal.get(chave(jogo, idExterno)) ?? nick;
 }
 
+// País corrigido à mão (`paisCorrigido` na lista): vale sobre o que a fonte informar.
+const paisManual = new Map((LISTA.paisCorrigido ?? []).map((c) => [chave(c.jogo, c.idExterno), c.pais.toLowerCase()]));
+
+/** País a mostrar para a conta: o corrigido à mão, se houver, ou o da fonte. */
+export function paisExibido(jogo: JogoId, idExterno: string, pais: string | null | undefined) {
+  return paisManual.get(chave(jogo, idExterno)) ?? pais ?? null;
+}
+
 /** Conta na lista de exclusão (não brasileiro, conta extra ou hacker): fica fora também do top mundial. */
 export function contaExcluida(jogo: JogoId, idExterno: string) {
   return excluidas.has(chave(jogo, idExterno));
