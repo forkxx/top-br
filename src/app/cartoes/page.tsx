@@ -59,9 +59,14 @@ function legendaAnimacao(a: DadosAnimacao): string {
     .map((m) => ({ ...m, d: m.antes - m.agora }));
   const alta = mov.filter((m) => m.d > 0).sort((x, y) => y.d - x.d)[0];
   const queda = mov.filter((m) => m.d < 0).sort((x, y) => x.d - y.d)[0];
-  const partes = [`O sobe e desce do top 15 brasileiro de ${a.nome} ${a.rotuloPeriodo}.`];
-  if (alta) partes.push(`Maior subida: ${alta.nick}, de #${alta.antes} para #${alta.agora}.`);
-  if (queda) partes.push(`Maior queda: ${queda.nick}, de #${queda.antes} para #${queda.agora}.`);
+  const partes = [
+    a.raca
+      ? `O sobe e desce do top 15 brasileiro de ${a.nome} com ${a.raca} ${a.rotuloPeriodo} (posição na raça, pelo MMR dela).`
+      : `O sobe e desce do top 15 brasileiro de ${a.nome} ${a.rotuloPeriodo}.`,
+  ];
+  // Por raça sem a posição no início do período comprovada, a legenda não fala em subida nem queda.
+  if (alta && a.variacaoComprovada) partes.push(`Maior subida: ${alta.nick}, de #${alta.antes} para #${alta.agora}.`);
+  if (queda && a.variacaoComprovada) partes.push(`Maior queda: ${queda.nick}, de #${queda.antes} para #${queda.agora}.`);
   partes.push(`Dados: ${a.fonte}.`);
   return partes.join("\n");
 }

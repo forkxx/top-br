@@ -26,11 +26,23 @@ import type { JogoId, Periodo } from "@/lib/tipos";
 import { PreviaGerada, useLegendaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
+import { IconeFaccao } from "./SeloFaccao";
 import type { DadosAnimacao } from "@/lib/animacao";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
 /** Jogo escolhido no estúdio: um jogo, ou "todos" (só nos modelos gerais: quem subiu e quem caiu). */
 type JogoEscolhido = JogoId | typeof JOGO_TODOS;
+/** Raça da animação do top 15 (WC3): "todas" é o ranking geral. */
+const TODAS_RACAS = "todas";
+
+/** Raças com animação própria no jogo, na ordem em que vieram da página (a ordem do jogo). */
+function racasDaAnimacao(animacoes: Record<string, DadosAnimacao>, jogo: JogoId): string[] {
+  const racas: string[] = [];
+  for (const [k, a] of Object.entries(animacoes)) {
+    if (a.jogoId === jogo && a.raca && k.startsWith(`${jogo}|`) && !racas.includes(a.raca)) racas.push(a.raca);
+  }
+  return racas;
+}
 
 function Opcoes<T extends string>({
   legenda,
@@ -39,7 +51,7 @@ function Opcoes<T extends string>({
   aoMudar,
 }: {
   legenda: string;
-  opcoes: { id: T; rotulo: string; icone?: JogoId }[];
+  opcoes: { id: T; rotulo: string; icone?: JogoId; raca?: JogoId }[];
   valor: T;
   aoMudar: (v: T) => void;
 }) {
@@ -50,6 +62,7 @@ function Opcoes<T extends string>({
         {opcoes.map((o) => (
           <button key={o.id} type="button" aria-pressed={o.id === valor} onClick={() => aoMudar(o.id)}>
             {o.icone ? <IconeJogo id={o.icone} /> : null}
+            {o.raca ? <IconeFaccao jogoId={o.raca} nome={o.id} className="opcao-raca" /> : null}
             {o.rotulo}
           </button>
         ))}
@@ -134,6 +147,7 @@ export function EstudioCartoes({
   // Links antigos do destaque do jogador (modelo removido) abrem a carta do jogador.
   const m = busca.get("modelo") === "jogador" ? "carta" : busca.get("modelo") ?? "";
   const jg = busca.get("jogador") ?? "";
+  const rc = busca.get("raca") ?? "";
   const jogoInicial: JogoId = ehJogoId(j) ? j : JOGOS[0].id;
   const [jogoEscolhido, setJogo] = useState<JogoEscolhido>(j === JOGO_TODOS && ehModeloGeral(m) ? JOGO_TODOS : jogoInicial);
   const todos = jogoEscolhido === JOGO_TODOS;
@@ -149,9 +163,10 @@ export function EstudioCartoes({
     MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoInicial].some((x) => x.slug === jg),
   );
   const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
+  const [racaEscolhida, setRaca] = useState<string>(racasDaAnimacao(animacoes, jogoInicial).includes(rc) ? rc : TODAS_RACAS);
 
-  const atualizar = (novo: { jogo?: JogoEscolhido; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string }) => {
-    const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, ...novo };
+  const atualizar = (novo: { jogo?: JogoEscolhido; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string; raca?: string }) => {
+    const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, raca: racaEscolhida, ...novo };
     // "Todos os jogos" só existe em quem subiu e quem caiu; nos outros modelos volta para o primeiro jogo.
     if (estado.jogo === JOGO_TODOS && !ehModeloGeral(estado.modelo)) estado.jogo = JOGOS[0].id;
     // Ao trocar de jogo, mantém o jogador se ele também estiver no novo ranking.
@@ -162,9 +177,16 @@ export function EstudioCartoes({
     setPeriodo(estado.periodo);
     setModelo(estado.modelo);
     setJogador(estado.jogador);
+    // A raça vale para o jogo em que foi escolhida; em outro jogo volta para "todas".
+    if (estado.jogo === JOGO_TODOS || !racasDaAnimacao(animacoes, estado.jogo).includes(estado.raca)) estado.raca = TODAS_RACAS;
+    setRaca(estado.raca);
     setCopiado("");
     if (novo.jogo || novo.jogador) setForaDoTop(false);
-    const extra = MODELOS_DE_JOGADOR.includes(estado.modelo) ? `&jogador=${estado.jogador}` : "";
+    const extra = MODELOS_DE_JOGADOR.includes(estado.modelo)
+      ? `&jogador=${estado.jogador}`
+      : estado.modelo === "animacao" && estado.raca !== TODAS_RACAS
+        ? `&raca=${encodeURIComponent(estado.raca)}`
+        : "";
     window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
   };
 
@@ -175,6 +197,10 @@ export function EstudioCartoes({
   const ehCapa = modelo === "capa";
   const ehAbertura = modelo === "abertura";
   const ehAnimacao = modelo === "animacao";
+  // WC3: a animação também sai por raça, com a posição na raça como no filtro do site.
+  const racas = ehAnimacao && !todos ? racasDaAnimacao(animacoes, jogo) : [];
+  const raca = racas.includes(racaEscolhida) ? racaEscolhida : TODAS_RACAS;
+  const chaveAnimacao = `${jogo}|${periodo}${raca === TODAS_RACAS ? "" : `|${raca}`}`;
   const ehMundial = modelo === "mundial";
   const ehInternacional = modelo === "internacional";
   // Ganhos e perdas: sempre todos os jogos juntos, só o período muda.
@@ -194,7 +220,7 @@ export function EstudioCartoes({
       : ehInternacional
       ? legendas[`${jogo}|internacional`]
       : ehAnimacao
-      ? legendas[`${jogo}|${periodo}|animacao`]
+      ? legendas[`${chaveAnimacao}|animacao`]
       : ehCapa
       ? legendas[`${jogo}|capa`]
       : ehJogador
@@ -232,6 +258,14 @@ export function EstudioCartoes({
           />
         )}
         <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} />
+        {racas.length ? (
+          <Opcoes
+            legenda="Raça"
+            opcoes={[{ id: TODAS_RACAS, rotulo: "Todas" }, ...racas.map((r) => ({ id: r, rotulo: r, raca: jogo }))]}
+            valor={raca}
+            aoMudar={(v) => atualizar({ raca: v })}
+          />
+        ) : null}
         {ehJogador && jogadores[jogo].length ? (
           <label className="campo">
             <span>Jogador</span>
@@ -253,7 +287,7 @@ export function EstudioCartoes({
         </div>
       </div>
       {ehAnimacao ? (
-        <GeradorGif key={`${jogo}-${periodo}`} dados={animacoes[`${jogo}|${periodo}`]} />
+        <GeradorGif key={chaveAnimacao} dados={animacoes[chaveAnimacao]} />
       ) : ehInternacional ? (
         <div className="previas">
           {FORMATOS.map((f) => (
