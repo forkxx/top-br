@@ -2117,6 +2117,13 @@
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1076985200": {
+    "avatar": "https://avatars.steamstatic.com/4133ce9857cd6157dd6f32e822dc60182dc86eee_medium.jpg",
+    "avatarEm": "2026-11-30T01:54:53.912Z",
+    "civId": 6,
+    "faccao": "Set",
+    "faccaoEm": "2026-11-30T01:54:53.912Z"
+  },
   "1076988626": {
     "avatar": "https://avatars.steamstatic.com/e3ffa9f36c4e3c5d1d58a05dcc16f2ae2c26db64_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -2614,6 +2621,13 @@
     "faccao": "Gaia",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
   },
+  "1077424958": {
+    "avatar": "https://avatars.steamstatic.com/ff912719485220fcbc971c65329a70a623f0e7c1_medium.jpg",
+    "avatarEm": "2026-11-30T01:54:53.912Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-11-30T01:54:53.912Z"
+  },
   "1077439623": {
     "avatar": null,
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -2721,7 +2735,10 @@
   },
   "1077538369": {
     "avatar": "https://avatars.steamstatic.com/fe0823b014fdd01010fbdda1e75042b2a73e890a_medium.jpg",
-    "avatarEm": "2026-11-29T01:37:31.284Z"
+    "avatarEm": "2026-11-29T01:37:31.284Z",
+    "civId": 17,
+    "faccao": "Amaterasu",
+    "faccaoEm": "2026-11-30T01:54:53.912Z"
   },
   "1077549577": {
     "avatar": "https://avatars.steamstatic.com/6147b5d11e53a5f8d0904249c587bfdbce7a8cc1_medium.jpg",
