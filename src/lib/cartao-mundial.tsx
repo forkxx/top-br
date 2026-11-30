@@ -5,7 +5,7 @@
 // (Satori): só flexbox e estilos inline. Sai em stories 9:16, feed 1:1 e horizontal 16:9.
 
 import type { ReactElement } from "react";
-import { AMARELO, AvatarCartao, CLARO, LogoMarca, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo, tituloCartao } from "./cartoes";
+import { AMARELO, AvatarCartao, CAI, CLARO, SOBE, LogoMarca, Moldura, nickDoCartao, chaveFundo, prepararCamada, rgba, svgFundoJogo, tituloCartao } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { GERAL } from "./cartoes-variacao";
 import { misturar } from "./carta";
@@ -85,6 +85,10 @@ function estiloPainel(jogo: Jogo, s: number) {
     borderTopColor: jogo.cor,
     backgroundColor: "rgba(4,10,7,0.62)",
     backgroundImage: `linear-gradient(180deg, ${rgba(jogo.cor, 0.16)} 0%, ${rgba(jogo.cor, 0)} 55%)`,
+    // Brilho na cor do jogo em volta do painel.
+    boxShadow: `0 0 ${46 * s}px ${rgba(jogo.cor, 0.55)}`,
+    position: "relative",
+    overflow: "hidden",
   } as const;
 }
 
@@ -95,7 +99,7 @@ interface Faixa {
   ate: number;
   total: number;
   /** Brasileiros que entram nesta faixa e não na anterior (top 100 = do 11º ao 100º), pela posição mundial. */
-  nomes: { nick: string; mundial: number; fotoUrl: string | null }[];
+  nomes: { nick: string; mundial: number; fotoUrl: string | null; var7: number | null }[];
 }
 
 /** As quatro faixas do jogo, com os nomes de cada uma sem repetir os da faixa anterior. */
@@ -105,7 +109,7 @@ function faixasComNomes(m: MundialDoJogo): Faixa[] {
     const nomes = m.linhas
       .filter((x) => x.mundial > de && x.mundial <= f.ate)
       .slice(0, NOMES_POR_FAIXA[f.ate] ?? 0)
-      .map((x) => ({ nick: nickDoCartao(x.linha.nick), mundial: x.mundial, fotoUrl: x.linha.fotoUrl }));
+      .map((x) => ({ nick: nickDoCartao(x.linha.nick), mundial: x.mundial, fotoUrl: x.linha.fotoUrl, var7: x.variacao7d }));
     return { ate: f.ate, total: f.total, nomes };
   });
 }
@@ -132,6 +136,47 @@ function Numero({ total, tamanho, jogo }: { total: number; tamanho: number; jogo
   );
 }
 
+/** Largura (na escala 1) da variação mundial em 7 dias no fim de cada linha. */
+const LARGURA_VAR = 40;
+
+/** Posições mundiais ganhas (▲) ou perdidas (▼) em 7 dias; "–" sem histórico ou sem mudança. */
+function Variacao7d({ v, s }: { v: number | null; s: number }) {
+  const neutro = v === null || v === 0;
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: LARGURA_VAR * s,
+        flexShrink: 0,
+        justifyContent: "flex-end",
+        fontFamily: "Barlow",
+        fontSize: 16 * s,
+        color: neutro ? rgba("#ffffff", 0.4) : v > 0 ? SOBE : CAI,
+      }}
+    >
+      {neutro ? "–" : v > 0 ? `▲${v}` : `▼${-v}`}
+    </div>
+  );
+}
+
+/** Barra da faixa: a fração dela ocupada por brasileiros (7 de 500 = 1,4%), com um mínimo visível quando há alguém. */
+function BarraFaixa({ total, ate, jogo, s }: { total: number; ate: number; jogo: Jogo; s: number }) {
+  const pct = total > 0 ? Math.max(3, Math.round((total / ate) * 1000) / 10) : 0;
+  return (
+    <div style={{ display: "flex", width: "100%", height: 6 * s, borderRadius: 9, background: "rgba(255,255,255,.1)", marginTop: 4 * s }}>
+      <div style={{ display: "flex", width: `${pct}%`, height: 6 * s, borderRadius: 9, background: jogo.cor, boxShadow: `0 0 ${8 * s}px ${jogo.cor}` }} />
+    </div>
+  );
+}
+
+/** Ícone grande do jogo como marca d'água no canto do painel. */
+function MarcaDagua({ jogo, tamanho, direita, topo }: { jogo: Jogo; tamanho: number; direita: number; topo: number }) {
+  const icone = iconeJogoCartao(jogo.id);
+  if (!icone) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+  return <img src={icone} width={tamanho} height={tamanho} alt="" style={{ position: "absolute", right: direita, top: topo, opacity: 0.09 }} />;
+}
+
 /** Lista "#3 Mosca_" de uma faixa, em `colunas` colunas lado a lado (de cima para baixo, depois para a direita). */
 function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: Faixa["nomes"]; jogo: Jogo; s: number; largura: number; colunas?: number }) {
   if (!nomes.length) return null;
@@ -155,7 +200,7 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: Faixa["nomes"]
                 style={{
                   display: "block",
                   flex: 1,
-                  fontSize: caberNick(n.nick, w - larguraPos - 25 * s, 17 * s),
+                  fontSize: caberNick(n.nick, w - larguraPos - 25 * s - LARGURA_VAR * s, 17 * s),
                   fontWeight: 600,
                   color: "#ffffff",
                   whiteSpace: "nowrap",
@@ -165,6 +210,7 @@ function Nomes({ nomes, jogo, s, largura, colunas = 1 }: { nomes: Faixa["nomes"]
               >
                 {n.nick}
               </div>
+              <Variacao7d v={n.var7} s={s} />
             </div>
           ))}
         </div>
@@ -200,6 +246,7 @@ function PainelLinha({
   const unidade = (largura - 2 * pad - lateral - vao * faixas.length) / Math.max(1, unidades);
   return (
     <div style={{ ...estiloPainel(jogo, s), alignItems: "flex-start", padding: `${12 * s}px ${pad}px` }}>
+      <MarcaDagua jogo={jogo} tamanho={220 * s} direita={-40 * s} topo={-20 * s} />
       <div style={{ display: "flex", width: lateral, paddingTop: 2 * s }}>
         <SeloJogo jogo={jogo} s={s * 0.74} />
       </div>
@@ -212,6 +259,7 @@ function PainelLinha({
               <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 20 * s, letterSpacing: 1.5 * s, color: CLARO }}>{`TOP ${f.ate}`}</div>
               <Numero total={f.total} tamanho={numero} jogo={jogo} />
             </div>
+            <BarraFaixa total={f.total} ate={f.ate} jogo={jogo} s={s} />
             <Nomes nomes={f.nomes} jogo={jogo} s={s * fn} largura={w} colunas={c} />
           </div>
         );
@@ -226,6 +274,7 @@ function PainelColuna({ m, jogo, s, numero, largura, fn }: { m: MundialDoJogo; j
   const pad = 24 * s;
   return (
     <div style={{ ...estiloPainel(jogo, s), flexDirection: "column", width: largura, padding: `${18 * s}px ${pad}px` }}>
+      <MarcaDagua jogo={jogo} tamanho={300 * s} direita={-70 * s} topo={-40 * s} />
       <div style={{ display: "flex", marginBottom: 6 * s }}>
         <SeloJogo jogo={jogo} s={s * 0.9} />
       </div>
@@ -235,6 +284,7 @@ function PainelColuna({ m, jogo, s, numero, largura, fn }: { m: MundialDoJogo; j
             <div style={{ display: "flex", fontFamily: "Barlow", fontSize: 24 * s, letterSpacing: 2 * s, color: CLARO }}>{`TOP ${f.ate}`}</div>
             <Numero total={f.total} tamanho={numero} jogo={jogo} />
           </div>
+          <BarraFaixa total={f.total} ate={f.ate} jogo={jogo} s={s} />
           <Nomes nomes={f.nomes} jogo={jogo} s={s * fn} largura={largura - 2 * pad} />
         </div>
       ))}
