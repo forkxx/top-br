@@ -293,7 +293,8 @@ function PainelColuna({ m, jogo, s, numero, largura, fn }: { m: MundialDoJogo; j
 }
 
 const DISPOSICAO: Record<FormatoCartao, { s: number; sp: number; fn: number; colunas: Record<number, number>; px: number; padding: string; titulo: number; numero: number; vao: number }> = {
-  feed: { s: 1, sp: 1, fn: 1, colunas: { 10: 1, 100: 2, 500: 1 }, px: 60, padding: "46px 60px 32px", titulo: 60, numero: 38, vao: 10 },
+  // Feed: grade 2×2, um jogo por quadrante, cada um com as faixas empilhadas.
+  feed: { s: 1, sp: 0.74, fn: 0.76, colunas: {}, px: 60, padding: "46px 60px 32px", titulo: 60, numero: 32, vao: 14 },
   stories: { s: 1.25, sp: 1.36, fn: 0.74, colunas: { 10: 1, 100: 1, 500: 1 }, px: 64, padding: "130px 64px 110px", titulo: 112, numero: 50, vao: 20 },
   horizontal: { s: 1.1, sp: 1, fn: 1, colunas: {}, px: 80, padding: "56px 80px 44px", titulo: 80, numero: 44, vao: 24 },
 };
@@ -315,6 +316,7 @@ export function elementoMundial(formato: FormatoCartao): ReactElement {
   const util = dim.largura - 2 * D.px;
   const { com } = dadosMundial();
   const horizontal = formato === "horizontal";
+  const grade = formato === "feed";
   const titulo =
     formato === "stories" ? (
       <div style={{ display: "flex", flexDirection: "column", margin: `${18 * s}px 0 ${26 * s}px` }}>
@@ -329,7 +331,13 @@ export function elementoMundial(formato: FormatoCartao): ReactElement {
     <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita="">
       <Cabecalho s={s} />
       {titulo}
-      {com.length ? (
+      {com.length && grade ? (
+        <div style={{ display: "flex", flexWrap: "wrap", flex: 1, gap: D.vao, alignContent: "flex-start" }}>
+          {com.map(({ m, jogo }) => (
+            <PainelColuna key={jogo.id} m={m} jogo={jogo} s={D.sp} numero={D.numero} largura={Math.floor((util - D.vao) / 2)} fn={D.fn} />
+          ))}
+        </div>
+      ) : com.length ? (
         <div style={{ display: "flex", flexDirection: horizontal ? "row" : "column", flex: 1, gap: D.vao, justifyContent: horizontal ? "flex-start" : "center", alignItems: horizontal ? "stretch" : "stretch" }}>
           {com.map(({ m, jogo }) =>
             horizontal ? (
