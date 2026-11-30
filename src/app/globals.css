@@ -311,6 +311,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .opcoes button[aria-pressed="true"] { background: var(--hdr); color: #fff; border-color: var(--hdr); }
 .opcoes button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .opcoes button { display: inline-flex; align-items: center; gap: 6px; }
+.opcoes .opcao-raca { width: 20px; height: 20px; margin: -3px 0 -3px -4px; object-fit: contain; }
 .previas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 24px 20px; align-items: start; }
 .previas.so-feed { grid-template-columns: minmax(0, 560px); }
 .previa.horizontal { grid-column: span 1; }

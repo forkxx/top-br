@@ -97,6 +97,8 @@ async function carregarFontes(f: { titulo: string; texto: string }) {
 const ICONE_JOGO = "#icone-jogo";
 
 type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null }>;
+/** Chave do ícone da raça do título (animação por raça) no mapa de imagens. */
+const ICONE_TITULO = "__raca-titulo";
 
 function abrirImagem(src: string): Promise<HTMLImageElement | null> {
   return new Promise((ok) => {
@@ -128,6 +130,7 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
       saida.set(j.id, { foto, raca });
     }),
   );
+  if (d.racaIconeTitulo) saida.set(ICONE_TITULO, { foto: null, raca: await abrirImagem(d.racaIconeTitulo) });
   return saida;
 }
 
@@ -256,10 +259,35 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   ctx.fillStyle = d.cor;
   ctx.font = `800 140px ${f.titulo}`;
   ctx.fillText(d.rotuloPeriodo.toUpperCase(), W / 2, meio + 240);
+  if (d.raca) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 72px ${f.titulo}`;
+    ctx.fillText(d.raca.toUpperCase(), W / 2, meio + 330);
+  }
   ctx.fillStyle = "rgba(232,240,234,0.75)";
   ctx.font = `500 38px ${f.texto}`;
-  ctx.fillText(`${dataCurta(d.quadros[0].em)} → ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W / 2, meio + 340);
+  ctx.fillText(`${dataCurta(d.quadros[0].em)} → ${dataCurta(d.quadros[d.quadros.length - 1].em)}`, W / 2, meio + (d.raca ? 410 : 340));
   ctx.textAlign = "left";
+}
+
+/**
+ * Título "TOP 15 DO DIA" (na animação por raça, "TOP 15 DO DIA · ORC" com o ícone da raça no fim da linha).
+ * Nomes longos ("MORTO-VIVO", "ELFO NOTURNO") diminuem a fonte para caber em `maxLargura` sem quebrar.
+ */
+function pintarTitulo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, imagens: Imagens, x: number, y: number, tam: number, maxLargura: number, f: Fontes) {
+  const titulo = `TOP 15 ${d.rotuloPeriodo.toUpperCase()}${d.raca ? ` · ${d.raca.toUpperCase()}` : ""}`;
+  const iconeTitulo = d.raca ? (imagens.get(ICONE_TITULO)?.raca ?? null) : null;
+  const ladoIcone = Math.round(tam * 0.78);
+  const max = maxLargura - (iconeTitulo ? ladoIcone + 24 : 0);
+  ctx.font = `800 ${tam}px ${f.titulo}`;
+  const largura = ctx.measureText(titulo).width;
+  const fonte = largura > max ? Math.floor((tam * max) / largura) : tam;
+  ctx.font = `800 ${fonte}px ${f.titulo}`;
+  ctx.fillText(titulo, x, y);
+  if (iconeTitulo) {
+    const xIcone = x + Math.min(largura * (fonte / tam), max) + 22;
+    ctx.drawImage(iconeTitulo, xIcone, y - fonte * 0.36 - ladoIcone / 2, ladoIcone, ladoIcone);
+  }
 }
 
 /** Pílula colorida da variação (▲ verde, ▼ vermelho, NOVO azul), alinhada pela direita. */
@@ -304,8 +332,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   if (op.cabecalhoCompacto) {
     // Feed: título grande à esquerda; jogo e data empilhados à direita (sobra altura para as linhas).
     ctx.fillStyle = "#ffffff";
-    ctx.font = `800 92px ${f.titulo}`;
-    ctx.fillText(`TOP 15 ${d.rotuloPeriodo.toUpperCase()}`, margem, 118);
+    // O título divide a linha com o bloco do jogo e da data, à direita.
+    pintarTitulo(ctx, d, imagens, margem, 118, 92, W - 2 * margem - 250, f);
     ctx.textAlign = "right";
     ctx.fillStyle = "#ffd60a";
     ctx.font = `800 34px ${f.titulo}`;
@@ -324,8 +352,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     ctx.font = `800 ${story ? 40 : 30}px ${f.titulo}`;
     ctx.fillText(`TOP BR · ${d.sigla.toUpperCase()}`, xTexto, topo);
     ctx.fillStyle = "#ffffff";
-    ctx.font = `800 ${story ? 104 : 72}px ${f.titulo}`;
-    ctx.fillText(`TOP 15 ${d.rotuloPeriodo.toUpperCase()}`, xTexto, topo + (story ? 100 : 70));
+    pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 100 : 70), story ? 104 : 72, W - margem - xTexto, f);
     ctx.fillStyle = "rgba(232,240,234,0.75)";
     ctx.font = `500 ${story ? 34 : 26}px ${f.texto}`;
     const periodo = `${d.nome} · de ${dataCurta(q0.em)} a ${dataCurta(d.quadros[d.quadros.length - 1].em)}`;
@@ -469,13 +496,22 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     const maxNick = xElo - 110 - xNick;
     while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
     ctx.fillText(nick, xNick, cy);
+    // Por raça: quem entra pela raça secundária ganha a etiqueta "2ª raça", como no filtro do site.
+    if (l.j.segundaRaca) {
+      const xEtiqueta = xNick + ctx.measureText(nick).width + plate * 0.25;
+      ctx.font = `600 ${Math.round(Math.min(plate, unidade * 0.82) * 0.3)}px ${f.texto}`;
+      ctx.fillStyle = "rgba(232,240,234,0.6)";
+      ctx.fillText("2ª RAÇA", xEtiqueta, cy);
+    }
     // Variação em relação ao início do período
     const inicio = q0.pos[l.j.id]?.[0];
     const agora = l.real;
     let rotulo = "";
     let cor = "rgba(232,240,234,0.55)";
     if (agora && agora <= TOP && k > 0) {
-      if (!inicio || inicio > TOP) {
+      // Por raça, sem a posição na raça no início do período: traço, nada inventado.
+      if (!d.variacaoComprovada) rotulo = "–";
+      else if (!inicio || inicio > TOP) {
         rotulo = "NOVO";
         cor = "#86a3ff";
       } else if (inicio !== agora) {
@@ -682,7 +718,14 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     const arq = new File([blob], nome, { type: blob.type });
     setUltimo(podeCompartilhar(arq) ? arq : null);
   };
-  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao-${formato}`;
+  const sufixoRaca = dados.raca
+    ? `-${dados.raca
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")}`
+    : "";
+  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${sufixoRaca}-${formato}`;
 
   // Prévia em loop (meia resolução)
   useEffect(() => {
@@ -1086,11 +1129,12 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
           ))}
         </div>
         <div className="previa-moldura pronta" style={{ aspectRatio: `${largura} / ${altura}` }}>
-          <canvas ref={previa} width={largura / 2} height={altura / 2} aria-label={`Prévia da animação do top 15 de ${dados.nome}`} />
+          <canvas ref={previa} width={largura / 2} height={altura / 2} aria-label={`Prévia da animação do top 15 de ${dados.nome}${dados.raca ? ` (${dados.raca})` : ""}`} />
         </div>
         <p>
-          <b>Animação do top 15</b> · {Math.round(duracao(dados, formato))} s · {dados.quadros.length} coletas
+          <b>Animação do top 15{dados.raca ? ` · ${dados.raca}` : ""}</b> · {Math.round(duracao(dados, formato))} s · {dados.quadros.length} coletas
         </p>
+        {dados.avisoRaca ? <p className="meta gif-aviso">{dados.avisoRaca}</p> : null}
         <div className="acoes">
           <button className="btn forte" type="button" onClick={gerarMp4} disabled={ocupado || codecsAtuais === undefined || modoMp4 === null}>
             Baixar MP4

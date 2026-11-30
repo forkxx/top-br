@@ -6,8 +6,8 @@ import { CONTAS, JOGADORES, fonteDoJogo, snapshotsDoJogo } from "./dados";
 import { faccaoVisivel } from "./faccoes";
 import { urlIconeFaccao } from "./icones-faccao";
 import { JOGOS, PERIODOS, buscarJogo, infoPeriodo } from "./jogos";
-import { snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
-import type { JogoId, Periodo } from "./tipos";
+import { TAMANHO_TOP, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
+import type { JogoId, Periodo, Snapshot } from "./tipos";
 
 export const TOP_ANIMACAO = 15;
 /** No máximo tantos quadros-chave (coletas) por animação, para ela durar uns 10 segundos. */
@@ -22,6 +22,8 @@ export interface JogadorAnimacao {
   racaIcone: string | null;
   /** SC2: sem foto, a raça entra no lugar do "?" (como nos cartões); senão vai ao lado do nick. */
   racaNoAvatar: boolean;
+  /** Animação por raça: o jogador entra pela raça secundária (com o MMR dela), como no filtro do site. */
+  segundaRaca?: boolean;
 }
 
 export interface QuadroAnimacao {
@@ -41,6 +43,18 @@ export interface DadosAnimacao {
   rotuloPeriodo: string;
   /** null quando dá para animar; senão, o motivo (mostrado no estúdio). */
   indisponivel: string | null;
+  /** WC3: animação do top 15 de uma raça (posição na raça pelo MMR dela); null = ranking geral. */
+  raca: string | null;
+  /** Ícone da raça da animação (para o título); null no ranking geral. */
+  racaIconeTitulo: string | null;
+  /**
+   * Animação por raça: false quando a coleta do início do período ainda não trazia o MMR das raças
+   * secundárias, então a posição na raça naquele momento não é comprovável e a variação sai como "–".
+   * As coletas animadas são só as que trazem esse MMR.
+   */
+  variacaoComprovada: boolean;
+  /** Animação por raça: o histórico de raças começa depois do início do período (data da primeira coleta usada). */
+  avisoRaca: string | null;
   jogadores: JogadorAnimacao[];
   quadros: QuadroAnimacao[];
 }
@@ -48,19 +62,66 @@ export interface DadosAnimacao {
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const fotoPorJogador = new Map(JOGADORES.map((j) => [j.id, j.fotoUrl ?? null]));
 
-function jogadorAnimacao(jogoId: JogoId, id: string): JogadorAnimacao {
+function jogadorAnimacao(jogoId: JogoId, id: string, racaFiltro: string | null = null): JogadorAnimacao {
   const c = contaPorId.get(id);
-  const raca = c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
+  const principal = c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
+  const raca = racaFiltro ?? principal;
   return {
     id,
     nick: c?.nickNoJogo ?? id,
     fotoUrl: c ? (fotoPorJogador.get(c.jogadorId) ?? null) : null,
     racaIcone: raca ? urlIconeFaccao(jogoId, raca) : null,
     racaNoAvatar: jogoId === "sc2",
+    ...(racaFiltro && principal !== racaFiltro ? { segundaRaca: true } : {}),
   };
 }
 
-export function dadosAnimacao(jogoId: JogoId, periodo: Periodo): DadosAnimacao {
+/** A coleta já traz o MMR das raças secundárias (a coleta passou a gravá-lo em 29/11/2026)? */
+function temRacasSecundarias(s: Snapshot): boolean {
+  return s.entradas.some((e) => e.outrasRacas?.length);
+}
+
+/**
+ * Ranking de uma raça numa coleta, com a mesma regra do filtro do site: quem tem a raça como
+ * principal (com o MMR geral) e quem também joga com ela (com o MMR dessa raça), em ordem de MMR
+ * e, no empate, pela posição no ranking geral. Devolve posição na raça e MMR por conta.
+ */
+export function rankingDaRaca(s: Snapshot, jogoId: JogoId, raca: string): Map<string, [number, number]> {
+  const lista: { id: string; elo: number; geral: number }[] = [];
+  for (const e of s.entradas.slice(0, TAMANHO_TOP)) {
+    const c = contaPorId.get(e.contaId);
+    const principal = c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
+    if (!principal) continue;
+    if (principal === raca) lista.push({ id: e.contaId, elo: e.elo, geral: e.posicaoBR });
+    else {
+      const outra = e.outrasRacas?.find((o) => o.faccao === raca);
+      if (outra) lista.push({ id: e.contaId, elo: outra.elo, geral: e.posicaoBR });
+    }
+  }
+  lista.sort((a, b) => b.elo - a.elo || a.geral - b.geral);
+  return new Map(lista.map((l, i) => [l.id, [i + 1, l.elo]]));
+}
+
+/** Raças com animação própria: as do jogo que aparecem no ranking atual (como principal ou secundária). */
+export function racasDaAnimacao(jogoId: JogoId): string[] {
+  const jogo = buscarJogo(jogoId);
+  const atual = snapshotAtual(jogoId);
+  if (!jogo?.mostraFaccao || !JOGOS_COM_RACA.has(jogoId) || !atual) return [];
+  const presentes = new Set<string>();
+  for (const e of atual.entradas.slice(0, TAMANHO_TOP)) {
+    const c = contaPorId.get(e.contaId);
+    const principal = c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
+    if (!principal) continue;
+    presentes.add(principal);
+    for (const o of e.outrasRacas ?? []) presentes.add(o.faccao);
+  }
+  return jogo.faccoes.filter((f) => presentes.has(f));
+}
+
+/** Animação por raça nos mesmos jogos em que o site tem o filtro de raça. */
+const JOGOS_COM_RACA = new Set<JogoId>(["wc3", "sc2"]);
+
+export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | null = null): DadosAnimacao {
   const jogo = buscarJogo(jogoId)!;
   const info = infoPeriodo(periodo);
   const base: DadosAnimacao = {
@@ -73,6 +134,10 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo): DadosAnimacao {
     fonte: fonteDoJogo(jogoId) ?? jogo.fonte,
     rotuloPeriodo: info.curto,
     indisponivel: null,
+    raca,
+    racaIconeTitulo: raca ? urlIconeFaccao(jogoId, raca) : null,
+    variacaoComprovada: true,
+    avisoRaca: null,
     jogadores: [],
     quadros: [],
   };
@@ -87,24 +152,52 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo): DadosAnimacao {
   }
   const lista = snapshotsDoJogo(jogoId);
   const inicio = snapshotInicioPeriodo(jogoId, periodo)!;
-  const janela = lista.slice(lista.indexOf(inicio));
+  let janela = lista.slice(lista.indexOf(inicio));
+  let variacaoComprovada = true;
+  let avisoRaca: string | null = null;
+  if (raca) {
+    // Só as coletas com o MMR das raças secundárias dão a posição na raça; as mais antigas ficam de fora.
+    const validas = janela.filter(temRacasSecundarias);
+    if (!validas.length) return { ...base, indisponivel: `As coletas de ${jogo.nome} ${info.texto} ainda não trazem o MMR por raça.` };
+    if (validas[0] !== janela[0]) {
+      variacaoComprovada = false;
+      avisoRaca = `O MMR por raça só passou a ser coletado em ${new Date(validas[0].coletadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}, depois do início do período. A animação começa nessa coleta e a variação aparece como "–", porque a posição na raça no início do período não é comprovável.`;
+    }
+    janela = validas;
+  }
   const n = Math.min(MAX_QUADROS, janela.length);
   const escolhidos = Array.from({ length: n }, (_, i) => janela[Math.round((i * (janela.length - 1)) / Math.max(1, n - 1))]).filter(
     (s, i, arr) => arr.indexOf(s) === i,
   );
+  // Posição e rating de cada conta em cada coleta: do ranking geral ou do ranking da raça.
+  const posicoes = escolhidos.map((s) =>
+    raca ? rankingDaRaca(s, jogoId, raca) : new Map(s.entradas.map((e) => [e.contaId, [e.posicaoBR, e.elo] as [number, number]])),
+  );
   const ids = new Set<string>();
-  for (const s of escolhidos) for (const e of s.entradas.slice(0, TOP_ANIMACAO)) ids.add(e.contaId);
-  const quadros = escolhidos.map((s): QuadroAnimacao => {
+  for (const m of posicoes) for (const [id, [pos]] of m) if (pos <= TOP_ANIMACAO) ids.add(id);
+  const quadros = escolhidos.map((s, i): QuadroAnimacao => {
     const pos: Record<string, [number, number]> = {};
-    for (const e of s.entradas) if (ids.has(e.contaId)) pos[e.contaId] = [e.posicaoBR, e.elo];
+    for (const [id, v] of posicoes[i]) if (ids.has(id)) pos[id] = v;
     return { em: s.coletadoEm, pos };
   });
-  return { ...base, jogadores: [...ids].map((id) => jogadorAnimacao(jogoId, id)), quadros };
+  return {
+    ...base,
+    variacaoComprovada,
+    avisoRaca,
+    jogadores: [...ids].map((id) => jogadorAnimacao(jogoId, id, raca)),
+    quadros,
+  };
 }
 
 /** Todas as combinações de jogo e período, para o estúdio trocar sem recarregar. */
 export function todasAnimacoes(): Record<string, DadosAnimacao> {
   const saida: Record<string, DadosAnimacao> = {};
-  for (const j of JOGOS) for (const p of PERIODOS) saida[`${j.id}|${p.id}`] = dadosAnimacao(j.id, p.id);
+  for (const j of JOGOS) {
+    const racas = racasDaAnimacao(j.id);
+    for (const p of PERIODOS) {
+      saida[`${j.id}|${p.id}`] = dadosAnimacao(j.id, p.id);
+      for (const r of racas) saida[`${j.id}|${p.id}|${r}`] = dadosAnimacao(j.id, p.id, r);
+    }
+  }
   return saida;
 }
