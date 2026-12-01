@@ -1,11 +1,11 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-01T19:00:32.932Z",
+    "ultimaTentativa": "2026-12-01T19:30:27.291Z",
     "ultimoSucesso": "2026-12-01T17:11:18.789Z",
-    "falhasSeguidas": 3,
+    "falhasSeguidas": 4,
     "ultimoErro": "Resposta inesperada da fonte: nenhuma conta BR no ranking",
     "entradas": 200,
-    "duracaoS": 1.6,
+    "duracaoS": 1.3,
     "chamadas": 1,
     "novasTentativas": 0,
     "http429": 0,
