@@ -167,6 +167,13 @@
     "faccao": "Deméter",
     "faccaoEm": "2026-11-29T15:21:47.151Z"
   },
+  "1073749941": {
+    "avatar": "https://avatars.steamstatic.com/5105b59bf10bd18c2a80b574df482e5bbacc9c5e_medium.jpg",
+    "avatarEm": "2026-12-01T21:30:49.461Z",
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-01T21:30:49.461Z"
+  },
   "1073750220": {
     "avatar": "https://avatars.steamstatic.com/b750f52376ec8e7b713b03948f05452d93347eac_medium.jpg",
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -1465,6 +1472,13 @@
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
+  },
+  "1075739548": {
+    "avatar": "https://avatars.steamstatic.com/918f28d5901bb43191be18c7099642241a9ef60e_medium.jpg",
+    "avatarEm": "2026-12-01T21:30:45.600Z",
+    "civId": 5,
+    "faccao": "Ísis",
+    "faccaoEm": "2026-12-01T21:30:45.600Z"
   },
   "1075739982": {
     "avatar": null,
