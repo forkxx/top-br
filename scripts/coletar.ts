@@ -60,7 +60,7 @@ async function coletarJogo(jogo: JogoId, estado: EstadoColeta, avisar: string[])
       kbBaixados: Math.round(medidas.kbBaixados),
     });
     try {
-      const { temporada, entradas, topoMundial } = await fonte.coletar(contasCuradas(jogo));
+      const { temporada, entradas, topoMundial, totalBr } = await fonte.coletar(contasCuradas(jogo));
       gravarSnapshot({ jogo, modo: fonte.modo, temporada, coletadoEm: agora, fonte: fonte.nome, entradas });
       if (topoMundial?.entradas.length) {
         const top = topoMundial.entradas.map((e, i) => ({ ...e, posicaoMundial: e.posicaoMundial ?? i + 1 }));
@@ -79,7 +79,7 @@ async function coletarJogo(jogo: JogoId, estado: EstadoColeta, avisar: string[])
         console.log("  top mundial: não veio nesta coleta (o arquivo anterior fica como está)");
       }
       const m = fim();
-      estado[jogo] = { ultimaTentativa: agora, ultimoSucesso: agora, falhasSeguidas: 0, ultimoErro: null, entradas: entradas.length, ...m };
+      estado[jogo] = { ultimaTentativa: agora, ultimoSucesso: agora, falhasSeguidas: 0, ultimoErro: null, entradas: entradas.length, ...(typeof totalBr === "number" ? { totalBr } : {}), ...m };
       const br = entradas.filter((e) => e.pais === "br").length;
       console.log(`  ok: ${entradas.length} contas (${br} com país BR), temporada ${temporada ?? "-"}`);
       console.log(`  ${m.duracaoS} s · ${m.chamadas} chamadas · ${m.novasTentativas} novas tentativas · ${m.http429}× 429 · ${m.naoMudou304}× 304 · ${m.kbBaixados} KB`);
@@ -94,6 +94,7 @@ async function coletarJogo(jogo: JogoId, estado: EstadoColeta, avisar: string[])
         falhasSeguidas: falhas,
         ultimoErro: mensagem.slice(0, 500),
         entradas: anterior?.entradas ?? 0,
+        ...(anterior?.totalBr !== undefined ? { totalBr: anterior.totalBr } : {}),
         ...fim(),
       };
       console.error(`  FALHOU (${falhas}ª seguida): ${mensagem}`);

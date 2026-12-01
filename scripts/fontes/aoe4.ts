@@ -151,9 +151,12 @@ export const aoe4: Fonte = {
   async coletar(curadas) {
     const jogadores: JogadorLeaderboard[] = [];
     let temporada: string | null = null;
+    let totalBr: number | null = null;
     for (let pagina = 1; pagina <= PAGINAS; pagina++) {
       const r = await leaderboard({ country: "br", page: String(pagina) });
       if (r.season !== undefined) temporada = String(r.season);
+      // Total de contas BR no rm_solo, que a API informa com o filtro por país (a coleta lê só as primeiras páginas).
+      if (pagina === 1 && typeof r.total_count === "number" && Number.isFinite(r.total_count)) totalBr = r.total_count;
       jogadores.push(...r.players);
       if (r.players.length < 50) break;
     }
@@ -182,6 +185,6 @@ export const aoe4: Fonte = {
     } catch (erro) {
       console.warn(`  top mundial não veio: ${(erro as Error).message}`);
     }
-    return { temporada, entradas, topoMundial };
+    return { temporada, entradas, topoMundial, totalBr };
   },
 };

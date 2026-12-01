@@ -308,3 +308,10 @@ export function faccoesDaConta(jogoId: JogoId, idExterno: string): { coletadoEm:
   }
   return saida;
 }
+
+/** Contas da coleta mais recente do jogo que estão com o MMR de uma temporada anterior (SC2, ladder da CBSC2). */
+export function contasDeTemporadaAnterior(jogoId: JogoId): number {
+  const lista = BRUTOS[jogoId];
+  const s = lista[lista.length - 1];
+  return s ? s.entradas.filter((e) => e.temporadaAnterior && !contaExcluida(jogoId, e.idExterno)).length : 0;
+}

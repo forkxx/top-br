@@ -82,6 +82,8 @@ export interface EstadoFonte {
   falhasSeguidas: number;
   ultimoErro: string | null;
   entradas: number;
+  /** Total de contas BR no ranking segundo a fonte, quando ela informa (AoE4). A coleta pode ler só uma parte delas. */
+  totalBr?: number;
   /** Medidas da última tentativa (desde 30/11/2026): duração e uso de rede da coleta do jogo. */
   duracaoS?: number;
   chamadas?: number;

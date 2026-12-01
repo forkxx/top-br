@@ -18,6 +18,7 @@ import {
   urlCartao,
   urlInternacional,
   urlMundial,
+  urlTotal,
   urlPontos,
   urlRelatorio,
   urlPartidas,
@@ -232,6 +233,8 @@ export function EstudioCartoes({
   const raca = racas.includes(racaEscolhida) ? racaEscolhida : TODAS_RACAS;
   const chaveAnimacao = `${jogo}|${periodo}${raca === TODAS_RACAS ? "" : `|${raca}`}`;
   const ehMundial = modelo === "mundial";
+  // Brasileiros nas rankeds: sempre todos os jogos, sem período.
+  const ehTotal = modelo === "total";
   const ehInternacional = modelo === "internacional";
   // Quem mais vence e Quem mais joga: por jogo, sem período (vitórias e derrotas da coleta atual).
   const ehVitorias = modelo === "vitorias" || modelo === "partidas";
@@ -239,7 +242,7 @@ export function EstudioCartoes({
   const ehPontos = modelo === "pontos";
   // Relatório do dia: sempre todos os jogos e as últimas 24 h.
   const ehRelatorio = modelo === "relatorio";
-  const semJogo = ehAbertura || ehMundial || ehPontos || ehRelatorio;
+  const semJogo = ehAbertura || ehMundial || ehTotal || ehPontos || ehRelatorio;
   const legenda =
     (ehRelatorio
       ? legendas["relatorio"]
@@ -247,6 +250,8 @@ export function EstudioCartoes({
       ? legendas["abertura"]
       : ehMundial
       ? legendas["mundial"]
+      : ehTotal
+      ? legendas["total"]
       : ehPontos
       ? legendas[`pontos|${periodo}`]
       : ehInternacional
@@ -417,6 +422,21 @@ export function EstudioCartoes({
               rotulo={f.rotulo}
               medida={f.medida}
               arquivo={`topbr-brasil-no-mundial-${f.id}.png`}
+              classe={f.id}
+            />
+          ))}
+        </div>
+      ) : ehTotal ? (
+        <div className="previas">
+          {FORMATOS.map((f) => (
+            <Previa
+              key={`total-${f.id}`}
+              src={urlTotal(f.id)}
+              largura={f.largura}
+              altura={f.altura}
+              rotulo={f.rotulo}
+              medida={f.medida}
+              arquivo={`topbr-brasileiros-nas-rankeds-${f.id}.png`}
               classe={f.id}
             />
           ))}

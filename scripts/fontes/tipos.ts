@@ -4,6 +4,11 @@ import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 export interface ResultadoFonte {
   temporada: string | null;
   entradas: EntradaColetada[];
+  /**
+   * Total de contas BR no ranking segundo a própria fonte, quando ela informa (AoE4: total_count do
+   * filtro por país). Serve ao cartão "Brasileiros nas rankeds" quando a coleta lê só uma parte.
+   */
+  totalBr?: number | null;
   /** Top mundial (todas as nacionalidades), quando a fonte permite. Falhar aqui não derruba a coleta BR. */
   topoMundial?: { fonte?: string; temporada?: string | null; entradas: EntradaColetada[]; porNivel?: EntradaColetada[] } | null;
 }
