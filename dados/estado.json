@@ -1,16 +1,17 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-01T20:00:30.395Z",
-    "ultimoSucesso": "2026-12-01T17:11:18.789Z",
-    "falhasSeguidas": 5,
-    "ultimoErro": "Resposta inesperada da fonte: nenhuma conta BR no ranking",
-    "entradas": 200,
-    "duracaoS": 1.4,
-    "chamadas": 1,
+    "ultimaTentativa": "2026-12-01T20:30:38.034Z",
+    "ultimoSucesso": "2026-12-01T20:30:38.034Z",
+    "falhasSeguidas": 0,
+    "ultimoErro": null,
+    "entradas": 1,
+    "totalBr": 1,
+    "duracaoS": 3.4,
+    "chamadas": 2,
     "novasTentativas": 0,
     "http429": 0,
-    "naoMudou304": 1,
-    "kbBaixados": 0
+    "naoMudou304": 0,
+    "kbBaixados": 43
   },
   "aoe2": {
     "ultimaTentativa": "2026-12-01T20:00:30.456Z",
