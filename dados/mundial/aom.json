@@ -3,11 +3,11 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-01T00:39:55.570Z",
+  "coletadoEm": "2026-12-01T02:13:08.992Z",
   "entradas": [
     {"idExterno":"1073772283","nick":"NOC | Mati","elo":2400,"posicaoMundial":1,"vitorias":2576,"derrotas":684,"pais":"de","faccao":"Fuxi","avatar":"https://avatars.steamstatic.com/7bffd5446896ac6962c31e25564c984e1555e9cf_medium.jpg"},
     {"idExterno":"1073749777","nick":"[KeeN] Kido","elo":2350,"posicaoMundial":2,"vitorias":1601,"derrotas":689,"pais":"ca","faccao":"Deméter","avatar":null},
-    {"idExterno":"1075868772","nick":"133Divine","elo":2340,"posicaoMundial":3,"vitorias":1296,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_medium.jpg"},
+    {"idExterno":"1075868772","nick":"133Divine","elo":2341,"posicaoMundial":3,"vitorias":1297,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_medium.jpg"},
     {"idExterno":"1073744706","nick":"Mosca_","elo":2335,"posicaoMundial":4,"vitorias":1440,"derrotas":440,"pais":"br","faccao":"Tsukuyomi","avatar":"https://avatars.steamstatic.com/75a5dba664799f61a349072e4d808a3e030af87d_medium.jpg"},
     {"idExterno":"1077440843","nick":"后院飞侠","elo":2297,"posicaoMundial":5,"vitorias":112,"derrotas":6,"pais":"cn","faccao":"Huitzilopochtli","avatar":"https://avatars.steamstatic.com/7be8f4c5fa42769f450ae126e5d0461b2f9b5e81_medium.jpg"},
     {"idExterno":"1073754430","nick":"[KeeN]Kvothhh","elo":2284,"posicaoMundial":6,"vitorias":1641,"derrotas":579,"pais":"pk","faccao":"Huitzilopochtli","avatar":"https://avatars.steamstatic.com/96344d01d6c51d1a4a2533ad634bde21beb91dce_medium.jpg"},
@@ -16,9 +16,9 @@
     {"idExterno":"1073789169","nick":"Aces.HUSKSUPPE","elo":2215,"posicaoMundial":9,"vitorias":2998,"derrotas":1680,"pais":"dk","faccao":"Rá","avatar":"https://avatars.steamstatic.com/a6a1d487cf55c6c8fb1fd2aa8cd45924c68255e8_medium.jpg"},
     {"idExterno":"1073759124","nick":"borg_","elo":2213,"posicaoMundial":10,"vitorias":1210,"derrotas":760,"pais":"br","faccao":"Thor","avatar":"https://avatars.steamstatic.com/62b40357c3cf2b9db0dcf975e75eb4718ba4127e_medium.jpg"},
     {"idExterno":"1073771825","nick":"Zoekt","elo":2210,"posicaoMundial":11,"vitorias":508,"derrotas":316,"pais":"nl","faccao":"Gaia","avatar":"https://avatars.steamstatic.com/d5e9c7778effcac248818f567127e62deb474ffb_medium.jpg"},
-    {"idExterno":"1075638730","nick":"Fly_DoubleAgent","elo":2207,"posicaoMundial":12,"vitorias":281,"derrotas":67,"pais":"br","faccao":"Amaterasu","avatar":null},
-    {"idExterno":"1073900453","nick":"[DoD]FireFox","elo":2203,"posicaoMundial":13,"vitorias":2360,"derrotas":1638,"pais":"de","faccao":"Hades","avatar":null},
-    {"idExterno":"1073783718","nick":"菜就多练","elo":2201,"posicaoMundial":14,"vitorias":862,"derrotas":705,"pais":"cn","faccao":"Huitzilopochtli","avatar":"https://avatars.steamstatic.com/b833114918b06e9dfd61e23ff78c7a5a846985a8_medium.jpg"},
-    {"idExterno":"1076068558","nick":"bones","elo":2198,"posicaoMundial":15,"vitorias":768,"derrotas":328,"pais":"us","faccao":"Shennong","avatar":null}
+    {"idExterno":"1076068558","nick":"bones","elo":2207,"posicaoMundial":12,"vitorias":770,"derrotas":328,"pais":"us","faccao":"Shennong","avatar":null},
+    {"idExterno":"1075638730","nick":"Fly_DoubleAgent","elo":2207,"posicaoMundial":13,"vitorias":281,"derrotas":67,"pais":"br","faccao":"Amaterasu","avatar":null},
+    {"idExterno":"1073900453","nick":"[DoD]FireFox","elo":2203,"posicaoMundial":14,"vitorias":2360,"derrotas":1638,"pais":"de","faccao":"Hades","avatar":null},
+    {"idExterno":"1073783718","nick":"菜就多练","elo":2201,"posicaoMundial":15,"vitorias":862,"derrotas":705,"pais":"cn","faccao":"Huitzilopochtli","avatar":"https://avatars.steamstatic.com/b833114918b06e9dfd61e23ff78c7a5a846985a8_medium.jpg"}
   ]
 }

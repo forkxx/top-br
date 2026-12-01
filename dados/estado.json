@@ -1,11 +1,11 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-01T00:39:55.506Z",
-    "ultimoSucesso": "2026-12-01T00:39:55.506Z",
+    "ultimaTentativa": "2026-12-01T02:13:08.947Z",
+    "ultimoSucesso": "2026-12-01T02:13:08.947Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 200,
-    "duracaoS": 6.2,
+    "duracaoS": 6.1,
     "chamadas": 5,
     "novasTentativas": 0,
     "http429": 0,
@@ -13,12 +13,12 @@
     "kbBaixados": 0
   },
   "aoe2": {
-    "ultimaTentativa": "2026-12-01T00:39:55.566Z",
-    "ultimoSucesso": "2026-12-01T00:39:55.566Z",
+    "ultimaTentativa": "2026-12-01T02:13:08.990Z",
+    "ultimoSucesso": "2026-12-01T02:13:08.990Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 204,
-    "duracaoS": 29.7,
+    "duracaoS": 28.1,
     "chamadas": 25,
     "novasTentativas": 0,
     "http429": 0,
@@ -26,25 +26,25 @@
     "kbBaixados": 2627
   },
   "wc3": {
-    "ultimaTentativa": "2026-12-01T00:39:55.568Z",
-    "ultimoSucesso": "2026-12-01T00:39:55.568Z",
+    "ultimaTentativa": "2026-12-01T02:13:08.991Z",
+    "ultimoSucesso": "2026-12-01T02:13:08.991Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 218,
-    "duracaoS": 103.6,
+    "duracaoS": 100.7,
     "chamadas": 118,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 8371
+    "kbBaixados": 8372
   },
   "aom": {
-    "ultimaTentativa": "2026-12-01T00:39:55.570Z",
-    "ultimoSucesso": "2026-12-01T00:39:55.570Z",
+    "ultimaTentativa": "2026-12-01T02:13:08.992Z",
+    "ultimoSucesso": "2026-12-01T02:13:08.992Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 413,
-    "duracaoS": 18.2,
+    "duracaoS": 17,
     "chamadas": 15,
     "novasTentativas": 0,
     "http429": 0,
@@ -52,16 +52,16 @@
     "kbBaixados": 1561
   },
   "sc2": {
-    "ultimaTentativa": "2026-12-01T00:39:55.571Z",
-    "ultimoSucesso": "2026-12-01T00:39:55.571Z",
+    "ultimaTentativa": "2026-12-01T02:13:08.993Z",
+    "ultimoSucesso": "2026-12-01T02:13:08.993Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 164,
-    "duracaoS": 33.4,
-    "chamadas": 54,
+    "duracaoS": 30.1,
+    "chamadas": 55,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 4709
+    "kbBaixados": 4808
   }
 }
