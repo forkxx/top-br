@@ -1,71 +1,40 @@
-// Sonda temporária (não faz parte do site): testa a API da Relic/World's Edge para o AoE4
-// e compara com o aoe4world. Roda só no branch de investigação.
+// Sonda temporária (2ª rodada): varre o ranking 1v1 ranqueado (leaderboard 1) da World's Edge,
+// conta brasileiros por faixa e mede a data da última partida, para checar se o ranqueado parou.
 const UA = "top-br-coleta/1.0 (+https://github.com/forkxx/top-br)";
-const IDS = ["26264739","22861128","206439","25601881","21680681","26281377","2101691","22633620","23918690","22668865"];
-const HOSTS = ["https://aoe-api.worldsedgelink.com", "https://aoe-api.reliclink.com"];
-const out = [];
-const log = (...a) => { const s = a.map(x => typeof x === "string" ? x : JSON.stringify(x)).join(" "); console.log(s); out.push(s); };
-async function get(url) {
-  const t = Date.now();
-  try {
-    const r = await fetch(url, { headers: { "User-Agent": UA } });
-    const txt = await r.text();
-    let json = null; try { json = JSON.parse(txt); } catch {}
-    const hdr = {}; for (const k of ["content-type","cache-control","age","x-ratelimit-limit","x-ratelimit-remaining","retry-after","server","last-modified","etag","date"]) if (r.headers.get(k)) hdr[k] = r.headers.get(k);
-    log(`GET ${url} -> ${r.status} ${txt.length}B ${Date.now()-t}ms`, hdr);
-    return { status: r.status, json, txt };
-  } catch (e) { log(`GET ${url} -> ERRO ${e.message}`); return { status: 0 }; }
-}
-log("## 1. Leaderboards disponíveis (title=age4)");
-let lbs = null, base = null;
-for (const h of HOSTS) {
-  const r = await get(`${h}/community/leaderboard/getAvailableLeaderboards?title=age4`);
-  if (r.json?.result) log("result:", r.json.result);
-  if (r.json?.leaderboards && !lbs) { lbs = r.json.leaderboards; base = h; }
-}
-if (lbs) {
-  log(`total de leaderboards: ${lbs.length}`);
-  for (const l of lbs) if (/1v1|solo|rm|ranked/i.test(l.name)) log({ id: l.id, name: l.name, isranked: l.isranked, leaderboardmap: l.leaderboardmap?.slice?.(0,3) });
-}
-for (const h of HOSTS) {
-  log(`## 2. getLeaderBoard2 em ${h}`);
-  for (const id of [17, 18, 19, 20, 1, 2, 3]) {
-    const r = await get(`${h}/community/leaderboard/getLeaderBoard2?title=age4&leaderboard_id=${id}&sortBy=1&start=1&count=200`);
-    const j = r.json; if (!j) continue;
-    const members = (j.statGroups||[]).flatMap(g => g.members.map(m => ({...m, gid: g.id})));
-    const stats = j.leaderboardStats || [];
-    const br = members.filter(m => (m.country||"").toLowerCase() === "br");
-    log(`  lb ${id}: result=${JSON.stringify(j.result)} rankTotal=${j.rankTotal} stats=${stats.length} membros=${members.length} com_pais=${members.filter(m=>m.country).length} br=${br.length}`);
-    if (stats[0]) log("  1º stat:", stats[0]);
-    if (members[0]) log("  chaves membro:", Object.keys(members[0]));
-    if (stats.length) {
-      const ups = stats.map(s => s.lastmatchdate).filter(Boolean).sort((a,b)=>b-a);
-      if (ups.length) log(`  última partida mais recente no top200: ${new Date(ups[0]*1000).toISOString()}`);
+const B = "https://aoe-api.worldsedgelink.com/community/leaderboard";
+const out = []; const log = (...a) => { const s = a.map(x => typeof x === "string" ? x : JSON.stringify(x)).join(" "); console.log(s); out.push(s); };
+const get = async (u) => { const r = await fetch(u, { headers: { "User-Agent": UA } }); return { status: r.status, json: await r.json().catch(() => null) }; };
+const CORTE = Date.parse("2026-11-30T17:30:00Z") / 1000;
+// count > 200?
+for (const c of [500, 1000]) { const r = await get(`${B}/getLeaderBoard2?title=age4&leaderboard_id=1&sortBy=1&start=1&count=${c}`); log(`count=${c}: status ${r.status} result=${JSON.stringify(r.json?.result)} stats=${r.json?.leaderboardStats?.length}`); }
+for (const lb of [1, 2]) {
+  let br = 0, maxData = 0, depoisCorte = 0, total = 0, chamadas = 0; const t0 = Date.now(); const marcos = {};
+  const brs = [];
+  for (let start = 1; start <= 40000; start += 200) {
+    const r = await get(`${B}/getLeaderBoard2?title=age4&leaderboard_id=${lb}&sortBy=1&start=${start}&count=200`); chamadas++;
+    if (r.status !== 200 || r.json?.result?.code !== 0) { log(`lb ${lb} start ${start}: status ${r.status} ${JSON.stringify(r.json?.result)}`); break; }
+    const g = new Map(); for (const s of r.json.statGroups) g.set(s.id, s.members[0]);
+    for (const s of r.json.leaderboardStats) {
+      total++; if (s.lastmatchdate > maxData) maxData = s.lastmatchdate; if (s.lastmatchdate > CORTE) depoisCorte++;
+      const m = g.get(s.statgroup_id); if ((m?.country || "").toLowerCase() === "br") { br++; brs.push([s.rank, s.rating]); if ([25, 50, 100, 150, 200].includes(br)) marcos[br] = s.rank; }
     }
+    if (r.json.leaderboardStats.length < 200) break;
+    await new Promise(r => setTimeout(r, 150));
   }
+  log(`lb ${lb}: ${total} posições lidas em ${chamadas} chamadas (${((Date.now()-t0)/1000).toFixed(1)}s); BR=${br}; posição mundial do Nº BR:`, marcos);
+  log(`  última partida mais recente: ${new Date(maxData*1000).toISOString()}; contas com partida depois de 30/11 17:30 UTC: ${depoisCorte}`);
+  log(`  10 primeiros BR (rank, rating):`, brs.slice(0, 10));
 }
-log("## 3. GetPersonalStat dos 10 primeiros BR do site");
-let relic = {};
-for (const h of HOSTS) {
-  const r = await get(`${h}/community/leaderboard/GetPersonalStat?title=age4&profile_ids=${encodeURIComponent(JSON.stringify(IDS.map(Number)))}`);
-  const j = r.json; if (!j?.statGroups) { if (j) log("result:", j.result); continue; }
-  const g2p = {}; for (const g of j.statGroups) for (const m of g.members) g2p[g.id] = m;
-  for (const s of j.leaderboardStats) {
-    const m = g2p[s.statgroup_id]; if (!m) continue;
-    (relic[m.profile_id] ??= []).push({ lb: s.leaderboard_id, rating: s.rating, rank: s.rank, w: s.wins, l: s.losses, ultima: s.lastmatchdate ? new Date(s.lastmatchdate*1000).toISOString() : null });
-  }
-  for (const id of IDS) { const m = Object.values(g2p).find(x => String(x.profile_id) === id); log(id, m?.alias, m?.country, JSON.stringify((relic[id]||[]).filter(x => x.rating > 0).slice(0,8))); }
-  break;
-}
-log("## 4. aoe4world para as mesmas contas");
-const w = await get(`https://aoe4world.com/api/v0/leaderboards/rm_solo?profile_id=${IDS.join(",")}`);
-for (const p of w.json?.players || []) log(p.profile_id, p.name, "rating", p.rating, "rank", p.rank, "w/l", p.wins_count, p.losses_count, "last_game_at", p.last_game_at, "updated?", p.updated_at ?? "-");
-log("## 5. Partidas recentes (1 conta) na Relic");
-if (base) {
-  const r = await get(`${base}/community/leaderboard/getRecentMatchHistory?title=age4&profile_ids=${encodeURIComponent(JSON.stringify([Number(IDS[0])]))}`);
-  const ms = r.json?.matchHistoryStats || [];
-  log(`partidas: ${ms.length}`, ms.slice(0,3).map(m => ({ id: m.id, desc: m.description, matchtype: m.matchtype_id, fim: m.completiontime ? new Date(m.completiontime*1000).toISOString() : null })));
-}
-log("## 6. Busca por nome (profile_names)");
-if (base) await get(`${base}/community/leaderboard/GetPersonalStat?title=age4&profile_names=${encodeURIComponent(JSON.stringify(["/steam/76561197960287930"]))}`);
+// O 1v1 rápido (17) segue vivo? quantas contas do top 2000 jogaram depois do corte
+let vivo = 0; for (let start = 1; start <= 2000; start += 200) { const r = await get(`${B}/getLeaderBoard2?title=age4&leaderboard_id=17&sortBy=1&start=${start}&count=200`); for (const s of r.json?.leaderboardStats || []) if (s.lastmatchdate > CORTE) vivo++; }
+log(`lb 17 (1v1 rápido), top 2000: contas com partida depois do corte = ${vivo}`);
+// Partidas recentes de 3 contas do topo do 1v1 rápido: houve automatch ranqueado (matchtype 1) depois do corte?
+const r17 = await get(`${B}/getLeaderBoard2?title=age4&leaderboard_id=17&sortBy=1&start=1&count=20`);
+const ids = r17.json.statGroups.map(g => g.members[0].profile_id).slice(0, 20);
+const h = await get(`${B}/getRecentMatchHistory?title=age4&profile_ids=${encodeURIComponent(JSON.stringify(ids))}`);
+const ms = (h.json?.matchHistoryStats || []).filter(m => m.completiontime > CORTE);
+const porTipo = {}; for (const m of ms) porTipo[m.matchtype_id] = (porTipo[m.matchtype_id] || 0) + 1;
+log(`partidas depois do corte de 20 contas do topo do 1v1 rápido, por matchtype:`, porTipo);
+const ult1 = (h.json?.matchHistoryStats || []).filter(m => m.matchtype_id === 1).map(m => m.completiontime).sort((a,b)=>b-a)[0];
+log(`última partida ranqueada 1v1 (matchtype 1) nessas contas: ${ult1 ? new Date(ult1*1000).toISOString() : "nenhuma"}`);
 const fs = await import("node:fs"); fs.writeFileSync("sonda-resultado.txt", out.join("\n") + "\n");
