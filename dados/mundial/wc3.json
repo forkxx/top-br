@@ -3,7 +3,7 @@
   "fonte": "W3Champions",
   "modo": "1v1",
   "temporada": "25",
-  "coletadoEm": "2026-12-01T02:15:06.586Z",
+  "coletadoEm": "2026-12-01T05:00:28.419Z",
   "entradas": [
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2902,"posicaoMundial":1,"vitorias":417,"derrotas":53,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.778},
     {"idExterno":"Jens#11592","nick":"Jens","elo":2819,"posicaoMundial":2,"vitorias":326,"derrotas":76,"pais":"cl","faccao":"Elfo Noturno","avatar":null,"nivel":61.816,"outrasRacas":[{"faccao":"Morto-vivo","elo":2423,"vitorias":72,"derrotas":34}]},
@@ -17,7 +17,7 @@
     {"idExterno":"qiuqiuLoveU#3668","nick":"qiuqiuLoveU","elo":2762,"posicaoMundial":10,"vitorias":87,"derrotas":11,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2","nivel":57.52},
     {"idExterno":"ixi#21573","nick":"ixi","elo":2746,"posicaoMundial":11,"vitorias":33,"derrotas":8,"pais":"de","faccao":"Morto-vivo","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2","nivel":53.006,"outrasRacas":[{"faccao":"Aleatório","elo":2550,"vitorias":101,"derrotas":61}]},
     {"idExterno":"noname#114787","nick":"noname","elo":2741,"posicaoMundial":12,"vitorias":21,"derrotas":6,"pais":"hk","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_3.jpg?v=2","nivel":51.849},
-    {"idExterno":"mayhem#12806","nick":"mayhem","elo":2724,"posicaoMundial":13,"vitorias":245,"derrotas":62,"pais":"cl","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/HUMAN_1.jpg?v=2","nivel":61.155,"outrasRacas":[{"faccao":"Morto-vivo","elo":2192,"vitorias":30,"derrotas":15}]},
+    {"idExterno":"mayhem#12806","nick":"mayhem","elo":2726,"posicaoMundial":13,"vitorias":246,"derrotas":62,"pais":"cl","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/HUMAN_1.jpg?v=2","nivel":61.16,"outrasRacas":[{"faccao":"Morto-vivo","elo":2192,"vitorias":30,"derrotas":15}]},
     {"idExterno":"Moon#35134","nick":"Moon","elo":2712,"posicaoMundial":14,"vitorias":70,"derrotas":9,"pais":"kr","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/STARTER_1.jpg?v=2","nivel":55.884},
     {"idExterno":"FoCuS#31324","nick":"FoCuS","elo":2707,"posicaoMundial":15,"vitorias":8,"derrotas":3,"pais":"kr","faccao":"Orc","avatar":null,"nivel":48.524}
   ],
@@ -25,7 +25,7 @@
     {"idExterno":"oneORC#2880","nick":"oneORC","elo":2812,"posicaoMundial":1,"vitorias":256,"derrotas":28,"pais":"hk","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_2.jpg?v=2","nivel":63.973},
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2902,"posicaoMundial":2,"vitorias":417,"derrotas":53,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.778},
     {"idExterno":"Jens#11592","nick":"Jens","elo":2819,"posicaoMundial":3,"vitorias":326,"derrotas":76,"pais":"cl","faccao":"Elfo Noturno","avatar":null,"nivel":61.816},
-    {"idExterno":"mayhem#12806","nick":"mayhem","elo":2724,"posicaoMundial":4,"vitorias":245,"derrotas":62,"pais":"cl","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/HUMAN_1.jpg?v=2","nivel":61.155},
+    {"idExterno":"mayhem#12806","nick":"mayhem","elo":2726,"posicaoMundial":4,"vitorias":246,"derrotas":62,"pais":"cl","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/HUMAN_1.jpg?v=2","nivel":61.16},
     {"idExterno":"SooooK#31962","nick":"SooooK","elo":2794,"posicaoMundial":5,"vitorias":134,"derrotas":20,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","nivel":60.345},
     {"idExterno":"drǃbucki#2383","nick":"drǃbucki","elo":2776,"posicaoMundial":6,"vitorias":123,"derrotas":24,"pais":"si","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_75.jpg?v=2","nivel":60.002},
     {"idExterno":"전소인#3190","nick":"전소인","elo":2809,"posicaoMundial":7,"vitorias":87,"derrotas":11,"pais":"kr","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_1.jpg?v=2","nivel":58.818},
@@ -35,7 +35,7 @@
     {"idExterno":"Odinnsdagr#2292","nick":"Odinnsdagr","elo":2587,"posicaoMundial":11,"vitorias":674,"derrotas":298,"pais":"ru","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/HUMAN_5.jpg?v=2","nivel":57.598},
     {"idExterno":"qiuqiuLoveU#3668","nick":"qiuqiuLoveU","elo":2762,"posicaoMundial":12,"vitorias":87,"derrotas":11,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2","nivel":57.52},
     {"idExterno":"Sunlight#31816","nick":"Sunlight","elo":2612,"posicaoMundial":13,"vitorias":231,"derrotas":101,"pais":"hk","faccao":"Morto-vivo","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_3.jpg?v=2","nivel":57.422},
-    {"idExterno":"Orcbrave#3966","nick":"Orcbrave","elo":2568,"posicaoMundial":14,"vitorias":1577,"derrotas":898,"pais":"cn","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/ORC_12.jpg?v=2","nivel":57.236},
+    {"idExterno":"Orcbrave#3966","nick":"Orcbrave","elo":2577,"posicaoMundial":14,"vitorias":1584,"derrotas":899,"pais":"hk","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/ORC_12.jpg?v=2","nivel":57.236},
     {"idExterno":"TiesioG#2430","nick":"TiesioG","elo":2503,"posicaoMundial":15,"vitorias":391,"derrotas":231,"pais":"lt","faccao":"Orc","avatar":null,"nivel":56.79}
   ]
 }
