@@ -6,7 +6,8 @@
   ],
   "excluir": [
     { "jogo": "wc3", "idExterno": "Elfinho#21848", "motivo": "não é brasileiro" },
-    { "jogo": "aom", "idExterno": "1077675509", "motivo": "homem bilontra: hacker, removido a pedido do Max" }
+    { "jogo": "aom", "idExterno": "1077675509", "motivo": "homem bilontra: hacker, removido a pedido do Max" },
+    { "jogo": "sc2", "idExterno": "cbsc2-4a77761e-2d16-4efb-bab0-a8f87c1e988d", "motivo": "EON não é brasileiro, removido a pedido do Max" }
   ],
   "mesmaPessoa": [
     { "jogo": "aoe2", "contas": ["199170", "6097615", "26267479"], "motivo": "Oni.dogao, Oni.doguinho e Oni.VouDroparEmVoceHein são a mesma pessoa (Dogão)" },
