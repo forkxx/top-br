@@ -4,7 +4,7 @@
 // Mesmo formato da animação do top 15 brasileiro (DadosAnimacao), para o mesmo gerador desenhar.
 
 import "./recursos-servidor";
-import type { DadosAnimacao, JogadorAnimacao, QuadroAnimacao } from "./animacao";
+import { saldosAcumulados, type DadosAnimacao, type JogadorAnimacao, type QuadroAnimacao } from "./animacao";
 import { bandeiraCartao } from "./bandeiras-cartao";
 import { nickDoCartao } from "./cartoes-desenho";
 import { urlIconeFaccao } from "./icones-faccao";
@@ -93,21 +93,21 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo, med
   const posicoes = escolhidos.map(posicoesDe);
   const ids = new Set<string>();
   for (const m of posicoes) for (const [id, [pos]] of m) if (pos <= TOP) ids.add(id);
-  const quadros = escolhidos.map((t, i): QuadroAnimacao => {
-    const pos: Record<string, [number, number]> = {};
-    for (const [id, v] of posicoes[i]) if (ids.has(id)) pos[id] = v;
-    // Variação desde a coleta imediatamente anterior (na lista completa). Fora do top guardado = sem dado.
-    const delta: Record<string, number> = {};
-    const iAnterior = lista.indexOf(t) - 1;
-    if (iAnterior >= 0) {
-      const antes = posicoesDe(lista[iAnterior]);
-      for (const id of Object.keys(pos)) {
-        const a = antes.get(id);
-        if (a) delta[id] = nivel ? Math.round((pos[id][1] - a[1]) * 100) / 100 : pos[id][1] - a[1];
-      }
-    }
-    return { em: t.coletadoEm, pos, delta };
+  const pos = escolhidos.map((_, i) => {
+    const p: Record<string, [number, number]> = {};
+    for (const [id, v] of posicoes[i]) if (ids.has(id)) p[id] = v;
+    return p;
   });
+  // VAR.: saldo desde a coleta anterior ao primeiro quadro (na lista completa), mantido até o fim do vídeo.
+  const saldos = saldosAcumulados(
+    pos,
+    escolhidos.map((t) => {
+      const iAnterior = lista.indexOf(t) - 1;
+      return iAnterior >= 0 ? posicoesDe(lista[iAnterior]) : null;
+    }),
+    nivel ? (v) => Math.round(v * 100) / 100 : undefined,
+  );
+  const quadros = escolhidos.map((t, i): QuadroAnimacao => ({ em: t.coletadoEm, pos: pos[i], delta: saldos[i] }));
   // Dados de cada jogador: os da coleta mais recente em que ele aparece.
   const ultimaEntrada = new Map<string, EntradaColetada>();
   for (const t of escolhidos) for (const e of listaDe(t, nivel)) if (ids.has(e.idExterno)) ultimaEntrada.set(e.idExterno, e);

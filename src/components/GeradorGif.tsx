@@ -689,8 +689,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       const pos = pa + (pb - pa) * frac;
       const ea = a?.[1] ?? b?.[1] ?? 0;
       const eb = b?.[1] ?? ea;
-      // A variação de cada coleta fica na tela e, na troca, anima direto do valor anterior para o
-      // novo (ex.: +10 → −12), com o mesmo easing do ELO, sem voltar a zero. Sem valor conta como 0.
+      // VAR. é o saldo acumulado no vídeo: na troca anima do saldo anterior ao novo (ex.: +10 → −5), com o
+      // mesmo easing do ELO, e no último quadro (e na pausa final) fica no saldo final. Sem valor conta como 0.
       const dA = qa.delta?.[j.id];
       const dB = i1 !== i0 ? qb.delta?.[j.id] : dA;
       const delta = dA === undefined && dB === undefined ? undefined : (dA ?? 0) + ((dB ?? 0) - (dA ?? 0)) * frac;
@@ -819,7 +819,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     ctx.fillStyle = "#ffffff";
     if (d.nivel) barraNivel(ctx, l.elo, xElo - larguraNivel, cy, larguraNivel, Math.min(plate, unidade * 0.82) * 0.62, f);
     else ctx.fillText(String(l.elo), xElo, cy);
-    // Variação do ELO desde a coleta anterior: +24 verde, −18 vermelho, "–" sem mudança ou sem dado.
+    // Saldo do ELO no vídeo: +24 verde, −18 vermelho, "–" sem mudança ou sem dado.
     // No nível da W3Champions, com uma casa decimal (+0.4); menos de 0.05 conta como sem mudança.
     const tamVar = Math.round(base * (op.fontesMaiores ? 0.6 : 0.52));
     ctx.font = `800 ${story ? Math.max(36, tamVar) : tamVar}px ${f.titulo}`;

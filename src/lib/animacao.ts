@@ -36,8 +36,10 @@ export interface QuadroAnimacao {
   /** Posição BR e rating de cada jogador da animação nessa coleta; ausente = fora do ranking coletado. */
   pos: Record<string, [number, number]>;
   /**
-   * Variação do rating de cada jogador desde a coleta imediatamente anterior a esta (a coleta anterior de
-   * verdade, não o quadro anterior da animação, que pode pular coletas). Ausente = sem dado na coleta anterior.
+   * Saldo do rating de cada jogador no vídeo até esta coleta: o rating agora menos o da coleta imediatamente
+   * anterior ao primeiro quadro (a coleta anterior de verdade). Ex.: +10 numa coleta e −15 na seguinte = −5,
+   * e o −5 fica até o fim. Quem não tem a coleta anterior ao primeiro quadro conta a partir da primeira coleta
+   * (de verdade) em que aparece. Ausente = jogador fora do ranking nesta coleta.
    */
   delta: Record<string, number>;
 }
@@ -71,6 +73,26 @@ export interface DadosAnimacao {
   idioma?: "en";
   /** WC3 internacional: o número é o nível da W3Champions (pontos de ranking), desenhado como a barra de nível deles. */
   nivel?: boolean;
+}
+
+/**
+ * Saldo acumulado da VAR. em cada quadro (ver `QuadroAnimacao.delta`). `anteriores[i]` é o rating de cada
+ * jogador na coleta imediatamente anterior ao quadro i (null = não há coleta anterior).
+ */
+export function saldosAcumulados(
+  pos: Record<string, [number, number]>[],
+  anteriores: (Map<string, [number, number]> | null)[],
+  arredondar: (v: number) => number = (v) => v,
+): Record<string, number>[] {
+  const base = new Map<string, number>();
+  return pos.map((p, i) => {
+    const saldo: Record<string, number> = {};
+    for (const id of Object.keys(p)) {
+      if (!base.has(id)) base.set(id, anteriores[i]?.get(id)?.[1] ?? p[id][1]);
+      saldo[id] = arredondar(p[id][1] - base.get(id)!);
+    }
+    return saldo;
+  });
 }
 
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
@@ -192,21 +214,21 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
   for (const m of posicoes) for (const [id, [pos]] of m) if (pos <= TOP_ANIMACAO) ids.add(id);
   const ratingsDe = (s: Snapshot) =>
     raca ? rankingDaRaca(s, jogoId, raca) : new Map(s.entradas.map((e) => [e.contaId, [e.posicaoBR, e.elo] as [number, number]]));
-  const quadros = escolhidos.map((s, i): QuadroAnimacao => {
-    const pos: Record<string, [number, number]> = {};
-    for (const [id, v] of posicoes[i]) if (ids.has(id)) pos[id] = v;
-    // Variação desde a coleta anterior (na lista completa de coletas do jogo).
-    const delta: Record<string, number> = {};
-    const iAnterior = lista.indexOf(s) - 1;
-    if (iAnterior >= 0) {
-      const antes = ratingsDe(lista[iAnterior]);
-      for (const id of Object.keys(pos)) {
-        const a = antes.get(id);
-        if (a) delta[id] = pos[id][1] - a[1];
-      }
-    }
-    return { em: s.coletadoEm, pos, delta };
+  const pos = escolhidos.map((_, i) => {
+    const p: Record<string, [number, number]> = {};
+    for (const [id, v] of posicoes[i]) if (ids.has(id)) p[id] = v;
+    return p;
   });
+  // VAR.: saldo desde a coleta anterior ao primeiro quadro (na lista completa de coletas do jogo), que
+  // fica na tela até o fim do vídeo.
+  const saldos = saldosAcumulados(
+    pos,
+    escolhidos.map((s) => {
+      const iAnterior = lista.indexOf(s) - 1;
+      return iAnterior >= 0 ? ratingsDe(lista[iAnterior]) : null;
+    }),
+  );
+  const quadros = escolhidos.map((s, i): QuadroAnimacao => ({ em: s.coletadoEm, pos: pos[i], delta: saldos[i] }));
   return {
     ...base,
     variacaoComprovada,
