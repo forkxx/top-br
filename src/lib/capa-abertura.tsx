@@ -19,6 +19,7 @@ import { fonteDoJogo } from "./dados";
 import { diaMes, diaMesHora } from "./formato";
 import { JOGOS, buscarJogo } from "./jogos";
 import { MARCA_CARTAO } from "./marca";
+import { VERDE_MARCA, uriHexagonos } from "./fundo-hex";
 import { dataDaColeta, rankingDoJogo } from "./ranking";
 import type { Jogo, JogoId, LinhaRanking } from "./tipos";
 import type { FormatoAbertura } from "./cartoes-config";
@@ -210,7 +211,8 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
   const stories = formato === "stories";
   return (
     <div style={{ display: "flex", width: largura, height: altura, position: "relative", fontFamily: "Inter, CJK", color: "#fff", background: ESCURO }}>
-      <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: largura, height: altura, background: "linear-gradient(160deg, #123a26 0%, #06140c 50%, #020604 100%)" }} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página */}
+      <img src={uriHexagonos(VERDE_MARCA, largura, altura)} width={largura} height={altura} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
       <div
         style={{
           display: "flex",

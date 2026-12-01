@@ -327,57 +327,6 @@ const DISPOSICAO: Record<FormatoCartao, { s: number; sp: number; fn: number; col
   horizontal: { s: 1.1, sp: 1, fn: 1, colunas: 1, px: 80, padding: "56px 80px 44px", vao: 24 },
 };
 
-/** Gerador pseudoaleatório com semente fixa: as partículas saem sempre no mesmo lugar. */
-function sorteio(semente: number) {
-  let v = semente;
-  return () => {
-    v = (v * 1103515245 + 12345) % 2147483648;
-    return v / 2147483648;
-  };
-}
-
-/**
- * Fundo do cartão: base quase preta com brilho verde no topo, uma faixa de luz suave na cor de cada
- * jogo atrás do painel dele (em linhas no feed e no stories, em colunas no 16:9) e partículas douradas.
- */
-export function FundoMundial({ formato, largura, altura, jogos }: { formato: FormatoCartao; largura: number; altura: number; jogos: Jogo[] }) {
-  const box = { display: "flex", position: "absolute", left: 0, top: 0, width: largura, height: altura } as const;
-  const horizontal = formato === "horizontal";
-  // Área aproximada dos painéis, para as faixas ficarem atrás de cada jogo.
-  const area = horizontal ? { de: 80, ate: largura - 80 } : formato === "stories" ? { de: STORIES_TOPO + 90, ate: altura - STORIES_BASE - 60 } : { de: altura * 0.16, ate: altura * 0.92 };
-  const passo = (area.ate - area.de) / Math.max(1, jogos.length);
-  const r = sorteio(42);
-  const n = Math.round((largura * altura) / 19000);
-  return (
-    <div style={box}>
-      <div style={{ ...box, background: "#05090a" }} />
-      <div style={{ ...box, backgroundImage: `radial-gradient(ellipse ${largura * 0.85}px ${altura * 0.38}px at 50% 0%, rgba(31,163,90,.35) 0%, rgba(31,163,90,0) 100%)` }} />
-      {jogos.map((j, i) =>
-        horizontal ? (
-          <div
-            key={j.id}
-            style={{ display: "flex", position: "absolute", top: 0, left: area.de + i * passo - passo * 0.25, width: passo * 1.5, height: altura, backgroundImage: `radial-gradient(ellipse ${passo * 0.55}px ${altura * 0.4}px at 50% ${i % 2 ? 70 : 45}%, ${rgba(j.cor, 0.22)} 0%, ${rgba(j.cor, 0)} 100%)` }}
-          />
-        ) : (
-          <div
-            key={j.id}
-            style={{ display: "flex", position: "absolute", left: 0, top: area.de + i * passo - passo * 0.25, width: largura, height: passo * 1.5, backgroundImage: `radial-gradient(ellipse ${largura * 0.62}px ${passo * 0.55}px at ${i % 2 ? 85 : 15}% 50%, ${rgba(j.cor, 0.22)} 0%, ${rgba(j.cor, 0)} 100%)` }}
-          />
-        ),
-      )}
-      <svg width={largura} height={altura} viewBox={`0 0 ${largura} ${altura}`} style={{ position: "absolute", left: 0, top: 0 }}>
-        {Array.from({ length: n }, (_, i) => {
-          const x = r() * largura;
-          const y = r() * altura;
-          const t = r();
-          return <circle key={i} cx={x} cy={y} r={1.5 + t * 4.5} fill="#ffd60a" opacity={0.12 + t * 0.45} />;
-        })}
-      </svg>
-      <div style={{ ...box, height: 14 * (formato === "feed" ? 1 : formato === "stories" ? 1.25 : 1.1), background: GERAL.cor }} />
-    </div>
-  );
-}
-
 /** Cabeçalho padrão: [bandeira do Brasil] "TODOS OS JOGOS · BRASIL NO TOP MUNDIAL" e o dia da coleta à direita. */
 function Cabecalho({ s, margem, data }: { s: number; margem: number; data: Date | null }) {
   return (
@@ -399,7 +348,6 @@ export function elementoMundial(formato: FormatoCartao): ReactElement {
   const larguraColuna = Math.floor((util - D.vao * (com.length - 1)) / Math.max(1, com.length));
   return (
     <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodape(fontes, data, true)}>
-      <FundoMundial formato={formato} largura={dim.largura} altura={dim.altura} jogos={com.map(({ jogo }) => jogo)} />
       <Cabecalho s={s} margem={(formato === "stories" ? 28 : 24) * s} data={data} />
       {com.length ? (
         <div style={{ display: "flex", flexDirection: horizontal ? "row" : "column", flex: 1, gap: D.vao, justifyContent: horizontal ? "flex-start" : "center", alignItems: horizontal ? "stretch" : "stretch" }}>

@@ -18,6 +18,7 @@ import { codecDoSps, montarAvcC, normalizarQuadro } from "@/lib/h264";
 import { useEffect, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
 import { LOGO_CHEVRONS, LOGO_SOMBRA } from "@/lib/marca";
+import { pintarHexagonos } from "@/lib/fundo-hex";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const TOP = 15;
@@ -268,45 +269,20 @@ function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 const CORES_PODIO = ["#f5c542", "#c9d3db", "#d08a52"];
 type Fontes = { titulo: string; texto: string };
 
-/** Fundo verde-escuro com o brilho na cor do jogo; no stories, degradê mais rico com listras finas e vinheta. */
-function pintarFundo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number, rico: boolean) {
-  ctx.fillStyle = "#0b120e";
-  ctx.fillRect(0, 0, W, H);
-  if (rico) {
-    const base = ctx.createLinearGradient(0, 0, W, H);
-    base.addColorStop(0, misturar(d.cor, "#0b120e", 0.82));
-    base.addColorStop(0.55, "#0d110c");
-    base.addColorStop(1, "#070a08");
-    ctx.fillStyle = base;
-    ctx.fillRect(0, 0, W, H);
-    const brilho = ctx.createRadialGradient(W * 0.5, H * 0.18, 0, W * 0.5, H * 0.18, W * 0.85);
-    brilho.addColorStop(0, d.cor + "55");
-    brilho.addColorStop(1, d.cor + "00");
-    ctx.fillStyle = brilho;
-    ctx.fillRect(0, 0, W, H);
-    ctx.save();
-    ctx.globalAlpha = 0.05;
-    ctx.strokeStyle = d.cor;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let x = -H; x < W; x += 28) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + H, H);
-    }
-    ctx.stroke();
-    ctx.restore();
-    const vinheta = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    vinheta.addColorStop(0, "rgba(0,0,0,0)");
-    vinheta.addColorStop(1, "rgba(0,0,0,0.55)");
-    ctx.fillStyle = vinheta;
-    ctx.fillRect(0, 0, W, H);
-  } else {
-    const brilho = ctx.createRadialGradient(W * 0.85, H * 0.05, 0, W * 0.85, H * 0.05, W * 1.1);
-    brilho.addColorStop(0, d.cor + "99");
-    brilho.addColorStop(1, d.cor + "00");
-    ctx.fillStyle = brilho;
-    ctx.fillRect(0, 0, W, H);
+/** Fundo padrão dos cartões (malha de hexágonos na cor do jogo), desenhado uma vez e reaproveitado em todos os quadros. */
+const fundosProntos = new Map<string, HTMLCanvasElement>();
+function pintarFundo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number) {
+  const chave = `${d.cor}|${W}|${H}`;
+  let pronto = fundosProntos.get(chave);
+  if (!pronto) {
+    pronto = document.createElement("canvas");
+    pronto.width = W;
+    pronto.height = H;
+    const c = pronto.getContext("2d");
+    if (c) pintarHexagonos(c, d.cor, W, H);
+    fundosProntos.set(chave, pronto);
   }
+  ctx.drawImage(pronto, 0, 0);
   ctx.fillStyle = d.cor;
   ctx.fillRect(0, 0, W, 12);
 }
@@ -579,7 +555,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   const tLista = op.capa ? CAPA : 0;
   ctx.save();
   ctx.clearRect(0, 0, W, H);
-  pintarFundo(ctx, d, W, H, op.fundoRico);
+  pintarFundo(ctx, d, W, H);
   // Capa de abertura: parada até tLista e some enquanto a lista entra.
   if (op.capa && t < tLista) {
     pintarCapa(ctx, d, W, H, f, icone);
@@ -871,14 +847,14 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   // Capa sumindo por cima da lista que entra
   if (op.capa && t < tLista + SAIDA_CAPA) {
     ctx.globalAlpha = 1 - (t - tLista) / SAIDA_CAPA;
-    pintarFundo(ctx, d, W, H, op.fundoRico);
+    pintarFundo(ctx, d, W, H);
     pintarCapa(ctx, d, W, H, f, icone);
     ctx.globalAlpha = 1;
   }
   // Loop sem tranco: no fim, funde com o primeiro quadro (a capa).
   if (op.loop && t > total - FUSAO_LOOP) {
     ctx.globalAlpha = Math.min(1, (t - (total - FUSAO_LOOP)) / FUSAO_LOOP);
-    pintarFundo(ctx, d, W, H, op.fundoRico);
+    pintarFundo(ctx, d, W, H);
     if (op.capa) pintarCapa(ctx, d, W, H, f, icone);
     ctx.globalAlpha = 1;
   }

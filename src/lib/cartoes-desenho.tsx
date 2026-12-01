@@ -12,6 +12,7 @@ import { buscarJogo, infoPeriodo } from "./jogos";
 import { LOGO_CHEVRONS, LOGO_SOMBRA, MARCA_CARTAO } from "./marca";
 import { ICONES_FACCAO } from "./icones-faccao";
 import { recursos } from "./recursos-cartao";
+import { uriHexagonos } from "./fundo-hex";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
 export * from "./cartoes-config";
@@ -635,58 +636,12 @@ function PodioCartao({ linhas, jogo, m }: { linhas: LinhaRanking[]; jogo: Jogo; 
 }
 
 /**
- * Fundo abstrato do jogo: gradiente escuro, manchas e facetas na cor do jogo, o ícone do jogo
- * enorme, desfocado e apagado como marca d'água, e um granulado leve. Não usa arte oficial dos
- * jogos (não há permissão clara para isso). O desfoque e o granulado são filtros de SVG, que o
- * gerador de imagem desenha como uma camada só.
+ * Fundo padrão dos cartões: malha de hexágonos na cor do jogo (verde da marca nos cartões gerais).
+ * Ver fundo-hex.ts.
  */
 export function svgFundoJogo(jogo: Jogo, largura: number, altura: number) {
-  const icone = recursos().iconeJogo(jogo.id);
-  const m = Math.max(largura, altura);
-  const lado = Math.round(Math.min(largura, altura) * 1.05);
-  // Marca d'água: encostada à direita, um pouco para fora do cartão.
-  const ix = largura - lado * 0.72;
-  const iy = altura > largura ? altura * 0.34 : (altura - lado) / 2 + altura * 0.06;
-  const cor = jogo.cor;
-  const claro = misturar(cor, "#ffffff", 0.35);
-  const svg = (
-    <svg width={largura} height={altura} viewBox={`0 0 ${largura} ${altura}`}>
-      <defs>
-        <filter id="desfoque" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation={m * 0.007} />
-        </filter>
-        <filter id="desfoqueForte" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation={m * 0.045} />
-        </filter>
-        <filter id="grao" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
-          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0" />
-        </filter>
-      </defs>
-      <g filter="url(#desfoqueForte)">
-        <polygon points={`${largura * 0.55},0 ${largura},0 ${largura},${altura * 0.42}`} fill={cor} fillOpacity="0.28" />
-        <polygon points={`0,${altura * 0.78} ${largura * 0.42},${altura} 0,${altura}`} fill={cor} fillOpacity="0.32" />
-        <circle cx={largura * 0.92} cy={altura * 0.96} r={m * 0.32} fill={cor} fillOpacity="0.3" />
-      </g>
-      <g filter="url(#desfoque)" opacity="0.5">
-        <polygon
-          points={`${largura * 0.62},${altura * 0.08} ${largura * 1.02},${altura * 0.3} ${largura * 0.9},${altura * 0.62}`}
-          fill={claro}
-          fillOpacity="0.1"
-        />
-        <polygon
-          points={`${largura * 0.08},${altura * 0.55} ${largura * 0.3},${altura * 0.72} ${largura * 0.02},${altura * 0.95}`}
-          fill={claro}
-          fillOpacity="0.08"
-        />
-      </g>
-      {icone ? (
-        <image href={icone} x={ix} y={iy} width={lado} height={lado} opacity="0.11" filter="url(#desfoque)" preserveAspectRatio="xMidYMid meet" />
-      ) : null}
-      <rect x="0" y="0" width={largura} height={altura} filter="url(#grao)" opacity="0.07" />
-    </svg>
-  );
-  return svg;
+  // eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página
+  return <img src={uriHexagonos(jogo.cor, largura, altura)} width={largura} height={altura} alt="" />;
 }
 
 // Sombras desfocadas e filtros de SVG (o desfoque e o granulado do fundo, o brilho e a sombra da
@@ -744,47 +699,9 @@ function CamadaFixa({
 export const chaveFundo = (jogo: Jogo, largura: number, altura: number) => `fundo|${jogo.id}|${largura}|${altura}`;
 
 function FundoJogo({ jogo, largura, altura }: { jogo: Jogo; largura: number; altura: number }) {
-  const cor = jogo.cor;
-  const m = Math.max(largura, altura);
-  const svg = <CamadaFixa chave={chaveFundo(jogo, largura, altura)} largura={largura} altura={altura} montar={() => svgFundoJogo(jogo, largura, altura)} />;
   return (
     <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: largura, height: altura }}>
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: largura,
-          height: altura,
-          background: `linear-gradient(160deg, ${misturar(cor, ESCURO, 0.78)} 0%, ${ESCURO} 48%, ${misturar(cor, "#020604", 0.82)} 100%)`,
-        }}
-      />
-      <div style={{ display: "flex", position: "absolute", top: 0, left: 0 }}>{svg}</div>
-      {/* Brilho na cor do jogo: mais forte no canto superior, atrás do título. */}
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: largura,
-          height: altura,
-          backgroundImage: `radial-gradient(ellipse ${m * 0.62}px ${m * 0.42}px at 8% 4%, ${rgba(cor, 0.62)} 0%, ${rgba(cor, 0.22)} 45%, ${rgba(cor, 0)} 100%)`,
-        }}
-      />
-      {/* Escurece o miolo para o texto não perder contraste. */}
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: largura,
-          height: altura,
-          backgroundImage: `radial-gradient(ellipse ${largura * 0.7}px ${altura * 0.6}px at 50% 58%, rgba(3,8,6,0.42) 0%, rgba(3,8,6,0) 100%)`,
-        }}
-      />
+      <CamadaFixa chave={chaveFundo(jogo, largura, altura)} largura={largura} altura={altura} montar={() => svgFundoJogo(jogo, largura, altura)} />
     </div>
   );
 }
