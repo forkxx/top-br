@@ -1,7 +1,7 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-01T17:00:34.468Z",
-    "ultimoSucesso": "2026-12-01T17:00:34.468Z",
+    "ultimaTentativa": "2026-12-01T17:11:18.789Z",
+    "ultimoSucesso": "2026-12-01T17:11:18.789Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 200,
@@ -9,8 +9,8 @@
     "chamadas": 5,
     "novasTentativas": 0,
     "http429": 0,
-    "naoMudou304": 5,
-    "kbBaixados": 0
+    "naoMudou304": 0,
+    "kbBaixados": 218
   },
   "aoe2": {
     "ultimaTentativa": "2026-12-01T17:00:34.526Z",
