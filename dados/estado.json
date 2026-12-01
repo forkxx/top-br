@@ -1,17 +1,17 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-01T21:30:27.361Z",
-    "ultimoSucesso": "2026-12-01T21:30:27.361Z",
+    "ultimaTentativa": "2026-12-01T22:30:24.974Z",
+    "ultimoSucesso": "2026-12-01T22:30:24.974Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
-    "entradas": 4,
-    "totalBr": 4,
-    "duracaoS": 6.8,
-    "chamadas": 5,
+    "entradas": 6,
+    "totalBr": 6,
+    "duracaoS": 5.3,
+    "chamadas": 4,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 74
+    "kbBaixados": 66
   },
   "aoe2": {
     "ultimaTentativa": "2026-12-01T20:00:30.456Z",

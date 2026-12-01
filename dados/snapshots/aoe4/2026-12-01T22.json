@@ -1,0 +1,26 @@
+{
+  "jogo": "aoe4",
+  "modo": "rm_solo",
+  "temporada": "15",
+  "coletadoEm": "2026-12-01T22:30:24.974Z",
+  "fonte": "aoe4world",
+  "formato": 2,
+  "campos": [
+    "idExterno",
+    "elo",
+    "posicaoMundial",
+    "vitorias",
+    "derrotas",
+    "pais",
+    "faccao",
+    "extras"
+  ],
+  "entradas": [
+    ["22671670",1729,3,5,0,"br","Casa de Lancaster",0],
+    ["7884032",918,98,4,2,"br","Otomanos",0],
+    ["26085251",737,165,3,2,"br","Vikings",0],
+    ["25776929",733,167,4,3,"br","Casa de Lancaster",0],
+    ["24330125",603,240,4,2,"br","Vikings",0],
+    ["706477",513,265,2,3,"br","Sacro Império",0]
+  ]
+}
