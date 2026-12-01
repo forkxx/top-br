@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-01T20:00:30.456Z",
+  "coletadoEm": "2026-12-01T23:00:33.371Z",
   "entradas": [
     {"idExterno":"9423131","nick":"wR.Lucho","elo":3034,"posicaoMundial":1,"vitorias":4588,"derrotas":3161,"pais":"ar","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/311a50c97e769d04d3780fb8204012ecce867d27_medium.jpg"},
     {"idExterno":"347269","nick":"wR.ACCM","elo":3014,"posicaoMundial":2,"vitorias":3202,"derrotas":1393,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_medium.jpg"},
@@ -26,9 +26,9 @@
     {"idExterno":"271202","nick":"Oni.Vinchester","elo":2831,"posicaoMundial":19,"vitorias":1920,"derrotas":746,"pais":"ru","faccao":"Incas","avatar":"https://avatars.steamstatic.com/e5cd7107263e738de254e51bdb27002ce587296a_medium.jpg"},
     {"idExterno":"1136191","nick":"DS_Ciskhan","elo":2818,"posicaoMundial":20,"vitorias":2920,"derrotas":2028,"pais":"fr","faccao":"Hindustanis","avatar":"https://avatars.steamstatic.com/c12cef78cbb6036d277c0c17317a2212dc7d9838_medium.jpg"},
     {"idExterno":"14152531","nick":"CNZS_Demon","elo":2793,"posicaoMundial":21,"vitorias":312,"derrotas":119,"pais":"cn","faccao":"Romanos","avatar":"https://avatars.steamstatic.com/68e03a0b2db2b243591beb93e8402587038278bd_medium.jpg"},
-    {"idExterno":"2776293","nick":"Oni.Kingstone","elo":2781,"posicaoMundial":22,"vitorias":2620,"derrotas":2029,"pais":"mx","faccao":"Borgonheses","avatar":"https://avatars.steamstatic.com/3a53e022b87ecbd9137952781f81e09f7700fc18_medium.jpg"},
-    {"idExterno":"2660491","nick":"Thành Cổ Quảng Trị","elo":2777,"posicaoMundial":23,"vitorias":3126,"derrotas":3061,"pais":"vn","faccao":"Magiares","avatar":"https://avatars.steamstatic.com/e817515e114b36ea2f5f35502dbb86f30d35c1df_medium.jpg"},
-    {"idExterno":"10748832","nick":"CC","elo":2776,"posicaoMundial":24,"vitorias":312,"derrotas":123,"pais":"cn","faccao":"Astecas","avatar":"https://avatars.steamstatic.com/738615b6a407d15bd83a12bcf3c9ecf95426f1d9_medium.jpg"},
-    {"idExterno":"182749","nick":"DS_Dragonstar","elo":2773,"posicaoMundial":25,"vitorias":2300,"derrotas":1434,"pais":"in","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/36a82e63d9cc5755ea95bd0055f8d751ff33a647_medium.jpg"}
+    {"idExterno":"10748832","nick":"CC","elo":2792,"posicaoMundial":22,"vitorias":313,"derrotas":123,"pais":"cn","faccao":"Astecas","avatar":"https://avatars.steamstatic.com/738615b6a407d15bd83a12bcf3c9ecf95426f1d9_medium.jpg"},
+    {"idExterno":"2776293","nick":"Oni.Kingstone","elo":2781,"posicaoMundial":23,"vitorias":2620,"derrotas":2029,"pais":"mx","faccao":"Borgonheses","avatar":"https://avatars.steamstatic.com/3a53e022b87ecbd9137952781f81e09f7700fc18_medium.jpg"},
+    {"idExterno":"2660491","nick":"Thành Cổ Quảng Trị","elo":2777,"posicaoMundial":24,"vitorias":3126,"derrotas":3061,"pais":"vn","faccao":"Magiares","avatar":"https://avatars.steamstatic.com/e817515e114b36ea2f5f35502dbb86f30d35c1df_medium.jpg"},
+    {"idExterno":"6097615","nick":"Oni.doguinho","elo":2772,"posicaoMundial":25,"vitorias":436,"derrotas":181,"pais":"br","faccao":"Lituanos","avatar":null}
   ]
 }
