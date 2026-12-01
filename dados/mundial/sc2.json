@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-01T08:00:29.293Z",
+  "coletadoEm": "2026-12-01T09:00:38.545Z",
   "entradas": [
     {"idExterno":"pro-1","idPerfil":"5124994","nick":"Serral","elo":6694,"posicaoMundial":1,"vitorias":23,"derrotas":9,"pais":"fi","faccao":"Zerg","avatar":null},
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6582,"posicaoMundial":2,"vitorias":112,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
@@ -28,7 +28,7 @@
     {"idExterno":"pro-14","idPerfil":"236399","nick":"MaNa","elo":6002,"posicaoMundial":21,"vitorias":26,"derrotas":13,"pais":"pl","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-78","idPerfil":"77050","nick":"DisK","elo":5986,"posicaoMundial":22,"vitorias":32,"derrotas":5,"pais":"ca","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-169","idPerfil":"1124870","nick":"Nicoract","elo":5984,"posicaoMundial":23,"vitorias":207,"derrotas":134,"pais":"ru","faccao":"Terran","avatar":null},
-    {"idExterno":"pro-45","idPerfil":"1344267","nick":"SortOf","elo":5944,"posicaoMundial":24,"vitorias":26,"derrotas":8,"pais":"se","faccao":"Zerg","avatar":null},
+    {"idExterno":"pro-45","idPerfil":"1344267","nick":"SortOf","elo":5958,"posicaoMundial":24,"vitorias":29,"derrotas":8,"pais":"se","faccao":"Zerg","avatar":null},
     {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":5943,"posicaoMundial":25,"vitorias":146,"derrotas":45,"pais":null,"faccao":"Protoss","avatar":null}
   ]
 }
