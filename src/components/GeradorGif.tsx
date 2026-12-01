@@ -73,8 +73,8 @@ const FPS_VIDEO = 30;
 
 type Formato = "feed" | "stories";
 const FORMATOS: Record<Formato, { largura: number; altura: number; rotulo: string }> = {
-  feed: { largura: 1080, altura: 1080, rotulo: "Feed 1:1" },
   stories: { largura: 1080, altura: 1920, rotulo: "Stories 9:16" },
+  feed: { largura: 1080, altura: 1080, rotulo: "Feed 1:1" },
 };
 
 const fmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
@@ -971,7 +971,7 @@ const AVISO_SEM_VIDEO =
 const espera = () => new Promise((r) => setTimeout(r, 0));
 
 export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
-  const [formato, setFormato] = useState<Formato>("feed");
+  const [formato, setFormato] = useState<Formato>("stories");
   const [status, setStatus] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const previa = useRef<HTMLCanvasElement>(null);
