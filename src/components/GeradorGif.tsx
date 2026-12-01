@@ -803,7 +803,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     let cor = "rgba(232,240,234,0.55)";
     if (agora && agora <= TOP && k > 0) {
       // Por raça, sem a posição na raça no início do período: traço, nada inventado.
-      if (!d.variacaoComprovada) rotulo = "–";
+      if (!d.variacaoComprovada || (!inicio && d.semPosicaoInicial?.includes(l.j.id))) rotulo = "–";
       else if (!inicio || inicio > TOP) {
         rotulo = textos(d).novo;
         cor = "#86a3ff";

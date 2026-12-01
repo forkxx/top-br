@@ -131,8 +131,13 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo, med
       bandeira: e.pais ? bandeiraCartao(e.pais) : null,
     };
   });
+  // Quem não está na primeira coleta, quando ela tem menos contas que a fonte guarda hoje (a lista
+  // acabava antes), pode já estar no top 15 naquela hora: sem posição conhecida, RANK fica em traço.
+  const q0 = listaDe(escolhidos[0], nivel);
+  const semPosicaoInicial = q0.length < TOP ? [...ids].filter((id) => !q0.some((e) => e.idExterno === id)) : [];
   return {
     ...base,
+    ...(semPosicaoInicial.length ? { semPosicaoInicial } : {}),
     // O título é sempre "of the day" / "of the week" / "of the month", como no português, mesmo antes de o
     // histórico cobrir o período inteiro: a data da primeira coleta continua na capa e o aviso abaixo explica.
     rotuloPeriodo: ROTULO_EN[periodo],

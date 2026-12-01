@@ -65,6 +65,8 @@ export interface DadosAnimacao {
    * As coletas animadas são só as que trazem esse MMR.
    */
   variacaoComprovada: boolean;
+  /** Jogadores sem posição conhecida no início (a primeira coleta não ia tão fundo): RANK mostra traço, não NEW. */
+  semPosicaoInicial?: string[];
   /** Animação por raça: o histórico de raças começa depois do início do período (data da primeira coleta usada). */
   avisoRaca: string | null;
   jogadores: JogadorAnimacao[];
