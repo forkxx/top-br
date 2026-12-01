@@ -8,8 +8,12 @@ export interface ResultadoFonte {
   topoMundial?: { fonte?: string; temporada?: string | null; entradas: EntradaColetada[]; porNivel?: EntradaColetada[] } | null;
 }
 
-/** Quantas contas do topo mundial são guardadas para os cartões internacionais. */
-export const TAMANHO_TOPO_MUNDIAL = 15;
+/**
+ * Quantas contas do topo mundial são guardadas para os cartões internacionais. Os cartões mostram 15,
+ * mas a coleta guarda 25: contas da lista de exclusão (contas extras da mesma pessoa, hackers) saem na
+ * leitura, e a animação usa as posições 16 a 20 para quem entra e sai do top 15.
+ */
+export const TAMANHO_TOPO_MUNDIAL = 25;
 
 export interface Fonte {
   jogo: JogoId;

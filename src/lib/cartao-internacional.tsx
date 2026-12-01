@@ -29,7 +29,8 @@ export function linhasInternacionais(jogoId: JogoId): (LinhaRanking & { pais: st
   if (!t) return [];
   return t.entradas.slice(0, 15).map((e, i) => {
     const id = `mundo:${jogoId}:${e.idExterno}`;
-    const pos = e.posicaoMundial ?? i + 1;
+    // Numeração 1 a 15 depois da exclusão (contas extras da mesma pessoa saem), como na animação.
+    const pos = i + 1;
     // paraCartao tira do nick os caracteres que as fontes dos cartões não desenham.
     const linha = paraCartao({
       conta: { id, jogadorId: id, jogoId, idExterno: e.idExterno, idPerfil: e.idPerfil ?? null, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" },
@@ -114,7 +115,7 @@ export function legendaInternacional(jogoId: JogoId): string {
   const jogo = buscarJogo(jogoId)!;
   if (!t?.entradas.length) return "";
   const top = t.entradas.slice(0, 15);
-  const linhas = top.map((e, i) => `${e.posicaoMundial ?? i + 1}. ${e.nick}${e.pais ? ` (${nomeDoPais(e.pais)})` : ""} · ${e.elo} ${jogo.rating}`);
+  const linhas = top.map((e, i) => `${i + 1}. ${e.nick}${e.pais ? ` (${nomeDoPais(e.pais)})` : ""} · ${e.elo} ${jogo.rating}`);
   const contagem = new Map<string, number>();
   for (const e of top) if (e.pais) contagem.set(e.pais, (contagem.get(e.pais) ?? 0) + 1);
   const paises = [...contagem.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${nomeDoPais(p)} ${n}`);

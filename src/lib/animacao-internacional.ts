@@ -68,7 +68,12 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo, med
     nivel,
   };
   // Só coletas da temporada atual (e, no WC3, só as que já trazem o nível).
-  const lista = todas.filter((t) => t.temporada === (atualTopo?.temporada ?? null) && listaDe(t, nivel).length);
+  const daTemporada = todas.filter((t) => t.temporada === (atualTopo?.temporada ?? null) && listaDe(t, nivel).length);
+  // Coletas com menos de 15 contas depois da exclusão (contas extras e hackers saem da lista) deixariam
+  // linhas vazias no fim: até 01/12/2026 a coleta guardava só as 15 primeiras do mundo, e no AoM duas
+  // contas extras do Mosca caíam fora, sobrando 13. Com duas ou mais coletas completas, só elas entram.
+  const completas = daTemporada.filter((t) => listaDe(t, nivel).length >= TOP);
+  const lista = completas.length >= 2 ? completas : daTemporada;
   if (!lista.length) {
     return {
       ...base,
