@@ -39,17 +39,17 @@
     "kbBaixados": 8372
   },
   "aom": {
-    "ultimaTentativa": "2026-12-01T05:00:28.420Z",
-    "ultimoSucesso": "2026-12-01T05:00:28.420Z",
+    "ultimaTentativa": "2026-12-01T06:33:06.003Z",
+    "ultimoSucesso": "2026-12-01T06:33:06.003Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
-    "entradas": 413,
-    "duracaoS": 19.7,
-    "chamadas": 17,
+    "entradas": 414,
+    "duracaoS": 29.8,
+    "chamadas": 21,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 2557
+    "kbBaixados": 8369
   },
   "sc2": {
     "ultimaTentativa": "2026-12-01T06:00:29.977Z",
