@@ -1,11 +1,11 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-01T10:00:33.870Z",
-    "ultimoSucesso": "2026-12-01T10:00:33.870Z",
+    "ultimaTentativa": "2026-12-01T11:00:34.047Z",
+    "ultimoSucesso": "2026-12-01T11:00:34.047Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 200,
-    "duracaoS": 6.3,
+    "duracaoS": 5.9,
     "chamadas": 5,
     "novasTentativas": 0,
     "http429": 0,
@@ -13,30 +13,30 @@
     "kbBaixados": 0
   },
   "aoe2": {
-    "ultimaTentativa": "2026-12-01T08:00:29.289Z",
-    "ultimoSucesso": "2026-12-01T08:00:29.289Z",
+    "ultimaTentativa": "2026-12-01T11:00:34.100Z",
+    "ultimoSucesso": "2026-12-01T11:00:34.100Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 204,
-    "duracaoS": 31.2,
-    "chamadas": 29,
+    "duracaoS": 28,
+    "chamadas": 25,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 6071
+    "kbBaixados": 2627
   },
   "wc3": {
-    "ultimaTentativa": "2026-12-01T08:00:29.291Z",
-    "ultimoSucesso": "2026-12-01T08:00:29.291Z",
+    "ultimaTentativa": "2026-12-01T11:00:34.102Z",
+    "ultimoSucesso": "2026-12-01T11:00:34.102Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 218,
-    "duracaoS": 96.8,
+    "duracaoS": 99.1,
     "chamadas": 118,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 8373
+    "kbBaixados": 8375
   },
   "aom": {
     "ultimaTentativa": "2026-12-01T09:30:27.102Z",
@@ -52,16 +52,16 @@
     "kbBaixados": 1560
   },
   "sc2": {
-    "ultimaTentativa": "2026-12-01T10:00:33.927Z",
-    "ultimoSucesso": "2026-12-01T10:00:33.927Z",
+    "ultimaTentativa": "2026-12-01T11:00:34.104Z",
+    "ultimoSucesso": "2026-12-01T11:00:34.104Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 164,
-    "duracaoS": 33.3,
+    "duracaoS": 29.9,
     "chamadas": 54,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 4726
+    "kbBaixados": 4721
   }
 }
