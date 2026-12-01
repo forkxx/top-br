@@ -3,8 +3,8 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "vitorias" | "carta" | "animacao" | "animacao-internacional";
-export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "animacao-internacional" | "internacional" | "pontos" | "vitorias">;
+export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "vitorias" | "partidas" | "carta" | "animacao" | "animacao-internacional";
+export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "animacao" | "animacao-internacional" | "internacional" | "pontos" | "vitorias" | "partidas">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
@@ -20,6 +20,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "caiu", rotulo: "Maiores quedas" },
   { id: "pontos", rotulo: "Ganhos e perdas" },
   { id: "vitorias", rotulo: "Quem mais vence" },
+  { id: "partidas", rotulo: "Quem mais joga" },
   { id: "carta", rotulo: "Carta do jogador" },
   { id: "animacao", rotulo: "Top 15 em animação (MP4 e GIF)" },
   { id: "animacao-internacional", rotulo: "Top 15 internacional em animação (inglês)" },
@@ -27,7 +28,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "animacao-internacional" && m.id !== "internacional" && m.id !== "pontos" && m.id !== "vitorias",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "animacao" && m.id !== "animacao-internacional" && m.id !== "internacional" && m.id !== "pontos" && m.id !== "vitorias" && m.id !== "partidas",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
@@ -113,6 +114,11 @@ export const JOGOS_VITORIAS: JogoId[] = ["wc3", "aom", "aoe2", "aoe4"];
 
 export function urlVitorias(jogo: JogoId, formato: FormatoCartao) {
   return `${BASE}/cartoes/vitorias/${jogo}/${formato}.png`;
+}
+
+/** Cartão "Quem mais joga": top 10 do ranking BR do jogo em número de partidas. Mesmos jogos do "Quem mais vence". */
+export function urlPartidas(jogo: JogoId, formato: FormatoCartao) {
+  return `${BASE}/cartoes/partidas/${jogo}/${formato}.png`;
 }
 
 /** Cartão geral "Relatório do dia": o resumo das últimas 24 h de todos os jogos (os dados do painel Hoje). Não depende do jogo nem do período. */
