@@ -8,6 +8,9 @@
 // Last-Modified. Na coleta seguinte, a chamada manda If-None-Match/If-Modified-Since; se a fonte
 // responder 304, o corpo guardado é reaproveitado sem baixar de novo. A pasta não vai para o git:
 // o workflow de coleta a guarda com actions/cache entre uma execução e outra.
+// Proteções contra 304 enganoso: hosts em HOSTS_SEM_304 nunca usam o cache (o aoe4world passou a
+// responder 304 a toda coleta e o ranking do AoE4 ficou congelado de 30/11 a 01/12), e um corpo
+// guardado há mais de IDADE_MAXIMA_CACHE é buscado de novo sem cabeçalhos condicionais.
 // Um 429 ou 503 com Retry-After espera o tempo pedido pela fonte (até 60 s) antes de tentar de novo.
 
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -18,6 +21,15 @@ import { join } from "node:path";
 const USER_AGENT = "top-br-coleta/1.0 (+https://github.com/forkxx/top-br)";
 const PASTA_CACHE = join(process.cwd(), ".cache-http");
 const ESPERA_MAXIMA_RETRY_AFTER = 60_000;
+/** Fontes cujo 304 não é confiável: sempre baixam a resposta inteira. */
+const HOSTS_SEM_304 = ["aoe4world.com"];
+/** Um corpo guardado há mais tempo que isso é baixado de novo, mesmo que a fonte diga 304. */
+const IDADE_MAXIMA_CACHE = 6 * 3600_000;
+
+function usaCache(url: string) {
+  const host = new URL(url).hostname;
+  return !HOSTS_SEM_304.some((h) => host === h || host.endsWith(`.${h}`));
+}
 
 export const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -42,6 +54,8 @@ function medidas(): MedidasRede {
 interface ItemCache {
   etag?: string | null;
   lastModified?: string | null;
+  /** Quando o corpo foi baixado (ISO). Itens antigos sem este campo são tratados como vencidos. */
+  em?: string;
   corpo: string;
 }
 
@@ -50,10 +64,13 @@ function arquivoCache(url: string) {
 }
 
 function lerCache(url: string): ItemCache | null {
+  if (!usaCache(url)) return null;
   const f = arquivoCache(url);
   if (!existsSync(f)) return null;
   try {
-    return JSON.parse(readFileSync(f, "utf8")) as ItemCache;
+    const item = JSON.parse(readFileSync(f, "utf8")) as ItemCache;
+    const idade = item.em ? Date.now() - Date.parse(item.em) : Infinity;
+    return idade <= IDADE_MAXIMA_CACHE ? item : null;
   } catch {
     return null;
   }
@@ -109,7 +126,7 @@ export async function buscarJson<T = unknown>(url: string, opcoes: { tentativas?
       const dados = JSON.parse(corpo) as T;
       const etag = resposta.headers.get("etag");
       const lastModified = resposta.headers.get("last-modified");
-      if (etag || lastModified) gravarCache(url, { etag, lastModified, corpo });
+      if ((etag || lastModified) && usaCache(url)) gravarCache(url, { etag, lastModified, em: new Date().toISOString(), corpo });
       await esperar(pausaMs);
       return dados;
     } catch (erro) {
