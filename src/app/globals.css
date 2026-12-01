@@ -850,13 +850,16 @@ td.num .var { justify-content: flex-end; }
 .linha-tempo ol > .marco:last-child::before { display: none; }
 .marco > i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-size: 13px; background: var(--surface); border: 2px solid var(--muted); color: var(--muted); }
 .marco-lider > i { border-color: var(--ouro-claro, #e6b422); color: light-dark(#8a5a00, var(--ouro-claro, #e6b422)); }
-.marco-top3 > i, .marco-top10 > i, .marco-top15 > i { border-color: var(--up); color: var(--up); }
+.marco-top3 > i, .marco-top10 > i, .marco-top15 > i, .marco-subiu > i { border-color: var(--up); color: var(--up); }
 .marco-recorde > i { border-color: var(--yellow); color: light-dark(#7a6000, var(--yellow)); }
 .marco-raca > i { border-color: var(--blue); color: var(--blue); }
 .marco div { display: grid; gap: 1px; min-width: 0; }
 .marco time { font-size: 12px; color: var(--muted); }
 .marco b { font-weight: 700; }
 .marco .meta { font-size: 13px; }
+.marco .passou { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.marco .passou a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.marco .passou a:hover { text-decoration: underline; }
 .linha-tempo details summary { cursor: pointer; font-weight: 600; font-size: 14px; margin: 0 0 12px 4px; }
 .mundo-resumo-jogo dd { text-align: left; }
 @media (max-width: 600px) {

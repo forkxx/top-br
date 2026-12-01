@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { dataHora, diaMes } from "@/lib/formato";
 import type { Marco } from "@/lib/linha-tempo";
 
@@ -8,10 +9,31 @@ const ICONES: Record<Marco["tipo"], string> = {
   top15: "▲",
   top10: "▲",
   top3: "▲",
+  subiu: "↑",
   lider: "★",
   recorde: "✦",
   raca: "⇄",
 };
+
+const NOMES_VISIVEIS = 6;
+
+/** "Passou A, B e C" com link para o perfil de cada um; os excedentes viram "e mais N". */
+function Passou({ lista }: { lista: NonNullable<Marco["passou"]> }) {
+  const vis = lista.slice(0, NOMES_VISIVEIS);
+  const resto = lista.length - vis.length;
+  return (
+    <span className="passou">
+      Passou{" "}
+      {vis.map((p, i) => (
+        <span key={p.slug}>
+          {i > 0 ? (i === vis.length - 1 && !resto ? " e " : ", ") : null}
+          <Link href={`/jogador/${p.slug}`}>{p.nick}</Link>
+        </span>
+      ))}
+      {resto ? ` e mais ${resto}` : null}
+    </span>
+  );
+}
 
 function Item({ m }: { m: Marco }) {
   return (
@@ -21,6 +43,7 @@ function Item({ m }: { m: Marco }) {
         <time dateTime={m.em}>{dataHora(new Date(m.em))}</time>
         <b>{m.titulo}</b>
         {m.detalhe ? <span className="meta">{m.detalhe}</span> : null}
+        {m.passou?.length ? <Passou lista={m.passou} /> : null}
       </div>
     </li>
   );
