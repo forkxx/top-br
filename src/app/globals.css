@@ -319,6 +319,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .pc-aviso { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: light-dark(color-mix(in srgb, var(--pc-cor) 75%, #000), var(--pc-cor)); }
 .pc-ponto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pc-cor); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-cor) 25%, transparent); }
 .pilula-coleta.atrasado .pc-ponto, .pilula-coleta.conferindo .pc-ponto { animation: pc-pulso 1.4s ease-in-out infinite; }
+.marcador-coleta { flex: none; width: 8px; height: 8px; margin-left: 2px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 2px color-mix(in srgb, var(--up) 25%, transparent); }
+.marcador-coleta.atrasado { background: #f5a300; box-shadow: 0 0 0 2px color-mix(in srgb, #f5a300 30%, transparent); }
 @keyframes pc-pulso { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .pc-ponto { animation: none !important; } }
 @media (max-width: 600px) {

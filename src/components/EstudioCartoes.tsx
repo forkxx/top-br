@@ -31,7 +31,7 @@ import { PreviaGerada, useLegendaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
 import { IconeFaccao } from "./SeloFaccao";
-import { PilulaColeta, ProvedorVersao, useColetas, useVersaoCartoes } from "./PilulaColeta";
+import { PilulaColeta, ProvedorVersao, estadoCartoes, useColetas, useVersaoCartoes } from "./PilulaColeta";
 import type { DadosAnimacao } from "@/lib/animacao";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
@@ -54,11 +54,14 @@ function Opcoes<T extends string>({
   opcoes,
   valor,
   aoMudar,
+  marcador,
 }: {
   legenda: string;
   opcoes: { id: T; rotulo: string; icone?: JogoId; raca?: JogoId }[];
   valor: T;
   aoMudar: (v: T) => void;
+  /** Bolinha no fim da pílula: verde se os cartões dela estão com a última coleta, amarela se não. */
+  marcador?: (id: T) => "em-dia" | "atrasado" | null;
 }) {
   return (
     <fieldset>
@@ -69,6 +72,12 @@ function Opcoes<T extends string>({
             {o.icone ? <IconeJogo id={o.icone} /> : null}
             {o.raca ? <IconeFaccao jogoId={o.raca} nome={o.id} className="opcao-raca" /> : null}
             {o.rotulo}
+            {(() => {
+              const m = marcador?.(o.id);
+              return m ? (
+                <span className={`marcador-coleta ${m}`} role="img" aria-label={m === "em-dia" ? "atualizado" : "desatualizado"} title={m === "em-dia" ? "Cartões atualizados" : "Cartões desatualizados"} />
+              ) : null;
+            })()}
           </button>
         ))}
       </div>
@@ -277,6 +286,16 @@ export function EstudioCartoes({
         ? legendaJogador
         : legendas[`${jogoEscolhido}|${periodo}|${modelo}`]) ?? "";
   const coletas = useColetas();
+  const todosIds = JOGOS.map((x) => x.id);
+  const marca = (jogos: JogoId[]) => estadoCartoes(coletas.ultima, coletas.cartoes, jogos);
+  // Modelos desenhados no navegador já usam a última coleta; os sem jogo juntam todos os jogos.
+  const marcaModelo = (m: ModeloCartao) =>
+    MODELOS_DE_JOGADOR.includes(m) || m === "animacao" || m === "animacao-internacional"
+      ? marca(todosIds) && "em-dia"
+      : m === "relatorio" || m === "abertura" || m === "mundial" || m === "total" || m === "pontos" || (todos && ehModeloGeral(m))
+        ? marca(todosIds)
+        : marca([jogo]);
+  const marcaPeriodo = () => (ehPontos || todos ? marca(todosIds) : marca([jogo]));
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(legenda);
@@ -306,6 +325,7 @@ export function EstudioCartoes({
             ]}
             valor={jogoEscolhido}
             aoMudar={(v) => atualizar({ jogo: v })}
+            marcador={(v) => (ehJogador || ehAnimacao || ehAnimacaoIntl ? marca(todosIds) && "em-dia" : marca(v === JOGO_TODOS ? todosIds : [v]))}
           />
         )}
         {ehCarta || ehCapa || (semJogo && !ehPontos) || ehInternacional || ehVitorias ? null : (
@@ -314,9 +334,10 @@ export function EstudioCartoes({
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
             valor={periodo}
             aoMudar={(v) => atualizar({ periodo: v })}
+            marcador={() => (ehJogador || ehAnimacao || ehAnimacaoIntl ? marca(todosIds) && "em-dia" : marcaPeriodo())}
           />
         )}
-        <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} />
+        <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} marcador={marcaModelo} />
         {ehJogador && jogadores[jogo].length ? (
           <label className="campo">
             <span>Jogador</span>

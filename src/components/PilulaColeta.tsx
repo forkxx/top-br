@@ -28,6 +28,20 @@ function maisRecente(c: Coleta | null, jogos: JogoId[]): Date | null {
   return ts.length ? new Date(Math.max(...ts)) : null;
 }
 
+/** Os cartões no ar estão com a última coleta destes jogos? Atrasado se qualquer um deles estiver. `null` enquanto não dá para saber. */
+export function estadoCartoes(ultima: Coleta | null, cartoes: Coleta | null, jogos: JogoId[]): "em-dia" | "atrasado" | null {
+  if (!ultima || !cartoes) return null;
+  let algum = false;
+  for (const j of jogos) {
+    const u = ultima.jogos[j];
+    if (!u) continue;
+    algum = true;
+    const c = cartoes.jogos[j];
+    if (!c || new Date(c).getTime() < new Date(u).getTime()) return "atrasado";
+  }
+  return algum ? "em-dia" : null;
+}
+
 /** Versão dos PNGs no ar (o `geradoEm` de cartoes.json): vai na URL das prévias para o navegador não mostrar cartão velho do cache. `null` enquanto confere. */
 const VersaoCartoes = createContext<string | null>("");
 export const useVersaoCartoes = () => useContext(VersaoCartoes);
@@ -105,7 +119,7 @@ export function PilulaColeta({
     );
   }
 
-  const atrasado = !geradoNaHora && (!dCartoes || dCartoes.getTime() < dUltima.getTime());
+  const atrasado = !geradoNaHora && (!dCartoes || estadoCartoes(ultima, cartoes, jogos) === "atrasado");
   const estado = geradoNaHora ? "em-dia" : !dCartoes ? "sem" : atrasado ? "atrasado" : "em-dia";
   const aviso = geradoNaHora
     ? "Gerado na hora com a última coleta"
