@@ -273,3 +273,141 @@ export function emQuanto(s: number): string {
   if (min < 60) return `${min} min`;
   return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
 }
+
+// ---------- Status da coleta: estados, idade dos dados, tempos das etapas e régua do dia ----------
+
+/** Os quatro estados do status da coleta, com o mesmo ícone e a mesma cor em todo o estúdio. */
+export type EstadoVisual = "em-dia" | "atualizando" | "atrasado" | "falhou" | "neutro";
+export const ICONE_ESTADO: Record<EstadoVisual, string> = { "em-dia": "✓", atualizando: "↻", atrasado: "!", falhou: "✕", neutro: "…" };
+export const NOME_ESTADO: Record<EstadoVisual, string> = { "em-dia": "Em dia", atualizando: "Atualizando", atrasado: "Atrasado", falhou: "Falhou", neutro: "Conferindo" };
+
+export function estadoDaSituacao(s: Situacao): EstadoVisual {
+  return s === "aguardando" ? "em-dia" : s === "andamento" ? "atualizando" : s;
+}
+
+/** "há 12 min", "há 1 h 46 min". */
+export function haQuanto(ms: number): string {
+  const min = Math.max(0, Math.round(ms / 60_000));
+  if (min < 1) return "agora há pouco";
+  if (min < 60) return `há ${min} min`;
+  return `há ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
+}
+
+/** Idade dos dados em cores: em dia até a próxima coleta (3 h + 15 min de folga), atrasado até 6 h 15, depois falhou. */
+export function estadoDaIdade(ms: number, horasEntreColetas: number): EstadoVisual {
+  const h = ms / 3_600_000;
+  if (h <= horasEntreColetas + 0.25) return "em-dia";
+  if (h <= horasEntreColetas * 2 + 0.25) return "atrasado";
+  return "falhou";
+}
+
+export interface TempoEtapa {
+  /** Duração (feita), tempo até agora (em andamento) ou até a falha. `null` = sem medida. */
+  s: number | null;
+  /** Média recente para comparar. */
+  mediaS: number | null;
+  /** A média vem de execuções reais (true) ou de uma medida fixa do código (false). */
+  mediaReal: boolean;
+  tipo: "feita" | "andamento" | "falhou" | "futura";
+}
+
+const media = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+const durS = (e: Execucao) => Math.round((ms(e.updated_at) - ms(e.run_started_at ?? e.created_at)) / 1000);
+/** Chamadas da coleta que não tinham jogo pendente terminam em uns 12 s; acima disto, baixaram dados. */
+const COLETA_COM_DADOS_S = 20;
+
+/**
+ * Quanto cada etapa do ciclo atual levou e a média recente (ideia 7). O ciclo atual é a última coleta que
+ * baixou dados (ou que está rodando) e a última publicação depois dela. `paginasNoAr`: `geradoEm` do
+ * ultima.json, o momento em que as páginas com os dados novos foram montadas.
+ */
+export function temposDasEtapas(execucoes: Execucao[] | null, agora: number, paginasNoAr: number | null): Record<Etapa, TempoEtapa> | null {
+  if (!execucoes) return null;
+  const coletas = execucoes.filter((e) => e.name === NOME_COLETA);
+  const pubs = execucoes.filter((e) => e.name === NOME_PAGES);
+  const comDados = (e: Execucao) => e.conclusion === "success" && durS(e) > COLETA_COM_DADOS_S;
+  const coleta = coletas.find((e) => rodando(e) || comDados(e) || e.conclusion === "failure");
+  const mediaColeta = media(coletas.filter(comDados).map(durS));
+  const pubsOk = pubs.filter((e) => e.conclusion === "success").map(durS).filter((d) => d > 60 && d < 20 * 60);
+  const mediaPub = media(pubsOk);
+  const vazio = (mediaS: number | null, mediaReal = true): TempoEtapa => ({ s: null, mediaS, mediaReal, tipo: "futura" });
+  const r: Record<Etapa, TempoEtapa> = { coleta: vazio(mediaColeta), paginas: vazio(PAGINAS_S, false), cartoes: vazio(mediaPub) };
+  if (!coleta) return r;
+  const iniColeta = ms(coleta.run_started_at ?? coleta.created_at);
+  if (rodando(coleta)) {
+    r.coleta = { ...r.coleta, s: Math.round((agora - iniColeta) / 1000), tipo: "andamento" };
+    return r;
+  }
+  r.coleta = { ...r.coleta, s: durS(coleta), tipo: coleta.conclusion === "failure" ? "falhou" : "feita" };
+  if (coleta.conclusion === "failure") return r;
+  // Publicações canceladas por uma mais nova não contam: vale a última que rodou até o fim ou está rodando.
+  const pub = pubs.find((e) => ms(e.run_started_at ?? e.created_at) >= iniColeta - 60_000 && e.conclusion !== "cancelled" && e.conclusion !== "skipped");
+  if (!pub) return r;
+  const iniPub = ms(pub.run_started_at ?? pub.created_at);
+  const fimPub = rodando(pub) ? null : ms(pub.updated_at);
+  // As páginas desta publicação só contam se o ultima.json no ar saiu dela (entre o início e o fim dela).
+  const dentro = paginasNoAr !== null && paginasNoAr >= iniPub - 30_000 && (fimPub === null || paginasNoAr <= fimPub + 60_000);
+  const paginasProntas = dentro ? Math.round((paginasNoAr! - iniPub) / 1000) : null;
+  if (rodando(pub)) {
+    const dec = Math.round((agora - iniPub) / 1000);
+    if (paginasProntas === null) r.paginas = { ...r.paginas, s: dec, tipo: "andamento" };
+    else {
+      r.paginas = { ...r.paginas, s: Math.max(0, paginasProntas), tipo: "feita" };
+      r.cartoes = { ...r.cartoes, s: dec, tipo: "andamento" };
+    }
+    return r;
+  }
+  const d = Math.round((fimPub! - iniPub) / 1000);
+  if (pub.conclusion === "failure") {
+    if (paginasProntas === null) r.paginas = { ...r.paginas, s: d, tipo: "falhou" };
+    else {
+      r.paginas = { ...r.paginas, s: Math.max(0, paginasProntas), tipo: "feita" };
+      r.cartoes = { ...r.cartoes, s: d, tipo: "falhou" };
+    }
+    return r;
+  }
+  r.paginas = { ...r.paginas, s: paginasProntas !== null && paginasProntas <= d ? Math.max(0, paginasProntas) : null, tipo: "feita" };
+  r.cartoes = { ...r.cartoes, s: d, tipo: "feita" };
+  return r;
+}
+
+/** Um horário de coleta na régua do dia (ideia 10). */
+export interface MarcoRegua {
+  inicio: number;
+  /** 0 a 1 na régua. */
+  x: number;
+  /** Jogos coletados neste horário (só para horários que já começaram). */
+  coletados: number;
+  total: number;
+  tipo: "completa" | "parcial" | "vazia" | "agora" | "prevista";
+}
+
+/**
+ * Régua do dia: os horários de coleta de `horasAntes` atrás até `horasDepois` à frente. Cada horário que já
+ * passou mostra quantos jogos têm coleta guardada nele (`historico`: horários das coletas de cada jogo).
+ */
+export function reguaDoDia(
+  historico: Record<string, string[]>,
+  jogos: JogoId[],
+  agora: number,
+  horasEntre: number,
+  horasAntes = 18,
+  horasDepois = 6,
+): { inicio: number; fim: number; marcos: MarcoRegua[] } {
+  const passo = horasEntre * 3_600_000;
+  const inicio = agora - horasAntes * 3_600_000;
+  const fim = agora + horasDepois * 3_600_000;
+  const atual = inicioDoHorario(agora);
+  const marcos: MarcoRegua[] = [];
+  for (let t = Math.ceil(inicio / passo) * passo; t <= fim; t += passo) {
+    const x = (t - inicio) / (fim - inicio);
+    if (t > agora) {
+      marcos.push({ inicio: t, x, coletados: 0, total: jogos.length, tipo: "prevista" });
+      continue;
+    }
+    const coletados = jogos.filter((j) => (historico[j] ?? []).some((s) => ms(s) >= t && ms(s) < t + passo)).length;
+    const tipo = coletados === jogos.length ? "completa" : t === atual && coletados === 0 ? "agora" : coletados ? "parcial" : "vazia";
+    marcos.push({ inicio: t, x, coletados, total: jogos.length, tipo });
+  }
+  return { inicio, fim, marcos };
+}

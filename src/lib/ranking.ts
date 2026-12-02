@@ -205,3 +205,42 @@ export function dataDaColeta(jogoId: JogoId): Date | null {
 export function jogosComDados(): JogoId[] {
   return JOGOS.filter((j) => snapshotAtual(j.id)).map((j) => j.id);
 }
+
+/** O que mudou entre as duas últimas coletas do jogo (status da coleta no estúdio). */
+export interface MovimentoColeta {
+  /** Horário da coleta anterior (ISO). */
+  anterior: string;
+  /** Contas com partidas novas (vitórias + derrotas mudaram). */
+  jogaram: number;
+  subiram: number;
+  cairam: number;
+  /** Contas que entraram no top 100 (não estavam nele na coleta anterior). A coleta pode ir mais fundo de uma vez, então quem só apareceu fora do top não conta. */
+  novos: number;
+}
+
+export function movimentoDaColeta(jogoId: JogoId): MovimentoColeta | null {
+  const lista = snapshotsDoJogo(jogoId);
+  if (lista.length < 2) return null;
+  const atual = lista[lista.length - 1];
+  const ant = lista[lista.length - 2];
+  const antes = new Map(ant.entradas.map((e) => [e.contaId, e]));
+  const m: MovimentoColeta = { anterior: ant.coletadoEm, jogaram: 0, subiram: 0, cairam: 0, novos: 0 };
+  for (const e of atual.entradas) {
+    const a = antes.get(e.contaId);
+    if (e.posicaoBR <= TAMANHO_TOP && (!a || a.posicaoBR > TAMANHO_TOP)) m.novos++;
+    if (!a) continue;
+    if (e.vitorias + e.derrotas !== a.vitorias + a.derrotas) m.jogaram++;
+    if (e.elo > a.elo) m.subiram++;
+    else if (e.elo < a.elo) m.cairam++;
+  }
+  return m;
+}
+
+/** Horários das coletas guardadas do jogo nas últimas `horas` horas antes da mais recente (ISO, da mais antiga à mais nova). */
+export function coletasRecentes(jogoId: JogoId, horas = 30): string[] {
+  const lista = snapshotsDoJogo(jogoId);
+  const ult = lista[lista.length - 1];
+  if (!ult) return [];
+  const desde = new Date(ult.coletadoEm).getTime() - horas * 3600_000;
+  return lista.map((s) => s.coletadoEm).filter((t) => new Date(t).getTime() >= desde);
+}

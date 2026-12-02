@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TEXTO_RITMO } from "@/lib/agenda-coleta";
+import { HORAS_ENTRE_COLETAS, TEXTO_RITMO, inicioDoHorario } from "@/lib/agenda-coleta";
+import { diaMesHora } from "@/lib/formato";
 import { JOGOS } from "@/lib/jogos";
 import { REPO } from "@/lib/marca";
 import {
@@ -10,13 +11,20 @@ import {
   NOME_COLETA,
   calcularProgresso,
   emQuanto,
+  estadoDaIdade,
+  estadoDaSituacao,
+  haQuanto,
+  reguaDoDia,
+  temposDasEtapas,
+  type EstadoVisual,
+  type TempoEtapa,
   jogosAtrasados,
   proximaColeta,
   type Execucao,
   type Job,
 } from "@/lib/progresso-coleta";
 import type { JogoId } from "@/lib/tipos";
-import { estadoCartoes, maisRecente, type Coleta } from "./PilulaColeta";
+import { IconeEstado, estadoCartoes, maisRecente, type Coleta } from "./PilulaColeta";
 
 const API = `https://api.github.com/repos/${REPO}/actions`;
 /** Intervalo mínimo entre consultas ao GitHub com algo rodando e parado. */
@@ -27,6 +35,117 @@ const RESERVA = 6;
 
 const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" });
 const hora = (t: number) => fmtHora.format(new Date(t));
+
+/** "52 s", "2 min 05 s". */
+function duracao(s: number): string {
+  const v = Math.max(0, Math.round(s));
+  return v < 60 ? `${v} s` : `${Math.floor(v / 60)} min ${String(v % 60).padStart(2, "0")} s`;
+}
+
+/** Tempo da etapa × média recente (ideia 7). Mais de 1,5 × a média fica em amarelo. */
+function TextoTempo({ t }: { t: TempoEtapa | undefined }) {
+  if (!t) return null;
+  const media = t.mediaS !== null ? `${t.mediaReal ? "média" : "típico"} ${duracao(t.mediaS)}` : null;
+  const lento = t.s !== null && t.mediaS !== null && t.s > t.mediaS * 1.5;
+  const valor =
+    t.s === null
+      ? null
+      : t.tipo === "falhou"
+        ? `falhou em ${duracao(t.s)}`
+        : t.tipo === "andamento"
+          ? `${duracao(t.s)} até agora`
+          : `levou ${duracao(t.s)}`;
+  if (!valor && !media) return null;
+  return (
+    <span className={`bc-tempo${lento && t.tipo !== "falhou" ? " lento" : ""}`}>
+      {valor ? <b>{valor}</b> : null}
+      {valor && media ? " · " : null}
+      {media}
+    </span>
+  );
+}
+
+/** Régua do dia (ideia 10): horários de coleta das últimas 18 h e das próximas 6 h, com quantos jogos entraram em cada um. */
+function ReguaDia({ historico, jogos, agora, tentativa }: { historico: Record<string, string[]>; jogos: JogoId[]; agora: number; tentativa: number | null }) {
+  const r = reguaDoDia(historico, jogos, agora, HORAS_ENTRE_COLETAS);
+  const pos = (t: number) => `${(((t - r.inicio) / (r.fim - r.inicio)) * 100).toFixed(2)}%`;
+  const est: Record<string, EstadoVisual> = { completa: "em-dia", parcial: "atrasado", vazia: "falhou", agora: "atualizando", prevista: "neutro" };
+  return (
+    <div className="bc-regua" aria-label={`Coletas das últimas 18 horas e das próximas 6 (horário de Brasília)`}>
+      <div className="bc-regua-trilho">
+        <span className="bc-regua-passado" style={{ width: pos(agora) }} />
+        {r.marcos.map((m) => (
+          <span
+            key={m.inicio}
+            className={`bc-marco ${est[m.tipo]}${m.tipo === "prevista" ? " prevista" : ""}`}
+            style={{ left: pos(m.inicio) }}
+            title={
+              m.tipo === "prevista"
+                ? `${hora(m.inicio)}: coleta prevista`
+                : `${hora(m.inicio)}: ${m.coletados} de ${m.total} jogos coletados`
+            }
+          >
+            <i aria-hidden="true" />
+            <b>{hora(m.inicio).slice(0, 2)}h</b>
+            {m.tipo === "parcial" ? <small>{m.coletados} de {m.total}</small> : null}
+          </span>
+        ))}
+        {tentativa !== null && tentativa > agora && tentativa < r.fim ? (
+          <span className="bc-tentativa" style={{ left: pos(tentativa) }} title={`${hora(tentativa)}: nova tentativa dos jogos que ficaram de fora`} />
+        ) : null}
+        <span className="bc-agora" style={{ left: pos(agora) }}>
+          <small>agora {hora(agora)}</small>
+        </span>
+      </div>
+      <p className="bc-regua-legenda">
+        <span><IconeEstado estado="em-dia" /> todos os jogos</span>
+        <span><IconeEstado estado="atrasado" /> parte dos jogos</span>
+        <span><IconeEstado estado="falhou" /> nenhum</span>
+        {tentativa !== null ? <span><i className="bc-tentativa-ic" aria-hidden="true" /> nova tentativa</span> : null}
+      </p>
+    </div>
+  );
+}
+
+/** Movimento por jogo (ideia 16): horário da última coleta de cada jogo e quanto o ranking mexeu nela. */
+function MovimentoJogos({ ultima, jogos, escolhido, agora }: { ultima: Coleta | null; jogos: JogoId[]; escolhido: JogoId | null; agora: number }) {
+  if (!ultima?.movimento) return null;
+  const maisNova = maisRecente(ultima, jogos)?.getTime() ?? 0;
+  return (
+    <ul className="bc-jogos" aria-label="O que mudou na última coleta de cada jogo">
+      {jogos.map((j) => {
+        const t = ultima.jogos[j];
+        const m = ultima.movimento?.[j];
+        const d = t ? new Date(t) : null;
+        // Ficou de fora: a coleta do jogo é de um horário de coleta anterior ao da mais nova.
+        const est: EstadoVisual = !d ? "neutro" : inicioDoHorario(d.getTime()) < inicioDoHorario(maisNova) ? "atrasado" : estadoDaIdade(agora - d.getTime(), HORAS_ENTRE_COLETAS);
+        return (
+          <li key={j} className={`${est}${escolhido === j ? " escolhido" : ""}`}>
+            <span className="bc-jogo-cab">
+              <IconeEstado estado={est} />
+              <b>{JOGOS.find((x) => x.id === j)?.sigla ?? j}</b>
+              <span className="bc-jogo-hora" title={d ? `${diaMesHora(d)} · ${haQuanto(agora - d.getTime())}` : undefined}>
+                {d ? diaMesHora(d).slice(-5) : "—"}
+              </span>
+            </span>
+            {m && !m.jogaram && !m.subiram && !m.cairam && !m.novos ? (
+              <span className="bc-jogo-mov" title={`Desde a coleta de ${diaMesHora(new Date(m.anterior))}`}><span>sem partidas novas</span></span>
+            ) : m ? (
+              <span className="bc-jogo-mov" title={`Desde a coleta de ${diaMesHora(new Date(m.anterior))}`}>
+                <span>{m.jogaram} jogaram</span>
+                <span className="sobe">▲ {m.subiram}</span>
+                <span className="cai">▼ {m.cairam}</span>
+                {m.novos ? <span className="novo" title="Entraram no top 100 brasileiro">★ {m.novos} no top 100</span> : null}
+              </span>
+            ) : (
+              <span className="bc-jogo-mov"><span>sem coleta anterior para comparar</span></span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 type Limite = { restantes: number; zeraEm: number };
 
@@ -67,7 +186,7 @@ function useAcoes() {
         timer = window.setTimeout(conferir, lim.zeraEm - Date.now() + 2_000);
         return;
       }
-      const lista = await buscarGithub<{ workflow_runs: Execucao[] }>("runs?per_page=12&exclude_pull_requests=true", limite.current);
+      const lista = await buscarGithub<{ workflow_runs: Execucao[] }>("runs?per_page=30&exclude_pull_requests=true", limite.current);
       if (!vivo) return;
       const runs = lista?.workflow_runs?.filter((r) => r.event !== "pull_request") ?? null;
       let js: Job[] | null = null;
@@ -147,6 +266,7 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
   const atrasados = coletandoAgora ? [] : jogosAtrasados(estado, jogos, agora, recente);
   const siglas = (ids: JogoId[]) => ids.map((id) => JOGOS.find((j) => j.id === id)?.sigla ?? id).join(", ");
 
+  const tempos = temposDasEtapas(execucoes, agora, ultima?.geradoEm ? new Date(ultima.geradoEm).getTime() : null);
   const idxAtual = p.etapa ? ETAPAS.findIndex((x) => x.id === p.etapa) : ETAPAS.length;
   const fonte = p.aoVivo
     ? "Etapa ao vivo pelo GitHub Actions · tempo restante e próximas coletas são estimativas"
@@ -158,7 +278,7 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
     <section className={`barra-coleta ${p.situacao}`} aria-label="Andamento da coleta">
       <div className="bc-topo">
         <span className="bc-titulo" role="status" aria-live="polite">
-          <span className="bc-ponto" aria-hidden="true" />
+          <IconeEstado estado={estadoDaSituacao(p.situacao)} />
           {p.titulo}
           {p.situacao === "andamento" && p.faltaS !== null ? <small> · faltam uns {emQuanto(p.faltaS)}</small> : null}
         </span>
@@ -184,6 +304,7 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
                 {et.rotulo}
                 {pulada ? " · sem coleta" : null}
               </span>
+              {pulada ? null : <TextoTempo t={tempos?.[et.id]} />}
             </li>
           );
         })}
@@ -199,6 +320,9 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
             ? "As prévias abaixo atualizam sozinhas quando os cartões novos entrarem no ar."
             : null}
       </p>
+
+      {ultima?.historico ? <ReguaDia historico={ultima.historico} jogos={jogos} agora={agora} tentativa={atrasados.length ? proximaChamada : null} /> : null}
+      <MovimentoJogos ultima={ultima} jogos={jogos} escolhido={jogo} agora={agora} />
 
       {prox || atrasados.length ? (
         <ul className="bc-proximas" aria-label="Próxima coleta, de todos os jogos juntos (estimativa)">
