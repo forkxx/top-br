@@ -3,8 +3,9 @@
 // totalRastreado). Onde a coleta não lê o ranking inteiro, o cartão diz até onde ela vai e o número
 // leva "+" (é um piso, não o total):
 //   - WC3: a coleta lê todas as ligas 1v1 da temporada (Europa e América) e filtra os brasileiros: total.
-//   - AoE2 e AoM: só os brasileiros do top 5.000 e do top 3.000 mundial (scripts/fontes/aoe2.ts e aom.ts).
-//   - AoE4: a coleta lê as 200 primeiras contas BR; quando a API informa o total do filtro por país
+//   - AoE2: só os brasileiros do top 5.000 mundial (scripts/fontes/aoe2.ts).
+//   - AoM: a coleta lê a Supremacia 1v1 inteira (scripts/fontes/aom.ts): total.
+//   - AoE4: a coleta lê as 1.000 primeiras contas BR; quando a API informa o total do filtro por país
 //     (dados/estado.json, totalBr), vale esse total.
 //   - SC2: quem se inscreveu na ladder da CBSC2 (com quantos jogaram nesta temporada).
 // A soma conta contas por jogo: quem joga mais de um jogo entra em cada um.
@@ -25,9 +26,9 @@ import type { Jogo } from "./tipos";
 export { prepararCamadasMundial as prepararCamadasTotal } from "./cartao-mundial";
 
 /** Até onde vai a leitura do ranking mundial nos jogos da World's Edge (o `topo` de scripts/fontes). */
-const TOPO_LIDO: Partial<Record<string, number>> = { aoe2: 5000, aom: 3000 };
+const TOPO_LIDO: Partial<Record<string, number>> = { aoe2: 5000 };
 /** Contas BR que a coleta do AoE4 lê por vez (scripts/fontes/aoe4.ts, PAGINAS × 50). */
-const LIMITE_AOE4 = 200;
+const LIMITE_AOE4 = 1000;
 
 const numero = new Intl.NumberFormat("pt-BR");
 const fmt = (n: number) => numero.format(n);

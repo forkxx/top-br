@@ -1,6 +1,8 @@
 // Age of Mythology Retold. O jogo roda na plataforma da World's Edge, mas o endereço e o
 // título da API não são documentados. A coleta tenta as combinações abaixo, em ordem, e usa a
 // primeira que responder (em 28/11/2026, a primeira respondeu). O leaderboard 1 é a Supremacia 1v1 (mesma numeração do aomstats.io).
+// A coleta lê o ranking inteiro (6.792 contas em 02/12/2026, 34 chamadas de 200; o laço para no
+// rankTotal da API). O limite de 20.000 só evita uma coleta sem fim se a API mudar.
 // Se nenhuma funcionar, o erro vai para dados/estado.json e o site mostra "sem dados ainda".
 
 import { BASE_AOE, coletarWorldsEdge } from "./worldsedge.ts";
@@ -20,7 +22,7 @@ export const aom: Fonte = {
     const erros: string[] = [];
     for (const t of TENTATIVAS) {
       try {
-        const r = await coletarWorldsEdge({ ...t, jogo: "aom", leaderboardId: 1, topo: 3000, curadas });
+        const r = await coletarWorldsEdge({ ...t, jogo: "aom", leaderboardId: 1, topo: 20000, curadas });
         console.log(`  AoM respondeu em ${t.base} (title=${t.title})`);
         return r;
       } catch (erro) {
