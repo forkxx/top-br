@@ -31,6 +31,7 @@ import { PreviaGerada, useLegendaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
 import { IconeFaccao } from "./SeloFaccao";
+import { PilulaColeta, ProvedorVersao, useColetas, useVersaoCartoes } from "./PilulaColeta";
 import type { DadosAnimacao } from "@/lib/animacao";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
@@ -100,18 +101,25 @@ function Previa({
   const [pronto, setPronto] = useState(false);
   const [semWebp, setSemWebp] = useState(false);
   const img = useRef<HTMLImageElement>(null);
-  const previa = semWebp || !src.endsWith(".png") ? src : src.replace(/\.png$/, ".webp");
+  // A versão dos cartões no ar vai na URL: sem ela o navegador (e o cache de 10 min do GitHub
+  // Pages) seguia mostrando o PNG da coleta anterior mesmo depois da publicação nova.
+  const versao = useVersaoCartoes();
+  const v = versao ? `?v=${encodeURIComponent(versao)}` : "";
+  const comWebp = !semWebp && src.endsWith(".png");
+  const previa = (comWebp ? src.replace(/\.png$/, ".webp") : src) + v;
   useEffect(() => {
     // A imagem pode ter carregado (ou falhado) antes de o React assumir a página.
     const el = img.current;
     if (el?.complete && el.naturalWidth > 0) setPronto(true);
-    else if (el?.complete && previa !== src) setSemWebp(true);
-  }, [src, previa]);
+    else if (el?.complete && comWebp) setSemWebp(true);
+  }, [src, previa, comWebp]);
   return (
     <div className={`previa ${classe}`}>
       <div className={`previa-moldura${pronto ? " pronta" : ""}`} style={{ aspectRatio: `${largura} / ${altura}` }}>
         {pronto ? null : <span className="esq previa-esq" aria-hidden="true" />}
-        {/* eslint-disable-next-line @next/next/no-img-element -- a imagem já é o PNG final */}
+        {/* Espera saber a versão no ar (uma busca curta) para não baixar duas vezes. */}
+        {versao === null ? null : (
+        // eslint-disable-next-line @next/next/no-img-element -- a imagem já é o PNG final
         <img
           ref={img}
           src={previa}
@@ -119,13 +127,14 @@ function Previa({
           height={altura}
           alt={`Prévia do cartão ${rotulo}`}
           onLoad={() => setPronto(true)}
-          onError={() => (previa !== src ? setSemWebp(true) : undefined)}
+          onError={() => (comWebp ? setSemWebp(true) : undefined)}
         />
+        )}
       </div>
       <p>
         <b>{rotulo}</b> · {medida}
       </p>
-      <a className="btn" href={src} download={arquivo}>
+      <a className="btn" href={src + v} download={arquivo}>
         Baixar PNG
       </a>
     </div>
@@ -267,6 +276,7 @@ export function EstudioCartoes({
       : ehJogador
         ? legendaJogador
         : legendas[`${jogoEscolhido}|${periodo}|${modelo}`]) ?? "";
+  const coletas = useColetas();
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(legenda);
@@ -277,7 +287,15 @@ export function EstudioCartoes({
   };
 
   return (
-    <div className="estudio">
+    <ProvedorVersao versao={coletas.conferido ? (coletas.cartoes?.geradoEm ?? "") : null}>
+      <PilulaColeta
+        jogo={semJogo || todos ? null : jogo}
+        ultima={coletas.ultima}
+        cartoes={coletas.cartoes}
+        conferido={coletas.conferido}
+        geradoNaHora={ehJogador || ehAnimacao || ehAnimacaoIntl}
+      />
+      <div className="estudio">
       <div className="controles">
         {semJogo ? null : (
           <Opcoes
@@ -516,6 +534,7 @@ export function EstudioCartoes({
           })}
         </div>
       )}
-    </div>
+      </div>
+    </ProvedorVersao>
   );
 }

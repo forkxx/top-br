@@ -300,6 +300,31 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .cards { background: var(--cardbg); }
 .estudio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; align-items: start; }
 .controles { display: grid; gap: 18px; }
+/* Pílula do estúdio: última coleta × dados dos cartões no ar (horário de Brasília). */
+.pilula-coleta {
+  --pc-cor: var(--up);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
+  width: fit-content; max-width: 100%; margin: 0 0 22px; padding: 8px 16px 8px 8px;
+  border: 1px solid color-mix(in srgb, var(--pc-cor) 45%, var(--line)); border-radius: 999px;
+  background: color-mix(in srgb, var(--pc-cor) 9%, var(--bg)); box-shadow: var(--sombra-1);
+  font-size: 14px; line-height: 1.25;
+}
+.pilula-coleta.atrasado { --pc-cor: #f5a300; }
+.pilula-coleta.sem, .pilula-coleta.conferindo { --pc-cor: var(--muted); padding-left: 16px; gap: 8px; }
+.pc-jogo { padding: 5px 12px; border-radius: 999px; background: var(--hdr); color: #fff; font-family: var(--fonte-titulo); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; }
+.pc-item { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.pc-item small { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.pc-item b { font-variant-numeric: tabular-nums; }
+.pilula-coleta.atrasado .pc-cartoes b { color: light-dark(#a35f00, #ffbf3c); }
+.pc-aviso { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: light-dark(color-mix(in srgb, var(--pc-cor) 75%, #000), var(--pc-cor)); }
+.pc-ponto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pc-cor); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-cor) 25%, transparent); }
+.pilula-coleta.atrasado .pc-ponto, .pilula-coleta.conferindo .pc-ponto { animation: pc-pulso 1.4s ease-in-out infinite; }
+@keyframes pc-pulso { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .pc-ponto { animation: none !important; } }
+@media (max-width: 600px) {
+  .pilula-coleta { border-radius: 16px; width: 100%; padding: 10px 12px; }
+  .pc-aviso { flex-basis: 100%; font-size: 13px; }
+}
 .controles fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 .controles legend, .campo span { font-weight: 700; font-size: 14px; margin-bottom: 8px; padding: 0; }
 .campo { display: grid; gap: 0; }

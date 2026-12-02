@@ -65,6 +65,13 @@ jobs:
               while IFS= read -r -d '' f; do
                 if [ -f "out/$f" ] || [ "${f##*.}" = webp ]; then mkdir -p "out/$(dirname "$f")"; cp ".cache-cartoes/ultimo-site/$f" "out/$f"; fi
               done
+            # A pílula do estúdio compara ultima.json (dados novos) com cartoes.json (de que coleta
+            # são os PNGs no ar): aqui os PNGs são os anteriores, então o cartoes.json também.
+            if [ -f .cache-cartoes/ultimo-site/cartoes/coleta/cartoes.json ]; then
+              cp .cache-cartoes/ultimo-site/cartoes/coleta/cartoes.json out/cartoes/coleta/cartoes.json
+            else
+              rm -f out/cartoes/coleta/cartoes.json
+            fi
           else
             echo "Sem cartões anteriores no cache: a etapa rápida não publica."
             echo "pular=1" >> "$GITHUB_ENV"
