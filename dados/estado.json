@@ -53,16 +53,16 @@
     "kbBaixados": 3059
   },
   "sc2": {
-    "ultimaTentativa": "2026-12-01T23:00:33.415Z",
-    "ultimoSucesso": "2026-12-01T23:00:33.415Z",
+    "ultimaTentativa": "2026-12-02T00:00:29.722Z",
+    "ultimoSucesso": "2026-12-02T00:00:29.722Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 164,
-    "duracaoS": 35,
-    "chamadas": 55,
+    "duracaoS": 30,
+    "chamadas": 56,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 4810
+    "kbBaixados": 4905
   }
 }

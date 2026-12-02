@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-01T23:00:33.415Z",
+  "coletadoEm": "2026-12-02T00:00:29.722Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6698,"posicaoMundial":1,"vitorias":119,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-1","idPerfil":"5124994","nick":"Serral","elo":6644,"posicaoMundial":2,"vitorias":25,"derrotas":12,"pais":"fi","faccao":"Zerg","avatar":null},
@@ -29,6 +29,6 @@
     {"idExterno":"pro-14","idPerfil":"236399","nick":"MaNa","elo":6002,"posicaoMundial":22,"vitorias":26,"derrotas":13,"pais":"pl","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-78","idPerfil":"77050","nick":"DisK","elo":5986,"posicaoMundial":23,"vitorias":32,"derrotas":5,"pais":"ca","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-26","idPerfil":"174570","nick":"Krystianer","elo":5972,"posicaoMundial":24,"vitorias":28,"derrotas":4,"pais":"pl","faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-45","idPerfil":"1344267","nick":"SortOf","elo":5958,"posicaoMundial":25,"vitorias":29,"derrotas":8,"pais":"se","faccao":"Zerg","avatar":null}
+    {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":5959,"posicaoMundial":25,"vitorias":147,"derrotas":45,"pais":null,"faccao":"Protoss","avatar":null}
   ]
 }
