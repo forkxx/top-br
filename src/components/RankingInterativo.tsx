@@ -20,6 +20,10 @@ export interface PeriodoInfo {
   href: string;
   /** Ainda não há coleta antiga o bastante para comparar neste período. */
   semHistorico?: boolean;
+  /** Semana ou mês com histórico ainda curto: "desde 28/11 (4 dias de histórico; ...)". */
+  textoReal?: string;
+  /** "desde 28/11 · 4 dias" (dica do chip). */
+  rotuloReal?: string;
 }
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -213,7 +217,7 @@ export function RankingInterativo({
                   href={`${BASE}${p.href}`}
                   aria-current={p.id === periodo ? "page" : undefined}
                   onClick={(e) => trocar(e, p)}
-                  title={n === null ? "Sem dados ainda para este período" : `${n} ${n === 1 ? "jogador mudou" : "jogadores mudaram"} de posição ${p.texto}`}
+                  title={n === null ? "Sem dados ainda para este período" : `${n} ${n === 1 ? "jogador mudou" : "jogadores mudaram"} de posição ${p.textoReal ?? p.texto}`}
                 >
                   {p.rotulo}
                   <small aria-hidden="true">{n === null ? "–" : n}</small>
@@ -226,7 +230,7 @@ export function RankingInterativo({
         <p className="meta legenda-periodo" aria-live="polite">
           {info.semHistorico
             ? `Sem dados ainda para comparar ${info.texto}: o histórico de coletas ainda não cobre esse período.`
-            : `Setas e variações ${info.texto}.`}
+            : `Setas e variações ${info.textoReal ?? info.texto}.`}
         </p>
         {jogo.mostraFaccao && JOGOS_COM_FILTRO_RACA.has(jogo.id) && opcoes.length > 1 ? (
           <div className="filtro-faccao" role="group" aria-label={`Filtrar por ${jogo.rotuloFaccao.toLowerCase()}`}>

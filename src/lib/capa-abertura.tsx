@@ -20,7 +20,8 @@ import { diaMes, diaMesHora } from "./formato";
 import { JOGOS, buscarJogo, infoPeriodo } from "./jogos";
 import { MARCA_CARTAO } from "./marca";
 import { VERDE_MARCA, uriHexagonos } from "./fundo-hex";
-import { dataDaColeta, rankingDoJogo } from "./ranking";
+import { dataDaColeta, janelaDoPeriodo, rankingDoJogo } from "./ranking";
+import { duracaoTexto, janelaGeral } from "./janela";
 import { temporadaNova } from "./temporada-nova";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 import type { FormatoAbertura } from "./cartoes-config";
@@ -52,7 +53,11 @@ function fimDaSemana() {
 /** Janela do período: "25/11 a 02/12" (semana e mês) ou "01/12 a 02/12" (as últimas 24 h). */
 function periodoTexto(periodo: Periodo) {
   const fim = fimDaSemana();
-  return fim ? `${diaMes(new Date(fim.getTime() - infoPeriodo(periodo).horas * 3600_000))} a ${diaMes(fim)}` : "";
+  if (!fim) return "";
+  // Semana ou mês com histórico ainda curto: começa na coleta mais antiga usada (pedido do Max) e diz quantos dias são.
+  const g = janelaGeral(ORDEM.map((id) => janelaDoPeriodo(id, periodo)));
+  if (g) return `${diaMes(new Date(g.desde))} a ${diaMes(fim)} (${duracaoTexto(g.horas)})`;
+  return `${diaMes(new Date(fim.getTime() - infoPeriodo(periodo).horas * 3600_000))} a ${diaMes(fim)}`;
 }
 
 function fontes() {

@@ -10,7 +10,9 @@ import { Sparkline } from "@/components/Sparkline";
 import { VariacaoPosicao } from "@/components/Variacao";
 import { racaAvatar } from "@/lib/faccoes";
 import { JOGOS, infoPeriodo } from "@/lib/jogos";
-import { dataDaColeta, rankingVisivel } from "@/lib/ranking";
+import { dataDaColeta, janelaDoPeriodo, rankingVisivel } from "@/lib/ranking";
+import { diaMes } from "@/lib/formato";
+import { janelaGeral } from "@/lib/janela";
 import { ChipJogo } from "@/components/ChipJogo";
 import { FaixaMudancas } from "@/components/FaixaMudancas";
 import { mudancasGerais } from "@/lib/mudancas";
@@ -21,6 +23,7 @@ export default function Inicio() {
   const porJogo = JOGOS.map((jogo) => ({ jogo, linhas: rankingVisivel(jogo.id, "7d") }));
   const datas = JOGOS.map((j) => dataDaColeta(j.id)?.getTime() ?? 0).filter(Boolean);
   const coleta = datas.length ? new Date(Math.max(...datas)) : null;
+  const semanaParcial = janelaGeral(JOGOS.map((j) => janelaDoPeriodo(j.id, "7d")));
   return (
     <>
       <Cabecalho
@@ -35,7 +38,7 @@ export default function Inicio() {
         <section className="band" aria-labelledby="top5">
           <div className="wrap">
             <h2 id="top5">Top 5 de cada jogo</h2>
-            <p className="meta intro">Setas e mini gráficos mostram a semana.</p>
+            <p className="meta intro">Setas e mini gráficos mostram a semana{semanaParcial ? ` (histórico desde ${diaMes(new Date(semanaParcial.desde))}; a semana vai se completando)` : ""}.</p>
             <div className="grade-jogos">
               {porJogo.map(({ jogo, linhas }, i) => (
                 <article className="cartao-jogo entrada" key={jogo.id} style={{ ...estiloDoJogo(jogo), "--i": i } as CSSProperties}>

@@ -12,6 +12,7 @@ import { buscarJogo, infoPeriodo } from "./jogos";
 import { LOGO_CHEVRONS, LOGO_SOMBRA, MARCA_CARTAO } from "./marca";
 import { ICONES_FACCAO } from "./icones-faccao";
 import { recursos } from "./recursos-cartao";
+import { rotuloJanela, textoJanela } from "./janela";
 import { uriHexagonos } from "./fundo-hex";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
@@ -827,6 +828,11 @@ export function Cabeca({ jogo, s, direita, rotulo = "RANKING BR", icone, soRotul
   );
 }
 
+/** Texto do período à direita do cabeçalho: "7 DIAS" ou, com a janela parcial, "DESDE 28/11 · 4 DIAS". */
+export function rotuloPeriodoCartao(jogoId: JogoId, periodo: Periodo) {
+  return (rotuloJanela(recursos().janela(jogoId, periodo)) ?? infoPeriodo(periodo).rotulo).toUpperCase();
+}
+
 export function rodapeTexto(jogo: Jogo) {
   const data = recursos().dataColeta(jogo.id);
   return `Dados: ${recursos().fonte(jogo.id) ?? jogo.fonte}${data ? ` · ${diaMesHora(data)}` : ""}`;
@@ -993,7 +999,7 @@ export function cartaoTop(jogo: Jogo, linhas: LinhaRanking[], periodo: Periodo, 
     ) : null;
   return (
     <Moldura jogo={jogo} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={opcoes.rodape ?? rodapeTexto(jogo)}>
-      <Cabeca jogo={jogo} s={s} direita={opcoes.direita ?? info.rotulo.toUpperCase()} rotulo={opcoes.rotuloCabeca} />
+      <Cabeca jogo={jogo} s={s} direita={opcoes.direita ?? rotuloPeriodoCartao(jogo.id, periodo)} rotulo={opcoes.rotuloCabeca} />
       {listaStories ? (
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           {titulo}
@@ -1220,13 +1226,16 @@ export function legendaCartao(jogoId: JogoId, periodo: Periodo, modelo: ModeloRa
   const jogo = buscarJogo(jogoId)!;
   const linhas = recursos().ranking(jogoId, periodo);
   const destaques = destaquesDoRanking(linhas);
-  const info = infoPeriodo(periodo);
+  const janela = recursos().janela(jogoId, periodo);
+  const info = { ...infoPeriodo(periodo), texto: textoJanela(periodo, janela, infoPeriodo(periodo).texto) };
+  // Top 15: o título diz "da semana", então a janela parcial vai entre parênteses; nos outros, no lugar de "nos últimos 7 dias".
+  const avisoTop = janela?.parcial ? ` (${textoJanela(periodo, janela, "").trim()})` : "";
   const aviso = "";
   if (linhas.length === 0) return `Ainda não há dados de ${jogo.nome}.`;
   if (modelo === "top10") {
     const top = linhas.slice(0, 15);
     const lista = top.map((l) => `${l.atual.posicaoBR}. ${l.conta.nickNoJogo} (${l.atual.elo})`).join("\n");
-    return `Top ${top.length} brasileiro de ${jogo.nome} ${info.curto}${aviso}:\n${lista}`;
+    return `Top ${top.length} brasileiro de ${jogo.nome} ${info.curto}${avisoTop}:\n${lista}`;
   }
   if ((modelo === "subiu" || modelo === "caiu") && linhas[0].semHistorico) {
     return `O ranking BR de ${jogo.nome} ainda não tem histórico para comparar ${info.texto}.`;

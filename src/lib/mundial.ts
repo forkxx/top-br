@@ -3,7 +3,8 @@
 
 import { infoDoSnapshot } from "./dados";
 import { JOGOS } from "./jogos";
-import { rankingVisivel, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
+import type { JanelaPeriodo } from "./janela";
+import { janelaDoPeriodo, rankingVisivel, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
 import type { JogoId, LinhaVisivel } from "./tipos";
 
 /** Faixas do ranking mundial contadas no resumo de cada jogo. */
@@ -26,6 +27,8 @@ export interface MundialDoJogo {
   /** Quantos brasileiros em cada faixa (top 10, 100, 500, 1000). */
   faixas: { ate: number; total: number }[];
   coletadoEm: string | null;
+  /** Janela real da variação de "7 dias" (parcial enquanto o histórico não cobre a semana). */
+  janela: JanelaPeriodo | null;
 }
 
 const NOTAS: Record<JogoId, string> = {
@@ -59,6 +62,7 @@ export function mundialDoJogo(jogoId: JogoId, max = 25): MundialDoJogo {
     linhas: ordenadas.slice(0, max),
     faixas: FAIXAS_MUNDIAIS.map((ate) => ({ ate, total: todas.filter((n) => n <= ate).length })),
     coletadoEm: atual?.coletadoEm ?? null,
+    janela: janelaDoPeriodo(jogoId, "7d"),
   };
 }
 

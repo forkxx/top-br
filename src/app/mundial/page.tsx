@@ -6,7 +6,8 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { ChipJogo } from "@/components/ChipJogo";
 import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { racaAvatar } from "@/lib/faccoes";
-import { dataHora } from "@/lib/formato";
+import { dataHora, diaMes } from "@/lib/formato";
+import { textoJanela } from "@/lib/janela";
 import { buscarJogo } from "@/lib/jogos";
 import { mundialGeral } from "@/lib/mundial";
 
@@ -70,7 +71,7 @@ export default function Page() {
                   <ChipJogo jogo={jogo} comCor /> {jogo.nome}
                 </h2>
                 <p className="meta intro">
-                  Os {m.linhas.length} brasileiros mais bem colocados no mundo. {comVariacao ? "Variação: posições mundiais ganhas ou perdidas em 7 dias." : "A variação de 7 dias aparece quando o histórico de coletas cobrir o período."}
+                  Os {m.linhas.length} brasileiros mais bem colocados no mundo. {comVariacao ? `Variação: posições mundiais ganhas ou perdidas ${m.janela?.parcial ? textoJanela("7d", m.janela, "") : "em 7 dias"}.` : "A variação de 7 dias aparece quando o histórico de coletas cobrir o período."}
                 </p>
                 <div className="tabela-card">
                   <table className="mundo-tabela">
@@ -80,7 +81,7 @@ export default function Page() {
                         <th>Jogador</th>
                         <th className="num">BR</th>
                         <th className="num">{jogo.rating}</th>
-                        {comVariacao ? <th className="num">7 dias</th> : null}
+                        {comVariacao ? <th className="num">{m.janela?.parcial ? `Desde ${diaMes(new Date(m.janela.desde))}` : "7 dias"}</th> : null}
                       </tr>
                     </thead>
                     <tbody>

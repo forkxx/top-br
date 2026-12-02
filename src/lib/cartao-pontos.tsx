@@ -26,7 +26,7 @@ import {
   TituloDuplo,
 } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
-import { GERAL, CabecaGeral, IconeJogo, TODOS, rodapeGeral, siglas, variacoes, type ItemVariacao } from "./cartoes-variacao";
+import { GERAL, CabecaGeral, IconeJogo, TODOS, periodoReal, rodapeGeral, siglas, variacoes, type ItemVariacao } from "./cartoes-variacao";
 import { faccaoVisivel } from "./faccoes";
 import { comSinal } from "./formato";
 import { JOGOS, infoPeriodo } from "./jogos";
@@ -143,6 +143,7 @@ export function elementoPontos({ periodo, formato }: { periodo: Periodo; formato
   const { s } = D;
   const util = dim.largura - 2 * D.px;
   const r = ganhosEPerdas(periodo);
+  const real = periodoReal(r.comHistorico, periodo);
   const vao = (formato === "feed" ? 28 : 56) * s;
   const larguraBloco = D.lado ? Math.floor((util - vao) / 2) : util;
 
@@ -152,12 +153,13 @@ export function elementoPontos({ periodo, formato }: { periodo: Periodo; formato
     <div style={{ display: "flex", flexDirection: "column", gap: 4 * s, fontSize: (formato === "stories" ? 20 : 22) * s, color: CLARO, lineHeight: 1.3, marginBottom: 14 * s }}>
       {formato === "stories" ? (
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex" }}>{`Ranking único por pontos de ELO/MMR ${info.texto}`}</div>
+          <div style={{ display: "flex" }}>{`Ranking único por pontos de ELO/MMR ${real.curto}`}</div>
           <div style={{ display: "flex" }}>Cada jogo tem a sua escala de rating</div>
         </div>
       ) : (
-        <div style={{ display: "flex" }}>{`Ranking único por pontos de ELO/MMR ${info.texto} · cada jogo tem a sua escala`}</div>
+        <div style={{ display: "flex" }}>{`Ranking único por pontos de ELO/MMR ${real.curto} · cada jogo tem a sua escala`}</div>
       )}
+      {real.nota ? <div style={{ display: "flex", color: rgba("#ffffff", 0.6) }}>{real.nota}</div> : null}
       {r.semHistorico.length && r.comHistorico.length ? (
         <div style={{ display: "flex", color: rgba("#ffffff", 0.6) }}>{`Ainda sem histórico ${info.naJanela}: ${siglas(r.semHistorico)}`}</div>
       ) : null}
@@ -194,7 +196,7 @@ export function elementoPontos({ periodo, formato }: { periodo: Periodo; formato
 
   return (
     <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeGeral(r.comHistorico.length ? r.comHistorico : r.semHistorico, true)}>
-      <CabecaGeral jogos={r.comHistorico} s={s} direita={info.rotulo.toUpperCase()} />
+      <CabecaGeral jogos={r.comHistorico} s={s} direita={real.direita} />
       {titulo}
       {aviso}
       {corpo}
@@ -207,14 +209,16 @@ export function elementoPontos({ periodo, formato }: { periodo: Periodo; formato
 /* ------------------------------------------------------------------ */
 
 export function legendaPontos(periodo: Periodo): string {
-  const info = infoPeriodo(periodo);
   const r = ganhosEPerdas(periodo);
+  const real = periodoReal(r.comHistorico, periodo);
+  const info = { ...infoPeriodo(periodo), texto: r.comHistorico.length ? real.texto : infoPeriodo(periodo).texto };
   if (!r.comHistorico.length) return `Os rankings do Top BR ainda não têm histórico para comparar ${info.texto}.`;
   const linha = (x: ItemVariacao, i: number) => `${i + 1}. ${x.l.conta.nickNoJogo} (${x.jogo.sigla}): ${comSinal(x.pontos)} de ${x.jogo.rating}`;
   const partes = [`📊 Maiores ganhos e perdas de ELO/MMR no Top BR, todos os jogos juntos, ${info.texto}`];
   partes.push(r.ganhos.length ? `\n📈 Quem mais ganhou pontos:\n${r.ganhos.map(linha).join("\n")}` : "\n📈 Ninguém ganhou pontos no período.");
   partes.push(r.perdas.length ? `\n📉 Quem mais perdeu pontos:\n${r.perdas.map(linha).join("\n")}` : "\n📉 Ninguém perdeu pontos no período.");
   partes.push("\n(Ordem pelos pontos de rating ganhos ou perdidos. Cada jogo tem a sua escala: o MMR do StarCraft II, por exemplo, é bem maior que o ELO dos Age.)");
+  if (real.nota) partes.push(`${real.nota}.`);
   if (r.semHistorico.length) partes.push(`Ainda sem histórico ${info.naJanela}: ${siglas(r.semHistorico)}.`);
   return partes.join("\n");
 }

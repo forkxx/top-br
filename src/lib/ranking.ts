@@ -7,6 +7,7 @@ import { CONTAS, JOGADORES, infoDoSnapshot, snapshotsDoJogo } from "./dados";
 import { destaquesDoRanking as calcularDestaques } from "./destaques";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { JOGOS, PERIODOS, infoPeriodo } from "./jogos";
+import type { JanelaPeriodo } from "./janela";
 import { linksDaConta } from "./perfis-externos";
 import type {
   Conta,
@@ -31,11 +32,29 @@ export function snapshotAtual(jogoId: JogoId): Snapshot | undefined {
   return lista[lista.length - 1];
 }
 
-/** Snapshot mais próximo do início da janela do período. */
-export function snapshotInicioPeriodo(jogoId: JogoId, periodo: Periodo): Snapshot | undefined {
+/** Menor janela parcial aceita na semana e no mês (com menos que isso, a comparação não diz nada). */
+const MINIMO_PARCIAL_H = 12;
+
+/** Snapshots da mesma temporada da coleta atual (snapshot sem temporada informada entra). */
+function daTemporadaAtual(jogoId: JogoId): Snapshot[] {
   const lista = snapshotsDoJogo(jogoId);
+  const atual = lista[lista.length - 1];
+  const t = atual ? (infoDoSnapshot(atual.id)?.temporada ?? null) : null;
+  if (!t) return lista;
+  return lista.filter((s) => {
+    const ts = infoDoSnapshot(s.id)?.temporada ?? null;
+    return !ts || ts === t;
+  });
+}
+
+/**
+ * Snapshot mais próximo do início da janela do período, dentro da temporada atual. Quando o histórico
+ * ainda não chega ao início da janela, é a coleta mais antiga da temporada (janela parcial).
+ */
+export function snapshotInicioPeriodo(jogoId: JogoId, periodo: Periodo): Snapshot | undefined {
+  const lista = daTemporadaAtual(jogoId);
   const atual = snapshotAtual(jogoId);
-  if (!atual) return undefined;
+  if (!atual || !lista.length) return undefined;
   const alvo = new Date(atual.coletadoEm).getTime() - infoPeriodo(periodo).horas * 3600_000;
   let melhor = lista[0];
   for (const s of lista) {
@@ -47,20 +66,27 @@ export function snapshotInicioPeriodo(jogoId: JogoId, periodo: Periodo): Snapsho
 }
 
 /**
- * Há histórico para comparar no período? Precisa de um snapshot perto do início da janela
- * (folga de 6 h no 24h e de 12 h no 7d e 30d) e da mesma temporada da coleta atual.
+ * Janela real de comparação do período. No 24h precisa de uma coleta perto de 24 h atrás (folga de
+ * 6 h). Na semana e no mês (pedido do Max), enquanto o histórico não cobre o período inteiro, vale a
+ * coleta mais antiga da temporada atual, desde que tenha pelo menos 12 h: a janela fica parcial e os
+ * cartões mostram o período de verdade ("desde 28/11 · 4 dias"). null = sem histórico para comparar.
  */
-export function temHistorico(jogoId: JogoId, periodo: Periodo): boolean {
+export function janelaDoPeriodo(jogoId: JogoId, periodo: Periodo): JanelaPeriodo | null {
   const atual = snapshotAtual(jogoId);
   const inicio = snapshotInicioPeriodo(jogoId, periodo);
-  if (!atual || !inicio || inicio === atual) return false;
-  const horas = infoPeriodo(periodo).horas;
-  const folga = Math.min(12, horas / 4) * 3600_000;
-  const alvo = new Date(atual.coletadoEm).getTime() - horas * 3600_000;
-  if (Math.abs(new Date(inicio.coletadoEm).getTime() - alvo) > folga) return false;
-  const tA = infoDoSnapshot(atual.id)?.temporada ?? null;
-  const tI = infoDoSnapshot(inicio.id)?.temporada ?? null;
-  return !(tA && tI && tA !== tI);
+  if (!atual || !inicio || inicio === atual) return null;
+  const horasPeriodo = infoPeriodo(periodo).horas;
+  const folga = Math.min(12, horasPeriodo / 4);
+  const horas = (new Date(atual.coletadoEm).getTime() - new Date(inicio.coletadoEm).getTime()) / 3600_000;
+  const completa = Math.abs(horas - horasPeriodo) <= folga;
+  if (completa) return { desde: inicio.coletadoEm, horas, parcial: false };
+  if (periodo === "24h" || horas < MINIMO_PARCIAL_H || horas > horasPeriodo) return null;
+  return { desde: inicio.coletadoEm, horas, parcial: true };
+}
+
+/** Há histórico para comparar no período (completo ou, na semana e no mês, parcial)? */
+export function temHistorico(jogoId: JogoId, periodo: Periodo): boolean {
+  return janelaDoPeriodo(jogoId, periodo) !== null;
 }
 
 export function rankingDoJogo(jogoId: JogoId, periodo: Periodo): LinhaRanking[] {
@@ -173,14 +199,16 @@ export interface PerfilConta {
 
 export function perfilDaConta(conta: Conta): PerfilConta {
   const lista = snapshotsDoJogo(conta.jogoId);
-  const inicio = snapshotInicioPeriodo(conta.jogoId, "30d");
+  // O gráfico do perfil mostra os últimos 30 dias inteiros, mesmo atravessando a virada de temporada.
+  const ultimaColeta = lista[lista.length - 1];
+  const corte = ultimaColeta ? new Date(new Date(ultimaColeta.coletadoEm).getTime() - (30 * 24 + 12) * 3600_000).toISOString() : "";
   const pontos: { coletadoEm: string; elo: number; posicao: number }[] = [];
   for (const s of lista) {
     const e = s.entradas.find((x) => x.contaId === conta.id);
     if (e) pontos.push({ coletadoEm: s.coletadoEm, elo: e.elo, posicao: e.posicaoBR });
   }
   const atual = lista[lista.length - 1]?.entradas.find((x) => x.contaId === conta.id) ?? null;
-  const desde = inicio?.coletadoEm ?? "";
+  const desde = corte;
   const historico = pontos.filter((p) => p.coletadoEm >= desde).map(({ coletadoEm, elo }) => ({ coletadoEm, elo }));
   const antes24h = temHistorico(conta.jogoId, "24h")
     ? snapshotInicioPeriodo(conta.jogoId, "24h")?.entradas.find((x) => x.contaId === conta.id)

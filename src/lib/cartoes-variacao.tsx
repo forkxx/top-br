@@ -38,10 +38,11 @@ import {
 import { FORMATOS, JOGO_TODOS, type FormatoCartao } from "./cartoes-config";
 import { fonteDoJogo } from "./dados";
 import { faccaoVisivel } from "./faccoes";
-import { comSinal, diaMesHora } from "./formato";
+import { comSinal, diaMes, diaMesHora } from "./formato";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { JOGOS, buscarJogo, infoPeriodo } from "./jogos";
-import { dataDaColeta, rankingDoJogo } from "./ranking";
+import { dataDaColeta, janelaDoPeriodo, rankingDoJogo } from "./ranking";
+import { janelaGeral, rotuloJanela, textoJanela } from "./janela";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
 /** "todos" = cartão geral, com todos os jogos do site. */
@@ -130,6 +131,39 @@ export function pctComSinal(p: number) {
 }
 
 export const siglas = (js: Jogo[]) => js.map((j) => j.sigla).join(", ");
+
+/**
+ * Período real de um cartão (um jogo ou vários): o texto à direita do cabeçalho ("7 DIAS" ou
+ * "DESDE 28/11 · 4 DIAS"), o texto para legendas ("nos últimos 7 dias" ou "desde 28/11 (...)") e,
+ * nos gerais com inícios em dias diferentes, a nota com o início de cada jogo.
+ */
+export function periodoReal(jogos: Jogo[], periodo: Periodo): { direita: string; texto: string; curto: string; nota: string | null } {
+  const info = infoPeriodo(periodo);
+  if (jogos.length === 1) {
+    const j = janelaDoPeriodo(jogos[0].id, periodo);
+    return {
+      direita: (rotuloJanela(j) ?? info.rotulo).toUpperCase(),
+      texto: textoJanela(periodo, j, info.texto),
+      curto: j?.parcial ? `desde ${diaMes(new Date(j.desde))}` : info.texto,
+      nota: null,
+    };
+  }
+  const janelas = jogos.map((jg) => ({ jg, j: janelaDoPeriodo(jg.id, periodo) }));
+  const g = janelaGeral(janelas.map((x) => x.j));
+  if (!g) return { direita: info.rotulo.toUpperCase(), texto: info.texto, curto: info.texto, nota: null };
+  const desde = diaMes(new Date(g.desde));
+  let nota: string | null = null;
+  if (g.mista) {
+    const grupos = new Map<string, Jogo[]>();
+    for (const { jg, j } of janelas) {
+      const k = j?.parcial ? `desde ${diaMes(new Date(j.desde))}` : info.rotulo;
+      grupos.set(k, [...(grupos.get(k) ?? []), jg]);
+    }
+    nota = `Histórico: ${[...grupos].map(([k, js]) => `${siglas(js)} ${k}`).join(" · ")}`;
+  }
+  const resto = periodo === "30d" ? "o mês vai se completando" : "a semana vai se completando";
+  return { direita: `DESDE ${desde}`, texto: `desde ${desde} (histórico ainda curto; ${resto})`, curto: `desde ${desde}`, nota };
+}
 
 /* ------------------------------------------------------------------ */
 /* Disposição por formato                                              */
@@ -397,10 +431,11 @@ export function elementoVariacao({
   const r = variacoes(alvo, periodo, sobe);
   const itens = r.itens.slice(0, D.n);
 
+  const real = periodoReal(geral ? r.comHistorico : [jogo], periodo);
   const cabeca = geral ? (
-    <CabecaGeral jogos={r.comHistorico} s={s} direita={info.rotulo.toUpperCase()} />
+    <CabecaGeral jogos={r.comHistorico} s={s} direita={real.direita} />
   ) : (
-    <Cabeca jogo={jogo} s={s} direita={info.rotulo.toUpperCase()} />
+    <Cabeca jogo={jogo} s={s} direita={real.direita} />
   );
   const rodape = geral ? rodapeGeral(r.comHistorico.length ? r.comHistorico : r.semHistorico, true) : rodapeTexto(jogo);
   const larguraHeroi = D.lado ? Math.floor(util * 0.44) : util;
@@ -418,6 +453,7 @@ export function elementoVariacao({
   const aviso = geral ? (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 * s, fontSize: 22 * s, color: CLARO, lineHeight: 1.3, width: larguraHeroi, marginBottom: 14 * s }}>
       <div style={{ display: "flex" }}>Ordem pela variação % do rating no próprio jogo</div>
+      {real.nota ? <div style={{ display: "flex", color: rgba("#ffffff", 0.6) }}>{real.nota}</div> : null}
       {r.semHistorico.length && r.comHistorico.length ? (
         <div style={{ display: "flex", color: rgba("#ffffff", 0.6) }}>{`Ainda sem histórico ${info.naJanela}: ${siglas(r.semHistorico)}`}</div>
       ) : null}
@@ -489,8 +525,9 @@ export function elementoVariacao({
 export function legendaVariacao(alvo: JogoOuTodos, periodo: Periodo, modelo: ModeloVariacao): string {
   const geral = alvo === TODOS;
   const sobe = modelo === "subiu";
-  const info = infoPeriodo(periodo);
   const r = variacoes(alvo, periodo, sobe);
+  const real = periodoReal(geral ? r.comHistorico : [buscarJogo(alvo)!], periodo);
+  const info = { ...infoPeriodo(periodo), texto: r.comHistorico.length ? real.texto : infoPeriodo(periodo).texto };
   const nome = geral ? "no Top BR, somando todos os jogos" : `no ranking BR de ${buscarJogo(alvo)!.nome}`;
   if (!r.comHistorico.length) {
     return r.semHistorico.length
@@ -507,6 +544,7 @@ export function legendaVariacao(alvo: JogoOuTodos, periodo: Periodo, modelo: Mod
     .join("\n");
   const abre = sobe ? `📈 Quem mais subiu ${nome} ${info.texto}` : `📉 Quem mais caiu ${nome} ${info.texto}`;
   const regra = geral ? "\n(Ordem pela variação percentual do rating de cada um no próprio jogo, porque as escalas de MMR e ELO são diferentes.)" : "";
+  const notaReal = geral && real.nota ? `\n${real.nota}.` : "";
   const fora = geral && r.semHistorico.length ? `\nAinda sem histórico ${info.naJanela}: ${siglas(r.semHistorico)}.` : "";
-  return `${abre}:\n${lista}${regra}${fora}`;
+  return `${abre}:\n${lista}${regra}${notaReal}${fora}`;
 }

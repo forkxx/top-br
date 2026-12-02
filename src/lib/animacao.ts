@@ -8,7 +8,8 @@ import { CONTAS, JOGADORES, fonteDoJogo, snapshotsDoJogo } from "./dados";
 import { faccaoVisivel } from "./faccoes";
 import { urlIconeFaccao } from "./icones-faccao";
 import { JOGOS, PERIODOS, buscarJogo, infoPeriodo } from "./jogos";
-import { TAMANHO_TOP, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
+import { TAMANHO_TOP, janelaDoPeriodo, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
+import { textoJanela } from "./janela";
 import type { JogoId, Periodo, Snapshot } from "./tipos";
 
 export const TOP_ANIMACAO = 15;
@@ -186,14 +187,18 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
     const primeira = snapshotsDoJogo(jogoId)[0];
     return {
       ...base,
-      indisponivel: `O histórico de ${jogo.nome} ainda não cobre ${info.texto} (a primeira coleta foi em ${new Date(primeira.coletadoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}). A animação fica disponível quando houver coletas desde o início do período.`,
+      indisponivel: `O histórico de ${jogo.nome} ainda não cobre ${info.texto} (a primeira coleta foi em ${new Date(primeira.coletadoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}). A animação fica disponível quando houver coletas suficientes.`,
     };
   }
   const lista = snapshotsDoJogo(jogoId);
   const inicio = snapshotInicioPeriodo(jogoId, periodo)!;
   let janela = lista.slice(lista.indexOf(inicio));
   let variacaoComprovada = true;
-  let avisoRaca: string | null = null;
+  // Semana ou mês com histórico ainda curto: a animação começa na coleta mais antiga (a capa mostra as datas).
+  const janelaReal = janelaDoPeriodo(jogoId, periodo);
+  let avisoRaca: string | null = janelaReal?.parcial
+    ? `O histórico de ${jogo.nome} ainda não cobre ${info.texto}: a animação cobre ${textoJanela(periodo, janelaReal, "")}. A capa mostra as datas de verdade.`
+    : null;
   if (raca) {
     // Só as coletas com o MMR das raças secundárias dão a posição na raça; as mais antigas ficam de fora.
     const validas = janela.filter(temRacasSecundarias);

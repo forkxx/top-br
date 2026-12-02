@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { PERIODOS, PERIODO_PADRAO } from "@/lib/jogos";
 import { TEXTO_RITMO, fonteDoJogo } from "@/lib/dados";
-import { dataDaColeta, rankingPorPeriodo, temHistorico, totalRastreado } from "@/lib/ranking";
+import { dataDaColeta, janelaDoPeriodo, rankingPorPeriodo, temHistorico, totalRastreado } from "@/lib/ranking";
+import { rotuloJanela, textoJanela } from "@/lib/janela";
 import type { Jogo, JogoId, Periodo } from "@/lib/tipos";
 import { mudancasDoJogo } from "@/lib/mudancas";
 import { AtualizadoHa } from "./AtualizadoHa";
@@ -75,6 +76,11 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
               naJanela: p.naJanela,
               href: hrefRanking(jogo.id, p.id),
               semHistorico: semHistorico.includes(p.id),
+              ...(() => {
+                // Semana e mês com histórico ainda curto: a legenda diz desde quando vale a comparação.
+                const j = janelaDoPeriodo(jogo.id, p.id);
+                return j?.parcial ? { textoReal: textoJanela(p.id, j, p.texto), rotuloReal: rotuloJanela(j)! } : {};
+              })(),
             }))}
           />
         ) : (
