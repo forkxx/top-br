@@ -15,7 +15,7 @@ import { SeloJogo, estiloPainel } from "./cartao-mundial";
 import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
 import { faccaoVisivel } from "./faccoes";
 import { recursos } from "./recursos-cartao";
-import { dataHora } from "./formato";
+import { dataHora, diaMesHora } from "./formato";
 import { TOP_HOJE, resumoHoje, type ResumoHoje } from "./hoje";
 import { infoDoSnapshot } from "./dados";
 import { JOGOS, buscarJogo } from "./jogos";
@@ -457,6 +457,69 @@ function RotulosTopo({ D, largura }: { D: Disposicao; largura: number }) {
   );
 }
 
+/** "Temporada 15 começou em 01/12 às 17:30" (null se o jogo não está numa temporada nova). */
+export function textoTemporadaNova(r: ResumoHoje): string | null {
+  const t = r.temporadaNova;
+  return t ? `Temporada ${t.temporada} começou em ${diaMesHora(new Date(t.inicio))}` : null;
+}
+
+/** "24 brasileiros já ranqueados" / "1 brasileiro já ranqueado". */
+const ranqueados = (n: number) => (n === 1 ? "1 brasileiro já ranqueado" : `${n} brasileiros já ranqueados`);
+
+/**
+ * Painel de um jogo que acabou de virar a temporada: o líder BR de agora e o selo "TEMPORADA NOVA",
+ * sem alta e queda (o ranking zerou e não há 24 h da temporada nova para comparar).
+ */
+function PainelTemporadaNova({ r, D, largura, indice }: { r: ResumoHoje; D: Disposicao; largura: number; indice: number }) {
+  const { p } = D;
+  const jogo = jogoDe(r);
+  const t = r.temporadaNova!;
+  const { barra, pad, lateral, vao, larguraCelulas } = medidasPainel(p, largura);
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        width: largura,
+        padding: `${12 * p}px ${pad}px`,
+        gap: vao,
+        borderRadius: 10 * p,
+        borderLeft: `${barra}px solid ${jogo.cor}`,
+        background: indice % 2 ? "rgba(255,255,255,0.035)" : "rgba(255,255,255,0.09)",
+      }}
+    >
+      <LateralJogo r={r} jogo={jogo} p={p} largura={lateral} />
+      <div style={{ display: "flex", width: 2 * p, alignSelf: "stretch", margin: `${4 * p}px 0`, borderRadius: 2, background: "rgba(255,255,255,0.16)", flexShrink: 0 }} />
+      <div style={{ display: "flex", flexDirection: "column", width: larguraCelulas, gap: 10 * p, alignSelf: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 * p, minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              height: 38 * p,
+              padding: `0 ${16 * p}px`,
+              borderRadius: 999,
+              border: `${1.5 * p}px solid ${rgba(AMARELO, 0.8)}`,
+              background: rgba(AMARELO, 0.14),
+              boxShadow: `0 0 ${14 * p}px ${rgba(AMARELO, 0.35)}`,
+              fontFamily: "Barlow, CJK",
+              fontSize: 22 * p,
+              letterSpacing: 1.5 * p,
+              color: AMARELO,
+              flexShrink: 0,
+            }}
+          >
+            TEMPORADA NOVA
+          </div>
+          <Corta tamanho={22 * p}>{textoTemporadaNova(r)}</Corta>
+        </div>
+        <Corta tamanho={18 * p} cor={CLARO} peso={500}>{`Ranking zerado · ${ranqueados(t.jogadores)} · alta e queda voltam com 24 h de coletas`}</Corta>
+        <MundialDia r={r} p={p} curto={D.mundialCurto} />
+      </div>
+    </div>
+  );
+}
+
 /** Painel compacto de um jogo sem 24 h de coletas: só o aviso. */
 function PainelSemDados({ r, D }: { r: ResumoHoje; D: Disposicao }) {
   const { p } = D;
@@ -490,7 +553,10 @@ export function elementoRelatorio(formato: FormatoCartao) {
       {rel.comDados.map((r, i) => (
         <PainelJogo key={r.jogoId} r={r} D={D} largura={util} indice={i} />
       ))}
-      {rel.semDados.map((r) => (
+      {rel.semDados.filter((r) => r.temporadaNova).map((r, i) => (
+        <PainelTemporadaNova key={r.jogoId} r={r} D={D} largura={util} indice={rel.comDados.length + i} />
+      ))}
+      {rel.semDados.filter((r) => !r.temporadaNova).map((r) => (
         <PainelSemDados key={r.jogoId} r={r} D={D} />
       ))}
     </div>
@@ -502,7 +568,7 @@ export function elementoRelatorio(formato: FormatoCartao) {
   );
 
   return (
-    <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeGeral(rel.comDados.map(jogoDe), true)}>
+    <Moldura jogo={GERAL} largura={dim.largura} altura={dim.altura} padding={D.padding} s={s} rodapeDireita={rodapeGeral([...rel.comDados, ...rel.semDados.filter((r) => r.temporadaNova)].map(jogoDe), true)}>
       {cabecalho}
       <div style={{ display: "flex", height: (formato === "stories" ? 40 : 22) * s }} />
       {corpo}
@@ -539,7 +605,15 @@ export function legendaRelatorio(): string {
     }
     partes.push(linhas.join("\n"));
   }
-  if (rel.semDados.length) partes.push(`\nAinda sem 24 h de histórico para comparar: ${siglas(rel.semDados.map(jogoDe))}.`);
+  for (const r of rel.semDados.filter((x) => x.temporadaNova)) {
+    const jogo = jogoDe(r);
+    const linhas = [`\n🎮 ${jogo.nome}`, `🆕 ${textoTemporadaNova(r)}: ranking zerado, ${ranqueados(r.temporadaNova!.jogadores)}.`];
+    const lider = liderDoDia(r);
+    if (lider) linhas.push(`👑 Líder: ${lider.l.nick}, ${lider.l.elo} ${jogo.rating}`);
+    partes.push(linhas.join("\n"));
+  }
+  const semHistorico = rel.semDados.filter((r) => !r.temporadaNova);
+  if (semHistorico.length) partes.push(`\nAinda sem 24 h de histórico para comparar: ${siglas(semHistorico.map(jogoDe))}.`);
   const rodape = rodapeGeral(rel.comDados.map(jogoDe));
   if (rodape) partes.push(`\n${rodape}.`);
   return partes.join("\n");

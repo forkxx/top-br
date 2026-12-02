@@ -110,7 +110,9 @@ function CartaoHoje({ r, comTitulo, agitado }: { r: ResumoHoje; comTitulo: boole
       ) : null}
       {!r.temDados ? (
         <p className="hoje-vazio">
-          {r.primeiraColeta
+          {r.temporadaNova
+            ? `Temporada ${r.temporadaNova.temporada} começou em ${dataHora(new Date(r.temporadaNova.inicio))}: o ranking zerou e já tem ${r.temporadaNova.jogadores} ${r.temporadaNova.jogadores === 1 ? "brasileiro ranqueado" : "brasileiros ranqueados"}. O resumo do dia volta por volta de ${dataHora(previsao(r.temporadaNova.inicio))}.`
+            : r.primeiraColeta
             ? `Ainda não há 24 horas de coletas para comparar: a primeira coleta deste jogo foi em ${dataHora(new Date(r.primeiraColeta))}. O resumo do dia aparece por volta de ${dataHora(previsao(r.primeiraColeta))}.`
             : "Sem dados ainda: a coleta deste jogo ainda não trouxe resultados."}
         </p>

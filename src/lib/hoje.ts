@@ -2,7 +2,7 @@
 // quem entrou e quem saiu do top 15). Só usa a comparação de 24 h que o site já faz:
 // sem coleta perto de 24 h atrás, o painel do jogo fica vazio e diz por quê.
 
-import { CONTAS, JOGADORES, snapshotsDoJogo } from "./dados";
+import { CONTAS, JOGADORES, infoDoSnapshot, snapshotsDoJogo } from "./dados";
 import { rankingVisivel, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
 import type { JogoId, LinhaVisivel } from "./tipos";
 
@@ -33,12 +33,39 @@ export interface SaiuDoTop {
   agora: number | null;
 }
 
+export interface TemporadaNova {
+  /** Como a fonte chama a temporada (ex.: "15"). */
+  temporada: string;
+  /** Primeira coleta da temporada nova (ISO). */
+  inicio: string;
+  /** Brasileiros já ranqueados na temporada nova (coleta atual). */
+  jogadores: number;
+}
+
+/** A coleta atual é de uma temporada diferente da anterior e ainda não há 24 h de coletas dela? */
+function temporadaNovaDo(jogoId: JogoId): TemporadaNova | null {
+  const lista = snapshotsDoJogo(jogoId);
+  const atual = lista[lista.length - 1];
+  const temporada = atual ? infoDoSnapshot(atual.id)?.temporada ?? null : null;
+  if (!atual || !temporada) return null;
+  let i = lista.length - 1;
+  while (i > 0 && infoDoSnapshot(lista[i - 1].id)?.temporada === temporada) i--;
+  const anterior = i > 0 ? infoDoSnapshot(lista[i - 1].id)?.temporada ?? null : null;
+  if (!anterior || anterior === temporada) return null;
+  return { temporada, inicio: lista[i].coletadoEm, jogadores: atual.entradas.length };
+}
+
 export interface ResumoHoje {
   jogoId: JogoId;
   /** false quando ainda não há coleta de 24 h atrás para comparar. */
   temDados: boolean;
   /** Primeira coleta disponível do jogo (para o aviso de estado vazio). */
   primeiraColeta: string | null;
+  /**
+   * Temporada que começou há menos de 24 h (ranking zerado na fonte): a comparação de 24 h não
+   * cruza temporadas, então o jogo fica sem dados até ter 24 h de coletas da temporada nova.
+   */
+  temporadaNova: TemporadaNova | null;
   /** Coleta usada como início da janela e a atual (ISO). */
   desde: string | null;
   ate: string | null;
@@ -79,6 +106,7 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     jogoId,
     temDados: false,
     primeiraColeta: lista[0]?.coletadoEm ?? null,
+    temporadaNova: null,
     desde: null,
     ate: snapshotAtual(jogoId)?.coletadoEm ?? null,
     maiorAlta: null,
@@ -93,7 +121,7 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     giroNoTop: 0,
     agitacao: 0,
   };
-  if (!temHistorico(jogoId, "24h")) return base;
+  if (!temHistorico(jogoId, "24h")) return { ...base, temporadaNova: temporadaNovaDo(jogoId) };
   const inicio = snapshotInicioPeriodo(jogoId, "24h")!;
   const atual = snapshotAtual(jogoId)!;
   const linhas = rankingVisivel(jogoId, "24h");
