@@ -4,12 +4,14 @@
 // diferente; dentro de cada jogo as chamadas continuam uma por vez, com as mesmas pausas).
 // Se uma fonte falhar, os dados antigos dela ficam como estão, o erro vai para dados/estado.json
 // e os outros jogos seguem normalmente.
-// --agendada: só coleta os jogos cujo intervalo (src/lib/agenda-coleta.ts) já passou desde o
-// último sucesso, com 20 min de folga. O workflow roda duas vezes por hora; se o GitHub atrasar
-// ou pular um horário, o seguinte cobre, e uma execução a mais não coleta nada de novo.
+// --agendada: coleta sincronizada (src/lib/agenda-coleta.ts). A primeira chamada de cada horário
+// de coleta pega todos os jogos juntos; as chamadas seguintes do mesmo horário só tentam de novo
+// o jogo que falhou, e não coletam nada quando todos já estão em dia. Se o GitHub atrasar ou
+// pular uma chamada, a seguinte cobre.
+// Todos os jogos da mesma execução gravam o mesmo horário de coleta (coletadoEm).
 
 import { appendFileSync } from "node:fs";
-import { HORAS_ENTRE_COLETAS_POR_JOGO } from "../src/lib/agenda-coleta.ts";
+import { pendenteNoHorario } from "../src/lib/agenda-coleta.ts";
 import type { JogoId } from "../src/lib/tipos.ts";
 import type { EstadoColeta } from "../src/lib/tipos-coleta.ts";
 import { compactar, contasCuradas, gravarEstado, gravarSnapshot, gravarTopoMundial, lerEstado } from "./lib/armazenamento.ts";
@@ -22,7 +24,6 @@ import { sc2 } from "./fontes/sc2.ts";
 import { wc3 } from "./fontes/wc3.ts";
 
 const FONTES: Record<JogoId, Fonte> = { aoe4, aoe2, wc3, aom, sc2 };
-const FOLGA_MIN = 20;
 
 // Os jogos rodam juntos: cada linha do log ganha o jogo na frente e as linhas de um jogo saem
 // juntas quando ele termina, para o log continuar legível.
@@ -37,18 +38,13 @@ for (const nivel of ["log", "warn", "error"] as const) {
   };
 }
 
-/** Jogos que já passaram do intervalo desde o último sucesso. */
+/** Jogos que ainda não foram coletados no horário de coleta atual. */
 function vencidos(jogos: JogoId[], estado: EstadoColeta, agora = Date.now()) {
-  return jogos.filter((j) => {
-    const ultimo = estado[j]?.ultimoSucesso;
-    if (!ultimo) return true;
-    return agora - new Date(ultimo).getTime() >= (HORAS_ENTRE_COLETAS_POR_JOGO[j] * 60 - FOLGA_MIN) * 60_000;
-  });
+  return jogos.filter((j) => pendenteNoHorario(estado[j]?.ultimoSucesso, agora));
 }
 
-async function coletarJogo(jogo: JogoId, estado: EstadoColeta, avisar: string[]) {
+async function coletarJogo(jogo: JogoId, estado: EstadoColeta, avisar: string[], agora: string) {
   const fonte = FONTES[jogo];
-  const agora = new Date().toISOString();
   const inicio = performance.now();
   const anterior = estado[jogo];
   const medidas: MedidasRede = novasMedidas();
@@ -117,7 +113,7 @@ async function main() {
     const fora = jogos;
     jogos = vencidos(jogos, estado);
     const pulados = fora.filter((j) => !jogos.includes(j));
-    if (pulados.length) console.log(`Coletados há pouco, ficam para o próximo horário: ${pulados.join(", ")}`);
+    if (pulados.length) console.log(`Já coletados neste horário: ${pulados.join(", ")}`);
   }
   if (jogos.length === 0) {
     console.log("Nenhum jogo para coletar agora.");
@@ -125,7 +121,9 @@ async function main() {
   }
   const avisar: string[] = [];
   const inicio = performance.now();
-  await Promise.all(jogos.map((j) => coletarJogo(j, estado, avisar)));
+  // Um só horário para todos os jogos desta execução.
+  const agora = new Date().toISOString();
+  await Promise.all(jogos.map((j) => coletarJogo(j, estado, avisar, agora)));
   console.log(`Coleta de ${jogos.join(", ")} em ${Math.round((performance.now() - inicio) / 100) / 10} s`);
 
   gravarEstado(estado);

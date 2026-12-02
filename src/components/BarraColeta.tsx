@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { TEXTO_RITMO } from "@/lib/agenda-coleta";
 import { JOGOS } from "@/lib/jogos";
 import { REPO } from "@/lib/marca";
 import {
@@ -9,6 +10,7 @@ import {
   NOME_COLETA,
   calcularProgresso,
   emQuanto,
+  jogosAtrasados,
   proximaColeta,
   type Execucao,
   type Job,
@@ -113,7 +115,7 @@ function useAgora(passoMs = 1000) {
 
 /**
  * Barra do estúdio: o ciclo coleta → páginas no ar → cartões novos, ao vivo pelo GitHub Actions quando
- * possível, e a contagem regressiva até a próxima coleta de cada jogo (estimada).
+ * possível, e a contagem regressiva até a próxima coleta (sincronizada: todos os jogos juntos; estimada).
  */
 export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ultima: Coleta | null; cartoes: Coleta | null }) {
   const { execucoes, jobs, semAcesso } = useAcoes();
@@ -140,9 +142,10 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
       ? new Date(ultimaColeta.run_started_at ?? ultimaColeta.created_at).getTime()
       : null;
   const coletandoAgora = ultimaColeta?.status !== undefined && ultimaColeta.status !== "completed";
-  const proximas = JOGOS.map((j) => ({ j, prox: proximaColeta(j.id, estado[j.id], agora, ancora, recente) }))
-    .filter((x) => x.prox)
-    .sort((a, b) => (a.prox!.agora && coletandoAgora ? 0 : a.prox!.prevista) - (b.prox!.agora && coletandoAgora ? 0 : b.prox!.prevista));
+  const prox = proximaColeta(estado, jogos, agora, ancora, recente);
+  // Jogo que falhou no horário atual: as próximas chamadas do mesmo horário tentam de novo só ele.
+  const atrasados = coletandoAgora ? [] : jogosAtrasados(estado, jogos, agora, recente);
+  const siglas = (ids: JogoId[]) => ids.map((id) => JOGOS.find((j) => j.id === id)?.sigla ?? id).join(", ");
 
   const idxAtual = p.etapa ? ETAPAS.findIndex((x) => x.id === p.etapa) : ETAPAS.length;
   const fonte = p.aoVivo
@@ -190,31 +193,34 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
         {p.passoReal ? <b>{p.passoReal}. </b> : null}
         {p.situacao === "aguardando"
           ? proximaChamada
-            ? `A coleta é chamada de ${CADENCIA_MIN} em ${CADENCIA_MIN} min (próxima às ${hora(proximaChamada)}, em ${emQuanto((proximaChamada - agora) / 1000)}) e só baixa os jogos com o intervalo vencido.`
-            : "A coleta só baixa os jogos com o intervalo vencido."
+            ? `Todos os jogos são coletados juntos, ${TEXTO_RITMO}, e publicados de uma vez. A chamada de ${CADENCIA_MIN} em ${CADENCIA_MIN} min (próxima às ${hora(proximaChamada)}) só coleta no início de cada horário ou para repetir um jogo que falhou.`
+            : `Todos os jogos são coletados juntos, ${TEXTO_RITMO}, e publicados de uma vez.`
           : p.etapa === "cartoes" && p.situacao === "andamento"
             ? "As prévias abaixo atualizam sozinhas quando os cartões novos entrarem no ar."
             : null}
       </p>
 
-      {proximas.length ? (
-        <ul className="bc-proximas" aria-label="Próxima coleta de cada jogo (estimativa)">
+      {prox || atrasados.length ? (
+        <ul className="bc-proximas" aria-label="Próxima coleta, de todos os jogos juntos (estimativa)">
           <li className="bc-proximas-rotulo" aria-hidden="true">Próxima coleta</li>
-          {proximas.map(({ j, prox }) => {
-            const falta = (prox!.prevista - agora) / 1000;
-            return (
-              <li key={j.id} className={j.id === jogo ? "escolhido" : undefined}>
-                <b>{j.sigla}</b>
-                <span>
-                  {prox!.agora && coletandoAgora
-                    ? "coletando agora"
-                    : falta <= 60
-                      ? "agora"
-                      : `${prox!.agora ? "coletado · próxima " : ""}${hora(prox!.prevista)} · em ${emQuanto(falta)}`}
-                </span>
-              </li>
-            );
-          })}
+          {prox ? (
+            <li className="escolhido">
+              <b>Todos os jogos</b>
+              <span>
+                {coletandoAgora
+                  ? "coletando agora"
+                  : prox.prevista - agora <= 60_000
+                    ? "agora"
+                    : `${hora(prox.prevista)} · em ${emQuanto((prox.prevista - agora) / 1000)}`}
+              </span>
+            </li>
+          ) : null}
+          {atrasados.length ? (
+            <li className={`bc-atrasado${jogo && atrasados.includes(jogo) ? " escolhido" : ""}`} title="Sem a coleta deste horário (falhou ou ainda não entrou): a próxima chamada coleta só este jogo">
+              <b>{siglas(atrasados)}</b>
+              <span>fora da coleta deste horário · entra {proximaChamada ? `às ${hora(proximaChamada)}` : "na próxima chamada"}</span>
+            </li>
+          ) : null}
         </ul>
       ) : null}
       <p className="bc-fonte">{fonte}</p>

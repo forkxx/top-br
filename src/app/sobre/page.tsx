@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Cabecalho } from "@/components/Cabecalho";
-import { HORAS_ENTRE_COLETAS, LISTA } from "@/lib/dados";
+import { LISTA, TEXTO_RITMO } from "@/lib/dados";
 import type { JogoId } from "@/lib/tipos";
 import { JOGOS } from "@/lib/jogos";
 import { FORMULARIO_JOGADOR_URL } from "@/lib/marca";
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Sobre" };
 
 const COLETA: Record<JogoId, string> = {
   aoe4: "Contas com país BR no ranqueado solo (até as 1.000 primeiras) e civilização mais jogada das 100 primeiras",
-  aoe2: "Todos os brasileiros do 1v1 Random Map (ranking inteiro lido uma vez por dia; nas coletas de 3 em 3 h, o top 5.000 mais os brasileiros abaixo dele), com a foto da Steam e a civilização mais usada nas partidas 1v1 recentes",
+  aoe2: "Todos os brasileiros do 1v1 Random Map (ranking inteiro lido uma vez por dia; nas outras coletas, o top 5.000 mais os brasileiros abaixo dele), com a foto da Steam e a civilização mais usada nas partidas 1v1 recentes",
   wc3: "Brasileiros em todas as ligas do ladder 1v1, gateways Europa e América, com a raça de maior MMR e o retrato escolhido no W3Champions",
   aom: "Todos os brasileiros do ranking da Supremacia 1v1, com a foto da Steam e o deus mais usado nas partidas 1v1 recentes",
   sc2: "Ladder da CBSC2 (Circuito Brasileiro de StarCraft II): jogadores da comunidade brasileira que se inscreveram no ranking pela Battle.net, com o maior MMR de cada um entre suas contas e raças. A fonte não informa vitórias, derrotas, posição mundial nem foto",
@@ -26,7 +26,7 @@ export default function Page() {
         <div className="wrap prosa">
           <h2>De onde vêm os dados</h2>
           <p>
-            Um robô no GitHub Actions consulta o ranking 1v1 de cada jogo de hora em hora (Age of Empires IV e StarCraft II) ou a cada {HORAS_ENTRE_COLETAS} horas (os outros) e guarda o
+            Um robô no GitHub Actions consulta o ranking 1v1 de todos os jogos ao mesmo tempo, {TEXTO_RITMO}, e guarda o
             resultado no repositório do site. O site lê essas coletas e calcula a posição no Brasil e as variações. Só são
             usados dados públicos dos ladders (nick, rating, posição, vitórias e derrotas, país e foto do perfil).
           </p>

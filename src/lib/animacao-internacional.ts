@@ -78,7 +78,7 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo, med
     return {
       ...base,
       indisponivel: nivel
-        ? "O nível da W3Champions ainda não foi coletado: a coleta do WC3 passou a gravá-lo em 30/11/2026 e a animação aparece depois da próxima coleta do WC3 (a cada 3 h)."
+        ? "O nível da W3Champions ainda não foi coletado: a coleta do WC3 passou a gravá-lo em 30/11/2026 e a animação aparece depois da próxima coleta do WC3."
         : `Ainda não há coletas do top mundial de ${jogo.nome}.`,
     };
   }

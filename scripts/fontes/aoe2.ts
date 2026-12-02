@@ -2,7 +2,7 @@
 // Foto (Steam) e civilização mais usada vêm de perfis-worldsedge.ts.
 //
 // O ranking inteiro tem perto de 46 mil contas (02/12/2026), cerca de 232 chamadas de 200. Para não
-// pesar na API (não oficial), a leitura completa roda uma vez por dia; nas outras coletas (a cada 3 h)
+// pesar na API (não oficial), a leitura completa roda uma vez por dia; nas outras coletas
 // a coleta lê o top 5.000 e busca, com GetPersonalStat (50 por chamada), os brasileiros que a última
 // leitura completa achou abaixo do top 5.000. Assim todos os brasileiros continuam no ranking a cada
 // coleta, e quem estreia abaixo do top 5.000 entra na leitura completa seguinte.

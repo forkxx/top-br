@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { inicioDoHorario } from "@/lib/agenda-coleta";
 import { JOGOS } from "@/lib/jogos";
 import { diaMesHora } from "@/lib/formato";
 import type { JogoId } from "@/lib/tipos";
@@ -31,6 +32,15 @@ export function maisRecente(c: Coleta | null, jogos: JogoId[]): Date | null {
   if (!c) return null;
   const ts = jogos.map((j) => c.jogos[j]).filter((x): x is string => !!x).map((x) => new Date(x).getTime());
   return ts.length ? new Date(Math.max(...ts)) : null;
+}
+
+/** Jogos cuja última coleta é de um horário anterior ao da coleta mais recente (falharam nela). */
+export function foraDaColeta(c: Coleta | null, jogos: JogoId[], referencia: Date): { jogo: JogoId; em: Date | null }[] {
+  if (!c) return [];
+  const inicio = inicioDoHorario(referencia.getTime());
+  return jogos
+    .map((j) => ({ jogo: j, em: c.jogos[j] ? new Date(c.jogos[j]!) : null }))
+    .filter((x) => !x.em || x.em.getTime() < inicio);
 }
 
 /** Os cartões no ar estão com a última coleta destes jogos? Atrasado se qualquer um deles estiver. `null` enquanto não dá para saber. */
@@ -106,6 +116,8 @@ export function PilulaColeta({
   const sigla = jogo ? JOGOS.find((j) => j.id === jogo)?.sigla : "Todos os jogos";
   const dUltima = maisRecente(ultima, jogos);
   const dCartoes = maisRecente(cartoes, jogos);
+  // Coleta sincronizada: todos os jogos têm o mesmo horário. Um jogo que falhou fica com o horário anterior.
+  const foraDoHorario = !jogo && dUltima ? foraDaColeta(ultima, jogos, dUltima) : [];
 
   if (!conferido) {
     return (
@@ -141,6 +153,12 @@ export function PilulaColeta({
         <small>Última coleta</small>
         <b>{diaMesHora(dUltima)}</b>
       </span>
+      {foraDoHorario.length ? (
+        <span className="pc-item pc-fora" title="Falhou na última coleta: os dados deste jogo são da coleta anterior">
+          <small>Ficou de fora</small>
+          <b>{foraDoHorario.map((f) => `${JOGOS.find((x) => x.id === f.jogo)?.sigla ?? f.jogo}${f.em ? ` (${diaMesHora(f.em)})` : ""}`).join(", ")}</b>
+        </span>
+      ) : null}
       {geradoNaHora ? null : (
         <span className="pc-item pc-cartoes">
           <small>Dados dos cartões</small>

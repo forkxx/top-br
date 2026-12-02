@@ -1,17 +1,25 @@
 # Coleta agendada
 
 O workflow `Coletar rankings` (`.github/workflows/coleta.yml`) roda duas vezes por hora pelo cron do GitHub
-(minutos 17 e 47). Cada jogo só é coletado quando o intervalo dele já passou desde a última coleta com sucesso,
-com 20 minutos de folga (`src/lib/agenda-coleta.ts`):
+(minutos 17 e 47), além das chamadas do agendador de fora (abaixo).
 
-| Jogo | Intervalo |
-| --- | --- |
-| Age of Empires IV | 1 h |
-| StarCraft II (CBSC2) | 1 h |
-| Warcraft III, Age of Empires II, Age of Mythology | 3 h |
+A coleta é **sincronizada** (desde 02/12/2026): todos os jogos (AoE4, AoE2, WC3, AoM e SC2) são coletados juntos,
+na mesma execução e com o mesmo horário de dados, uma vez por horário de coleta. O ritmo fica em
+`HORAS_ENTRE_COLETAS` (`src/lib/agenda-coleta.ts`, hoje **1 h**; os horários contam a partir de 00:00 UTC, então
+com 3 h seriam 00h, 03h, 06h... em Brasília).
 
-Assim, se o GitHub atrasar ou pular um horário (em 29 e 30/11/2026 só 3 de 6 agendamentos rodaram, com 1 a 2 h
-de atraso), o horário seguinte cobre, e uma execução a mais não coleta nada nem publica o site à toa.
+- A primeira chamada de cada horário coleta todos os jogos e publica o site uma vez só: os cartões de
+  "Todos os jogos" e o Relatório do dia saem com dados do mesmo momento.
+- As chamadas seguintes do mesmo horário só tentam de novo o jogo que falhou; se todos deram certo, não coletam
+  nada nem publicam o site à toa.
+- Se o GitHub atrasar ou pular uma chamada (em 29 e 30/11/2026 só 3 de 6 agendamentos rodaram, com 1 a 2 h de
+  atraso), a chamada seguinte cobre.
+
+Custo com 1 h: os jogos rodam em paralelo e o mais lento (WC3, ~100 s e ~120 chamadas à W3Champions) define o
+tempo, uns 2 a 3 min por coleta mais a publicação. O repositório é público, então os minutos do Actions não são
+cobrados. O AoE2 continua com a leitura completa do ranking uma vez por dia (`scripts/fontes/aoe2.ts`); nas outras
+coletas lê só o top 5.000 e os brasileiros conhecidos. Os snapshots ficam 35 dias e depois viram um ponto por dia
+em `dados/historico/`.
 
 ## Agendador de fora (opcional, recomendado)
 
@@ -27,7 +35,7 @@ chamar o mesmo workflow a cada 30 minutos:
    - Corpo: `{"ref":"main","inputs":{"agendada":"true"}}`
 3. A resposta certa é `204`. Cada chamada aparece em Actions como "workflow_dispatch".
 
-Com `agendada=true` a regra dos intervalos vale igual, então o cron do GitHub e o agendador de fora podem rodar
+Com `agendada=true` a regra do horário de coleta vale igual, então o cron do GitHub e o agendador de fora podem rodar
 juntos sem coletar em dobro.
 
 ## Medidas de cada coleta

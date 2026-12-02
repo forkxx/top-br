@@ -5,14 +5,13 @@
 //   GitHub Actions, sem login: 60 consultas por hora por IP, CORS liberado), e quando as páginas e os
 //   cartões novos entraram no ar (ultima.json e cartoes.json do próprio site, ver PilulaColeta).
 // - Estimado: quanto falta dentro de cada etapa (pela duração das últimas execuções) e o horário da
-//   próxima coleta de cada jogo (intervalo do jogo, folga de 20 min e o agendador de 30 em 30 min).
+//   próxima coleta (sincronizada: todos os jogos juntos no início de cada horário de coleta, pela
+//   primeira chamada do agendador de 30 em 30 min).
 // Funções puras: o componente BarraColeta só busca os dados e desenha.
 
-import { HORAS_ENTRE_COLETAS_POR_JOGO } from "./agenda-coleta";
+import { inicioDoHorario, pendenteNoHorario, proximoHorario } from "./agenda-coleta";
 import type { JogoId } from "./tipos";
 
-/** Mesma folga de scripts/coletar.ts: o jogo entra na coleta 20 min antes de vencer o intervalo. */
-export const FOLGA_MIN = 20;
 /** O agendador de fora chama a coleta de 30 em 30 min (docs/COLETA-AGENDADA.md). */
 export const CADENCIA_MIN = 30;
 /** Tempo fixo de uma coleta além do download (fila, checkout, gravar, chamar a publicação), medido em 02/12/2026. */
@@ -88,21 +87,31 @@ export interface Progresso {
 const ms = (s: string | null | undefined) => (s ? new Date(s).getTime() : NaN);
 const rodando = (e: { status: string }) => e.status !== "completed";
 
-/** Quando o jogo entra de novo na coleta (já com a folga) e o horário provável dela (próxima chamada do agendador). */
+/**
+ * Próxima coleta sincronizada: o início do próximo horário de coleta depois da última coleta (a do site ou a
+ * que o GitHub mostra rodando/concluída) e o horário provável dela (primeira chamada do agendador a partir dali).
+ */
 export function proximaColeta(
-  jogo: JogoId,
-  estado: EstadoJogo | undefined,
+  estado: Record<string, EstadoJogo>,
+  jogos: JogoId[],
   agora: number,
   ancora: number | null,
-  /** Início da última coleta que deu certo ou está rodando: se o jogo já estava vencido nela, conta como coletado ali. */
+  /** Início da última coleta que deu certo ou está rodando no GitHub. */
   coletaRecente: number | null = null,
-): { vence: number; prevista: number; agora: boolean } | null {
-  let ultimo = ms(estado?.ultimoSucesso);
-  if (Number.isNaN(ultimo)) return null;
-  const intervalo = (HORAS_ENTRE_COLETAS_POR_JOGO[jogo] * 60 - FOLGA_MIN) * 60_000;
-  if (coletaRecente !== null && coletaRecente >= ultimo + intervalo) ultimo = coletaRecente;
-  const vence = ultimo + intervalo;
-  return { vence, prevista: proximaChamada(Math.max(vence, agora - 60_000), ancora), agora: ultimo === coletaRecente };
+): { vence: number; prevista: number } | null {
+  const sucessos = jogos.map((j) => ms(estado[j]?.ultimoSucesso)).filter((t) => !Number.isNaN(t));
+  if (!sucessos.length && coletaRecente === null) return null;
+  const ultima = Math.max(coletaRecente ?? -Infinity, ...sucessos);
+  const vence = proximoHorario(ultima);
+  return { vence, prevista: proximaChamada(Math.max(vence, agora - 60_000), ancora) };
+}
+
+/** Jogos que ficaram para trás no horário atual (falharam ou ainda não vieram), fora uma coleta em andamento. */
+export function jogosAtrasados(estado: Record<string, EstadoJogo>, jogos: JogoId[], agora: number, coletaRecente: number | null): JogoId[] {
+  const inicio = inicioDoHorario(agora);
+  const algumNoHorario = jogos.some((j) => !pendenteNoHorario(estado[j]?.ultimoSucesso, agora)) || (coletaRecente !== null && coletaRecente >= inicio);
+  if (!algumNoHorario) return [];
+  return jogos.filter((j) => pendenteNoHorario(estado[j]?.ultimoSucesso, agora));
 }
 
 /**
@@ -115,12 +124,9 @@ export function proximaChamada(t: number, ancora: number | null): number {
   return base + Math.ceil((t - base) / passo) * passo;
 }
 
-/** Jogos que a próxima coleta deve pegar (vencidos até a hora prevista). */
+/** Jogos que uma coleta iniciada em `quando` pega (os que ainda não foram coletados naquele horário). */
 export function jogosDaColeta(estado: Record<string, EstadoJogo>, jogos: JogoId[], quando: number): JogoId[] {
-  return jogos.filter((j) => {
-    const p = proximaColeta(j, estado[j], quando, null);
-    return p !== null && p.vence <= quando;
-  });
+  return jogos.filter((j) => pendenteNoHorario(estado[j]?.ultimoSucesso, quando));
 }
 
 /** Duração estimada de uma coleta: os jogos rodam em paralelo, então vale o mais lento. */

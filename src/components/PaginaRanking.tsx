@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { PERIODOS, PERIODO_PADRAO } from "@/lib/jogos";
-import { HORAS_ENTRE_COLETAS_POR_JOGO, fonteDoJogo } from "@/lib/dados";
+import { TEXTO_RITMO, fonteDoJogo } from "@/lib/dados";
 import { dataDaColeta, rankingPorPeriodo, temHistorico, totalRastreado } from "@/lib/ranking";
 import type { Jogo, JogoId, Periodo } from "@/lib/tipos";
 import { mudancasDoJogo } from "@/lib/mudancas";
@@ -85,7 +85,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
         )}
         <div className="wrap">
           <p className="meta">
-            Dados: {fonte}. Coleta {HORAS_ENTRE_COLETAS_POR_JOGO[jogo.id] === 1 ? "de hora em hora" : `a cada ${HORAS_ENTRE_COLETAS_POR_JOGO[jogo.id]} horas`}.{" "}
+            Dados: {fonte}. Coleta {TEXTO_RITMO}, junto com os outros jogos.{" "}
             {jogo.id === "sc2"
               ? "Entram os jogadores inscritos na ladder da CBSC2, com o maior MMR entre suas contas, e os da lista curada (✔)."
               : "Entram as contas com país BR no perfil da fonte e as da lista curada (✔)."}{" "}

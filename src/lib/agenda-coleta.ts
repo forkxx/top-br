@@ -1,15 +1,41 @@
-// De quanto em quanto tempo cada jogo é coletado (o workflow de coleta roda duas vezes por hora
-// e cada jogo só é coletado quando já passou o intervalo dele; ver scripts/coletar.ts).
-// AoE4 e SC2 são baratos de coletar (7,5 s e 38,5 s em 30/11/2026) e a CBSC2 atualiza o MMR
-// de hora em hora; WC3, AoE2 e AoM leem milhares de posições e ficam a cada 3 horas.
+// Coleta sincronizada: todos os jogos são coletados juntos, na mesma execução, uma vez por
+// "horário de coleta" (blocos de HORAS_ENTRE_COLETAS horas contados a partir de 00:00 UTC).
+// O workflow é chamado de 30 em 30 min (cron do GitHub e agendador de fora); a primeira chamada
+// de cada horário coleta todos os jogos e publica uma vez só, com um único horário de dados.
+// As outras chamadas do mesmo horário só tentam de novo o jogo que falhou (ver scripts/coletar.ts).
 // Este arquivo é lido também pelos scripts em Node: sem imports com "@/".
 
 import type { JogoId } from "./tipos";
 
-export const HORAS_ENTRE_COLETAS_POR_JOGO: Record<JogoId, number> = { aoe4: 1, sc2: 1, aoe2: 3, aom: 3, wc3: 3 };
+/** De quanto em quanto tempo (horas) todos os jogos são coletados juntos. Divisor de 24. */
+export const HORAS_ENTRE_COLETAS = 1;
 
-/** Maior intervalo entre coletas (horas), para textos e previsões gerais. */
-export const HORAS_ENTRE_COLETAS = Math.max(...Object.values(HORAS_ENTRE_COLETAS_POR_JOGO));
+/** Mantido para quem ainda pergunta por jogo: com a coleta sincronizada é o mesmo para todos. */
+export const HORAS_ENTRE_COLETAS_POR_JOGO: Record<JogoId, number> = {
+  aoe4: HORAS_ENTRE_COLETAS,
+  sc2: HORAS_ENTRE_COLETAS,
+  aoe2: HORAS_ENTRE_COLETAS,
+  aom: HORAS_ENTRE_COLETAS,
+  wc3: HORAS_ENTRE_COLETAS,
+};
 
-/** Menor intervalo entre coletas (horas). */
-export const MENOR_INTERVALO_COLETA = Math.min(...Object.values(HORAS_ENTRE_COLETAS_POR_JOGO));
+const BLOCO_MS = HORAS_ENTRE_COLETAS * 3_600_000;
+
+/** Início do horário de coleta que contém `t` (ms). */
+export function inicioDoHorario(t: number): number {
+  return Math.floor(t / BLOCO_MS) * BLOCO_MS;
+}
+
+/** Início do próximo horário de coleta depois de `t` (ms). */
+export function proximoHorario(t: number): number {
+  return inicioDoHorario(t) + BLOCO_MS;
+}
+
+/** O jogo ainda não foi coletado no horário atual? */
+export function pendenteNoHorario(ultimoSucesso: string | null | undefined, agora: number): boolean {
+  if (!ultimoSucesso) return true;
+  return new Date(ultimoSucesso).getTime() < inicioDoHorario(agora);
+}
+
+/** Texto curto do ritmo, para as páginas. */
+export const TEXTO_RITMO = HORAS_ENTRE_COLETAS === 1 ? "de hora em hora" : `a cada ${HORAS_ENTRE_COLETAS} horas`;

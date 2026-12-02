@@ -4,16 +4,16 @@ on:
   schedule:
     # Duas vezes por hora (minutos 17 e 47, fora do pico do início da hora). O GitHub atrasa ou
     # pula agendamentos em horários cheios (em 29 e 30/11 só 3 de 6 rodaram, com 1 a 2 h de
-    # atraso); com --agendada cada jogo só é coletado quando o intervalo dele já passou
-    # (AoE4 e SC2: 1 h; WC3, AoE2 e AoM: 3 h, em src/lib/agenda-coleta.ts), então o horário
-    # seguinte cobre o que falhou e uma execução a mais não coleta nada.
+    # atraso). A coleta é sincronizada: com --agendada, a primeira chamada de cada horário de
+    # coleta (src/lib/agenda-coleta.ts) pega todos os jogos juntos e publica uma vez só; as
+    # chamadas seguintes do mesmo horário só repetem o jogo que falhou ou não coletam nada.
     # Para não depender só do GitHub, um agendador de fora pode chamar este workflow com
     # agendada=true (passo a passo em docs/COLETA-AGENDADA.md).
     - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       agendada:
-        description: "Coletar só os jogos cujo intervalo já passou (usado pelo agendador externo)"
+        description: "Coletar só os jogos que ainda não foram coletados no horário atual (usado pelo agendador externo)"
         type: boolean
         default: false
       jogos:

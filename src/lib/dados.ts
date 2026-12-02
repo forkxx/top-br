@@ -19,7 +19,7 @@ const JOGOS_IDS: JogoId[] = ["wc3", "aom", "aoe2", "aoe4", "sc2"];
 const PASTA = join(process.cwd(), "dados");
 
 /** Intervalo entre coletas do workflow agendado. */
-export { HORAS_ENTRE_COLETAS, HORAS_ENTRE_COLETAS_POR_JOGO } from "./agenda-coleta";
+export { HORAS_ENTRE_COLETAS, HORAS_ENTRE_COLETAS_POR_JOGO, TEXTO_RITMO } from "./agenda-coleta";
 
 function lerJson<T>(arquivo: string, padrao: T): T {
   return existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, "utf8")) as T) : padrao;
