@@ -32,6 +32,7 @@ import { PreviaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
 import { IconeFaccao } from "./SeloFaccao";
+import { BarraColeta } from "./BarraColeta";
 import { PilulaColeta, ProvedorVersao, estadoCartoes, useColetas, useVersaoCartoes } from "./PilulaColeta";
 import type { DadosAnimacao } from "@/lib/animacao";
 
@@ -386,6 +387,7 @@ export function EstudioCartoes({
   return (
     <ProvedorVersao versao={coletas.conferido ? (coletas.cartoes?.geradoEm ?? "") : null}>
       <PilulaColeta jogo={todos ? null : jogo} ultima={coletas.ultima} cartoes={coletas.cartoes} conferido={coletas.conferido} geradoNaHora={geradoNaHora} />
+      <BarraColeta jogo={todos ? null : jogo} ultima={coletas.ultima} cartoes={coletas.cartoes} />
       <div className="estudio">
         <div className="painel-abas" role="tablist" aria-label="Jogo">
           {[...JOGOS.map((x) => ({ id: x.id as Aba, rotulo: x.sigla, icone: x.id as JogoId | null })), { id: JOGO_TODOS as Aba, rotulo: "Todos os jogos", icone: null }].map((o) => {

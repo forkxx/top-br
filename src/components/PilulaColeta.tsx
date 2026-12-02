@@ -5,7 +5,12 @@ import { JOGOS } from "@/lib/jogos";
 import { diaMesHora } from "@/lib/formato";
 import type { JogoId } from "@/lib/tipos";
 
-type Coleta = { geradoEm: string; jogos: Record<string, string | null> };
+export type Coleta = {
+  geradoEm: string;
+  jogos: Record<string, string | null>;
+  /** Último sucesso e duração da coleta de cada jogo (desde 02/12/2026; falta em cartoes.json antigos). */
+  estado?: Record<string, { ultimoSucesso: string | null; duracaoS: number | null }>;
+};
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** De quanto em quanto tempo a pílula confere de novo (a publicação dos cartões leva uns 5 min). */
@@ -22,7 +27,7 @@ async function buscar(arquivo: string): Promise<Coleta | null> {
 }
 
 /** Mais recente entre os jogos pedidos (todos, nos cartões gerais). */
-function maisRecente(c: Coleta | null, jogos: JogoId[]): Date | null {
+export function maisRecente(c: Coleta | null, jogos: JogoId[]): Date | null {
   if (!c) return null;
   const ts = jogos.map((j) => c.jogos[j]).filter((x): x is string => !!x).map((x) => new Date(x).getTime());
   return ts.length ? new Date(Math.max(...ts)) : null;

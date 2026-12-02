@@ -1,11 +1,14 @@
 import { JOGOS } from "@/lib/jogos";
 import { dataDaColeta } from "@/lib/ranking";
+import { ESTADO } from "@/lib/dados";
 
 // Horário das coletas, para a pílula do estúdio comparar a última coleta com a dos cartões.
 // - ultima.json: sai em toda publicação, inclusive na etapa rápida (as páginas com os dados novos).
 // - cartoes.json: o mesmo conteúdo, mas a etapa rápida do workflow troca este arquivo pelo da
 //   publicação anterior, junto com os PNGs antigos (ver .github/workflows/pages.yml). Assim ele
 //   diz de que coleta são os PNGs que estão no ar, e o `geradoEm` serve de versão das imagens.
+// - `estado`: último sucesso e duração da coleta de cada jogo (dados/estado.json), para a barra de
+//   progresso do estúdio prever a próxima coleta e quanto ela demora.
 export const dynamic = "force-static";
 
 export function generateStaticParams() {
@@ -17,5 +20,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/cole
   if (arquivo !== "ultima.json" && arquivo !== "cartoes.json") return new Response("Não encontrado", { status: 404 });
   const jogos: Record<string, string | null> = {};
   for (const j of JOGOS) jogos[j.id] = dataDaColeta(j.id)?.toISOString() ?? null;
-  return Response.json({ geradoEm: new Date().toISOString(), jogos });
+  const estado: Record<string, { ultimoSucesso: string | null; duracaoS: number | null }> = {};
+  for (const j of JOGOS) estado[j.id] = { ultimoSucesso: ESTADO[j.id]?.ultimoSucesso ?? null, duracaoS: ESTADO[j.id]?.duracaoS ?? null };
+  return Response.json({ geradoEm: new Date().toISOString(), jogos, estado });
 }

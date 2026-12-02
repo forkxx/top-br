@@ -1,0 +1,223 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { JOGOS } from "@/lib/jogos";
+import { REPO } from "@/lib/marca";
+import {
+  CADENCIA_MIN,
+  ETAPAS,
+  NOME_COLETA,
+  calcularProgresso,
+  emQuanto,
+  proximaColeta,
+  type Execucao,
+  type Job,
+} from "@/lib/progresso-coleta";
+import type { JogoId } from "@/lib/tipos";
+import { estadoCartoes, maisRecente, type Coleta } from "./PilulaColeta";
+
+const API = `https://api.github.com/repos/${REPO}/actions`;
+/** Intervalo mínimo entre consultas ao GitHub com algo rodando e parado. */
+const ATIVO_MS = 20_000;
+const PARADO_MS = 120_000;
+/** Consultas sem login guardadas para outras abas e para não esbarrar no limite de 60 por hora. */
+const RESERVA = 6;
+
+const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" });
+const hora = (t: number) => fmtHora.format(new Date(t));
+
+type Limite = { restantes: number; zeraEm: number };
+
+async function buscarGithub<T>(caminho: string, limite: { atual: Limite | null }): Promise<T | null> {
+  try {
+    // "no-cache": o navegador revalida com ETag; uma resposta 304 chega aqui como a guardada.
+    const r = await fetch(`${API}/${caminho}`, { cache: "no-cache", headers: { Accept: "application/vnd.github+json" } });
+    const rest = Number(r.headers.get("x-ratelimit-remaining"));
+    const zera = Number(r.headers.get("x-ratelimit-reset"));
+    if (Number.isFinite(rest) && Number.isFinite(zera) && r.headers.has("x-ratelimit-remaining")) limite.atual = { restantes: rest, zeraEm: zera * 1000 };
+    return r.ok ? ((await r.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Acompanha as execuções dos workflows de coleta e de publicação pela API pública do GitHub.
+ * O ritmo se ajusta ao limite de consultas sem login: com algo rodando, a cada 20 s; parado, a cada 2 min;
+ * e nunca mais rápido do que as consultas restantes permitem até o limite zerar. Para com a aba escondida.
+ */
+function useAcoes() {
+  const [execucoes, setExecucoes] = useState<Execucao[] | null>(null);
+  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [semAcesso, setSemAcesso] = useState(false);
+  const limite = useRef<{ atual: Limite | null }>({ atual: null });
+
+  useEffect(() => {
+    let vivo = true;
+    let timer = 0;
+    let ativo = false;
+    const conferir = async () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState !== "visible") return;
+      const lim = limite.current.atual;
+      if (lim && lim.restantes <= RESERVA && Date.now() < lim.zeraEm) {
+        setSemAcesso(true);
+        timer = window.setTimeout(conferir, lim.zeraEm - Date.now() + 2_000);
+        return;
+      }
+      const lista = await buscarGithub<{ workflow_runs: Execucao[] }>("runs?per_page=12&exclude_pull_requests=true", limite.current);
+      if (!vivo) return;
+      const runs = lista?.workflow_runs?.filter((r) => r.event !== "pull_request") ?? null;
+      let js: Job[] | null = null;
+      const emAndamento = runs?.find((r) => r.status !== "completed");
+      if (emAndamento) {
+        const j = await buscarGithub<{ jobs: Job[] }>(`runs/${emAndamento.id}/jobs?per_page=20`, limite.current);
+        if (!vivo) return;
+        js = j?.jobs ?? null;
+      }
+      if (runs) {
+        setExecucoes(runs);
+        setJobs(js);
+        setSemAcesso(false);
+      } else {
+        setSemAcesso(true);
+      }
+      ativo = !!emAndamento;
+      const porConsulta = emAndamento ? 2 : 1;
+      const l = limite.current.atual;
+      // Divide as consultas que sobram pelo tempo até o limite zerar.
+      const ritmo = l ? ((l.zeraEm - Date.now()) / Math.max(1, l.restantes - RESERVA)) * porConsulta : 0;
+      timer = window.setTimeout(conferir, Math.max(ativo ? ATIVO_MS : PARADO_MS, ritmo));
+    };
+    conferir();
+    const aoVoltar = () => document.visibilityState === "visible" && conferir();
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => {
+      vivo = false;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", aoVoltar);
+    };
+  }, []);
+  return { execucoes: semAcesso ? null : execucoes, jobs, semAcesso };
+}
+
+/** Relógio que anda a cada segundo (contagens regressivas e preenchimento da barra). */
+function useAgora(passoMs = 1000) {
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setAgora(Date.now()), passoMs);
+    return () => window.clearInterval(id);
+  }, [passoMs]);
+  return agora;
+}
+
+/**
+ * Barra do estúdio: o ciclo coleta → páginas no ar → cartões novos, ao vivo pelo GitHub Actions quando
+ * possível, e a contagem regressiva até a próxima coleta de cada jogo (estimada).
+ */
+export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ultima: Coleta | null; cartoes: Coleta | null }) {
+  const { execucoes, jobs, semAcesso } = useAcoes();
+  const agora = useAgora();
+  const jogos = JOGOS.map((j) => j.id);
+  const estado = ultima?.estado ?? {};
+  const publicada = maisRecente(ultima, jogos)?.getTime() ?? null;
+  const p = calcularProgresso({
+    agora,
+    execucoes,
+    jobs,
+    publicada,
+    cartoesEmDia: estadoCartoes(ultima, cartoes, jogos) === null ? null : estadoCartoes(ultima, cartoes, jogos) === "em-dia",
+    estado,
+    jogos,
+  });
+
+  const ultimaColeta = execucoes?.find((r) => r.name === NOME_COLETA);
+  const ancora = ultimaColeta ? new Date(ultimaColeta.created_at).getTime() : null;
+  const proximaChamada = ancora !== null ? ancora + Math.ceil((agora - ancora) / (CADENCIA_MIN * 60_000)) * CADENCIA_MIN * 60_000 : null;
+  // A última coleta vista no GitHub (rodando ou concluída) que ainda não chegou ao ultima.json do site.
+  const recente =
+    ultimaColeta && ultimaColeta.conclusion !== "failure" && ultimaColeta.conclusion !== "cancelled"
+      ? new Date(ultimaColeta.run_started_at ?? ultimaColeta.created_at).getTime()
+      : null;
+  const coletandoAgora = ultimaColeta?.status !== undefined && ultimaColeta.status !== "completed";
+  const proximas = JOGOS.map((j) => ({ j, prox: proximaColeta(j.id, estado[j.id], agora, ancora, recente) }))
+    .filter((x) => x.prox)
+    .sort((a, b) => (a.prox!.agora && coletandoAgora ? 0 : a.prox!.prevista) - (b.prox!.agora && coletandoAgora ? 0 : b.prox!.prevista));
+
+  const idxAtual = p.etapa ? ETAPAS.findIndex((x) => x.id === p.etapa) : ETAPAS.length;
+  const fonte = p.aoVivo
+    ? "Etapa ao vivo pelo GitHub Actions · tempo restante e próximas coletas são estimativas"
+    : semAcesso
+      ? "Sem acesso ao GitHub agora (limite de consultas): etapas pela publicação do site, horários estimados"
+      : "Conferindo o GitHub…";
+
+  return (
+    <section className={`barra-coleta ${p.situacao}`} aria-label="Andamento da coleta">
+      <div className="bc-topo">
+        <span className="bc-titulo" role="status" aria-live="polite">
+          <span className="bc-ponto" aria-hidden="true" />
+          {p.titulo}
+          {p.situacao === "andamento" && p.faltaS !== null ? <small> · faltam uns {emQuanto(p.faltaS)}</small> : null}
+        </span>
+        {p.link ? (
+          <a className="bc-link" href={p.link} target="_blank" rel="noreferrer">
+            Ver no GitHub
+          </a>
+        ) : null}
+      </div>
+
+      <ol className="bc-trilho">
+        {ETAPAS.map((et, i) => {
+          const pulada = et.id === "coleta" && p.semColeta;
+          const st = pulada ? "pulada" : i < idxAtual ? "feita" : i === idxAtual ? p.situacao : "futura";
+          const enche = st === "feita" ? 1 : st === "andamento" ? p.fracao : st === "falhou" || st === "atrasado" ? 1 : 0;
+          return (
+            <li key={et.id} className={`bc-etapa ${st}`}>
+              <span className="bc-faixa">
+                <span className="bc-enche" style={{ width: `${Math.round(enche * 100)}%` }} />
+              </span>
+              <span className="bc-rotulo">
+                {st === "feita" ? "✓ " : null}
+                {et.rotulo}
+                {pulada ? " · sem coleta" : null}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className="bc-detalhe">
+        {p.passoReal ? <b>{p.passoReal}. </b> : null}
+        {p.situacao === "aguardando"
+          ? proximaChamada
+            ? `A coleta é chamada de ${CADENCIA_MIN} em ${CADENCIA_MIN} min (próxima às ${hora(proximaChamada)}, em ${emQuanto((proximaChamada - agora) / 1000)}) e só baixa os jogos com o intervalo vencido.`
+            : "A coleta só baixa os jogos com o intervalo vencido."
+          : p.etapa === "cartoes" && p.situacao === "andamento"
+            ? "As prévias abaixo atualizam sozinhas quando os cartões novos entrarem no ar."
+            : null}
+      </p>
+
+      {proximas.length ? (
+        <ul className="bc-proximas" aria-label="Próxima coleta de cada jogo (estimativa)">
+          <li className="bc-proximas-rotulo" aria-hidden="true">Próxima coleta</li>
+          {proximas.map(({ j, prox }) => {
+            const falta = (prox!.prevista - agora) / 1000;
+            return (
+              <li key={j.id} className={j.id === jogo ? "escolhido" : undefined}>
+                <b>{j.sigla}</b>
+                <span>
+                  {prox!.agora && coletandoAgora
+                    ? "coletando agora"
+                    : falta <= 60
+                      ? "agora"
+                      : `${prox!.agora ? "coletado · próxima " : ""}${hora(prox!.prevista)} · em ${emQuanto(falta)}`}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <p className="bc-fonte">{fonte}</p>
+    </section>
+  );
+}
