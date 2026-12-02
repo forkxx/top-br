@@ -8,7 +8,7 @@
 import type { JogoId } from "./tipos";
 
 /** De quanto em quanto tempo (horas) todos os jogos são coletados juntos. Divisor de 24. */
-export const HORAS_ENTRE_COLETAS = 3;
+export const HORAS_ENTRE_COLETAS: number = 3;
 
 /** Mantido para quem ainda pergunta por jogo: com a coleta sincronizada é o mesmo para todos. */
 export const HORAS_ENTRE_COLETAS_POR_JOGO: Record<JogoId, number> = {
