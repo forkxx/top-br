@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Cabecalho } from "@/components/Cabecalho";
 import { EstudioCartoes, EsqueletoEstudio } from "@/components/EstudioCartoes";
 import { MODELOS_GERAIS, MODELOS_RANKING, legendaCapa, legendaCartao } from "@/lib/cartoes";
+import { legendaCapaPeriodo } from "@/lib/capa-periodo";
 import { legendaAbertura } from "@/lib/capa-abertura";
 import { legendaMundial } from "@/lib/cartao-mundial";
 import { legendaTotal } from "@/lib/cartao-total";
@@ -33,7 +34,11 @@ export default function Page() {
     }
     for (const p of PERIODOS) {
       for (const m of MODELOS_RANKING) {
-        legendas[`${j.id}|${p.id}|${m.id}`] = m.id === "subiu" || m.id === "caiu" ? legendaVariacao(j.id, p.id, m.id) : legendaCartao(j.id, p.id, m.id);
+        legendas[`${j.id}|${p.id}|${m.id}`] = m.id === "subiu" || m.id === "caiu"
+            ? legendaVariacao(j.id, p.id, m.id)
+            : m.id === "capa-periodo"
+              ? legendaCapaPeriodo(j.id, p.id)
+              : legendaCartao(j.id, p.id, m.id);
       }
     }
   }

@@ -3,7 +3,7 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "total" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "vitorias" | "partidas" | "carta" | "animacao" | "animacao-internacional";
+export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "total" | "capa" | "capa-periodo" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "vitorias" | "partidas" | "carta" | "animacao" | "animacao-internacional";
 export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "total" | "animacao" | "animacao-internacional" | "internacional" | "pontos" | "vitorias" | "partidas">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
@@ -15,6 +15,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "mundial", rotulo: "Brasil no top mundial" },
   { id: "total", rotulo: "Brasileiros nas rankeds" },
   { id: "capa", rotulo: "Top 3 (capa do jogo)" },
+  { id: "capa-periodo", rotulo: "Capa do ranking (dia, semana, mês)" },
   { id: "top10", rotulo: "Top 15" },
   { id: "internacional", rotulo: "Top 15 internacional" },
   { id: "subiu", rotulo: "Maiores altas" },
