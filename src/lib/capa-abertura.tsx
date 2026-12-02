@@ -181,7 +181,7 @@ function Leque({ util, ls }: { util: number; ls: Lider[] }) {
         const p = pos[i];
         return nova ? (
           <div key={`selo-${jogo.id}`} style={{ display: "flex", position: "absolute", left: p.cx - p.w / 2, top: p.dy + 30, width: p.w, height: p.h, transform: `rotate(${p.giro}deg)` }}>
-            <SeloTemporada largura={p.w} />
+            <SeloTemporada largura={p.w} {...faixaVisivel(pos, i)} />
           </div>
         ) : null;
       })}
@@ -190,17 +190,35 @@ function Leque({ util, ls }: { util: number; ls: Lider[] }) {
 }
 
 /** Selo "NOVA TEMPORADA" logo acima da carta do líder de um jogo que acabou de virar de temporada. */
-function SeloTemporada({ largura }: { largura: number }) {
-  const k = largura / 300;
+/**
+ * Faixa da carta `i` que a carta vizinha (a que fica mais perto do centro e por cima) não cobre: o
+ * selo vai só nessa faixa, para não parecer que está em cima da carta do jogo ao lado.
+ */
+function faixaVisivel(pos: ReturnType<typeof posicoes>, i: number) {
+  const meio = (pos.length - 1) / 2;
+  const p = pos[i];
+  const folga = 14;
+  if (i === meio) return { esquerda: 0, largura: p.w };
+  const vizinha = pos[i > meio ? i - 1 : i + 1];
+  if (i > meio) {
+    const cobre = Math.max(0, vizinha.cx + vizinha.w / 2 - (p.cx - p.w / 2)) + folga;
+    return { esquerda: cobre, largura: p.w - cobre };
+  }
+  const cobre = Math.max(0, p.cx + p.w / 2 - (vizinha.cx - vizinha.w / 2)) + folga;
+  return { esquerda: 0, largura: p.w - cobre };
+}
+
+function SeloTemporada({ largura, esquerda = 0 }: { largura: number; esquerda?: number }) {
+  const k = Math.min(1, largura / 260);
   const altura = Math.round(46 * k);
   return (
     <div
       style={{
         display: "flex",
         position: "absolute",
-        left: 4 * k,
+        left: esquerda,
         top: -altura - 10 * k,
-        width: largura - 8 * k,
+        width: largura,
         height: altura,
         alignItems: "center",
         justifyContent: "center",
@@ -209,7 +227,8 @@ function SeloTemporada({ largura }: { largura: number }) {
         boxShadow: `0 0 ${24 * k}px rgba(255,214,10,.6), 0 ${6 * k}px ${14 * k}px rgba(0,0,0,.45)`,
         color: "#1a1400",
         fontFamily: "Barlow, CJK",
-        fontSize: 27 * k,
+        // Encolhe para caber na faixa visível da carta.
+        fontSize: Math.min(27 * k, (largura - 16) / 7.4),
         letterSpacing: 1 * k,
         lineHeight: 1,
       }}
