@@ -23,11 +23,12 @@ import {
   urlRelatorio,
   urlPartidas,
   urlVitorias,
+  type FormatoCartao,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
 import { JOGOS, PERIODOS, PERIODO_PADRAO, ehJogoId, ehPeriodo } from "@/lib/jogos";
 import type { JogoId, Periodo } from "@/lib/tipos";
-import { PreviaGerada, useLegendaGerada } from "./CartaoGerado";
+import { PreviaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
 import { IconeFaccao } from "./SeloFaccao";
@@ -35,8 +36,6 @@ import { PilulaColeta, ProvedorVersao, estadoCartoes, useColetas, useVersaoCarto
 import type { DadosAnimacao } from "@/lib/animacao";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
-/** Jogo escolhido no estúdio: um jogo, ou "todos" (só nos modelos gerais: quem subiu e quem caiu). */
-type JogoEscolhido = JogoId | typeof JOGO_TODOS;
 /** Raça da animação do top 15 (WC3): "todas" é o ranking geral. */
 const TODAS_RACAS = "todas";
 
@@ -150,412 +149,378 @@ function Previa({
   );
 }
 
+
+/** Aba do painel: um jogo, ou "todos" (os cartões que juntam os jogos). */
+type Aba = JogoId | typeof JOGO_TODOS;
+
+/** Um formato para baixar direto da grade. */
+type Baixar = { id: string; rotulo: string; src: string; arquivo: string };
+
+/** Um cartão da grade do painel. */
+type ItemPainel = {
+  modelo: ModeloCartao;
+  rotulo: string;
+  /** Texto curto embaixo do nome: o período em uso, "sem período" ou "gerado na hora". */
+  detalhe: string;
+  /** Miniatura (o PNG do feed; a grade mostra a cópia WebP). Sem ela, um ícone no lugar. */
+  miniatura: string | null;
+  baixar: Baixar[];
+};
+
+const NOME_PERIODO: Record<Periodo, string> = { "24h": "dia", "7d": "semana", "30d": "mes" };
+/** Modelos que só existem juntando os jogos (aba "Todos os jogos"). */
+const SO_TODOS: ModeloCartao[] = ["relatorio", "abertura", "mundial", "total", "pontos"];
+
+function rotuloModelo(m: ModeloCartao) {
+  return MODELOS.find((x) => x.id === m)?.rotulo ?? m;
+}
+
+/** Os cartões de uma aba, na ordem da grade, com as URLs do período escolhido. */
+function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
+  const per = PERIODOS.find((x) => x.id === periodo)?.rotulo ?? periodo;
+  const tres = (url: (f: FormatoCartao) => string, nome: string): Baixar[] =>
+    FORMATOS.map((f) => ({ id: f.id, rotulo: { stories: "Stories", feed: "Feed", horizontal: "16:9" }[f.id], src: url(f.id), arquivo: `${nome}-${f.id}.png` }));
+  const item = (modelo: ModeloCartao, detalhe: string, baixar: Baixar[], miniatura?: string | null): ItemPainel => ({
+    modelo,
+    rotulo: rotuloModelo(modelo),
+    detalhe,
+    baixar,
+    miniatura: miniatura === undefined ? (baixar.find((b) => b.id === "feed")?.src ?? null) : miniatura,
+  });
+  if (aba === JOGO_TODOS) {
+    return [
+      item("relatorio", "últimas 24 h", tres((f) => urlRelatorio(f), "topbr-relatorio-do-dia")),
+      item(
+        "abertura",
+        per,
+        FORMATOS_ABERTURA.map((f) => ({ id: f.id, rotulo: f.id === "stories" ? "Stories" : "Feed 4:5", src: urlAbertura(periodo, f.id), arquivo: `topbr-abertura-${NOME_PERIODO[periodo]}-${f.id}.png` })),
+      ),
+      item("subiu", per, tres((f) => urlCartao(JOGO_TODOS, periodo, "subiu", f), `topbr-todos-${periodo}-subiu`)),
+      item("caiu", per, tres((f) => urlCartao(JOGO_TODOS, periodo, "caiu", f), `topbr-todos-${periodo}-caiu`)),
+      item("pontos", per, tres((f) => urlPontos(periodo, f), `topbr-ganhos-e-perdas-${periodo}`)),
+      item("mundial", "sem período", tres((f) => urlMundial(f), "topbr-brasil-no-mundial")),
+      item("total", "sem período", tres((f) => urlTotal(f), "topbr-brasileiros-nas-rankeds")),
+    ];
+  }
+  const j = aba;
+  const itens = [
+    item("top10", per, tres((f) => urlCartao(j, periodo, "top10", f), `topbr-${j}-${periodo}-top10`)),
+    item(
+      "capa",
+      "sem período",
+      FORMATOS_CAPA.map((f) => ({ id: f.id, rotulo: f.id === "stories" ? "Stories" : "Feed 4:5", src: urlCapa(j, f.id), arquivo: `topbr-${j}-capa-semana-${f.id}.png` })),
+    ),
+    item("subiu", per, tres((f) => urlCartao(j, periodo, "subiu", f), `topbr-${j}-${periodo}-subiu`)),
+    item("caiu", per, tres((f) => urlCartao(j, periodo, "caiu", f), `topbr-${j}-${periodo}-caiu`)),
+    item("internacional", "sem período", tres((f) => urlInternacional(j, f), `topbr-${j}-top15-internacional`)),
+  ];
+  if (JOGOS_VITORIAS.includes(j)) {
+    itens.push(item("vitorias", "sem período", tres((f) => urlVitorias(j, f), `topbr-${j}-quem-mais-vence`)));
+    itens.push(item("partidas", "sem período", tres((f) => urlPartidas(j, f), `topbr-${j}-quem-mais-joga`)));
+  }
+  // Gerados na hora no navegador: abrem embaixo da grade.
+  itens.push(item("carta", "gerada na hora", [], null));
+  itens.push(item("animacao", per, [], null));
+  itens.push(item("animacao-internacional", per, [], null));
+  return itens;
+}
+
+/** Modelo vale na aba? (Ex.: "Quem mais vence" não existe no SC2; o relatório só na aba de todos.) */
+function modeloNaAba(m: ModeloCartao, aba: Aba): boolean {
+  return itensDaAba(aba, PERIODO_PADRAO).some((x) => x.modelo === m);
+}
+
+/** Miniatura da grade: a cópia WebP do PNG, com a versão no ar; cai no PNG se a WebP não abrir. */
+function Miniatura({ src, rotulo }: { src: string | null; rotulo: string }) {
+  const versao = useVersaoCartoes();
+  const [semWebp, setSemWebp] = useState(false);
+  const [pronto, setPronto] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  const v = versao ? `?v=${encodeURIComponent(versao)}` : "";
+  const url = src ? (!semWebp ? src.replace(/\.png$/, ".webp") : src) + v : "";
+  useEffect(() => {
+    const el = img.current;
+    if (el?.complete && el.naturalWidth > 0) setPronto(true);
+    else if (el?.complete && !semWebp) setSemWebp(true);
+  }, [url, semWebp]);
+  if (!src) {
+    return (
+      <span className="painel-mini painel-mini-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {rotulo === "carta" ? (
+            <>
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <circle cx="12" cy="10" r="3" />
+              <path d="M8 17c.8-2 2.2-3 4-3s3.2 1 4 3" />
+            </>
+          ) : (
+            <>
+              <circle cx="12" cy="12" r="9" />
+              <path d="M10 8.5v7l6-3.5z" fill="currentColor" />
+            </>
+          )}
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <span className={`painel-mini${pronto ? " pronta" : ""}`}>
+      {pronto ? null : <span className="esq previa-esq" aria-hidden="true" />}
+      {versao === null ? null : (
+        // eslint-disable-next-line @next/next/no-img-element -- miniatura do PNG final
+        <img
+          ref={img}
+          src={url}
+          alt=""
+          loading="lazy"
+          onLoad={() => setPronto(true)}
+          onError={() => (!semWebp ? setSemWebp(true) : undefined)}
+        />
+      )}
+    </span>
+  );
+}
+
 export function EsqueletoEstudio() {
   return (
     <div className="estudio" role="status" aria-label="Carregando o estúdio">
-      <div className="controles" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="esq-grupo">
-            <i className="esq esq-rotulo" />
-            <i className="esq esq-botoes" />
-          </div>
+      <i className="esq esq-botoes" aria-hidden="true" style={{ height: 52 }} />
+      <div className="painel-grade" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <i key={i} className="esq previa-esq solta" style={{ aspectRatio: "1" }} />
         ))}
-        <i className="esq esq-legenda" />
-      </div>
-      <div className="previas" aria-hidden="true">
-        <i className="esq previa-esq solta" style={{ aspectRatio: "1" }} />
-        <i className="esq previa-esq solta story" style={{ aspectRatio: "9 / 16" }} />
       </div>
     </div>
   );
 }
 
 export function EstudioCartoes({
-  legendas,
   jogadores,
   animacoes,
 }: {
-  legendas: Record<string, string>;
   jogadores: Record<JogoId, JogadorCartao[]>;
   animacoes: Record<string, DadosAnimacao>;
 }) {
   const busca = useSearchParams();
   const j = busca.get("jogo") ?? "";
   const p = busca.get("periodo") ?? "";
-  // Links antigos do destaque do jogador (modelo removido) abrem a carta do jogador.
-  const m = busca.get("modelo") === "jogador" ? "carta" : busca.get("modelo") ?? "";
+  // Links antigos: destaque do jogador abre a carta; a capa do ranking por período virou a capa de abertura.
+  const mBruto = busca.get("modelo") ?? "";
+  const m = mBruto === "jogador" ? "carta" : mBruto === "capa-periodo" ? "abertura" : mBruto;
   const jg = busca.get("jogador") ?? "";
   const rc = busca.get("raca") ?? "";
-  // "Quem mais vence" não existe no SC2: um link com os dois abre o primeiro jogo que tem.
-  const jogoInicial: JogoId = ehJogoId(j) && !((m === "vitorias" || m === "partidas") && !JOGOS_VITORIAS.includes(j)) ? j : JOGOS[0].id;
-  const [jogoEscolhido, setJogo] = useState<JogoEscolhido>(j === JOGO_TODOS && ehModeloGeral(m) ? JOGO_TODOS : jogoInicial);
-  const todos = jogoEscolhido === JOGO_TODOS;
-  // Para o que depende de um jogo só (lista de jogadores, capa, carta), "todos" vale como o primeiro jogo.
-  const jogo: JogoId = todos ? JOGOS[0].id : (jogoEscolhido as JogoId);
+  const modeloUrl: ModeloCartao = ehModelo(m) ? m : "top10";
+  // A aba vem do jogo da URL; modelos que só existem juntando os jogos abrem a aba "Todos os jogos".
+  const abaUrl: Aba = SO_TODOS.includes(modeloUrl) || (j === JOGO_TODOS && ehModeloGeral(modeloUrl)) ? JOGO_TODOS : ehJogoId(j) ? j : JOGOS[0].id;
+  const abaInicial: Aba = modeloNaAba(modeloUrl, abaUrl) ? abaUrl : ehJogoId(j) ? j : JOGOS[0].id;
+  const [aba, setAba] = useState<Aba>(abaInicial);
+  const todos = aba === JOGO_TODOS;
+  // O que depende de um jogo só (lista de jogadores, carta, animação) usa o jogo da aba.
+  const jogo: JogoId = todos ? JOGOS[0].id : aba;
   const [periodo, setPeriodo] = useState<Periodo>(ehPeriodo(p) ? p : PERIODO_PADRAO);
-  const [modelo, setModelo] = useState<ModeloCartao>(ehModelo(m) ? m : "top10");
+  const [modelo, setModelo] = useState<ModeloCartao>(modeloNaAba(modeloUrl, abaInicial) ? modeloUrl : todos ? "relatorio" : "top10");
+  const jogoDaUrl: JogoId = ehJogoId(j) ? j : JOGOS[0].id;
   const [jogador, setJogador] = useState<string>(
-    jogadores[jogoInicial].some((x) => x.slug === jg) ? jg : jogadores[jogoInicial][0]?.slug ?? "",
+    jogadores[jogoDaUrl].some((x) => x.slug === jg) ? jg : jogadores[jogoDaUrl][0]?.slug ?? "",
   );
   // Jogador pedido pela URL que não está no ranking (top 100) do jogo agora.
   const [foraDoTop, setForaDoTop] = useState<boolean>(
-    MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoInicial].some((x) => x.slug === jg),
+    MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoDaUrl].some((x) => x.slug === jg),
   );
-  const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
   const [medidaWc3, setMedidaWc3] = useState<"nivel" | "mmr">(busca.get("medida") === "mmr" ? "mmr" : "nivel");
-  const [racaEscolhida, setRaca] = useState<string>(racasDaAnimacao(animacoes, jogoInicial).includes(rc) ? rc : TODAS_RACAS);
+  const [racaEscolhida, setRaca] = useState<string>(racasDaAnimacao(animacoes, jogoDaUrl).includes(rc) ? rc : TODAS_RACAS);
+  const detalhe = useRef<HTMLDivElement>(null);
 
-  const atualizar = (novo: { jogo?: JogoEscolhido; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string; raca?: string; medida?: "nivel" | "mmr" }) => {
-    const estado = { jogo: jogoEscolhido, periodo, modelo, jogador, raca: racaEscolhida, medida: medidaWc3, ...novo };
-    // "Todos os jogos" só existe em quem subiu e quem caiu; nos outros modelos volta para o primeiro jogo.
-    if (estado.jogo === JOGO_TODOS && !ehModeloGeral(estado.modelo)) estado.jogo = JOGOS[0].id;
-    // "Quem mais vence" só existe nos jogos com vitórias e derrotas na fonte (o SC2 fica de fora).
-    if ((estado.modelo === "vitorias" || estado.modelo === "partidas") && !JOGOS_VITORIAS.includes(estado.jogo as JogoId)) estado.jogo = JOGOS_VITORIAS[0];
+  const atualizar = (novo: { aba?: Aba; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string; raca?: string; medida?: "nivel" | "mmr" }) => {
+    const estado = { aba, periodo, modelo, jogador, raca: racaEscolhida, medida: medidaWc3, ...novo };
+    // Trocou de aba e o modelo não existe nela: abre o primeiro cartão da aba.
+    if (!modeloNaAba(estado.modelo, estado.aba)) estado.modelo = estado.aba === JOGO_TODOS ? "relatorio" : "top10";
+    const jogoEstado: JogoId = estado.aba === JOGO_TODOS ? JOGOS[0].id : estado.aba;
     // Ao trocar de jogo, mantém o jogador se ele também estiver no novo ranking.
-    if (novo.jogo && estado.jogo !== JOGO_TODOS && !jogadores[estado.jogo].some((x) => x.slug === estado.jogador)) {
-      estado.jogador = jogadores[estado.jogo][0]?.slug ?? "";
-    }
-    setJogo(estado.jogo);
+    if (novo.aba && !jogadores[jogoEstado].some((x) => x.slug === estado.jogador)) estado.jogador = jogadores[jogoEstado][0]?.slug ?? "";
+    // A raça vale para o jogo em que foi escolhida; em outro jogo volta para "todas".
+    if (!racasDaAnimacao(animacoes, jogoEstado).includes(estado.raca)) estado.raca = TODAS_RACAS;
+    setAba(estado.aba);
     setPeriodo(estado.periodo);
     setModelo(estado.modelo);
     setJogador(estado.jogador);
-    // A raça vale para o jogo em que foi escolhida; em outro jogo volta para "todas".
-    if (estado.jogo === JOGO_TODOS || !racasDaAnimacao(animacoes, estado.jogo).includes(estado.raca)) estado.raca = TODAS_RACAS;
     setRaca(estado.raca);
     setMedidaWc3(estado.medida);
-    setCopiado("");
-    if (novo.jogo || novo.jogador) setForaDoTop(false);
+    if (novo.aba || novo.jogador) setForaDoTop(false);
     const extra = MODELOS_DE_JOGADOR.includes(estado.modelo)
       ? `&jogador=${estado.jogador}`
       : estado.modelo === "animacao" && estado.raca !== TODAS_RACAS
         ? `&raca=${encodeURIComponent(estado.raca)}`
-        : estado.modelo === "animacao-internacional" && estado.jogo === "wc3" && estado.medida === "mmr"
+        : estado.modelo === "animacao-internacional" && jogoEstado === "wc3" && estado.medida === "mmr"
           ? "&medida=mmr"
           : "";
-    window.history.replaceState(null, "", `?jogo=${estado.jogo}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
+    window.history.replaceState(null, "", `?jogo=${estado.aba}&periodo=${estado.periodo}&modelo=${estado.modelo}${extra}`);
   };
 
+  const abrir = (m: ModeloCartao) => {
+    atualizar({ modelo: m });
+    // Leva até as prévias grandes, logo abaixo da grade.
+    requestAnimationFrame(() => detalhe.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  const itens = itensDaAba(aba, periodo);
   const ehJogador = MODELOS_DE_JOGADOR.includes(modelo);
   const ehCarta = modelo === "carta";
-  // Cartões de jogador: gerados na hora no navegador, para qualquer jogador do ranking.
-  const legendaJogador = useLegendaGerada(jogo, jogador, periodo, "carta", ehJogador && !foraDoTop);
   const ehCapa = modelo === "capa";
   const ehAbertura = modelo === "abertura";
   const ehAnimacao = modelo === "animacao";
   // Top 15 internacional em animação (inglês): no WC3, pelo nível da W3Champions.
   const ehAnimacaoIntl = modelo === "animacao-internacional";
-  // WC3: versão pelo nível da W3Champions (padrão) ou pelo MMR.
   const chaveIntl = `intl|${jogo}|${periodo}${jogo === "wc3" && medidaWc3 === "mmr" ? "|mmr" : ""}`;
   // WC3: a animação também sai por raça, com a posição na raça como no filtro do site.
-  const racas = ehAnimacao && !todos ? racasDaAnimacao(animacoes, jogo) : [];
+  const racas = ehAnimacao ? racasDaAnimacao(animacoes, jogo) : [];
   const raca = racas.includes(racaEscolhida) ? racaEscolhida : TODAS_RACAS;
   const chaveAnimacao = `${jogo}|${periodo}${raca === TODAS_RACAS ? "" : `|${raca}`}`;
-  const ehMundial = modelo === "mundial";
-  // Brasileiros nas rankeds: sempre todos os jogos, sem período.
-  const ehTotal = modelo === "total";
-  const ehInternacional = modelo === "internacional";
-  // Quem mais vence e Quem mais joga: por jogo, sem período (vitórias e derrotas da coleta atual).
-  const ehVitorias = modelo === "vitorias" || modelo === "partidas";
-  // Ganhos e perdas: sempre todos os jogos juntos, só o período muda.
-  const ehPontos = modelo === "pontos";
-  // Relatório do dia: sempre todos os jogos e as últimas 24 h.
-  const ehRelatorio = modelo === "relatorio";
-  const semJogo = ehAbertura || ehMundial || ehTotal || ehPontos || ehRelatorio;
-  const legenda =
-    (ehRelatorio
-      ? legendas["relatorio"]
-      : ehAbertura
-      ? legendas[`abertura|${periodo}`]
-      : ehMundial
-      ? legendas["mundial"]
-      : ehTotal
-      ? legendas["total"]
-      : ehPontos
-      ? legendas[`pontos|${periodo}`]
-      : ehInternacional
-      ? legendas[`${jogo}|internacional`]
-      : ehVitorias
-      ? legendas[`${jogo}|${modelo}`]
-      : ehAnimacao
-      ? legendas[`${chaveAnimacao}|animacao`]
-      : ehAnimacaoIntl
-      ? legendas[`${chaveIntl}|animacao`]
-      : ehCapa
-      ? legendas[`${jogo}|capa`]
-      : ehJogador
-        ? legendaJogador
-        : legendas[`${jogoEscolhido}|${periodo}|${modelo}`]) ?? "";
+  const geradoNaHora = ehJogador || ehAnimacao || ehAnimacaoIntl;
   const coletas = useColetas();
   const todosIds = JOGOS.map((x) => x.id);
   const marca = (jogos: JogoId[]) => estadoCartoes(coletas.ultima, coletas.cartoes, jogos);
-  // Modelos desenhados no navegador já usam a última coleta; os sem jogo juntam todos os jogos.
-  const marcaModelo = (m: ModeloCartao) =>
-    MODELOS_DE_JOGADOR.includes(m) || m === "animacao" || m === "animacao-internacional"
-      ? marca(todosIds) && "em-dia"
-      : m === "relatorio" || m === "abertura" || m === "mundial" || m === "total" || m === "pontos" || (todos && ehModeloGeral(m))
-        ? marca(todosIds)
-        : marca([jogo]);
-  const marcaPeriodo = () => (ehPontos || ehAbertura || todos ? marca(todosIds) : marca([jogo]));
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(legenda);
-      setCopiado("ok");
-    } catch {
-      setCopiado("erro");
-    }
-  };
+  const escolhido = itens.find((x) => x.modelo === modelo);
+  const titulo = `${rotuloModelo(modelo)} · ${todos ? "todos os jogos" : JOGOS.find((x) => x.id === jogo)?.sigla}${escolhido ? ` · ${escolhido.detalhe}` : ""}`;
 
   return (
     <ProvedorVersao versao={coletas.conferido ? (coletas.cartoes?.geradoEm ?? "") : null}>
-      <PilulaColeta
-        jogo={semJogo || todos ? null : jogo}
-        ultima={coletas.ultima}
-        cartoes={coletas.cartoes}
-        conferido={coletas.conferido}
-        geradoNaHora={ehJogador || ehAnimacao || ehAnimacaoIntl}
-      />
+      <PilulaColeta jogo={todos ? null : jogo} ultima={coletas.ultima} cartoes={coletas.cartoes} conferido={coletas.conferido} geradoNaHora={geradoNaHora} />
       <div className="estudio">
-      <div className="controles">
-        {semJogo ? null : (
-          <Opcoes
-            legenda="Jogo"
-            opcoes={[
-              ...JOGOS.filter((x) => !ehVitorias || JOGOS_VITORIAS.includes(x.id)).map((x) => ({ id: x.id as JogoEscolhido, rotulo: x.sigla, icone: x.id })),
-              ...(ehModeloGeral(modelo) ? [{ id: JOGO_TODOS as JogoEscolhido, rotulo: "Todos os jogos" }] : []),
-            ]}
-            valor={jogoEscolhido}
-            aoMudar={(v) => atualizar({ jogo: v })}
-            marcador={(v) => (ehJogador || ehAnimacao || ehAnimacaoIntl ? marca(todosIds) && "em-dia" : marca(v === JOGO_TODOS ? todosIds : [v]))}
-          />
-        )}
-        {ehCarta || ehCapa || (semJogo && !ehPontos && !ehAbertura) || ehInternacional || ehVitorias ? null : (
-          <Opcoes
-            legenda="Período"
-            opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
-            valor={periodo}
-            aoMudar={(v) => atualizar({ periodo: v })}
-            marcador={() => (ehJogador || ehAnimacao || ehAnimacaoIntl ? marca(todosIds) && "em-dia" : marcaPeriodo())}
-          />
-        )}
-        <Opcoes legenda="Modelo" opcoes={MODELOS} valor={modelo} aoMudar={(v) => atualizar({ modelo: v })} marcador={marcaModelo} />
-        {ehJogador && jogadores[jogo].length ? (
-          <label className="campo">
-            <span>Jogador</span>
-            <select value={jogador} onChange={(e) => atualizar({ jogador: e.target.value })}>
-              {jogadores[jogo].map((x) => (
-                <option key={x.slug} value={x.slug}>
-                  {`#${x.posicao} ${x.nick}`}
-                </option>
-              ))}
-            </select>
-            <small className="pedir">Todos do top {jogadores[jogo].length} do ranking, gerados na hora.</small>
-          </label>
-        ) : null}
-        <div className="legenda">
-          <p style={{ whiteSpace: "pre-line" }}>{legenda}</p>
-          <button className="btn" type="button" onClick={copiar}>
-            {copiado === "ok" ? "Legenda copiada" : copiado === "erro" ? "Não foi possível copiar" : "Copiar legenda"}
-          </button>
-        </div>
-      </div>
-      {ehAnimacao ? (
-        <div className="animacao-coluna">
-          {/* WC3: ranking por raça logo acima da prévia, para ficar à vista. */}
-          {racas.length ? (
-            <div className="seletor-raca">
-              <Opcoes
-                legenda="Ranking por raça"
-                opcoes={[{ id: TODAS_RACAS, rotulo: "Todas" }, ...racas.map((r) => ({ id: r, rotulo: r, raca: jogo }))]}
-                valor={raca}
-                aoMudar={(v) => atualizar({ raca: v })}
-              />
-            </div>
-          ) : null}
-          <GeradorGif key={chaveAnimacao} dados={animacoes[chaveAnimacao]} />
-        </div>
-      ) : ehAnimacaoIntl ? (
-        <div className="animacao-coluna">
-          {jogo === "wc3" ? (
-            <div className="seletor-raca">
-              <Opcoes
-                legenda="Ordem e número"
-                opcoes={[
-                  { id: "nivel" as const, rotulo: "Nível W3Champions" },
-                  { id: "mmr" as const, rotulo: "MMR" },
-                ]}
-                valor={medidaWc3}
-                aoMudar={(v) => atualizar({ medida: v })}
-              />
-            </div>
-          ) : null}
-          <GeradorGif key={chaveIntl} dados={animacoes[chaveIntl]} />
-        </div>
-      ) : ehInternacional ? (
-        <div className="previas">
-          {FORMATOS.map((f) => (
-            <Previa
-              key={`internacional-${jogo}-${f.id}`}
-              src={urlInternacional(jogo, f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-${jogo}-top15-internacional-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehVitorias ? (
-        <div className="previas">
-          {FORMATOS.map((f) => (
-            <Previa
-              key={`${modelo}-${jogo}-${f.id}`}
-              src={modelo === "partidas" ? urlPartidas(jogo, f.id) : urlVitorias(jogo, f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-${jogo}-${modelo === "partidas" ? "quem-mais-joga" : "quem-mais-vence"}-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehPontos ? (
-        <div className="previas">
-          {FORMATOS.map((f) => (
-            <Previa
-              key={`pontos-${periodo}-${f.id}`}
-              src={urlPontos(periodo, f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-ganhos-e-perdas-${periodo}-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehRelatorio ? (
-        <div className="previas">
-          {FORMATOS.map((f) => (
-            <Previa
-              key={`relatorio-${f.id}`}
-              src={urlRelatorio(f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-relatorio-do-dia-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehMundial ? (
-        <div className="previas">
-          {FORMATOS.map((f) => (
-            <Previa
-              key={`mundial-${f.id}`}
-              src={urlMundial(f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-brasil-no-mundial-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehTotal ? (
-        <div className="previas">
-          {FORMATOS.map((f) => (
-            <Previa
-              key={`total-${f.id}`}
-              src={urlTotal(f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-brasileiros-nas-rankeds-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehAbertura ? (
-        <div className="previas">
-          {FORMATOS_ABERTURA.map((f) => (
-            <Previa
-              key={`abertura-${periodo}-${f.id}`}
-              src={urlAbertura(periodo, f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-abertura-${{ "24h": "dia", "7d": "semana", "30d": "mes" }[periodo]}-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehCapa ? (
-        <div className="previas">
-          {FORMATOS_CAPA.map((f) => (
-            <Previa
-              key={`capa-${jogo}-${f.id}`}
-              src={urlCapa(jogo, f.id)}
-              largura={f.largura}
-              altura={f.altura}
-              rotulo={f.rotulo}
-              medida={f.medida}
-              arquivo={`topbr-${jogo}-capa-semana-${f.id}.png`}
-              classe={f.id}
-            />
-          ))}
-        </div>
-      ) : ehJogador && (foraDoTop || jogadores[jogo].length === 0) ? (
-        <div className="previas">
-          <div className="pedido-cartao">
-            <p className="meta">
-              {foraDoTop
-                ? "Este jogador não está no top do ranking deste jogo agora. Os cartões de jogador saem para quem está no ranking."
-                : "Ainda não há jogadores no ranking deste jogo."}
-            </p>
-          </div>
-        </div>
-      ) : ehCarta ? (
-        <div className="previas so-feed carta">
-          <PreviaGerada
-            key={`carta-${jogo}-${jogador}`}
-            jogo={jogo}
-            slug={jogador}
-            periodo="7d"
-            modelo="carta"
-            largura={CARTA.largura}
-            altura={CARTA.altura}
-            rotulo="Carta do jogador 4:5"
-            medida={`${CARTA.largura}×${CARTA.altura}`}
-            arquivo={`topbr-carta-${jogo}-${jogador}.png`}
-            classe="feed"
-          />
-        </div>
-      ) : (
-        <div className="previas">
-          {FORMATOS.map((f) => {
-            const src = urlCartao(jogoEscolhido, periodo, modelo, f.id);
+        <div className="painel-abas" role="tablist" aria-label="Jogo">
+          {[...JOGOS.map((x) => ({ id: x.id as Aba, rotulo: x.sigla, icone: x.id as JogoId | null })), { id: JOGO_TODOS as Aba, rotulo: "Todos os jogos", icone: null }].map((o) => {
+            const mc = marca(o.id === JOGO_TODOS ? todosIds : [o.id as JogoId]);
             return (
-              <Previa
-                key={src}
-                src={src}
-                largura={f.largura}
-                altura={f.altura}
-                rotulo={f.rotulo}
-                medida={f.medida}
-                arquivo={`topbr-${jogoEscolhido}-${periodo}-${modelo}-${f.id}.png`}
-                classe={f.id}
-              />
+              <button key={o.id} type="button" role="tab" aria-selected={o.id === aba} onClick={() => atualizar({ aba: o.id })}>
+                {o.icone ? <IconeJogo id={o.icone} /> : null}
+                {o.rotulo}
+                {mc ? <span className={`marcador-coleta ${mc}`} role="img" aria-label={mc === "em-dia" ? "atualizado" : "desatualizado"} title={mc === "em-dia" ? "Cartões atualizados" : "Cartões desatualizados"} /> : null}
+              </button>
             );
           })}
         </div>
-      )}
+        <div className="controles painel-periodo">
+          <Opcoes legenda="Período" opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))} valor={periodo} aoMudar={(v) => atualizar({ periodo: v })} />
+        </div>
+        <ul className="painel-grade">
+          {itens.map((it) => (
+            <li key={it.modelo} className={`painel-item${it.modelo === modelo ? " escolhido" : ""}`}>
+              <button type="button" className="painel-abrir" aria-pressed={it.modelo === modelo} onClick={() => abrir(it.modelo)} title="Ver as prévias grandes">
+                <Miniatura src={it.miniatura} rotulo={it.modelo === "carta" ? "carta" : "animacao"} />
+                <b>{it.rotulo}</b>
+                <small>{it.detalhe}</small>
+              </button>
+              <BaixarLinks itens={it.baixar} aoAbrir={() => abrir(it.modelo)} />
+            </li>
+          ))}
+        </ul>
+        <div className="painel-detalhe" ref={detalhe}>
+          <h2 className="painel-titulo">{titulo}</h2>
+          {ehJogador && jogadores[jogo].length ? (
+            <label className="campo painel-jogador">
+              <span>Jogador</span>
+              <select value={jogador} onChange={(e) => atualizar({ jogador: e.target.value })}>
+                {jogadores[jogo].map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {`#${x.posicao} ${x.nick}`}
+                  </option>
+                ))}
+              </select>
+              <small className="pedir">Todos do top {jogadores[jogo].length} do ranking, gerados na hora.</small>
+            </label>
+          ) : null}
+          {ehAnimacao ? (
+            <div className="animacao-coluna">
+              {/* WC3: ranking por raça logo acima da prévia, para ficar à vista. */}
+              {racas.length ? (
+                <div className="seletor-raca">
+                  <Opcoes
+                    legenda="Ranking por raça"
+                    opcoes={[{ id: TODAS_RACAS, rotulo: "Todas" }, ...racas.map((r) => ({ id: r, rotulo: r, raca: jogo }))]}
+                    valor={raca}
+                    aoMudar={(v) => atualizar({ raca: v })}
+                  />
+                </div>
+              ) : null}
+              <GeradorGif key={chaveAnimacao} dados={animacoes[chaveAnimacao]} />
+            </div>
+          ) : ehAnimacaoIntl ? (
+            <div className="animacao-coluna">
+              {jogo === "wc3" ? (
+                <div className="seletor-raca">
+                  <Opcoes
+                    legenda="Ordem e número"
+                    opcoes={[
+                      { id: "nivel" as const, rotulo: "Nível W3Champions" },
+                      { id: "mmr" as const, rotulo: "MMR" },
+                    ]}
+                    valor={medidaWc3}
+                    aoMudar={(v) => atualizar({ medida: v })}
+                  />
+                </div>
+              ) : null}
+              <GeradorGif key={chaveIntl} dados={animacoes[chaveIntl]} />
+            </div>
+          ) : ehJogador && (foraDoTop || jogadores[jogo].length === 0) ? (
+            <div className="previas">
+              <div className="pedido-cartao">
+                <p className="meta">
+                  {foraDoTop
+                    ? "Este jogador não está no top do ranking deste jogo agora. Os cartões de jogador saem para quem está no ranking."
+                    : "Ainda não há jogadores no ranking deste jogo."}
+                </p>
+              </div>
+            </div>
+          ) : ehCarta ? (
+            <div className="previas so-feed carta">
+              <PreviaGerada
+                key={`carta-${jogo}-${jogador}`}
+                jogo={jogo}
+                slug={jogador}
+                periodo="7d"
+                modelo="carta"
+                largura={CARTA.largura}
+                altura={CARTA.altura}
+                rotulo="Carta do jogador 4:5"
+                medida={`${CARTA.largura}×${CARTA.altura}`}
+                arquivo={`topbr-carta-${jogo}-${jogador}.png`}
+                classe="feed"
+              />
+            </div>
+          ) : escolhido ? (
+            <div className="previas">
+              {escolhido.baixar.map((b) => {
+                const f = (ehCapa ? FORMATOS_CAPA : ehAbertura ? FORMATOS_ABERTURA : FORMATOS).find((x) => x.id === b.id)!;
+                return <Previa key={b.src} src={b.src} largura={f.largura} altura={f.altura} rotulo={f.rotulo} medida={f.medida} arquivo={b.arquivo} classe={f.id} />;
+              })}
+            </div>
+          ) : null}
+        </div>
       </div>
     </ProvedorVersao>
+  );
+}
+
+/** Links de baixar direto da grade (com a versão no ar); os gerados na hora só abrem embaixo. */
+function BaixarLinks({ itens, aoAbrir }: { itens: Baixar[]; aoAbrir: () => void }) {
+  const versao = useVersaoCartoes();
+  const v = versao ? `?v=${encodeURIComponent(versao)}` : "";
+  if (!itens.length) {
+    return (
+      <div className="painel-baixar">
+        <button type="button" onClick={aoAbrir}>
+          Abrir
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="painel-baixar" aria-label="Baixar PNG">
+      {itens.map((b) => (
+        <a key={b.id} href={b.src + v} download={b.arquivo} title={`Baixar ${b.rotulo} (PNG)`}>
+          {b.rotulo}
+        </a>
+      ))}
+    </div>
   );
 }

@@ -181,7 +181,7 @@ function Leque({ util, ls }: { util: number; ls: Lider[] }) {
         const p = pos[i];
         return nova ? (
           <div key={`selo-${jogo.id}`} style={{ display: "flex", position: "absolute", left: p.cx - p.w / 2, top: p.dy + 30, width: p.w, height: p.h, transform: `rotate(${p.giro}deg)` }}>
-            <SeloTemporada largura={p.w} {...faixaVisivel(pos, i)} />
+            <SeloTemporada {...faixaVisivel(pos, i)} />
           </div>
         ) : null;
       })}
