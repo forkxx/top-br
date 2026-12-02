@@ -73,8 +73,14 @@ export async function coletarWorldsEdge(opcoes: {
   base?: string;
   /** Nome do jogo no cache de fotos e civilizações (dados/cache/<jogo>-perfis.json). */
   jogo: string;
-}): Promise<ResultadoFonte> {
-  const { title, leaderboardId, topo, curadas, base: BASE = BASE_AOE, jogo } = opcoes;
+  /**
+   * Contas BR já vistas abaixo do corte (numa leitura completa anterior), buscadas uma a uma com
+   * GetPersonalStat como as curadas, mas só ficam se ainda tiverem país BR.
+   */
+  extrasBr?: string[];
+}): Promise<ResultadoFonte & { brasileirosAbaixoDoCorte: string[]; rankTotal: number | null }> {
+  const { title, leaderboardId, topo, curadas, base: BASE = BASE_AOE, jogo, extrasBr = [] } = opcoes;
+  let rankTotal: number | null = null;
   const todas: EntradaColetada[] = [];
   const nomes = new Map<string, string>();
   for (let start = 1; start <= topo; start += POR_PAGINA) {
@@ -82,6 +88,7 @@ export async function coletarWorldsEdge(opcoes: {
       `${BASE}/getLeaderBoard2?leaderboard_id=${leaderboardId}&title=${title}&sortBy=1&start=${start}&count=${POR_PAGINA}`,
     );
     validar(r?.result?.code === 0, `getLeaderBoard2 respondeu ${JSON.stringify(r?.result)}`);
+    if (typeof r.rankTotal === "number") rankTotal = r.rankTotal;
     const pagina = juntar(r, leaderboardId, nomes);
     todas.push(...pagina);
     if (pagina.length < POR_PAGINA || (r.rankTotal && start + POR_PAGINA > r.rankTotal)) break;
@@ -91,16 +98,19 @@ export async function coletarWorldsEdge(opcoes: {
   const vistos = new Set(brasileiros.map((e) => e.idExterno));
   const porId = new Map(todas.map((e) => [e.idExterno, e]));
   const faltando: string[] = [];
-  for (const id of curadas) {
+  const curadasSet = new Set(curadas);
+  for (const id of [...curadas, ...extrasBr]) {
     if (vistos.has(id)) continue;
     const ja = porId.get(id);
-    if (ja) brasileiros.push(ja);
-    else faltando.push(id);
+    if (ja) {
+      if (curadasSet.has(id) || ja.pais === "br") brasileiros.push(ja);
+      vistos.add(id);
+    } else if (!faltando.includes(id)) faltando.push(id);
   }
   for (let i = 0; i < faltando.length; i += 50) {
     const ids = faltando.slice(i, i + 50).map(Number).filter(Number.isFinite);
     const r = await buscarJson<Resposta>(`${BASE}/GetPersonalStat?title=${title}&profile_ids=${encodeURIComponent(JSON.stringify(ids))}`);
-    brasileiros.push(...juntar(r, leaderboardId, nomes));
+    brasileiros.push(...juntar(r, leaderboardId, nomes).filter((e) => curadasSet.has(e.idExterno) || e.pais === "br"));
   }
   brasileiros.sort((a, b) => b.elo - a.elo);
   await completarPerfis({ jogo, base: BASE, title, entradas: brasileiros, nomes });
@@ -116,5 +126,7 @@ export async function coletarWorldsEdge(opcoes: {
   } catch (erro) {
     console.warn(`  perfis do top mundial não vieram: ${(erro as Error).message}`);
   }
-  return { temporada: null, entradas: brasileiros, topoMundial: { entradas: topoMundial } };
+  // Brasileiros desta leitura que ficaram abaixo do corte normal (usado pela leitura completa diária do AoE2).
+  const brasileirosAbaixoDoCorte = todas.filter((e) => e.pais === "br").map((e) => e.idExterno);
+  return { temporada: null, entradas: brasileiros, topoMundial: { entradas: topoMundial }, brasileirosAbaixoDoCorte, rankTotal };
 }
