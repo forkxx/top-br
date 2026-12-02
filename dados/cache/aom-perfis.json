@@ -265,6 +265,13 @@
     "faccao": "Fuxi",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1073754070": {
+    "avatar": "https://avatars.steamstatic.com/8f458f6f0ce7f6354b79c45808148084294bd840_medium.jpg",
+    "avatarEm": "2026-12-02T00:30:41.529Z",
+    "civId": 11,
+    "faccao": "Oranos",
+    "faccaoEm": "2026-12-02T00:30:41.529Z"
+  },
   "1073754396": {
     "avatar": "https://avatars.steamstatic.com/dd9eee6711e854b6c2ce29172dde4dbabb2296dd_medium.jpg",
     "avatarEm": "2026-11-29T00:36:32.662Z",
@@ -3159,5 +3166,12 @@
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
+  },
+  "1077733347": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T00:30:41.529Z",
+    "civId": 7,
+    "faccao": "Thor",
+    "faccaoEm": "2026-12-02T00:30:41.529Z"
   }
 }

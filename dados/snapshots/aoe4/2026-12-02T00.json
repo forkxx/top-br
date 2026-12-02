@@ -1,0 +1,33 @@
+{
+  "jogo": "aoe4",
+  "modo": "rm_solo",
+  "temporada": "15",
+  "coletadoEm": "2026-12-02T00:30:25.326Z",
+  "fonte": "aoe4world",
+  "formato": 2,
+  "campos": [
+    "idExterno",
+    "elo",
+    "posicaoMundial",
+    "vitorias",
+    "derrotas",
+    "pais",
+    "faccao",
+    "extras"
+  ],
+  "entradas": [
+    ["22671670",1729,7,5,0,"br","Casa de Lancaster",0],
+    ["40407",1036,84,2,3,"br","Sacro Império",0],
+    ["7884032",918,152,4,2,"br","Otomanos",0],
+    ["18905003",865,180,2,3,"br","Escoceses",0],
+    ["26085251",737,256,3,2,"br","Vikings",0],
+    ["25776929",733,259,4,3,"br","Casa de Lancaster",0],
+    ["24330125",621,335,5,2,"br","Vikings",0],
+    ["12664785",561,363,3,3,"br","Vikings",0],
+    ["26265727",535,378,3,2,"br","Mongóis",0],
+    ["706477",503,388,2,4,"br","Sacro Império",0],
+    ["26176796",486,391,4,1,"br","Horda Dourada",0],
+    ["25640598",329,438,2,3,"br","Franceses",0],
+    ["11982282",308,442,2,3,"br","Ingleses",0]
+  ]
+}
