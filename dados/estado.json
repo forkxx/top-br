@@ -1,17 +1,17 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-02T02:02:28.256Z",
-    "ultimoSucesso": "2026-12-02T02:02:28.256Z",
+    "ultimaTentativa": "2026-12-02T03:00:31.913Z",
+    "ultimoSucesso": "2026-12-02T03:00:31.913Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
-    "entradas": 24,
-    "totalBr": 24,
-    "duracaoS": 5,
-    "chamadas": 3,
+    "entradas": 28,
+    "totalBr": 28,
+    "duracaoS": 8.5,
+    "chamadas": 6,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 70
+    "kbBaixados": 106
   },
   "aoe2": {
     "ultimaTentativa": "2026-12-02T02:02:28.389Z",
@@ -53,12 +53,12 @@
     "kbBaixados": 1560
   },
   "sc2": {
-    "ultimaTentativa": "2026-12-02T02:02:28.392Z",
-    "ultimoSucesso": "2026-12-02T02:02:28.392Z",
+    "ultimaTentativa": "2026-12-02T03:00:31.963Z",
+    "ultimoSucesso": "2026-12-02T03:00:31.963Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 164,
-    "duracaoS": 32,
+    "duracaoS": 33.2,
     "chamadas": 56,
     "novasTentativas": 0,
     "http429": 0,

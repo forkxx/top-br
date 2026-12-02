@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-02T02:02:28.392Z",
+  "coletadoEm": "2026-12-02T03:00:31.963Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6698,"posicaoMundial":1,"vitorias":119,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-1","idPerfil":"5124994","nick":"Serral","elo":6644,"posicaoMundial":2,"vitorias":25,"derrotas":12,"pais":"fi","faccao":"Zerg","avatar":null},
@@ -17,7 +17,7 @@
     {"idExterno":"pro-376761","idPerfil":"6986065","nick":"herO","elo":6178,"posicaoMundial":10,"vitorias":76,"derrotas":39,"pais":"kr","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-16","idPerfil":"235655","nick":"Elazer","elo":6174,"posicaoMundial":11,"vitorias":51,"derrotas":40,"pais":"pl","faccao":"Zerg","avatar":null},
     {"idExterno":"pro-3","idPerfil":"235726","nick":"HeroMarine","elo":6168,"posicaoMundial":12,"vitorias":45,"derrotas":15,"pais":"de","faccao":"Terran","avatar":null},
-    {"idExterno":"pro-86","idPerfil":"745333","nick":"Chance","elo":6109,"posicaoMundial":13,"vitorias":82,"derrotas":13,"pais":"kr","faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-86","idPerfil":"745333","nick":"Chance","elo":6111,"posicaoMundial":13,"vitorias":84,"derrotas":13,"pais":"kr","faccao":"Protoss","avatar":null},
     {"idExterno":"8703807","idPerfil":"8703807","nick":"IIIIIIIIII","elo":6098,"posicaoMundial":14,"vitorias":30,"derrotas":16,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-288","idPerfil":"1034795","nick":"ART","elo":6084,"posicaoMundial":15,"vitorias":40,"derrotas":20,"pais":"ru","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-35","idPerfil":"242306","nick":"Gerald","elo":6077,"posicaoMundial":16,"vitorias":57,"derrotas":38,"pais":"pl","faccao":"Protoss","avatar":null},
