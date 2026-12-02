@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-02T02:02:28.391Z",
+  "coletadoEm": "2026-12-02T03:50:48.807Z",
   "entradas": [
     {"idExterno":"1073772283","nick":"NOC | Mati","elo":2400,"posicaoMundial":1,"vitorias":2576,"derrotas":684,"pais":"de","faccao":"Fuxi","avatar":"https://avatars.steamstatic.com/7bffd5446896ac6962c31e25564c984e1555e9cf_medium.jpg"},
     {"idExterno":"1075868772","nick":"133Divine","elo":2382,"posicaoMundial":2,"vitorias":1306,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_medium.jpg"},
@@ -24,11 +24,11 @@
     {"idExterno":"1073754873","nick":"uwu_sevro","elo":2186,"posicaoMundial":17,"vitorias":1390,"derrotas":654,"pais":"ca","faccao":"Huitzilopochtli","avatar":null},
     {"idExterno":"1073744551","nick":"[KeeN]_Grass","elo":2183,"posicaoMundial":18,"vitorias":481,"derrotas":272,"pais":"us","faccao":"Set","avatar":"https://avatars.steamstatic.com/54cdc5026b2a4b6d539a4ed2c23659b3bea7d338_medium.jpg"},
     {"idExterno":"1073743376","nick":"Boit","elo":2182,"posicaoMundial":19,"vitorias":706,"derrotas":450,"pais":"au","faccao":"Huitzilopochtli","avatar":"https://avatars.steamstatic.com/ae9cf1167b5a220585c16118dbd41c04752fc301_medium.jpg"},
-    {"idExterno":"1077027333","nick":"AHY6UT","elo":2178,"posicaoMundial":20,"vitorias":153,"derrotas":60,"pais":"ru","faccao":"Rá","avatar":null},
-    {"idExterno":"1073764190","nick":"IamMagic","elo":2171,"posicaoMundial":21,"vitorias":374,"derrotas":195,"pais":"ca","faccao":"Amaterasu","avatar":null},
-    {"idExterno":"1073759084","nick":"Axel_Rose","elo":2170,"posicaoMundial":22,"vitorias":1318,"derrotas":932,"pais":"ve","faccao":"Odin","avatar":"https://avatars.steamstatic.com/ffbdc229d7e6be5d03c434e31b213ef1dc2f6c2a_medium.jpg"},
-    {"idExterno":"1073784756","nick":"Aces.TheRapl","elo":2169,"posicaoMundial":23,"vitorias":876,"derrotas":432,"pais":"at","faccao":"Zeus","avatar":"https://avatars.steamstatic.com/3da55f5bb3a65e6da30b9ec4de0d06ba92982050_medium.jpg"},
-    {"idExterno":"1073749941","nick":"Jack90","elo":2167,"posicaoMundial":24,"vitorias":1734,"derrotas":1253,"pais":"mx","faccao":"Hades","avatar":"https://avatars.steamstatic.com/5105b59bf10bd18c2a80b574df482e5bbacc9c5e_medium.jpg"},
-    {"idExterno":"1076911223","nick":"IHopeThisWorks","elo":2159,"posicaoMundial":25,"vitorias":192,"derrotas":87,"pais":"au","faccao":"Zeus","avatar":null}
+    {"idExterno":"1073749941","nick":"Jack90","elo":2179,"posicaoMundial":20,"vitorias":1735,"derrotas":1253,"pais":"mx","faccao":"Hades","avatar":"https://avatars.steamstatic.com/5105b59bf10bd18c2a80b574df482e5bbacc9c5e_medium.jpg"},
+    {"idExterno":"1077027333","nick":"AHY6UT","elo":2178,"posicaoMundial":21,"vitorias":153,"derrotas":60,"pais":"ru","faccao":"Rá","avatar":null},
+    {"idExterno":"1076068558","nick":"bones","elo":2172,"posicaoMundial":22,"vitorias":777,"derrotas":332,"pais":"us","faccao":"Shennong","avatar":null},
+    {"idExterno":"1073764190","nick":"IamMagic","elo":2171,"posicaoMundial":23,"vitorias":374,"derrotas":195,"pais":"ca","faccao":"Amaterasu","avatar":null},
+    {"idExterno":"1073759084","nick":"Axel_Rose","elo":2170,"posicaoMundial":24,"vitorias":1318,"derrotas":932,"pais":"ve","faccao":"Odin","avatar":"https://avatars.steamstatic.com/ffbdc229d7e6be5d03c434e31b213ef1dc2f6c2a_medium.jpg"},
+    {"idExterno":"1073784756","nick":"Aces.TheRapl","elo":2169,"posicaoMundial":25,"vitorias":876,"derrotas":432,"pais":"at","faccao":"Zeus","avatar":"https://avatars.steamstatic.com/3da55f5bb3a65e6da30b9ec4de0d06ba92982050_medium.jpg"}
   ]
 }

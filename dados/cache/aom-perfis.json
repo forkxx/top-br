@@ -55,6 +55,13 @@
     "faccao": "Huitzilopochtli",
     "faccaoEm": "2026-12-01T06:33:29.817Z"
   },
+  "1073743728": {
+    "avatar": "https://avatars.steamstatic.com/c00015f9cb0ea0995cfe87a2044545db1160d1ed_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073744551": {
     "avatar": "https://avatars.steamstatic.com/54cdc5026b2a4b6d539a4ed2c23659b3bea7d338_medium.jpg",
     "avatarEm": "2026-12-01T06:33:29.817Z",
@@ -132,6 +139,13 @@
     "faccao": "Thor",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1073747469": {
+    "avatar": "https://avatars.steamstatic.com/e0c7d1f5bdc5ddbbac2d2f677170ae20c7555e8d_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073747811": {
     "avatar": null,
     "avatarEm": "2026-11-28T23:48:57.098Z",
@@ -145,6 +159,10 @@
     "civId": 18,
     "faccao": "Tsukuyomi",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
+  },
+  "1073748977": {
+    "avatar": "https://avatars.steamstatic.com/ab1a827e2157192266669d17b1f4eaf112d52b09_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1073749124": {
     "avatar": "https://avatars.steamstatic.com/5888759c59226dbc1143c5ed418295b5c774e0e6_medium.jpg",
@@ -236,6 +254,10 @@
     "civId": 8,
     "faccao": "Odin",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
+  },
+  "1073752357": {
+    "avatar": "https://avatars.steamstatic.com/adf3eaaacd88f462cc54a70ad508b3411770a2e6_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1073753021": {
     "avatar": null,
@@ -398,6 +420,10 @@
     "faccao": "Odin",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1073758910": {
+    "avatar": "https://avatars.steamstatic.com/c0c9f6bf8aa9cacf5f7a329feafb9f295b9697d4_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073759084": {
     "avatar": "https://avatars.steamstatic.com/ffbdc229d7e6be5d03c434e31b213ef1dc2f6c2a_medium.jpg",
     "avatarEm": "2026-12-01T06:33:29.817Z",
@@ -446,6 +472,13 @@
     "civId": 2,
     "faccao": "Hades",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
+  },
+  "1073768948": {
+    "avatar": "https://avatars.steamstatic.com/62bc414c3f00a8080f45e0c6d8f2b749fbc410ef_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1073770242": {
     "avatar": "https://avatars.steamstatic.com/a558f2b0104bcaf564e2cd3a2064c5f908cc31d5_medium.jpg",
@@ -580,6 +613,13 @@
     "faccao": "Thor",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
   },
+  "1073814021": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 23,
+    "faccao": "Quetzalcóatl",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073814400": {
     "avatar": "https://avatars.steamstatic.com/1fa48f3adeb9594213eb5579244b70f7430ff46e_medium.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
@@ -636,6 +676,13 @@
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1073820710": {
+    "avatar": "https://avatars.steamstatic.com/22d93c1c0eb3b38d83b8733e1ec5bae5556d375a_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073820848": {
     "avatar": "https://avatars.steamstatic.com/8514ee04853105315a013dc2d45d752c2423b3ce_medium.jpg",
     "avatarEm": "2026-11-29T07:27:53.842Z",
@@ -663,6 +710,13 @@
     "civId": 11,
     "faccao": "Oranos",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
+  },
+  "1073829352": {
+    "avatar": "https://avatars.steamstatic.com/ca535abe49059e5458612a846673f93931978bcb_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 7,
+    "faccao": "Thor",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1073834526": {
     "avatar": "https://avatars.steamstatic.com/f58a389013a8762da249167fab8d0feefa85f5c2_medium.jpg",
@@ -713,12 +767,26 @@
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
   },
+  "1073842003": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 4,
+    "faccao": "Rá",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073845748": {
     "avatar": "https://avatars.steamstatic.com/c49bcf7293ff15510a68f8625369dc92443b261b_medium.jpg",
     "avatarEm": "2026-11-28T21:19:08.940Z",
     "civId": 3,
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
+  },
+  "1073848882": {
+    "avatar": "https://avatars.steamstatic.com/f78d32f683f3a39d3f0266f33a7d407d646a58cb_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1073849737": {
     "avatar": null,
@@ -740,6 +808,13 @@
     "civId": 3,
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
+  },
+  "1073860581": {
+    "avatar": "https://avatars.steamstatic.com/675a89ad3e34eacea34d1e0fb37fbc3d8d8a4bf9_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1073861148": {
     "avatar": "https://avatars.steamstatic.com/40c7ba45d91125d3045337e2bcd76fcbac3af610_medium.jpg",
@@ -776,12 +851,23 @@
     "faccao": "Thor",
     "faccaoEm": "2026-12-01T05:00:45.718Z"
   },
+  "1073870300": {
+    "avatar": "https://avatars.steamstatic.com/df3f3d71f73426331609e0df3ed6f192bafcc2f7_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 14,
+    "faccao": "Fuxi",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073870642": {
     "avatar": "https://avatars.steamstatic.com/adeb1a2c47a04f66c49dbeb35a606255cc3afc83_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1073872491": {
+    "avatar": "https://avatars.steamstatic.com/fb987c4b1bdc15a677f3a9084d54ed157e71e295_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1073872644": {
     "avatar": null,
@@ -817,6 +903,13 @@
     "civId": 22,
     "faccao": "Tezcatlipoca",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
+  },
+  "1073889067": {
+    "avatar": "https://avatars.steamstatic.com/d3eb39d70f297a4191bea908797cd7972a77ad86_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1073890000": {
     "avatar": null,
@@ -867,6 +960,13 @@
     "faccao": "Hades",
     "faccaoEm": "2026-11-29T15:21:47.151Z"
   },
+  "1073902262": {
+    "avatar": "https://avatars.steamstatic.com/56e1c325bc6c0e76d882b1cc4d3335e594e3bd12_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073902297": {
     "avatar": "https://avatars.steamstatic.com/94ea19751e208e726fdea27dd4eb9ddeba6b721d_medium.jpg",
     "avatarEm": "2026-11-29T00:36:32.662Z",
@@ -887,6 +987,10 @@
     "civId": 8,
     "faccao": "Odin",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
+  },
+  "1073913222": {
+    "avatar": "https://avatars.steamstatic.com/3f2a3c91236f79279efb77b8f62cf98ebbe6c010_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1073915837": {
     "avatar": null,
@@ -909,6 +1013,14 @@
     "faccao": "Rá",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
   },
+  "1073934283": {
+    "avatar": "https://avatars.steamstatic.com/4c9359d750b80c82d2306e82d3aedb39566f9db9_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1073935482": {
+    "avatar": "https://avatars.steamstatic.com/9db4379c2531f5accd95570c7ac358f7169393dc_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1073950491": {
     "avatar": "https://avatars.steamstatic.com/f0463257051d6ffe13118ac97b8a1551131dd73b_medium.jpg",
     "avatarEm": "2026-11-29T00:36:32.662Z",
@@ -916,12 +1028,23 @@
     "faccao": "Ísis",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
   },
+  "1074000269": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1074006498": {
     "avatar": null,
     "avatarEm": "2026-11-28T23:48:57.098Z",
     "civId": 22,
     "faccao": "Tezcatlipoca",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
+  },
+  "1074016112": {
+    "avatar": "https://avatars.steamstatic.com/bb063d6a418bcc64c80374b63aad161ed8e0c6e5_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1074023633": {
     "avatar": "https://avatars.steamstatic.com/3612cf25ab1ceda1780de2d42086dbb828102809_medium.jpg",
@@ -943,6 +1066,10 @@
     "civId": 3,
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1074032533": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1074049068": {
     "avatar": "https://avatars.steamstatic.com/ce69c34de271e5735714bb213a55abf4146fd67c_medium.jpg",
@@ -972,12 +1099,20 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
   },
+  "1074082815": {
+    "avatar": "https://avatars.steamstatic.com/a6d3d30a4f6146f1b8a42ceb3e54b3c4f12aeb8b_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1074084347": {
     "avatar": "https://avatars.steamstatic.com/a41bba94e272038c2f62d704f0b8e689592e52e3_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
     "civId": 6,
     "faccao": "Set",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
+  },
+  "1074098509": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1074099669": {
     "avatar": "https://avatars.steamstatic.com/51be0f5986fabb5e43b697377f0a12b90c2dd0b8_medium.jpg",
@@ -992,6 +1127,20 @@
     "civId": 1,
     "faccao": "Zeus",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
+  },
+  "1074120630": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 13,
+    "faccao": "Freyr",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1074123492": {
+    "avatar": "https://avatars.steamstatic.com/4827972585852f2082266d45d0ca2d8e2777bed3_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 6,
+    "faccao": "Set",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1074129235": {
     "avatar": null,
@@ -1028,6 +1177,13 @@
     "faccao": "Hades",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
   },
+  "1074301993": {
+    "avatar": "https://avatars.steamstatic.com/c7d94661706088917c5209e38ede7857a67c6d7f_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1074309020": {
     "avatar": "https://avatars.steamstatic.com/827d4d9cb2f68ebce88805513f2e1306f9894478_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -1041,6 +1197,14 @@
     "civId": 17,
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
+  },
+  "1074366744": {
+    "avatar": "https://avatars.steamstatic.com/a455ace750def9d8c724c78fc2467f44d568c1dd_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1074367611": {
+    "avatar": "https://avatars.steamstatic.com/f781f96c99674da76eb6fe88ed82f167f46964e2_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1074386729": {
     "avatar": "https://avatars.steamstatic.com/0819acfd098cf4d9809fe96f7e308c4c2b4e35ad_medium.jpg",
@@ -1105,6 +1269,13 @@
     "faccao": "Ísis",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
   },
+  "1074650100": {
+    "avatar": "https://avatars.steamstatic.com/3d76bbb6fff88593059ba15985a9b8e6a9d758bc_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1074682202": {
     "avatar": "https://avatars.steamstatic.com/a2e4760773f1cad8d445d7a6b53080576f3b7c5b_medium.jpg",
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -1140,6 +1311,13 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
   },
+  "1074912880": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1074920170": {
     "avatar": "https://avatars.steamstatic.com/400ec2de4fa4535d225142e28efb74e46682bd70_medium.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
@@ -1153,6 +1331,10 @@
     "civId": 18,
     "faccao": "Tsukuyomi",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1074935617": {
+    "avatar": "https://avatars.steamstatic.com/a5c7630023051b18b0a751c38fc1dc234ba3e7c5_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1074941723": {
     "avatar": "https://avatars.steamstatic.com/5ba18eb8a3cf15534a7b0d624262c6b449ccfc42_medium.jpg",
@@ -1182,12 +1364,23 @@
     "faccao": "Ísis",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
   },
+  "1075059143": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1075072551": {
     "avatar": null,
     "avatarEm": "2026-11-29T01:37:31.284Z",
     "civId": 3,
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1075080640": {
+    "avatar": "https://avatars.steamstatic.com/148ff422f2245ab66abfeabf3f7506861d6b703b_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 5,
+    "faccao": "Ísis",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1075083729": {
     "avatar": "https://avatars.steamstatic.com/3ac1c5625c1532ed546a9cc61a99e633aee4acda_medium.jpg",
@@ -1196,12 +1389,27 @@
     "faccao": "Tsukuyomi",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
   },
+  "1075100890": {
+    "avatar": "https://avatars.steamstatic.com/3a96c258f1d28654f288fbc9859e349b110f8e87_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1075135863": {
     "avatar": "https://avatars.steamstatic.com/d1f023c64da23c9c60c91d45324d600051f700be_medium.jpg",
     "avatarEm": "2026-11-29T00:36:32.662Z",
     "civId": 3,
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1075170002": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1075189826": {
+    "avatar": "https://avatars.steamstatic.com/df1b28aaee98b460b7341f49e06a1ab6480160f5_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1075199859": {
     "avatar": "https://avatars.steamstatic.com/b92544b2c2bf15a8767c40c1101beaa75a11194d_medium.jpg",
@@ -1315,6 +1523,13 @@
     "faccao": "Thor",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1075375308": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1075392670": {
     "avatar": "https://avatars.steamstatic.com/c01885d18d145f5004cb14f2c7da6f4e288e6cd4_medium.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
@@ -1336,12 +1551,30 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
   },
+  "1075438070": {
+    "avatar": "https://avatars.steamstatic.com/74fa668a04617a77a35600a567838167cbaedb90_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1075450196": {
     "avatar": "https://avatars.steamstatic.com/3c101c913a36e0d251cb2dd034292962a261ab93_medium.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
     "civId": 7,
     "faccao": "Thor",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
+  },
+  "1075463909": {
+    "avatar": "https://avatars.steamstatic.com/9930c7b3148a923c5180f628c2357b1acde4036a_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1075502570": {
+    "avatar": "https://avatars.steamstatic.com/f8769f1303e59bd29bf3be5b8ab79a99aa4cc94f_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1075504562": {
     "avatar": "https://avatars.steamstatic.com/9a477d11c6f8eea1817ba593822a97530f6b3feb_medium.jpg",
@@ -1350,12 +1583,26 @@
     "faccao": "Odin",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
   },
+  "1075521554": {
+    "avatar": "https://avatars.steamstatic.com/6557ca33959255ccdd6e1bcf8fb65056e39f5a0e_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 7,
+    "faccao": "Thor",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1075524203": {
     "avatar": null,
     "avatarEm": "2026-11-29T01:37:31.284Z",
     "civId": 7,
     "faccao": "Thor",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
+  },
+  "1075550416": {
+    "avatar": "https://avatars.steamstatic.com/ff035e47aaa64cc1790bea90672993b821f10f97_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 23,
+    "faccao": "Quetzalcóatl",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1075552576": {
     "avatar": "https://avatars.steamstatic.com/326df5f2a0208caed1e244063ffd5724a595189b_medium.jpg",
@@ -1395,6 +1642,10 @@
     "civId": 10,
     "faccao": "Kronos",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
+  },
+  "1075613703": {
+    "avatar": "https://avatars.steamstatic.com/a0d8710d970ffb75f4374e32b1c6fd59c1bf499d_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1075620784": {
     "avatar": "https://avatars.steamstatic.com/232b473c359d5c919cedd841b7b54aa2d01094e4_medium.jpg",
@@ -1522,6 +1773,28 @@
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1075793402": {
+    "avatar": "https://avatars.steamstatic.com/b8abd274ab68b6589536960fb7cbf7a1f4863966_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 17,
+    "faccao": "Amaterasu",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1075804765": {
+    "avatar": "https://avatars.steamstatic.com/60d691766181195399abe4b827560b9abcb62ff4_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1075824322": {
+    "avatar": "https://avatars.steamstatic.com/90f2c764b240f04a0f4b9109155c6428cb71befa_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1075831600": {
+    "avatar": "https://avatars.steamstatic.com/579f0bc7a15fcd7b74f29440576f2cf8e18c4a0a_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1075846215": {
     "avatar": "https://avatars.steamstatic.com/c2680143fb484ec2117f74d722dd256e463effa8_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -1542,6 +1815,13 @@
     "civId": 8,
     "faccao": "Odin",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1075851219": {
+    "avatar": "https://avatars.steamstatic.com/cb5c4adabc86828e211c7782b92326da2837143e_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 8,
+    "faccao": "Odin",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1075859723": {
     "avatar": "https://avatars.steamstatic.com/a5298abe7f7f097a0b0c91a980d261ee74a11264_medium.jpg",
@@ -1599,6 +1879,20 @@
     "faccao": "Kronos",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1075987739": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1075998845": {
+    "avatar": "https://avatars.steamstatic.com/29005852db9997702ebe8f8a2e8ec7d72ef29752_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1075999135": {
     "avatar": "https://avatars.steamstatic.com/025b54ec93fac8705b997875647d650adedf21a7_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -1641,6 +1935,20 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1076033915": {
+    "avatar": "https://avatars.steamstatic.com/05cfcb3645f62d814e0b4648b183fdf3351794d4_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1076050659": {
+    "avatar": "https://avatars.steamstatic.com/a75c4fb5072e53531ff1747bc103a808fa16cb50_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 5,
+    "faccao": "Ísis",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076063282": {
     "avatar": null,
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -1654,6 +1962,13 @@
     "civId": 16,
     "faccao": "Shennong",
     "faccaoEm": "2026-11-29T15:21:47.151Z"
+  },
+  "1076092117": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1076097669": {
     "avatar": null,
@@ -1738,6 +2053,10 @@
     "civId": 7,
     "faccao": "Thor",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
+  },
+  "1076220098": {
+    "avatar": "https://avatars.steamstatic.com/c3950245263fa9aad0bb6ecfb8c981fa7e5ae469_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1076224621": {
     "avatar": "https://avatars.steamstatic.com/a73955f5d746e6e266b5170c2eed3047928ff0b7_medium.jpg",
@@ -1858,6 +2177,13 @@
     "faccao": "Hades",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
   },
+  "1076423566": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 7,
+    "faccao": "Thor",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076427637": {
     "avatar": "https://avatars.steamstatic.com/bf87e46b890a3e7177cc3218adffec5c85d44f3a_medium.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
@@ -1886,6 +2212,13 @@
     "faccao": "Thor",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
   },
+  "1076505260": {
+    "avatar": "https://avatars.steamstatic.com/a8091fa7e1c73cf1289ef49f74e105e0c0f5562f_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076507196": {
     "avatar": null,
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -1899,6 +2232,24 @@
     "civId": 11,
     "faccao": "Oranos",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1076543954": {
+    "avatar": "https://avatars.steamstatic.com/f40803c0a79e9a18ce7c5058a134916f61a3a5cf_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1076553777": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1076565733": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1076568013": {
     "avatar": "https://avatars.steamstatic.com/7589ba859c4f70ec7963afe1eb0fe63f49394b3c_medium.jpg",
@@ -1921,12 +2272,30 @@
     "faccao": "Odin",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1076587153": {
+    "avatar": "https://avatars.steamstatic.com/bb9b986dec4cbe1dc2f94feb57560489e47be370_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 5,
+    "faccao": "Ísis",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1076598744": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076619607": {
     "avatar": "https://avatars.steamstatic.com/bf344b7783e55cfc3138ed48e06e00400b62ee70_medium.jpg",
     "avatarEm": "2026-11-29T00:36:32.662Z",
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
+  },
+  "1076640968": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 19,
+    "faccao": "Susanoo",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1076655827": {
     "avatar": null,
@@ -1998,6 +2367,13 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1076785937": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 17,
+    "faccao": "Amaterasu",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076791113": {
     "avatar": "https://avatars.steamstatic.com/d3e1d2094867bfbbe0d2881a8cd2675716a05fc0_medium.jpg",
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -2011,6 +2387,10 @@
     "civId": 19,
     "faccao": "Susanoo",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
+  },
+  "1076807511": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1076812382": {
     "avatar": null,
@@ -2068,6 +2448,13 @@
     "faccao": "Tsukuyomi",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1076846554": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076850596": {
     "avatar": null,
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -2096,6 +2483,13 @@
     "faccao": "Hades",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
   },
+  "1076868528": {
+    "avatar": "https://avatars.steamstatic.com/c158ade6d1d2df93dd9870f7be367f308da70d8c_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 8,
+    "faccao": "Odin",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076869326": {
     "avatar": "https://avatars.steamstatic.com/54bd544bc5e3b4cbf68a2e3a8687f9cdf416b00d_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -2117,12 +2511,23 @@
     "faccao": "Loki",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
   },
+  "1076884250": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076890239": {
     "avatar": "https://avatars.steamstatic.com/91309f7f2f8e2eb60851a6db687a8f24ac16cdc0_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
+  },
+  "1076899829": {
+    "avatar": "https://avatars.steamstatic.com/e77b2c3efb47b369936ca67849f1b288bd1726c3_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1076910355": {
     "avatar": null,
@@ -2208,6 +2613,10 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1076965020": {
+    "avatar": "https://avatars.steamstatic.com/da44717db10d43ed50c9536224d808de65c1cc0d_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1076965259": {
     "avatar": "https://avatars.steamstatic.com/0b87f17f836e8b323ef48b1cb1033419c133a1a3_medium.jpg",
     "avatarEm": "2026-11-29T00:36:32.662Z",
@@ -2271,12 +2680,23 @@
     "faccao": "Tsukuyomi",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
   },
+  "1077004783": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077006476": {
     "avatar": null,
     "avatarEm": "2026-11-28T21:19:08.940Z",
     "civId": 8,
     "faccao": "Odin",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
+  },
+  "1077010110": {
+    "avatar": "https://avatars.steamstatic.com/bb10e0a49fd7127c25fdb6dae09faead67ed0f6d_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077014833": {
     "avatar": "https://avatars.steamstatic.com/9f38e3a0376734e4e3eea70af81c77f3b27169c3_medium.jpg",
@@ -2327,12 +2747,30 @@
     "faccao": "Tsukuyomi",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1077055997": {
+    "avatar": "https://avatars.steamstatic.com/0de4ce49a76ba4142afb7fabe6e12beba22d3038_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077059571": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 10,
+    "faccao": "Kronos",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077071679": {
     "avatar": null,
     "avatarEm": "2026-11-29T00:36:32.662Z",
     "civId": 12,
     "faccao": "Gaia",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
+  },
+  "1077073781": {
+    "avatar": "https://avatars.steamstatic.com/e47e9018dffaca416055d2580596f21cb703ffd8_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077076772": {
     "avatar": "https://avatars.steamstatic.com/8778d96620ec2f031b070e03473a254c53af6ed3_medium.jpg",
@@ -2354,6 +2792,10 @@
     "civId": 2,
     "faccao": "Hades",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
+  },
+  "1077085669": {
+    "avatar": "https://avatars.steamstatic.com/48189d8a8eddf79aecb8c625f04b2e2ce952cebf_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1077088727": {
     "avatar": null,
@@ -2467,12 +2909,44 @@
     "faccao": "Zeus",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
   },
+  "1077150579": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077159411": {
+    "avatar": "https://avatars.steamstatic.com/71a5f2f3eb07901fc911df638a17d321fe934ece_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 18,
+    "faccao": "Tsukuyomi",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077159569": {
+    "avatar": "https://avatars.steamstatic.com/967a4272751c378aee8a7703639cefad19d8d8cd_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077162251": {
+    "avatar": "https://avatars.steamstatic.com/54fb23e52b99e3f9571b8f2ff8d61577ad3912a2_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077175201": {
     "avatar": "https://avatars.steamstatic.com/24553ef572577802c1de501cf711335f4331ed16_medium.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
     "civId": 17,
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
+  },
+  "1077177306": {
+    "avatar": "https://avatars.steamstatic.com/294317cfdbd95920eecf8faf9f8c295ee7d798cc_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 4,
+    "faccao": "Rá",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077181769": {
     "avatar": "https://avatars.steamstatic.com/b64e653e3a4a207259f866f0eb6a38f69b59ce2a_medium.jpg",
@@ -2487,6 +2961,20 @@
     "civId": 12,
     "faccao": "Gaia",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
+  },
+  "1077205095": {
+    "avatar": "https://avatars.steamstatic.com/332102d8266d0e7049a09659289a8c4940c76933_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077205169": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077216192": {
     "avatar": null,
@@ -2564,6 +3052,10 @@
     "civId": 19,
     "faccao": "Susanoo",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
+  },
+  "1077295003": {
+    "avatar": "https://avatars.steamstatic.com/31ee5611a267beb78966b1a620f5f526136112c5_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1077295592": {
     "avatar": null,
@@ -2712,6 +3204,14 @@
     "faccao": "Gaia",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1077382841": {
+    "avatar": "https://avatars.steamstatic.com/66e0ed99ac129c276fe7236511788d30a355c368_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077383903": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077384538": {
     "avatar": "https://avatars.steamstatic.com/d79be872a925a7925c2cb3ca6a5c75a429cc9549_medium.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
@@ -2726,6 +3226,10 @@
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
   },
+  "1077395834": {
+    "avatar": "https://avatars.steamstatic.com/f7b8ba975f9111b58b7690fe6cb0903d0a1e618d_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077397353": {
     "avatar": null,
     "avatarEm": "2026-12-01T06:33:29.817Z",
@@ -2739,6 +3243,13 @@
     "civId": 13,
     "faccao": "Freyr",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
+  },
+  "1077409687": {
+    "avatar": "https://avatars.steamstatic.com/fbb95540c90d2f0e91c83d0e4a89ae9b32418517_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 4,
+    "faccao": "Rá",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077418413": {
     "avatar": "https://avatars.steamstatic.com/bbf7a20228f5e6651d9d127cbd020123306753fe_medium.jpg",
@@ -2775,6 +3286,13 @@
     "faccao": "Tezcatlipoca",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
   },
+  "1077446564": {
+    "avatar": "https://avatars.steamstatic.com/87f8e52bfe6e858bad4c02f393e050a12e4ee64b_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 10,
+    "faccao": "Kronos",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077449248": {
     "avatar": "https://avatars.steamstatic.com/3d5bcd5dfb31ebf868a6be680283385be86e5fac_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -2803,6 +3321,17 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-29T00:36:32.662Z"
   },
+  "1077479531": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077479970": {
+    "avatar": "https://avatars.steamstatic.com/df3f3d71f73426331609e0df3ed6f192bafcc2f7_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 23,
+    "faccao": "Quetzalcóatl",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077483768": {
     "avatar": "https://avatars.steamstatic.com/071da28a90d22f83b9b8cf1ead4170e852de6579_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -2823,6 +3352,10 @@
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
+  },
+  "1077490016": {
+    "avatar": "https://avatars.steamstatic.com/479b34fcea7b39c74dc93cdf5271950a6f9af465_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1077497028": {
     "avatar": "https://avatars.steamstatic.com/22e69218d85701223879b7d3f1870bc5200f6018_medium.jpg",
@@ -2866,6 +3399,10 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-28T21:19:08.940Z"
   },
+  "1077534456": {
+    "avatar": "https://avatars.steamstatic.com/dc2ae1d6ed1d34931970b4a67bb110621b77369f_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077538369": {
     "avatar": "https://avatars.steamstatic.com/fe0823b014fdd01010fbdda1e75042b2a73e890a_medium.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -2886,6 +3423,13 @@
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
+  },
+  "1077562167": {
+    "avatar": "https://avatars.steamstatic.com/2ad86f4e3925447c4591de34a3e9c78aea13e4c6_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077567421": {
     "avatar": null,
@@ -2922,6 +3466,13 @@
     "faccao": "Poseidon",
     "faccaoEm": "2026-11-29T15:20:02.411Z"
   },
+  "1077578250": {
+    "avatar": "https://avatars.steamstatic.com/db9f2bc0036e42f2d61c79f1e942bf366163a749_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077580523": {
     "avatar": null,
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -2956,6 +3507,10 @@
     "civId": 19,
     "faccao": "Susanoo",
     "faccaoEm": "2026-11-29T01:37:31.284Z"
+  },
+  "1077601811": {
+    "avatar": "https://avatars.steamstatic.com/27ecd71257e3dfe8b64e26956edb53d46e0b7661_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z"
   },
   "1077602272": {
     "avatar": null,
@@ -2992,12 +3547,26 @@
     "faccao": "Amaterasu",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
   },
+  "1077608504": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 11,
+    "faccao": "Oranos",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
+  },
   "1077608954": {
     "avatar": null,
     "avatarEm": "2026-11-28T23:48:57.098Z",
     "civId": 7,
     "faccao": "Thor",
     "faccaoEm": "2026-11-28T23:48:57.098Z"
+  },
+  "1077613446": {
+    "avatar": "https://avatars.steamstatic.com/22f27ae79ccf36c043917eff9e0239b9ab6c6ee8_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077619142": {
     "avatar": null,
@@ -3061,6 +3630,17 @@
     "civId": 20,
     "faccao": "Deméter",
     "faccaoEm": "2026-11-29T20:32:43.522Z"
+  },
+  "1077657645": {
+    "avatar": null,
+    "avatarEm": "2026-12-02T03:51:27.376Z"
+  },
+  "1077664181": {
+    "avatar": "https://avatars.steamstatic.com/c5da13940a3d4a9e6b84a5d7dc8527e57dcfe942_medium.jpg",
+    "avatarEm": "2026-12-02T03:51:27.376Z",
+    "civId": 10,
+    "faccao": "Kronos",
+    "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
   "1077664286": {
     "avatar": "https://avatars.steamstatic.com/74a4af309be17aa7c1138287a3d0c5301d10cddd_medium.jpg",
