@@ -1,7 +1,6 @@
 import { cartaoAdiado, cartoesAdiados, respostaCartao } from "@/lib/png-cartao";
 import { FORMATOS, MODELOS_GERAIS, MODELOS_RANKING, ehFormato, ehModeloRanking, prepararCamadas, elementoCartao } from "@/lib/cartoes";
 import { TODOS, ehJogoOuTodos, elementoVariacao, prepararCamadasGerais } from "@/lib/cartoes-variacao";
-import { elementoCapaPeriodo } from "@/lib/capa-periodo";
 import { FONTES_CARTAO } from "@/lib/fontes-cartao";
 import { prepararFotos } from "@/lib/fotos-cartao";
 import { JOGOS, PERIODOS, ehPeriodo } from "@/lib/jogos";
@@ -40,8 +39,6 @@ export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imag
   const elemento =
     modelo === "subiu" || modelo === "caiu"
       ? elementoVariacao({ alvo: jogo, periodo, modelo, formato })
-      : modelo === "capa-periodo"
-        ? elementoCapaPeriodo({ jogoId: jogo, periodo, formato })
-        : elementoCartao({ jogoId: jogo, periodo, formato });
+      : elementoCartao({ jogoId: jogo, periodo, formato });
   return respostaCartao(elemento, opcoes);
 }

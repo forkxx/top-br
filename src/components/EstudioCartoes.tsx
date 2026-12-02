@@ -265,7 +265,7 @@ export function EstudioCartoes({
     (ehRelatorio
       ? legendas["relatorio"]
       : ehAbertura
-      ? legendas["abertura"]
+      ? legendas[`abertura|${periodo}`]
       : ehMundial
       ? legendas["mundial"]
       : ehTotal
@@ -295,7 +295,7 @@ export function EstudioCartoes({
       : m === "relatorio" || m === "abertura" || m === "mundial" || m === "total" || m === "pontos" || (todos && ehModeloGeral(m))
         ? marca(todosIds)
         : marca([jogo]);
-  const marcaPeriodo = () => (ehPontos || todos ? marca(todosIds) : marca([jogo]));
+  const marcaPeriodo = () => (ehPontos || ehAbertura || todos ? marca(todosIds) : marca([jogo]));
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(legenda);
@@ -328,7 +328,7 @@ export function EstudioCartoes({
             marcador={(v) => (ehJogador || ehAnimacao || ehAnimacaoIntl ? marca(todosIds) && "em-dia" : marca(v === JOGO_TODOS ? todosIds : [v]))}
           />
         )}
-        {ehCarta || ehCapa || (semJogo && !ehPontos) || ehInternacional || ehVitorias ? null : (
+        {ehCarta || ehCapa || (semJogo && !ehPontos && !ehAbertura) || ehInternacional || ehVitorias ? null : (
           <Opcoes
             legenda="Período"
             opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))}
@@ -484,13 +484,13 @@ export function EstudioCartoes({
         <div className="previas">
           {FORMATOS_ABERTURA.map((f) => (
             <Previa
-              key={`abertura-${f.id}`}
-              src={urlAbertura(f.id)}
+              key={`abertura-${periodo}-${f.id}`}
+              src={urlAbertura(periodo, f.id)}
               largura={f.largura}
               altura={f.altura}
               rotulo={f.rotulo}
               medida={f.medida}
-              arquivo={`topbr-abertura-semana-${f.id}.png`}
+              arquivo={`topbr-abertura-${{ "24h": "dia", "7d": "semana", "30d": "mes" }[periodo]}-${f.id}.png`}
               classe={f.id}
             />
           ))}

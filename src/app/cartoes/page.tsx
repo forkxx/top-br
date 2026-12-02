@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Cabecalho } from "@/components/Cabecalho";
 import { EstudioCartoes, EsqueletoEstudio } from "@/components/EstudioCartoes";
 import { MODELOS_GERAIS, MODELOS_RANKING, legendaCapa, legendaCartao } from "@/lib/cartoes";
-import { legendaCapaPeriodo } from "@/lib/capa-periodo";
 import { legendaAbertura } from "@/lib/capa-abertura";
 import { legendaMundial } from "@/lib/cartao-mundial";
 import { legendaTotal } from "@/lib/cartao-total";
@@ -21,7 +20,7 @@ import { todasAnimacoesInternacionais } from "@/lib/animacao-internacional";
 export const metadata: Metadata = { title: "Estúdio de cartões" };
 
 export default function Page() {
-  const legendas: Record<string, string> = { relatorio: legendaRelatorio(), abertura: legendaAbertura(), mundial: legendaMundial(), total: legendaTotal() };
+  const legendas: Record<string, string> = { relatorio: legendaRelatorio(), mundial: legendaMundial(), total: legendaTotal() };
   const jogadores = {} as Record<JogoId, { slug: string; nick: string; posicao: number }[]>;
   for (const j of JOGOS) {
     // Cartões de jogador saem para todo o ranking: gerados no navegador, com a legenda calculada lá.
@@ -34,15 +33,12 @@ export default function Page() {
     }
     for (const p of PERIODOS) {
       for (const m of MODELOS_RANKING) {
-        legendas[`${j.id}|${p.id}|${m.id}`] = m.id === "subiu" || m.id === "caiu"
-            ? legendaVariacao(j.id, p.id, m.id)
-            : m.id === "capa-periodo"
-              ? legendaCapaPeriodo(j.id, p.id)
-              : legendaCartao(j.id, p.id, m.id);
+        legendas[`${j.id}|${p.id}|${m.id}`] = m.id === "subiu" || m.id === "caiu" ? legendaVariacao(j.id, p.id, m.id) : legendaCartao(j.id, p.id, m.id);
       }
     }
   }
   for (const p of PERIODOS) legendas[`pontos|${p.id}`] = legendaPontos(p.id);
+  for (const p of PERIODOS) legendas[`abertura|${p.id}`] = legendaAbertura(p.id);
   for (const p of PERIODOS) for (const m of MODELOS_GERAIS) legendas[`${TODOS}|${p.id}|${m}`] = legendaVariacao(TODOS, p.id, m);
   const animacoes = { ...todasAnimacoes(), ...todasAnimacoesInternacionais() };
   for (const [k, a] of Object.entries(animacoes)) legendas[`${k}|animacao`] = legendaAnimacao(a);

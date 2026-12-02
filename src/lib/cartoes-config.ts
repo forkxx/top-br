@@ -3,7 +3,7 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "total" | "capa" | "capa-periodo" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "vitorias" | "partidas" | "carta" | "animacao" | "animacao-internacional";
+export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "total" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "vitorias" | "partidas" | "carta" | "animacao" | "animacao-internacional";
 export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "total" | "animacao" | "animacao-internacional" | "internacional" | "pontos" | "vitorias" | "partidas">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
@@ -15,7 +15,6 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "mundial", rotulo: "Brasil no top mundial" },
   { id: "total", rotulo: "Brasileiros nas rankeds" },
   { id: "capa", rotulo: "Top 3 (capa do jogo)" },
-  { id: "capa-periodo", rotulo: "Capa do ranking (dia, semana, mês)" },
   { id: "top10", rotulo: "Top 15" },
   { id: "internacional", rotulo: "Top 15 internacional" },
   { id: "subiu", rotulo: "Maiores altas" },
@@ -83,7 +82,7 @@ export function urlCapa(jogo: JogoId, formato: "feed" | "stories") {
   return `${BASE}/cartoes/capa/${jogo}/${formato}.png`;
 }
 
-/** Capa de abertura da semana (o #1 de cada jogo, em leque): feed 4:5 e stories 9:16. Não depende do jogo. */
+/** Capa de abertura do ranking do dia, da semana ou do mês (o #1 de cada jogo, em leque): feed 4:5 e stories 9:16. Não depende do jogo. */
 export type FormatoAbertura = "feed" | "stories";
 
 export const FORMATOS_ABERTURA: { id: FormatoAbertura; rotulo: string; medida: string; largura: number; altura: number }[] = [
@@ -91,8 +90,8 @@ export const FORMATOS_ABERTURA: { id: FormatoAbertura; rotulo: string; medida: s
   { id: "feed", rotulo: "Abertura feed 4:5", medida: "1080×1350", largura: 1080, altura: 1350 },
 ];
 
-export function urlAbertura(formato: FormatoAbertura) {
-  return `${BASE}/cartoes/abertura/${formato}.png`;
+export function urlAbertura(periodo: Periodo, formato: FormatoAbertura) {
+  return `${BASE}/cartoes/abertura/${periodo}/${formato}.png`;
 }
 
 /** Cartão "Brasil no mundial": brasileiros no top 10, 100, 500 e 1000 mundial de cada jogo. Não depende do jogo nem do período. */

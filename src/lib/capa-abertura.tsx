@@ -1,5 +1,5 @@
-// Capa de abertura do ranking da semana: o #1 de cada jogo numa carta colecionável, em leque,
-// com reflexo e grade neon no chão, partículas douradas e o título "RANKING / DA SEMANA". Abre a sequência de postagens; os slides de cada jogo
+// Capa de abertura do ranking do dia, da semana ou do mês: o #1 de cada jogo numa carta colecionável, em leque,
+// com reflexo e grade neon no chão, partículas douradas e o título "RANKING / DA SEMANA" (ou "DO DIA", "DO MÊS"). Quando um jogo acabou de virar de temporada, o selo "NOVA TEMPORADA" fica acima da carta do líder dele. Abre a sequência de postagens; os slides de cada jogo
 // vêm depois (a capa do jogo com o top 3). Desenhada pelo ImageResponse (Satori): só flexbox e
 // estilos inline.
 
@@ -17,23 +17,31 @@ import {
 } from "./cartoes";
 import { fonteDoJogo } from "./dados";
 import { diaMes, diaMesHora } from "./formato";
-import { JOGOS, buscarJogo } from "./jogos";
+import { JOGOS, buscarJogo, infoPeriodo } from "./jogos";
 import { MARCA_CARTAO } from "./marca";
 import { VERDE_MARCA, uriHexagonos } from "./fundo-hex";
 import { dataDaColeta, rankingDoJogo } from "./ranking";
-import type { Jogo, JogoId, LinhaRanking } from "./tipos";
+import { temporadaNova } from "./temporada-nova";
+import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 import type { FormatoAbertura } from "./cartoes-config";
 
 
 /** Ordem das cartas da esquerda para a direita: o WC3 no centro. */
 const ORDEM: JogoId[] = ["aom", "aoe2", "wc3", "aoe4", "sc2"];
 
-function lideres() {
+interface Lider {
+  jogo: Jogo;
+  l: LinhaRanking;
+  /** O jogo virou de temporada há pouco: selo "NOVA TEMPORADA" acima da carta. */
+  nova: boolean;
+}
+
+function lideres(periodo: Periodo): Lider[] {
   return ORDEM.map((id) => {
     const jogo = buscarJogo(id);
-    const l = jogo ? rankingDoJogo(id, "7d")[0] : undefined;
-    return jogo && l ? { jogo, l: paraCartao(l) } : null;
-  }).filter((x): x is { jogo: Jogo; l: LinhaRanking } => !!x);
+    const l = jogo ? rankingDoJogo(id, periodo)[0] : undefined;
+    return jogo && l ? { jogo, l: paraCartao(l), nova: !!temporadaNova(id, periodo) } : null;
+  }).filter((x): x is Lider => !!x);
 }
 
 function fimDaSemana() {
@@ -41,13 +49,14 @@ function fimDaSemana() {
   return ds.length ? new Date(Math.max(...ds.map((d) => d.getTime()))) : null;
 }
 
-function semanaTexto() {
+/** Janela do período: "25/11 a 02/12" (semana e mês) ou "01/12 a 02/12" (as últimas 24 h). */
+function periodoTexto(periodo: Periodo) {
   const fim = fimDaSemana();
-  return fim ? `${diaMes(new Date(fim.getTime() - 7 * 86400000))} a ${diaMes(fim)}` : "";
+  return fim ? `${diaMes(new Date(fim.getTime() - infoPeriodo(periodo).horas * 3600_000))} a ${diaMes(fim)}` : "";
 }
 
 function fontes() {
-  const lista = [...new Set(lideres().map(({ jogo }) => fonteDoJogo(jogo.id) ?? jogo.fonte))];
+  const lista = [...new Set(lideres("7d").map(({ jogo }) => fonteDoJogo(jogo.id) ?? jogo.fonte))];
   const fim = fimDaSemana();
   return `Dados: ${lista.join(", ")}${fim ? ` · ${diaMesHora(fim)}` : ""}`;
 }
@@ -110,7 +119,7 @@ function Particulas({ largura, altura, de, ate }: { largura: number; altura: num
 }
 
 /** Leque das cartas com o reflexo no chão (ideia 14) logo abaixo. */
-function Leque({ util, ls }: { util: number; ls: { jogo: Jogo; l: LinhaRanking }[] }) {
+function Leque({ util, ls }: { util: number; ls: Lider[] }) {
   const pos = posicoes(ls.length, util);
   const alturaCartas = Math.max(...pos.map((p) => p.dy + p.h)) + 60;
   const reflexo = 170;
@@ -167,6 +176,45 @@ function Leque({ util, ls }: { util: number; ls: { jogo: Jogo; l: LinhaRanking }
           </div>
         );
       })}
+      {/* Selos de nova temporada por cima de todas as cartas, para a carta vizinha não tampar. */}
+      {ls.map(({ jogo, nova }, i) => {
+        const p = pos[i];
+        return nova ? (
+          <div key={`selo-${jogo.id}`} style={{ display: "flex", position: "absolute", left: p.cx - p.w / 2, top: p.dy + 30, width: p.w, height: p.h, transform: `rotate(${p.giro}deg)` }}>
+            <SeloTemporada largura={p.w} />
+          </div>
+        ) : null;
+      })}
+    </div>
+  );
+}
+
+/** Selo "NOVA TEMPORADA" logo acima da carta do líder de um jogo que acabou de virar de temporada. */
+function SeloTemporada({ largura }: { largura: number }) {
+  const k = largura / 300;
+  const altura = Math.round(46 * k);
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "absolute",
+        left: 4 * k,
+        top: -altura - 10 * k,
+        width: largura - 8 * k,
+        height: altura,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: altura / 2,
+        background: "linear-gradient(160deg, #fff27a, #ffd60a)",
+        boxShadow: `0 0 ${24 * k}px rgba(255,214,10,.6), 0 ${6 * k}px ${14 * k}px rgba(0,0,0,.45)`,
+        color: "#1a1400",
+        fontFamily: "Barlow, CJK",
+        fontSize: 27 * k,
+        letterSpacing: 1 * k,
+        lineHeight: 1,
+      }}
+    >
+      NOVA TEMPORADA
     </div>
   );
 }
@@ -201,12 +249,12 @@ const DISPOSICAO: Record<FormatoAbertura, { largura: number; altura: number; s: 
 };
 
 
-/** Capa de abertura do ranking da semana com o #1 de cada jogo. */
-export function elementoAbertura(formato: FormatoAbertura): ReactElement {
+/** Capa de abertura do ranking do dia, da semana ou do mês com o #1 de cada jogo. */
+export function elementoAbertura(formato: FormatoAbertura, periodo: Periodo = "7d"): ReactElement {
   const D = DISPOSICAO[formato];
   const { largura, altura, s } = D;
   const util = largura - 2 * D.px;
-  const ls = lideres();
+  const ls = lideres(periodo);
   const fim = fimDaSemana();
   const stories = formato === "stories";
   return (
@@ -247,10 +295,10 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
                 transform: "rotate(-2deg)",
               }}
             >
-              DA SEMANA
+              {infoPeriodo(periodo).curto.toUpperCase()}
             </div>
           </div>
-          {fim ? <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: stories ? 40 : 34, color: CLARO, marginTop: 14 * s }}>{semanaTexto()}</div> : null}
+          {fim ? <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: stories ? 40 : 34, color: CLARO, marginTop: 14 * s }}>{periodoTexto(periodo)}</div> : null}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, alignItems: "center", justifyContent: "center" }}>
           <Leque util={util} ls={ls} />
@@ -298,10 +346,12 @@ export function elementoAbertura(formato: FormatoAbertura): ReactElement {
   );
 }
 
-export function legendaAbertura(): string {
-  const ls = lideres();
+export function legendaAbertura(periodo: Periodo = "7d"): string {
+  const ls = lideres(periodo);
   if (!ls.length) return "";
-  const semana = semanaTexto();
+  const semana = periodoTexto(periodo);
+  const novas = ls.filter((x) => x.nova).map(({ jogo }) => jogo.nome);
   const lista = ls.map(({ jogo, l }) => `${jogo.sigla}: ${l.conta.nickNoJogo} (${l.atual.elo} de ${jogo.rating})`).join(" · ");
-  return `Ranking da semana${semana ? ` (${semana})` : ""}: os líderes do Brasil em ${ls.length} jogos de RTS. ${lista}. ${fontes()}.`;
+  const aviso = novas.length ? ` Nova temporada em ${novas.join(" e ")}.` : "";
+  return `Ranking ${infoPeriodo(periodo).curto}${semana ? ` (${semana})` : ""}: os líderes do Brasil em ${ls.length} jogos de RTS. ${lista}.${aviso} ${fontes()}.`;
 }
