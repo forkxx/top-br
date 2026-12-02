@@ -33,7 +33,7 @@ import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
 import { IconeFaccao } from "./SeloFaccao";
 import { BarraColeta } from "./BarraColeta";
-import { PilulaColeta, ProvedorVersao, estadoCartoes, useColetas, useVersaoCartoes } from "./PilulaColeta";
+import { ProvedorVersao, estadoCartoes, useColetas, useVersaoCartoes } from "./PilulaColeta";
 import type { DadosAnimacao } from "@/lib/animacao";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
@@ -377,7 +377,6 @@ export function EstudioCartoes({
   const racas = ehAnimacao ? racasDaAnimacao(animacoes, jogo) : [];
   const raca = racas.includes(racaEscolhida) ? racaEscolhida : TODAS_RACAS;
   const chaveAnimacao = `${jogo}|${periodo}${raca === TODAS_RACAS ? "" : `|${raca}`}`;
-  const geradoNaHora = ehJogador || ehAnimacao || ehAnimacaoIntl;
   const coletas = useColetas();
   const todosIds = JOGOS.map((x) => x.id);
   const marca = (jogos: JogoId[]) => estadoCartoes(coletas.ultima, coletas.cartoes, jogos);
@@ -386,7 +385,6 @@ export function EstudioCartoes({
 
   return (
     <ProvedorVersao versao={coletas.conferido ? (coletas.cartoes?.geradoEm ?? "") : null}>
-      <PilulaColeta jogo={todos ? null : jogo} ultima={coletas.ultima} cartoes={coletas.cartoes} conferido={coletas.conferido} geradoNaHora={geradoNaHora} />
       <BarraColeta jogo={todos ? null : jogo} ultima={coletas.ultima} cartoes={coletas.cartoes} />
       <div className="estudio">
         <div className="painel-abas" role="tablist" aria-label="Jogo">
@@ -412,7 +410,7 @@ export function EstudioCartoes({
                 <b>{it.rotulo}</b>
                 <small>{it.detalhe}</small>
               </button>
-              <BaixarLinks itens={it.baixar} aoAbrir={() => abrir(it.modelo)} />
+              <BaixarLinks itens={it.baixar} aoAbrir={() => abrir(it.modelo)} marcador={marca(todos ? todosIds : [jogo])} />
             </li>
           ))}
         </ul>
@@ -503,8 +501,11 @@ export function EstudioCartoes({
   );
 }
 
-/** Links de baixar direto da grade (com a versão no ar); os gerados na hora só abrem embaixo. */
-function BaixarLinks({ itens, aoAbrir }: { itens: Baixar[]; aoAbrir: () => void }) {
+/**
+ * Links de baixar direto da grade (com a versão no ar); os gerados na hora só abrem embaixo.
+ * `marcador`: bolinha verde se os PNGs no ar têm a última coleta dos jogos do cartão, amarela se não.
+ */
+function BaixarLinks({ itens, aoAbrir, marcador }: { itens: Baixar[]; aoAbrir: () => void; marcador?: "em-dia" | "atrasado" | null }) {
   const versao = useVersaoCartoes();
   const v = versao ? `?v=${encodeURIComponent(versao)}` : "";
   if (!itens.length) {
@@ -521,6 +522,14 @@ function BaixarLinks({ itens, aoAbrir }: { itens: Baixar[]; aoAbrir: () => void 
       {itens.map((b) => (
         <a key={b.id} href={b.src + v} download={b.arquivo} title={`Baixar ${b.rotulo} (PNG)`}>
           {b.rotulo}
+          {marcador ? (
+            <span
+              className={`marcador-coleta ${marcador}`}
+              role="img"
+              aria-label={marcador === "em-dia" ? "atualizado" : "desatualizado"}
+              title={marcador === "em-dia" ? "Este PNG já tem a última coleta" : "Este PNG ainda é da coleta anterior: o novo sai em uns minutos"}
+            />
+          ) : null}
         </a>
       ))}
     </div>

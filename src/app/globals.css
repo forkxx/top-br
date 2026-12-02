@@ -322,6 +322,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .painel-mini-icone { display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 30% 20%, #3b2470, #140d27); }
 .painel-baixar { display: flex; flex-wrap: wrap; gap: 4px; }
 .painel-baixar a, .painel-baixar button { all: unset; cursor: pointer; font-size: 12px; font-weight: 700; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
+.painel-baixar a { display: inline-flex; align-items: center; gap: 6px; }
+.painel-baixar .marcador-coleta { margin-left: 0; }
 .painel-baixar a:hover, .painel-baixar button:hover { border-color: var(--ink); }
 .painel-baixar a:focus-visible, .painel-baixar button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .painel-detalhe { display: grid; gap: 14px; margin-top: 10px; padding-top: 22px; border-top: 2px solid var(--line); scroll-margin-top: 16px; }
@@ -339,33 +341,9 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 }
 .controles { display: grid; gap: 18px; }
 /* Pílula do estúdio: última coleta × dados dos cartões no ar (horário de Brasília). */
-.pilula-coleta {
-  --pc-cor: var(--up);
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
-  width: fit-content; max-width: 100%; margin: 0 0 22px; padding: 8px 16px 8px 8px;
-  border: 1px solid color-mix(in srgb, var(--pc-cor) 45%, var(--line)); border-radius: 999px;
-  background: color-mix(in srgb, var(--pc-cor) 9%, var(--bg)); box-shadow: var(--sombra-1);
-  font-size: 14px; line-height: 1.25;
-}
-.pilula-coleta.atrasado { --pc-cor: #f5a300; }
-.pilula-coleta.sem, .pilula-coleta.conferindo { --pc-cor: var(--muted); padding-left: 16px; gap: 8px; }
-.pc-jogo { padding: 5px 12px; border-radius: 999px; background: var(--hdr); color: #fff; font-family: var(--fonte-titulo); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; }
-.pc-item { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-.pc-item small { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-.pc-item b { font-variant-numeric: tabular-nums; }
-.pilula-coleta.atrasado .pc-cartoes b { color: light-dark(#a35f00, #ffbf3c); }
-.pilula-coleta .pc-fora b { color: light-dark(#a35f00, #ffbf3c); }
-.pc-aviso { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: light-dark(color-mix(in srgb, var(--pc-cor) 75%, #000), var(--pc-cor)); }
-.pc-ponto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pc-cor); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-cor) 25%, transparent); }
-.pilula-coleta.atrasado .pc-ponto, .pilula-coleta.conferindo .pc-ponto { animation: pc-pulso 1.4s ease-in-out infinite; }
 .marcador-coleta { flex: none; width: 8px; height: 8px; margin-left: 2px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 2px color-mix(in srgb, var(--up) 25%, transparent); }
 .marcador-coleta.atrasado { background: #f5a300; box-shadow: 0 0 0 2px color-mix(in srgb, #f5a300 30%, transparent); }
 @keyframes pc-pulso { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .pc-ponto { animation: none !important; } }
-@media (max-width: 600px) {
-  .pilula-coleta { border-radius: 16px; width: 100%; padding: 10px 12px; }
-  .pc-aviso { flex-basis: 100%; font-size: 13px; }
-}
 /* Barra de progresso da coleta (estúdio): coleta → páginas no ar → cartões novos. */
 .barra-coleta {
   --bc-cor: var(--up);
@@ -424,20 +402,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .ic-estado { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--est); color: light-dark(#fff, #06110b); font: 900 11px/1 var(--fonte-texto); box-shadow: 0 0 0 3px color-mix(in srgb, var(--est) 22%, transparent); }
 .ic-estado.atualizando { animation: ic-girar 1.6s linear infinite; }
 @keyframes ic-girar { to { transform: rotate(360deg); } }
-.pilula-coleta.atualizando { --pc-cor: #2f80ed; }
-.pilula-coleta.neutro { --pc-cor: var(--muted); padding-left: 16px; gap: 8px; }
 .barra-coleta .bc-titulo .ic-estado { width: 20px; height: 20px; font-size: 12px; }
-/* Há quanto tempo, com a cor da idade dos dados (ideia 2). */
-.idade-dados { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; font-size: 12px; font-weight: 700; color: light-dark(color-mix(in srgb, var(--est) 80%, #000), var(--est)); }
-.idade-medidor { display: inline-block; width: 34px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; }
-.idade-medidor span { display: block; height: 100%; border-radius: inherit; background: var(--est); }
-/* Frescor por jogo na visão "Todos os jogos" (ideia 17). */
-.pc-jogos { flex-basis: 100%; list-style: none; margin: 2px 0 0; padding: 0 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.pc-jogos li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--est) 50%, var(--line)); background: color-mix(in srgb, var(--est) 10%, var(--bg)); font-size: 13px; white-space: nowrap; }
-.pc-jogos li b { font-family: var(--fonte-titulo); text-transform: uppercase; letter-spacing: 0.02em; font-size: 14px; }
-.pc-jogos li span:last-child { font-variant-numeric: tabular-nums; }
-.pc-jogos .ic-estado { width: 16px; height: 16px; font-size: 10px; box-shadow: none; }
-.pc-jogos li.pc-jogos-legenda { border: 0; background: none; padding: 0 4px; color: var(--muted); font-size: 12px; }
 /* Tempo de cada etapa × média (ideia 7). */
 .bc-tempo { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bc-tempo b { color: var(--ink); font-weight: 700; }
