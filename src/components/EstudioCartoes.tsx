@@ -31,6 +31,7 @@ import { PreviaGerada, useLegendaGerada } from "./CartaoGerado";
 import { IconeJogo } from "./IconeJogo";
 import { GeradorGif } from "./GeradorGif";
 import { IconeFaccao } from "./SeloFaccao";
+import { BarraColeta } from "./BarraColeta";
 import { PilulaColeta, ProvedorVersao, estadoCartoes, useColetas, useVersaoCartoes } from "./PilulaColeta";
 import type { DadosAnimacao } from "@/lib/animacao";
 
@@ -314,6 +315,7 @@ export function EstudioCartoes({
         conferido={coletas.conferido}
         geradoNaHora={ehJogador || ehAnimacao || ehAnimacaoIntl}
       />
+      <BarraColeta jogo={semJogo || todos ? null : jogo} ultima={coletas.ultima} cartoes={coletas.cartoes} />
       <div className="estudio">
       <div className="controles">
         {semJogo ? null : (
