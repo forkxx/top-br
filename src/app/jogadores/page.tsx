@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metadadosDaPagina } from "@/lib/compartilhar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { JOGADORES, LISTA } from "@/lib/dados";
 import { buscarJogo, JOGOS } from "@/lib/jogos";
@@ -6,7 +7,11 @@ import { contasDoJogador } from "@/lib/ranking";
 import { ListaJogadores } from "@/components/ListaJogadores";
 import { contarBrasileiros } from "@/components/Rodape";
 
-export const metadata: Metadata = { title: "Jogadores" };
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: "Jogadores",
+  descricao: "Todos os jogadores brasileiros acompanhados pelo Top BR, com os jogos de RTS em que aparecem no ranking.",
+  caminho: "/jogadores/",
+});
 
 export default function Page() {
   const jogadores = JOGADORES.map((j) => ({ jogador: j, contas: contasDoJogador(j.id) }))

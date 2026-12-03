@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metadadosDaPagina } from "@/lib/compartilhar";
 import Link from "@/components/LinkIntencao";
 import type { CSSProperties } from "react";
 import { Avatar } from "@/components/Avatar";
@@ -11,7 +12,11 @@ import { textoJanela } from "@/lib/janela";
 import { buscarJogo } from "@/lib/jogos";
 import { mundialGeral } from "@/lib/mundial";
 
-export const metadata: Metadata = { title: "Brasil no ranking mundial" };
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: "Brasil no ranking mundial",
+  descricao: "Onde os brasileiros aparecem no ranking mundial de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II.",
+  caminho: "/mundial/",
+});
 
 function Variacao({ v }: { v: number | null }) {
   if (v === null) return <span className="var same" title="Sem histórico de 7 dias">–</span>;

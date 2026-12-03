@@ -17,6 +17,7 @@ import { CartaJogador } from "@/components/CartaJogador";
 import { Contador } from "@/components/Contador";
 import { GerarCartaoPerfil } from "@/components/CartaoGerado";
 import { LinksExternos } from "@/components/LinksExternos";
+import { metadadosDaPagina } from "@/lib/compartilhar";
 import { linksDaConta } from "@/lib/perfis-externos";
 import { linhaDoTempo } from "@/lib/linha-tempo";
 import { LinhaDoTempo } from "@/components/LinhaDoTempo";
@@ -27,7 +28,22 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/jogador/[slug]">): Promise<Metadata> {
   const jogador = buscarJogadorPorSlug((await params).slug);
-  return jogador ? { title: jogador.nick } : {};
+  if (!jogador) return {};
+  const contas = contasDoJogador(jogador.id);
+  // Melhor posição atual no Brasil entre os jogos do jogador (dados da coleta mais recente).
+  const posicoes = contas
+    .map((c) => ({ jogo: buscarJogo(c.jogoId)!, posicao: perfilDaConta(c).atual?.posicaoBR }))
+    .filter((p): p is { jogo: NonNullable<ReturnType<typeof buscarJogo>>; posicao: number } => typeof p.posicao === "number" && p.posicao > 0)
+    .sort((a, b) => a.posicao - b.posicao);
+  const nomes = [...new Set(contas.map((c) => buscarJogo(c.jogoId)!.nome))];
+  const destaque = posicoes[0] ? `${posicoes[0].posicao}º do Brasil em ${posicoes[0].jogo.nome}. ` : "";
+  return metadadosDaPagina({
+    titulo: jogador.nick,
+    descricao: `${destaque}Perfil de ${jogador.nick} no Top BR: posição no ranking brasileiro, evolução de ${nomes.length === 1 && contas[0] ? buscarJogo(contas[0].jogoId)!.rating : "ELO/MMR"} e histórico em ${nomes.join(", ")}.`,
+    caminho: `/jogador/${jogador.slug}/`,
+    jogo: posicoes[0]?.jogo.id ?? contas[0]?.jogoId,
+    tipo: "profile",
+  });
 }
 
 export default async function Page({ params }: PageProps<"/jogador/[slug]">) {

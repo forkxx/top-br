@@ -17,6 +17,9 @@ import { ChipJogo } from "@/components/ChipJogo";
 import { FaixaMudancas } from "@/components/FaixaMudancas";
 import { mudancasGerais } from "@/lib/mudancas";
 import { PainelHoje } from "@/components/PainelHoje";
+import { metadadosDaPagina } from "@/lib/compartilhar";
+
+export const metadata = metadadosDaPagina({ caminho: "/" });
 
 export default function Inicio() {
   const semana = infoPeriodo("7d");

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Rodape } from "@/components/Rodape";
+import { DESCRICAO_SITE, NOME_SITE, SITE_URL, metadadosDaPagina } from "@/lib/compartilhar";
 import "./globals.css";
 
 // Pesos vizinhos dividem um arquivo (o navegador usa o mesmo desenho para os dois): 6 arquivos de
@@ -28,12 +29,33 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
+  // Base das URLs relativas dos metadados; os links de compartilhamento já saem absolutos (lib/compartilhar.ts).
+  metadataBase: new URL(`${SITE_URL}/`),
+  ...metadadosDaPagina({ caminho: "/" }),
   title: {
-    default: "Top BR",
-    template: "%s · Top BR",
+    default: `${NOME_SITE} · Os melhores brasileiros do RTS`,
+    template: `%s · ${NOME_SITE}`,
   },
-  description:
-    "Ranking dos melhores jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II, com variações de posição e de ELO/MMR e cartões para redes sociais.",
+  description: DESCRICAO_SITE,
+  applicationName: NOME_SITE,
+  authors: [{ name: "Forkxx", url: "https://github.com/forkxx" }],
+  creator: "Forkxx",
+  keywords: [
+    "ranking brasileiro",
+    "top BR",
+    "RTS",
+    "Warcraft III",
+    "W3Champions",
+    "Age of Mythology",
+    "Age of Empires II",
+    "Age of Empires IV",
+    "StarCraft II",
+    "ELO",
+    "MMR",
+  ],
+  category: "games",
+  formatDetection: { telephone: false, email: false, address: false },
+  appleWebApp: { title: NOME_SITE, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

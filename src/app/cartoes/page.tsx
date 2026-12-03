@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { metadadosDaPagina } from "@/lib/compartilhar";
 import { Suspense } from "react";
 import { Cabecalho } from "@/components/Cabecalho";
 import { EstudioCartoes, EsqueletoEstudio } from "@/components/EstudioCartoes";
@@ -8,7 +9,11 @@ import type { JogoId } from "@/lib/tipos";
 import { todasAnimacoes } from "@/lib/animacao";
 import { todasAnimacoesInternacionais } from "@/lib/animacao-internacional";
 
-export const metadata: Metadata = { title: "Estúdio de cartões" };
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: "Estúdio de cartões",
+  descricao: "Cartões prontos para postar no feed e nos stories com o ranking dos brasileiros em cada jogo de RTS.",
+  caminho: "/cartoes/",
+});
 
 export default function Page() {
   const jogadores = {} as Record<JogoId, { slug: string; nick: string; posicao: number }[]>;

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { metadadosDaPagina } from "@/lib/compartilhar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { LISTA, TEXTO_RITMO } from "@/lib/dados";
 import type { JogoId } from "@/lib/tipos";
 import { JOGOS } from "@/lib/jogos";
 import { FORMULARIO_JOGADOR_URL } from "@/lib/marca";
 
-export const metadata: Metadata = { title: "Sobre" };
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: "Sobre",
+  descricao: "De onde vêm os dados do Top BR, como o ranking dos brasileiros de RTS é calculado e como pedir a inclusão de um jogador.",
+  caminho: "/sobre/",
+});
 
 const COLETA: Record<JogoId, string> = {
   aoe4: "Contas com país BR no ranqueado solo (até as 1.000 primeiras) e civilização mais jogada das 100 primeiras",
