@@ -3,11 +3,11 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-03T00:00:31.253Z",
+  "coletadoEm": "2026-12-03T01:57:59.368Z",
   "entradas": [
     {"idExterno":"9423131","nick":"wR.Lucho","elo":3034,"posicaoMundial":1,"vitorias":4588,"derrotas":3161,"pais":"ar","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/311a50c97e769d04d3780fb8204012ecce867d27_medium.jpg"},
     {"idExterno":"347269","nick":"wR.ACCM","elo":3026,"posicaoMundial":2,"vitorias":3203,"derrotas":1393,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_medium.jpg"},
-    {"idExterno":"251265","nick":"TAG_MbL_","elo":2974,"posicaoMundial":3,"vitorias":7919,"derrotas":3480,"pais":"no","faccao":"Portugueses","avatar":"https://avatars.steamstatic.com/5eb7108d820a3de59c39eda6700206592edc91f6_medium.jpg"},
+    {"idExterno":"251265","nick":"TAG_MbL_","elo":2981,"posicaoMundial":3,"vitorias":7920,"derrotas":3480,"pais":"no","faccao":"Portugueses","avatar":"https://avatars.steamstatic.com/5eb7108d820a3de59c39eda6700206592edc91f6_medium.jpg"},
     {"idExterno":"506898","nick":"VIT Liereyy","elo":2964,"posicaoMundial":4,"vitorias":1558,"derrotas":674,"pais":"at","faccao":"Coreanos","avatar":null},
     {"idExterno":"212721","nick":"TAG_Sitaux","elo":2945,"posicaoMundial":5,"vitorias":2238,"derrotas":777,"pais":"fr","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/7c40c8282415daaae3c8877b6fcc6580fbc41c43_medium.jpg"},
     {"idExterno":"199325","nick":"VIT | Hera","elo":2940,"posicaoMundial":6,"vitorias":5601,"derrotas":1791,"pais":"ca","faccao":"Italianos","avatar":null},

@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-03T00:00:31.253Z",
+  "coletadoEm": "2026-12-03T01:57:59.368Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6698,"posicaoMundial":1,"vitorias":119,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-1","idPerfil":"5124994","nick":"Serral","elo":6644,"posicaoMundial":2,"vitorias":25,"derrotas":12,"pais":"fi","faccao":"Zerg","avatar":null},
@@ -11,7 +11,7 @@
     {"idExterno":"pro-517228","idPerfil":"196950","nick":"MaxPax","elo":6500,"posicaoMundial":4,"vitorias":22,"derrotas":10,"pais":"dk","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-20","idPerfil":"677446","nick":"Lambo","elo":6355,"posicaoMundial":5,"vitorias":55,"derrotas":12,"pais":"de","faccao":"Zerg","avatar":null},
     {"idExterno":"pro-40","idPerfil":"340868941","nick":"Oliveira","elo":6307,"posicaoMundial":6,"vitorias":24,"derrotas":9,"pais":"cn","faccao":"Terran","avatar":null},
-    {"idExterno":"pro-56","idPerfil":"108245","nick":"SpeCial","elo":6303,"posicaoMundial":7,"vitorias":44,"derrotas":4,"pais":"mx","faccao":"Terran","avatar":null},
+    {"idExterno":"pro-56","idPerfil":"108245","nick":"SpeCial","elo":6306,"posicaoMundial":7,"vitorias":45,"derrotas":4,"pais":"mx","faccao":"Terran","avatar":null},
     {"idExterno":"pro-23","idPerfil":"2419876","nick":"ByuN","elo":6287,"posicaoMundial":8,"vitorias":43,"derrotas":23,"pais":"kr","faccao":"Terran","avatar":null},
     {"idExterno":"pro-376761","idPerfil":"6986065","nick":"herO","elo":6252,"posicaoMundial":9,"vitorias":20,"derrotas":7,"pais":"kr","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-518284","idPerfil":"175645","nick":"Shameless","elo":6243,"posicaoMundial":10,"vitorias":72,"derrotas":31,"pais":"ru","faccao":"Protoss","avatar":null},
