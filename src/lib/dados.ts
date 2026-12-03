@@ -242,13 +242,22 @@ for (const [k, { jogo, e }] of ultima) {
   CONTAS.push({ id: contaId, jogadorId, jogoId: jogo, idExterno: e.idExterno, idPerfil: e.idPerfil ?? null, nickNoJogo: e.nick, faccaoPrincipal: e.faccao ?? "" });
 }
 
-// No WC3 cada raça tem o próprio MMR. Se a raça principal da conta mudou, as coletas em que
-// ela aparecia com outra raça ficam de fora do histórico dela, para a variação de ELO não
-// comparar o MMR de uma raça com o de outra.
-function mesmaRaca(jogo: JogoId, e: EntradaColetada) {
-  if (jogo !== "wc3" || !e.faccao) return true;
+// No WC3 cada raça tem o próprio MMR. Se a raça principal da conta mudou, nas coletas em que
+// ela aparecia com outra raça vale o MMR que a raça atual tinha ali (a coleta guarda as outras
+// raças em `outrasRacas`), para a variação comparar raça com raça e o jogador não virar "novo".
+// Só quando a coleta não tem o MMR da raça atual é que ela fica de fora do histórico da conta.
+function naRacaAtual(jogo: JogoId, e: EntradaColetada): EntradaColetada | null {
+  if (jogo !== "wc3" || !e.faccao) return e;
   const atual = ultima.get(chave(jogo, e.idExterno))?.e.faccao;
-  return !atual || atual === e.faccao;
+  if (!atual || atual === e.faccao) return e;
+  const mesma = e.outrasRacas?.find((o) => o.faccao === atual);
+  if (!mesma) return null;
+  const outras = [
+    { faccao: e.faccao, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas },
+    ...(e.outrasRacas ?? []).filter((o) => o.faccao !== atual),
+  ].sort((a, b) => b.elo - a.elo);
+  // A posição mundial da coleta era a da outra raça; para a raça atual ela não é conhecida.
+  return { ...e, faccao: atual, elo: mesma.elo, vitorias: mesma.vitorias, derrotas: mesma.derrotas, posicaoMundial: null, outrasRacas: outras };
 }
 
 export interface InfoSnapshot {
@@ -263,7 +272,9 @@ const INFO = new Map<string, InfoSnapshot>();
 for (const jogo of JOGOS_IDS) {
   SNAPSHOTS[jogo] = BRUTOS[jogo].map((s, i) => {
     const entradas: EntradaRanking[] = s.entradas
-      .filter((e) => entra(jogo, e) && !repetidas.has(chave(jogo, e.idExterno)) && mesmaRaca(jogo, e))
+      .filter((e) => entra(jogo, e) && !repetidas.has(chave(jogo, e.idExterno)))
+      .map((e) => naRacaAtual(jogo, e))
+      .filter((e): e is EntradaColetada => e !== null)
       .sort((a, b) => b.elo - a.elo)
       .map((e, pos) => ({
         contaId: contaPorChave.get(chave(jogo, e.idExterno))!,

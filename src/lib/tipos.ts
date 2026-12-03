@@ -122,8 +122,11 @@ export interface LinhaVisivel {
   perfilExterno: { site: string; url: string } | null;
   /** ELO ao longo do período, do mais antigo ao atual (para o mini gráfico). */
   serie: number[];
-  /** WC3: outras raças do jogador, para ele aparecer também no filtro de cada uma. */
-  outras?: { faccao: string; cor: string; elo: number }[];
+  /**
+   * WC3: outras raças do jogador, para ele aparecer também no filtro de cada uma, com a variação
+   * do MMR dessa raça no período (null quando não há o MMR dela no início do período) e a série.
+   */
+  outras?: { faccao: string; cor: string; elo: number; variacaoElo: number | null; serie: number[] }[];
 }
 
 /** O mínimo que o cálculo de destaques precisa de uma linha. */

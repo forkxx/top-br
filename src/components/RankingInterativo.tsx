@@ -31,8 +31,12 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** Rótulo do filtro para quem a fonte não informa raça, civilização ou deus. */
 const SEM_INFO = "Sem informação";
 
-/** Linha do filtro de raça; `principal` marca quem entra pela raça secundária (e qual é a principal). */
-type LinhaFiltro = LinhaVisivel & { principal?: string };
+/**
+ * Linha do filtro de raça; `principal` marca quem entra pela raça secundária (e qual é a principal).
+ * Nessas linhas, `variacaoElo` e `serie` são do MMR da raça secundária; `semVarRaca` diz que a coleta
+ * do início do período não tinha o MMR dela (a raça ainda não tinha 20 partidas, por exemplo).
+ */
+type LinhaFiltro = LinhaVisivel & { principal?: string; semVarRaca?: boolean };
 
 /**
  * Quem aparece no filtro de uma facção: quem tem ela como principal e, no WC3, quem também joga
@@ -43,7 +47,17 @@ function linhasDaFaccao(linhas: LinhaVisivel[], faccao: string): LinhaFiltro[] {
   for (const l of linhas) {
     if (l.faccao === faccao) lista.push(l);
     const outra = faccao ? l.outras?.find((o) => o.faccao === faccao) : undefined;
-    if (outra) lista.push({ ...l, faccao, corFaccao: outra.cor, elo: outra.elo, principal: l.faccao });
+    if (outra)
+      lista.push({
+        ...l,
+        faccao,
+        corFaccao: outra.cor,
+        elo: outra.elo,
+        variacaoElo: outra.variacaoElo ?? 0,
+        serie: outra.serie,
+        principal: l.faccao,
+        semVarRaca: outra.variacaoElo === null,
+      });
   }
   return lista.sort((a, b) => b.elo - a.elo || a.posicao - b.posicao);
 }
@@ -334,10 +348,14 @@ export function RankingInterativo({
                     </div>
                   </td>
                   <td className="hide-s">
-                    <Sparkline pontos={l.principal ? [] : l.serie} rotulo={jogo.rating} />
+                    <Sparkline pontos={l.serie} rotulo={jogo.rating} />
                   </td>
                   <td className="num elo">{l.elo}</td>
-                  {comVar ? <td className="num">{l.principal || l.novo || l.semHistorico ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}</td> : null}
+                  {comVar ? (
+                    <td className="num">
+                      {l.semHistorico || (l.principal ? l.semVarRaca : l.novo) ? <span className="same">–</span> : <VariacaoElo valor={l.variacaoElo} />}
+                    </td>
+                  ) : null}
                   <td className="num hide-m civ">{!l.principal && l.mundial ? `${jogo.posicaoMundialEstimada ? "~" : ""}#${l.mundial}` : "–"}</td>
                 </tr>
               ))}

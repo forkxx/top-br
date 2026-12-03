@@ -123,19 +123,40 @@ export function totalRastreado(jogoId: JogoId): number {
   return snapshotAtual(jogoId)?.entradas.length ?? 0;
 }
 
-/** Até `max` pontos de ELO da conta entre o início do período e agora. */
-export function serieDaConta(contaId: string, jogoId: JogoId, periodo: Periodo, max = 32): number[] {
+/**
+ * Até `max` pontos de ELO da conta entre o início do período e agora. Com `raca` (WC3), o MMR
+ * dessa raça secundária, nas coletas que o trazem.
+ */
+export function serieDaConta(contaId: string, jogoId: JogoId, periodo: Periodo, max = 32, raca?: string): number[] {
   const lista = snapshotsDoJogo(jogoId);
   const inicio = snapshotInicioPeriodo(jogoId, periodo);
   const janela = inicio ? lista.slice(lista.indexOf(inicio)) : [];
   const pontos: number[] = [];
   for (const s of janela) {
     const e = s.entradas.find((x) => x.contaId === contaId);
-    if (e) pontos.push(e.elo);
+    const elo = raca ? e?.outrasRacas?.find((o) => o.faccao === raca)?.elo : e?.elo;
+    if (elo !== undefined) pontos.push(elo);
   }
   if (pontos.length <= max) return pontos;
   // Reduz mantendo o primeiro e o último ponto.
   return Array.from({ length: max }, (_, i) => pontos[Math.round((i * (pontos.length - 1)) / (max - 1))]);
+}
+
+/** Entradas da coleta do início do período, por conta (null sem histórico para comparar). */
+const cacheInicio = new Map<string, Map<string, EntradaRanking> | null>();
+function entradasDoInicio(jogoId: JogoId, periodo: Periodo): Map<string, EntradaRanking> | null {
+  const k = `${jogoId}|${periodo}`;
+  if (!cacheInicio.has(k)) {
+    const s = temHistorico(jogoId, periodo) ? snapshotInicioPeriodo(jogoId, periodo) : undefined;
+    cacheInicio.set(k, s ? new Map(s.entradas.map((e) => [e.contaId, e])) : null);
+  }
+  return cacheInicio.get(k)!;
+}
+
+/** Variação do MMR de uma raça secundária no período; null quando a coleta do início não tem essa raça. */
+function variacaoDaOutra(l: LinhaRanking, periodo: Periodo, faccao: string, elo: number): number | null {
+  const velha = entradasDoInicio(l.conta.jogoId, periodo)?.get(l.conta.id)?.outrasRacas?.find((o) => o.faccao === faccao);
+  return velha ? elo - velha.elo : null;
 }
 
 export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
@@ -160,7 +181,15 @@ export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
     perfilExterno: linksDaConta(l.conta)[0] ?? null,
     serie: serieDaConta(l.conta.id, l.conta.jogoId, periodo),
     ...(l.atual.outrasRacas?.length && faccaoVisivel(l.conta.jogoId, l.conta.faccaoPrincipal)
-      ? { outras: l.atual.outrasRacas.map((r) => ({ faccao: r.faccao, cor: corDaFaccao(l.conta.jogoId, r.faccao), elo: r.elo })) }
+      ? {
+          outras: l.atual.outrasRacas.map((r) => ({
+            faccao: r.faccao,
+            cor: corDaFaccao(l.conta.jogoId, r.faccao),
+            elo: r.elo,
+            variacaoElo: variacaoDaOutra(l, periodo, r.faccao, r.elo),
+            serie: serieDaConta(l.conta.id, l.conta.jogoId, periodo, 32, r.faccao),
+          })),
+        }
       : {}),
   };
 }
