@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-03T09:00:29.617Z",
+  "coletadoEm": "2026-12-03T12:00:35.878Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6698,"posicaoMundial":1,"vitorias":119,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-1","idPerfil":"5124994","nick":"Serral","elo":6644,"posicaoMundial":2,"vitorias":25,"derrotas":12,"pais":"fi","faccao":"Zerg","avatar":null},
@@ -22,12 +22,12 @@
     {"idExterno":"pro-86","idPerfil":"745333","nick":"Chance","elo":6131,"posicaoMundial":15,"vitorias":102,"derrotas":14,"pais":"kr","faccao":"Protoss","avatar":null},
     {"idExterno":"8703807","idPerfil":"8703807","nick":"IIIIIIIIII","elo":6098,"posicaoMundial":16,"vitorias":30,"derrotas":16,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-288","idPerfil":"1034795","nick":"ART","elo":6084,"posicaoMundial":17,"vitorias":40,"derrotas":20,"pais":"ru","faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-35","idPerfil":"242306","nick":"Gerald","elo":6077,"posicaoMundial":18,"vitorias":57,"derrotas":38,"pais":"pl","faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-26","idPerfil":"174570","nick":"Krystianer","elo":6039,"posicaoMundial":19,"vitorias":53,"derrotas":14,"pais":"pl","faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-26","idPerfil":"174570","nick":"Krystianer","elo":6083,"posicaoMundial":18,"vitorias":59,"derrotas":14,"pais":"pl","faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-35","idPerfil":"242306","nick":"Gerald","elo":6077,"posicaoMundial":19,"vitorias":57,"derrotas":38,"pais":"pl","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-169","idPerfil":"1124870","nick":"Nicoract","elo":6031,"posicaoMundial":20,"vitorias":222,"derrotas":140,"pais":"ru","faccao":"Terran","avatar":null},
-    {"idExterno":"341074546","idPerfil":"341074546","nick":"YoumuKonpaku","elo":6011,"posicaoMundial":21,"vitorias":56,"derrotas":35,"pais":null,"faccao":"Terran","avatar":null},
-    {"idExterno":"pro-7","idPerfil":"682497","nick":"Neeb","elo":6003,"posicaoMundial":22,"vitorias":120,"derrotas":65,"pais":"us","faccao":"Protoss","avatar":null},
-    {"idExterno":"341391075","idPerfil":"341391075","nick":"iiiiiiiiiiii","elo":6002,"posicaoMundial":23,"vitorias":112,"derrotas":17,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"341391075","idPerfil":"341391075","nick":"iiiiiiiiiiii","elo":6012,"posicaoMundial":21,"vitorias":113,"derrotas":17,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"341074546","idPerfil":"341074546","nick":"YoumuKonpaku","elo":6011,"posicaoMundial":22,"vitorias":56,"derrotas":35,"pais":null,"faccao":"Terran","avatar":null},
+    {"idExterno":"pro-7","idPerfil":"682497","nick":"Neeb","elo":6003,"posicaoMundial":23,"vitorias":120,"derrotas":65,"pais":"us","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-78","idPerfil":"77050","nick":"DisK","elo":5986,"posicaoMundial":24,"vitorias":32,"derrotas":5,"pais":"ca","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-45","idPerfil":"1344267","nick":"SortOf","elo":5963,"posicaoMundial":25,"vitorias":30,"derrotas":8,"pais":"se","faccao":"Zerg","avatar":null}
   ]
