@@ -26,7 +26,7 @@ import {
   TituloDuplo,
 } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
-import { GERAL, CabecaGeral, IconeJogo, TODOS, periodoReal, rodapeGeral, siglas, variacoes, type ItemVariacao } from "./cartoes-variacao";
+import { GERAL, CabecaGeral, IconeJogo, TODOS, periodoReal, NOTA_RACAS, rodapeGeral, siglas, variacoes, type ItemVariacao } from "./cartoes-variacao";
 import { faccaoVisivel } from "./faccoes";
 import { comSinal } from "./formato";
 import { JOGOS, infoPeriodo } from "./jogos";
@@ -124,7 +124,7 @@ function Bloco({ itens, sobe, largura, s, marcar, vazio, nickPx }: { itens: Item
         </div>
       </div>
       {itens.length ? (
-        itens.map((it, k) => <Linha key={it.l.conta.id + it.jogo.id} item={it} i={k + 1} largura={largura} s={s} marcar={marcar} nickPx={nickPx} />)
+        itens.map((it, k) => <Linha key={it.l.conta.id + it.jogo.id + (it.outraRaca ?? "")} item={it} i={k + 1} largura={largura} s={s} marcar={marcar} nickPx={nickPx} />)
       ) : (
         <div style={{ display: "flex", fontSize: 26 * s, color: CLARO, padding: `${12 * s}px 0` }}>{vazio}</div>
       )}
@@ -213,11 +213,12 @@ export function legendaPontos(periodo: Periodo): string {
   const real = periodoReal(r.comHistorico, periodo);
   const info = { ...infoPeriodo(periodo), texto: r.comHistorico.length ? real.texto : infoPeriodo(periodo).texto };
   if (!r.comHistorico.length) return `Os rankings do Top BR ainda não têm histórico para comparar ${info.texto}.`;
-  const linha = (x: ItemVariacao, i: number) => `${i + 1}. ${x.l.conta.nickNoJogo} (${x.jogo.sigla}): ${comSinal(x.pontos)} de ${x.jogo.rating}`;
+  const linha = (x: ItemVariacao, i: number) => `${i + 1}. ${x.l.conta.nickNoJogo} (${x.jogo.sigla}${x.outraRaca ? `, ${x.outraRaca}` : ""}): ${comSinal(x.pontos)} de ${x.jogo.rating}`;
   const partes = [`📊 Maiores ganhos e perdas de ELO/MMR no Top BR, todos os jogos juntos, ${info.texto}`];
   partes.push(r.ganhos.length ? `\n📈 Quem mais ganhou pontos:\n${r.ganhos.map(linha).join("\n")}` : "\n📈 Ninguém ganhou pontos no período.");
   partes.push(r.perdas.length ? `\n📉 Quem mais perdeu pontos:\n${r.perdas.map(linha).join("\n")}` : "\n📉 Ninguém perdeu pontos no período.");
   partes.push("\n(Ordem pelos pontos de rating ganhos ou perdidos. Cada jogo tem a sua escala: o MMR do StarCraft II, por exemplo, é bem maior que o ELO dos Age.)");
+  if ([...r.ganhos, ...r.perdas].some((x) => x.outraRaca)) partes.push(NOTA_RACAS);
   if (real.nota) partes.push(`${real.nota}.`);
   if (r.semHistorico.length) partes.push(`Ainda sem histórico ${info.naJanela}: ${siglas(r.semHistorico)}.`);
   return partes.join("\n");

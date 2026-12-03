@@ -41,7 +41,7 @@ import { faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, diaMesHora } from "./formato";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { JOGOS, buscarJogo, infoPeriodo } from "./jogos";
-import { dataDaColeta, janelaDoPeriodo, rankingDoJogo } from "./ranking";
+import { dataDaColeta, janelaDoPeriodo, rankingDoJogo, snapshotInicioPeriodo } from "./ranking";
 import { janelaGeral, rotuloJanela, textoJanela } from "./janela";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
@@ -76,6 +76,11 @@ export interface ItemVariacao {
   pontos: number;
   /** Variação percentual sobre o rating do início do período. */
   pct: number;
+  /**
+   * WC3: linha de uma raça que não é a principal da conta (o mesmo jogador pode aparecer uma vez por
+   * raça). Nessa linha `l.conta.faccaoPrincipal`, `l.atual.elo` e `pontos` são do MMR dessa raça.
+   */
+  outraRaca?: string;
 }
 
 export interface ResultadoVariacao {
@@ -101,8 +106,44 @@ function itensDoJogo(jogoId: JogoId, periodo: Periodo, sobe: boolean): { itens: 
       const inicio = l.atual.elo - l.variacaoElo;
       return { l: paraCartao(l), jogo, pontos: l.variacaoElo, pct: inicio > 0 ? (l.variacaoElo / inicio) * 100 : 0 };
     });
+  if (jogoId === "wc3") itens.push(...itensDeOutrasRacas(jogoId, periodo, linhas, sobe));
   return { itens, historico: true };
 }
+
+/**
+ * WC3 (pedido do Max): cada raça tem o próprio MMR, então quem jogou com outra raça no período entra
+ * também com uma linha dessa raça, com a variação do MMR dela (nunca somada à da raça principal).
+ * Só entra a raça que a conta já tinha na coleta do início do período; uma raça nova não tem com o
+ * que comparar.
+ */
+function itensDeOutrasRacas(jogoId: JogoId, periodo: Periodo, linhas: LinhaRanking[], sobe: boolean): ItemVariacao[] {
+  const jogo = buscarJogo(jogoId)!;
+  const inicio = new Map((snapshotInicioPeriodo(jogoId, periodo)?.entradas ?? []).map((e) => [e.contaId, e]));
+  const itens: ItemVariacao[] = [];
+  for (const l of linhas) {
+    if (l.novo || l.semHistorico) continue;
+    for (const r of l.atual.outrasRacas ?? []) {
+      const velha = inicio.get(l.conta.id)?.outrasRacas?.find((o) => o.faccao === r.faccao);
+      if (!velha) continue;
+      const pontos = r.elo - velha.elo;
+      if (sobe ? pontos <= 0 : pontos >= 0) continue;
+      const linha: LinhaRanking = {
+        ...l,
+        conta: { ...l.conta, faccaoPrincipal: r.faccao },
+        atual: { ...l.atual, elo: r.elo, vitorias: r.vitorias, derrotas: r.derrotas },
+        variacaoElo: pontos,
+      };
+      itens.push({ l: paraCartao(linha), jogo, pontos, pct: velha.elo > 0 ? (pontos / velha.elo) * 100 : 0, outraRaca: r.faccao });
+    }
+  }
+  return itens;
+}
+
+/** Nota das legendas quando entra uma linha de raça que não é a principal. */
+export const NOTA_RACAS = "(No Warcraft 3 cada raça tem o próprio MMR: quem jogou com mais de uma raça aparece uma vez por raça, com a variação de cada uma.)";
+
+/** Texto da raça para a legenda: "Elfinho (Orc)" quando a linha é de uma raça que não é a principal. */
+export const nickComRaca = (x: ItemVariacao) => (x.outraRaca ? `${x.l.conta.nickNoJogo} (${x.outraRaca})` : x.l.conta.nickNoJogo);
 
 /** Maiores altas (ou quedas) de rating: de um jogo, por pontos; de todos os jogos, por percentual. */
 export function variacoes(alvo: JogoOuTodos, periodo: Periodo, sobe: boolean, criterio: "auto" | "pontos" = "auto"): ResultadoVariacao {
@@ -249,9 +290,11 @@ function Heroi({ item, geral, largura, s, marcar }: { item: ItemVariacao; geral:
   const larguraTexto = largura - avatar - 28 * s;
   const sobraNick = larguraTexto - (faccao ? 64 * s : 0);
   const tamNick = caber(l.conta.nickNoJogo, sobraNick, 92 * s);
-  const sub = geral
-    ? `${pctComSinal(item.pct)} · #${l.atual.posicaoBR} do Brasil no ${jogo.sigla}`
-    : `Agora #${l.atual.posicaoBR} do Brasil · ${textoPosicao(l)}`;
+  const sub = item.outraRaca
+    ? `${geral ? `${pctComSinal(item.pct)} · ` : ""}Jogando de ${item.outraRaca} · ${l.atual.elo} de ${jogo.rating}`
+    : geral
+      ? `${pctComSinal(item.pct)} · #${l.atual.posicaoBR} do Brasil no ${jogo.sigla}`
+      : `Agora #${l.atual.posicaoBR} do Brasil · ${textoPosicao(l)}`;
   return (
     <div style={{ display: "flex", flexDirection: "column", width: largura }}>
       <div style={{ display: "flex", alignItems: "center", gap: 28 * s }}>
@@ -321,7 +364,7 @@ function Linha({
       {marcar ? <EspacoMarcar altura={36 * s} traco={Math.max(2, 3 * s)} largura={c.pilula * s} estilo={{ flexShrink: 0 }} /> : null}
       {/* Posição atual: coluna própria, em letra grande (o rótulo "AGORA" e a unidade ficam uma vez só no topo da lista). */}
       {geral ? null : (
-        <div style={{ display: "flex", width: COLUNA_AGORA * s, justifyContent: "flex-end", fontFamily: "Barlow, CJK", fontSize: 32 * s, color: "#ffffff" }}>{`#${l.atual.posicaoBR}`}</div>
+        <div style={{ display: "flex", width: COLUNA_AGORA * s, justifyContent: "flex-end", fontFamily: "Barlow, CJK", fontSize: 32 * s, color: "#ffffff" }}>{item.outraRaca ? "–" : `#${l.atual.posicaoBR}`}</div>
       )}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", width: c.valor * s, gap: 2 * s }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 * s, color: item.pontos > 0 ? SOBE : CAI }}>
@@ -369,7 +412,7 @@ function Lista({
             </div>
           )}
           {itens.slice(c * porColuna, (c + 1) * porColuna).map((it, k) => (
-            <Linha key={it.l.conta.id} item={it} i={inicio + c * porColuna + k} geral={geral} largura={larguraColuna} s={s} marcar={marcar} nickPx={nickPx} />
+            <Linha key={it.l.conta.id + (it.outraRaca ?? "")} item={it} i={inicio + c * porColuna + k} geral={geral} largura={larguraColuna} s={s} marcar={marcar} nickPx={nickPx} />
           ))}
         </div>
       ))}
@@ -537,14 +580,15 @@ export function legendaVariacao(alvo: JogoOuTodos, periodo: Periodo, modelo: Mod
   if (!r.itens.length) return `Ninguém ${sobe ? "subiu" : "caiu"} de rating ${nome} ${info.texto}.`;
   const lista = r.itens
     .map((x, i) => {
-      const quem = geral ? `${x.l.conta.nickNoJogo} (${x.jogo.sigla})` : x.l.conta.nickNoJogo;
-      const extra = geral ? `, ${pctComSinal(x.pct)}` : `, agora #${x.l.atual.posicaoBR}`;
+      const quem = geral ? `${x.l.conta.nickNoJogo} (${x.jogo.sigla}${x.outraRaca ? `, ${x.outraRaca}` : ""})` : nickComRaca(x);
+      const extra = geral ? `, ${pctComSinal(x.pct)}` : x.outraRaca ? "" : `, agora #${x.l.atual.posicaoBR}`;
       return `${i + 1}. ${quem}: ${comSinal(x.pontos)} de ${x.jogo.rating}${extra}`;
     })
     .join("\n");
   const abre = sobe ? `📈 Quem mais subiu ${nome} ${info.texto}` : `📉 Quem mais caiu ${nome} ${info.texto}`;
   const regra = geral ? "\n(Ordem pela variação percentual do rating de cada um no próprio jogo, porque as escalas de MMR e ELO são diferentes.)" : "";
   const notaReal = geral && real.nota ? `\n${real.nota}.` : "";
+  const notaRaca = r.itens.some((x) => x.outraRaca) ? `\n${NOTA_RACAS}` : "";
   const fora = geral && r.semHistorico.length ? `\nAinda sem histórico ${info.naJanela}: ${siglas(r.semHistorico)}.` : "";
-  return `${abre}:\n${lista}${regra}${notaReal}${fora}`;
+  return `${abre}:\n${lista}${regra}${notaReal}${fora}${notaRaca}`;
 }
