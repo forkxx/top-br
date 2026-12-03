@@ -9,12 +9,6 @@ export const MARCA = {
 /** Texto de marca dos cartões e do rodapé: "TOP BR BY FORKXX". */
 export const MARCA_CARTAO = `${MARCA.site} ${MARCA.assinatura}`.toUpperCase();
 
-/**
- * Texto do bloco "copiar e colar" no rodapé, ao lado do botão de instalar.
- * Para trocar, edite só esta linha (vazio esconde o bloco).
- */
-export const TEXTO_COPIAR_RODAPE = "https://forkxx.github.io/top-br/";
-
 // Página do workflow de coleta no GitHub Actions. O botão "Run workflow" dela
 // só funciona para quem tem permissão de escrita no repositório.
 export const COLETA_MANUAL_URL = "https://github.com/forkxx/top-br/actions/workflows/coleta.yml";
