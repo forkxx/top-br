@@ -27,6 +27,16 @@ const TRANSICAO = 0.9;
 const PAUSA = 0.3;
 const FINAL = 3;
 /**
+ * Encerramento (formatos com loop): a tabela fica parada na última coleta, sai em cascata e a capa
+ * entra por cima, parada até o fim do vídeo. A capa começa a entrar um pouco antes da tabela terminar de sair,
+ * para não ficar um quadro vazio entre as duas.
+ */
+const FINAL_PARADO = 2.2;
+const SAIDA_TABELA = 0.6;
+const SOBREPOE_SAIDA = 0.15;
+const ENTRADA_ENCERRAMENTO = 0.4;
+const ENCERRAMENTO = 1.3;
+/**
  * Bandeira do Brasil (proporção 10:7, o mesmo desenho da BandeiraBR dos PNGs) com o canto em `x, y` e largura `w`.
  */
 function pintarBandeiraBR(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
@@ -64,7 +74,6 @@ function pintarBandeiraBR(ctx: CanvasRenderingContext2D, x: number, y: number, w
 /** Capa de abertura parada, o tempo que ela leva para sumir e a fusão final com a capa (loop). */
 const CAPA = 1.2;
 const SAIDA_CAPA = 0.35;
-const FUSAO_LOOP = 0.4;
 /** Zona segura do stories (px): o Instagram cobre o topo e a base (a mesma regra dos PNGs). */
 const STORIES_TOPO = 250;
 const STORIES_BASE = 340;
@@ -111,8 +120,20 @@ const VISUAL: Record<
 /** Segundos até a lista aparecer (a capa de abertura vem antes). */
 const inicioLista = (formato: Formato) => (VISUAL[formato].capa ? CAPA : 0);
 
+/**
+ * Marcos de tempo da animação: `fimLista` (chega à última coleta), `saida` (a tabela começa a sair),
+ * `encerramento` (a capa final começa a entrar) e `total`. Sem loop, a tabela fica parada até o fim.
+ */
+function tempos(d: DadosAnimacao, formato: Formato) {
+  const fimLista = inicioLista(formato) + INTRO + Math.max(0, d.quadros.length - 1) * (TRANSICAO + PAUSA);
+  if (!VISUAL[formato].loop) return { fimLista, saida: Infinity, encerramento: Infinity, total: fimLista + FINAL };
+  const saida = fimLista + FINAL_PARADO;
+  const encerramento = saida + SAIDA_TABELA - SOBREPOE_SAIDA;
+  return { fimLista, saida, encerramento, total: encerramento + ENTRADA_ENCERRAMENTO + ENCERRAMENTO };
+}
+
 function duracao(d: DadosAnimacao, formato: Formato) {
-  return inicioLista(formato) + INTRO + Math.max(0, d.quadros.length - 1) * (TRANSICAO + PAUSA) + FINAL;
+  return tempos(d, formato).total;
 }
 
 /** Em que ponto da animação estamos: índice do quadro-chave (fracionário durante a transição). */
@@ -269,20 +290,13 @@ function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 const CORES_PODIO = ["#f5c542", "#c9d3db", "#d08a52"];
 type Fontes = { titulo: string; texto: string };
 
-/** Fundo padrão dos cartões (malha de hexágonos na cor do jogo), desenhado uma vez e reaproveitado em todos os quadros. */
-const fundosProntos = new Map<string, HTMLCanvasElement>();
+/**
+ * Fundo padrão dos cartões (malha de hexágonos na cor do jogo), desenhado direto em cada quadro.
+ * Antes ele ia para um canvas guardado e era copiado; no celular o navegador descarta esse canvas fora da tela
+ * (falta de memória, troca de aplicativo) sem avisar, e a animação ficava sem fundo, transparente.
+ */
 function pintarFundo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number) {
-  const chave = `${d.cor}|${W}|${H}`;
-  let pronto = fundosProntos.get(chave);
-  if (!pronto) {
-    pronto = document.createElement("canvas");
-    pronto.width = W;
-    pronto.height = H;
-    const c = pronto.getContext("2d");
-    if (c) pintarHexagonos(c, d.cor, W, H);
-    fundosProntos.set(chave, pronto);
-  }
-  ctx.drawImage(pronto, 0, 0);
+  pintarHexagonos(ctx, d.cor, W, H);
   ctx.fillStyle = d.cor;
   ctx.fillRect(0, 0, W, 12);
 }
@@ -551,7 +565,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   const story = formato === "stories";
   const op = VISUAL[formato];
   const icone = imagens.get(ICONE_JOGO)?.foto ?? null;
-  const total = duracao(d, formato);
+  const marcos = tempos(d, formato);
   const tLista = op.capa ? CAPA : 0;
   ctx.save();
   ctx.clearRect(0, 0, W, H);
@@ -565,11 +579,14 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   const margem = 60;
   const p = progresso(d, t, formato);
   const k = Math.round(p);
-  const fim = t >= total - FINAL;
+  const fim = t >= marcos.fimLista;
   const q0 = d.quadros[0];
   // Barra da linha do tempo: vazia quando a lista entra, cheia quando chega à última coleta.
-  const progressoLista = Math.max(0, Math.min(1, (t - tLista - INTRO) / Math.max(0.01, total - FINAL - tLista - INTRO)));
+  const progressoLista = Math.max(0, Math.min(1, (t - tLista - INTRO) / Math.max(0.01, marcos.fimLista - tLista - INTRO)));
   const linhaTempo = { progresso: progressoLista, atual: k, fim };
+  // Saída da tabela: cabeçalho, números e rodapé apagam juntos; as linhas saem em cascata para a esquerda.
+  const saindo = Math.max(0, Math.min(1, (t - marcos.saida) / SAIDA_TABELA));
+  ctx.globalAlpha = 1 - saindo;
 
   // Cabeçalho
   ctx.textBaseline = "alphabetic";
@@ -715,6 +732,13 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       alfa *= a;
       desloc = (1 - suave(a)) * 140;
     }
+    if (t > marcos.saida) {
+      // Saída em cascata, de cima para baixo, no mesmo tempo do resto da tabela.
+      const passo = (SAIDA_TABELA - 0.3) / (TOP - 1);
+      const a = Math.max(0, Math.min(1, (t - marcos.saida - (posR - 1) * passo) / 0.3));
+      alfa *= 1 - a;
+      desloc -= suave(a) * 140;
+    }
     if (alfa <= 0) continue;
     ctx.save();
     ctx.globalAlpha = alfa;
@@ -844,6 +868,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   ctx.textAlign = "left";
   pintarRodape(ctx, d, W, margem, story ? H - STORIES_BASE - 10 : H - 30, story, f);
 
+  ctx.globalAlpha = 1;
   // Capa sumindo por cima da lista que entra
   if (op.capa && t < tLista + SAIDA_CAPA) {
     ctx.globalAlpha = 1 - (t - tLista) / SAIDA_CAPA;
@@ -851,9 +876,9 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     pintarCapa(ctx, d, W, H, f, icone);
     ctx.globalAlpha = 1;
   }
-  // Loop sem tranco: no fim, funde com o primeiro quadro (a capa).
-  if (op.loop && t > total - FUSAO_LOOP) {
-    ctx.globalAlpha = Math.min(1, (t - (total - FUSAO_LOOP)) / FUSAO_LOOP);
+  // Encerramento: a capa entra enquanto a tabela termina de sair e fica parada até o fim (no GIF, emenda com o início).
+  if (op.loop && t > marcos.encerramento) {
+    ctx.globalAlpha = Math.min(1, (t - marcos.encerramento) / ENTRADA_ENCERRAMENTO);
     pintarFundo(ctx, d, W, H);
     if (op.capa) pintarCapa(ctx, d, W, H, f, icone);
     ctx.globalAlpha = 1;
@@ -1040,7 +1065,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     Promise.all([carregarFontes(f), emCarga]).then(([, imagens]) => {
       const passo = (agora: number) => {
         if (!vivo) return;
-        const t = reduzir ? total : ((agora - inicio) / 1000) % (total + 0.8);
+        // Mesma linha do tempo do MP4 (termina com a capa parada) e recomeça na capa do início.
+        const t = reduzir ? total : ((agora - inicio) / 1000) % total;
         ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
         desenhar(ctx, dados, formato, Math.min(t, total), f, imagens);
         if (!reduzir) quadro = requestAnimationFrame(passo);
@@ -1073,7 +1099,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       };
       // Paleta única, tirada do começo, do meio, da lista final e do último quadro.
       const total = duracao(dados, formato);
-      const amostras = [0, total / 2, total - FINAL, total].map(pintar);
+      const marcos = tempos(dados, formato);
+      const amostras = [0, total / 2, marcos.fimLista, total].map(pintar);
       const junta = new Uint8ClampedArray(amostras.reduce((s, a) => s + a.length, 0));
       let o = 0;
       for (const a of amostras) {
@@ -1102,8 +1129,9 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         t += PAUSA;
       }
       if (visual.loop) {
-        parado(total - FUSAO_LOOP - 0.0001, FINAL - FUSAO_LOOP);
-        animado(total - FUSAO_LOOP, total);
+        // Tabela parada, saída e entrada da capa. A capa parada do fim fica de fora: o GIF volta para a capa do início.
+        parado(marcos.fimLista + 0.0001, FINAL_PARADO);
+        animado(marcos.saida, marcos.encerramento + ENTRADA_ENCERRAMENTO);
       } else parado(total, FINAL);
       for (let i = 0; i < trechos.length; i++) {
         const px = pintar(trechos[i].t);

@@ -203,7 +203,12 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
     // Só as coletas com o MMR das raças secundárias dão a posição na raça; as mais antigas ficam de fora.
     const validas = janela.filter(temRacasSecundarias);
     if (!validas.length) return { ...base, indisponivel: `As coletas de ${jogo.nome} ${info.texto} ainda não trazem o MMR por raça.` };
-    if (validas[0] !== janela[0]) {
+    if (validas[0] !== janela[0] && janelaReal?.parcial) {
+      // Semana ou mês ainda incompletos: o período já começa "na coleta mais antiga disponível", então a
+      // animação por raça começa na primeira coleta com o MMR por raça e a variação de posição compara com ela
+      // (a capa e o subtítulo mostram essa data). Antes ficava tudo "–" aqui.
+      avisoRaca = `O MMR por raça só passou a ser coletado em ${new Date(validas[0].coletadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}: a animação por raça começa nessa coleta e a variação de posição compara com ela (a capa mostra as datas de verdade).`;
+    } else if (validas[0] !== janela[0]) {
       variacaoComprovada = false;
       avisoRaca = `O MMR por raça só passou a ser coletado em ${new Date(validas[0].coletadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}, depois do início do período. A animação começa nessa coleta e a variação aparece como "–", porque a posição na raça no início do período não é comprovável.`;
     }
