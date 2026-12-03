@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-03T01:57:59.368Z",
+  "coletadoEm": "2026-12-03T03:00:30.798Z",
   "entradas": [
     {"idExterno":"1270139","nick":"Beasty","elo":2180,"posicaoMundial":1,"vitorias":6,"derrotas":0,"pais":"rs","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/67f1aea6fab9345ec84ba1f7526ce59bf7a7cbf6_medium.jpg"},
     {"idExterno":"20985555","nick":"NSG!The Lucky Noob","elo":2084,"posicaoMundial":2,"vitorias":5,"derrotas":0,"pais":"eg","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/160e7c445291112fc30a2b33776198da13d43de9_medium.jpg"},
@@ -29,6 +29,6 @@
     {"idExterno":"23488978","nick":"InnocenCe","elo":1745,"posicaoMundial":22,"vitorias":9,"derrotas":6,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"22633599","nick":"Xyra","elo":1743,"posicaoMundial":23,"vitorias":6,"derrotas":5,"pais":"de","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/40752ff1452dcbe69002499797452a504f84d167_medium.jpg"},
     {"idExterno":"22671670","nick":"No Meta","elo":1729,"posicaoMundial":24,"vitorias":5,"derrotas":0,"pais":"br","faccao":"Casa de Lancaster","avatar":null},
-    {"idExterno":"17507493","nick":"难道 i 真 yes Ru J Sang","elo":1728,"posicaoMundial":25,"vitorias":5,"derrotas":0,"pais":"cn","faccao":null,"avatar":null}
+    {"idExterno":"20591106","nick":"如果能回到过去就好了","elo":1726,"posicaoMundial":25,"vitorias":7,"derrotas":6,"pais":"us","faccao":null,"avatar":null}
   ]
 }
