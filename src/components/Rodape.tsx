@@ -1,11 +1,13 @@
 import Link from "@/components/LinkIntencao";
 import { CONTAS, ESTADO, TEXTO_RITMO } from "@/lib/dados";
 import { JOGOS } from "@/lib/jogos";
-import { MARCA, MARCA_CARTAO } from "@/lib/marca";
+import { MARCA, MARCA_CARTAO, TEXTO_COPIAR_RODAPE } from "@/lib/marca";
 import { dataDaColeta, jogosComDados, snapshotAtual } from "@/lib/ranking";
 import { IconeJogo } from "./IconeJogo";
 import { LogoIcone } from "./LogoIcone";
 import { AtualizadoLocal } from "./rodape/AtualizadoLocal";
+import { CopiarComando } from "./rodape/CopiarComando";
+import { InstalarApp } from "./rodape/InstalarApp";
 import { SincronizarAdmin } from "./rodape/SincronizarAdmin";
 import { StatusFontes, type FonteStatus } from "./rodape/StatusFontes";
 import { VoltarTopo } from "./rodape/VoltarTopo";
@@ -66,6 +68,19 @@ export function Rodape() {
         </div>
         <VoltarTopo />
       </div>
+      <section className="wrap faixa-app" aria-labelledby="titulo-app">
+        <div className="faixa-app-texto">
+          <h3 id="titulo-app">Top BR no seu celular</h3>
+          <p>Instale como aplicativo: abre direto da tela inicial, em tela cheia, sem procurar o link.</p>
+        </div>
+        <InstalarApp />
+        {TEXTO_COPIAR_RODAPE ? (
+          <div className="faixa-app-copiar">
+            <span>Copie e cole:</span>
+            <CopiarComando texto={TEXTO_COPIAR_RODAPE} rotulo="Texto para copiar" />
+          </div>
+        ) : null}
+      </section>
       <div className="wrap fcols">
         <nav aria-label="Rankings por jogo">
           <h3>Rankings</h3>

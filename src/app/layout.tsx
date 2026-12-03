@@ -65,10 +65,18 @@ export const viewport: Viewport = {
   ],
 };
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+// Roda antes do React: guarda o pedido de instalação do navegador (o botão do rodapé usa depois)
+// e registra o service worker que torna o site instalável como aplicativo.
+const SCRIPT_APP = `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pedidoInstalacao=e});
+if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("${BASE_PATH}/sw.js",{scope:"${BASE_PATH}/"}).catch(function(){})});`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${barlow.variable} ${inter.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APP }} />
         {children}
         <Rodape />
       </body>
