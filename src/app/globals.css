@@ -359,6 +359,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .painel-jogador { max-width: 420px; }
 .painel-detalhe .previas { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr) minmax(0, 1.75fr); }
 .painel-detalhe .previas.so-feed, .painel-detalhe .previas.carta { grid-template-columns: minmax(0, 460px); }
+/* Blocos de um item só (animação MP4/GIF e avisos) ocupam a largura toda, não a primeira coluna estreita da grade de 3. */
+.previas.gif, .previas.unica, .painel-detalhe .previas.gif, .painel-detalhe .previas.unica { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 900px) { .painel-detalhe .previas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .painel-detalhe .previa.horizontal { grid-column: 1 / -1; } }
 @media (max-width: 600px) {
   .painel-abas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

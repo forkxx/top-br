@@ -513,7 +513,7 @@ export function EstudioCartoes({
               <AnimacaoSobDemanda key={chaveIntl} chave={chaveIntl} />
             </div>
           ) : ehJogador && (foraDoTop || jogadores[jogo].length === 0) ? (
-            <div className="previas">
+            <div className="previas unica">
               <div className="pedido-cartao">
                 <p className="meta">
                   {foraDoTop

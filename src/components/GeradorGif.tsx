@@ -1440,7 +1440,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
 
   if (dados.indisponivel) {
     return (
-      <div className="previas">
+      <div className="previas unica">
         <p className="meta gif-aviso">{dados.indisponivel}</p>
       </div>
     );
