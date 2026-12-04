@@ -29,7 +29,7 @@ function situacaoInicial(): Situacao {
 }
 
 /** Botão "Instalar aplicativo": usa o pedido nativo do navegador e, onde não existe (iPhone), mostra o passo a passo. */
-export function InstalarApp() {
+export function InstalarApp({ compacto = false }: { compacto?: boolean }) {
   const [situacao, setSituacao] = useState<Situacao>("carregando");
   const [ajuda, setAjuda] = useState(false);
 
@@ -70,18 +70,18 @@ export function InstalarApp() {
   if (situacao === "instalado") {
     return (
       <p className="instalar-ok">
-        <span aria-hidden="true">✓</span> Aplicativo instalado neste aparelho
+        <span aria-hidden="true">✓</span> {compacto ? "App instalado" : "Aplicativo instalado neste aparelho"}
       </p>
     );
   }
 
   return (
-    <div className="instalar">
-      <button type="button" className="botao-instalar" onClick={instalar} aria-expanded={situacao === "pronto" ? undefined : ajuda}>
+    <div className={compacto ? "instalar instalar-compacto" : "instalar"}>
+      <button type="button" className={compacto ? "botao-instalar-mini" : "botao-instalar"} onClick={instalar} aria-expanded={situacao === "pronto" ? undefined : ajuda}>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        Instalar aplicativo
+        {compacto ? "Instalar app" : "Instalar aplicativo"}
       </button>
       {ajuda ? (
         <div className="instalar-ajuda" role="note">

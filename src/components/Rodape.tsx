@@ -7,6 +7,7 @@ import { IconeJogo } from "./IconeJogo";
 import { LogoIcone } from "./LogoIcone";
 import { AtualizadoLocal } from "./rodape/AtualizadoLocal";
 import { InstalarApp } from "./rodape/InstalarApp";
+import { Sanfona } from "./rodape/Sanfona";
 import { SincronizarAdmin } from "./rodape/SincronizarAdmin";
 import { StatusFontes, type FonteStatus } from "./rodape/StatusFontes";
 import { VoltarTopo } from "./rodape/VoltarTopo";
@@ -52,29 +53,24 @@ export function Rodape() {
   return (
     <footer className="band rodape" id="sobre">
       <div className="faixa-bandeira" aria-hidden="true" />
-      <div className="wrap rodape-topo">
-        <div>
+      <div className="wrap fcols">
+        <div className="col-marca">
           <span className="logo-pe">
             <LogoIcone />
             {MARCA_CARTAO}
           </span>
           {total.jogadores > 0 ? (
             <p className="contador-br">
-              Rastreando <b>{fmt.format(total.jogadores)}</b> brasileiros em <b>{total.jogos}</b>{" "}
-              {total.jogos === 1 ? "jogo" : "jogos"}
+              Rastreando <b>{fmt.format(total.jogadores)}</b> brasileiros{" "}
+              <span className="sem-quebra">
+                em <b>{total.jogos}</b> {total.jogos === 1 ? "jogo" : "jogos"}
+              </span>
             </p>
           ) : null}
+          <p className="autor-pe">
+            Um projeto de <b>{MARCA.autor}</b>
+          </p>
         </div>
-        <VoltarTopo />
-      </div>
-      <section className="wrap faixa-app" aria-labelledby="titulo-app">
-        <div className="faixa-app-texto">
-          <h3 id="titulo-app">Top BR no seu celular</h3>
-          <p>Instale como aplicativo: abre direto da tela inicial, em tela cheia, sem procurar o link.</p>
-        </div>
-        <InstalarApp />
-      </section>
-      <div className="wrap fcols">
         <nav aria-label="Rankings por jogo">
           <h3>Rankings</h3>
           <ul className="links-jogos">
@@ -90,46 +86,50 @@ export function Rodape() {
           </ul>
         </nav>
         <div>
-          <h3>Fontes</h3>
-          <StatusFontes fontes={statusDasFontes()} />
-          <p className="aviso-fontes">
-            Dados públicos dos ladders, coletados {TEXTO_RITMO}, todos os jogos juntos. Nenhuma fonte é oficial da Microsoft ou da
-            Blizzard. <Link href="/sobre">Saiba mais</Link>.
-          </p>
+          <Sanfona titulo="Fontes">
+            <StatusFontes fontes={statusDasFontes()} />
+            <p className="aviso-fontes">
+              Dados públicos dos ladders, coletados {TEXTO_RITMO}, todos os jogos juntos. Nenhuma fonte é oficial da Microsoft ou
+              da Blizzard. <Link href="/sobre">Saiba mais</Link>.
+            </p>
+          </Sanfona>
         </div>
         <nav aria-label="Ajuda">
-          <h3>Ajuda</h3>
-          <ul className="links-rodape">
-            <li>
-              <Link href="/sobre">Como o ranking funciona</Link>
-            </li>
-            <li>
-              <Link href="/sobre#pedidos">Incluir, corrigir ou remover um jogador</Link>
-            </li>
-          </ul>
+          <Sanfona titulo="Ajuda">
+            <ul className="links-rodape">
+              <li>
+                <Link href="/sobre">Como o ranking funciona</Link>
+              </li>
+              <li>
+                <Link href="/sobre#pedidos">Incluir, corrigir ou remover um jogador</Link>
+              </li>
+            </ul>
+          </Sanfona>
         </nav>
         <nav aria-label="Projeto">
-          <h3>Projeto</h3>
-          <ul className="links-rodape">
-            <li>
-              <Link href="/jogadores">Todos os jogadores</Link>
-            </li>
-            <li>
-              <Link href="/cartoes">Cartões para redes sociais</Link>
-            </li>
-            <li>
-              <Link href="/sobre">Sobre o Top BR</Link>
-            </li>
-          </ul>
+          <Sanfona titulo="Projeto">
+            <ul className="links-rodape">
+              <li>
+                <Link href="/jogadores">Todos os jogadores</Link>
+              </li>
+              <li>
+                <Link href="/cartoes">Cartões para redes sociais</Link>
+              </li>
+              <li>
+                <Link href="/sobre">Sobre o Top BR</Link>
+              </li>
+            </ul>
+          </Sanfona>
         </nav>
       </div>
       <div className="wrap assinatura">
-        <span>
-          Um projeto de <b>{MARCA.autor}</b>
-        </span>
         <span className="sincronizar">
           {ultima ? <AtualizadoLocal iso={ultima.toISOString()} /> : null}
           <SincronizarAdmin />
+        </span>
+        <span className="acoes-pe">
+          <InstalarApp compacto />
+          <VoltarTopo />
         </span>
       </div>
     </footer>
