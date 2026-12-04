@@ -253,11 +253,23 @@ function naRacaAtual(jogo: JogoId, e: EntradaColetada): EntradaColetada | null {
   const mesma = e.outrasRacas?.find((o) => o.faccao === atual);
   if (!mesma) return null;
   const outras = [
-    { faccao: e.faccao, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas },
+    { faccao: e.faccao, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas, ...(e.nivel !== undefined ? { nivel: e.nivel } : {}) },
     ...(e.outrasRacas ?? []).filter((o) => o.faccao !== atual),
   ].sort((a, b) => b.elo - a.elo);
-  // A posição mundial da coleta era a da outra raça; para a raça atual ela não é conhecida.
-  return { ...e, faccao: atual, elo: mesma.elo, vitorias: mesma.vitorias, derrotas: mesma.derrotas, posicaoMundial: null, outrasRacas: outras };
+  // A posição mundial da coleta era a da outra raça; para a raça atual ela não é conhecida. O nível também
+  // passa a ser o da raça atual (ausente quando a coleta ainda não gravava o nível das outras raças).
+  const { nivel: _nivel, ...resto } = e;
+  void _nivel;
+  return {
+    ...resto,
+    faccao: atual,
+    elo: mesma.elo,
+    vitorias: mesma.vitorias,
+    derrotas: mesma.derrotas,
+    posicaoMundial: null,
+    outrasRacas: outras,
+    ...(mesma.nivel !== undefined ? { nivel: mesma.nivel } : {}),
+  };
 }
 
 export interface InfoSnapshot {
@@ -284,6 +296,7 @@ for (const jogo of JOGOS_IDS) {
         vitorias: e.vitorias,
         derrotas: e.derrotas,
         ...(e.outrasRacas?.length ? { outrasRacas: e.outrasRacas } : {}),
+        ...(typeof e.nivel === "number" ? { nivel: e.nivel } : {}),
       }));
     const id = `${jogo}-${i}`;
     INFO.set(id, { temporada: s.temporada, reconstruido: !!s.reconstruido, fonte: s.fonte });

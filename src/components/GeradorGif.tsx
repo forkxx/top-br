@@ -334,8 +334,9 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
     const wb = 130 * e;
     pintarBandeiraBR(ctx, W / 2 - wb / 2, y(280), wb);
   }
-  // Linha extra: a raça (animação por raça) ou WORLD RANKING (internacional).
-  const extra = d.raca ?? (d.idioma === "en" ? textos(d).ranking : null);
+  // Linha extra: a raça (animação por raça) ou WORLD RANKING (internacional). Top BR por nível: "NÍVEL W3CHAMPIONS"
+  // (com a raça antes, "ORC · NÍVEL W3C", para caber).
+  const extra = br && d.nivel ? (d.raca ? `${d.raca} · Nível W3C` : "Nível W3Champions") : (d.raca ?? (d.idioma === "en" ? textos(d).ranking : null));
   if (extra) {
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 ${Math.round(72 * e)}px ${f.titulo}`;
@@ -1049,7 +1050,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")}`
     : "";
-  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${dados.idioma === "en" ? (dados.jogoId === "wc3" ? (dados.nivel ? "-world-nivel" : "-world-mmr") : "-world") : ""}${sufixoRaca}-${formato}`;
+  const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${dados.idioma === "en" ? (dados.jogoId === "wc3" ? (dados.nivel ? "-world-nivel" : "-world-mmr") : "-world") : dados.nivel ? "-nivel" : ""}${sufixoRaca}-${formato}`;
 
   // Prévia em loop (meia resolução)
   useEffect(() => {
@@ -1460,11 +1461,11 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
             ref={previa}
             width={largura / 2}
             height={altura / 2}
-            aria-label={`Prévia da animação do top 15 ${dados.idioma === "en" ? "internacional " : ""}de ${dados.nome}${dados.raca ? ` (${dados.raca})` : ""}`}
+            aria-label={`Prévia da animação do top 15 ${dados.idioma === "en" ? "internacional " : ""}de ${dados.nome}${dados.raca ? ` (${dados.raca})` : ""}${dados.nivel && dados.idioma !== "en" ? " pelo nível da W3Champions" : ""}`}
           />
         </div>
         <p>
-          <b>Animação do top 15{dados.idioma === "en" ? " internacional (em inglês)" : ""}{dados.raca ? ` · ${dados.raca}` : ""}</b> · {Math.round(duracao(dados, formato))} s ·{" "}
+          <b>Animação do top 15{dados.idioma === "en" ? " internacional (em inglês)" : ""}{dados.raca ? ` · ${dados.raca}` : ""}{dados.nivel && dados.idioma !== "en" ? " · nível W3Champions" : ""}</b> · {Math.round(duracao(dados, formato))} s ·{" "}
           {dados.quadros.length} {dados.quadros.length === 1 ? "coleta" : "coletas"}
         </p>
         {dados.avisoRaca ? <p className="meta gif-aviso">{dados.avisoRaca}</p> : null}

@@ -38,6 +38,8 @@ export interface OutraRaca {
   elo: number;
   vitorias: number;
   derrotas: number;
+  /** WC3: nível da W3Champions (pontos de ranking) dessa raça. Gravado desde 04/12/2026; coletas anteriores não têm. */
+  nivel?: number;
 }
 
 /** Uma coleta de um jogo: `dados/snapshots/<jogo>/<AAAA-MM-DDTHH>.json`. */

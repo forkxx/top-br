@@ -22,7 +22,7 @@ function racaPrincipal(racas: EntradaColetada[]): EntradaColetada {
   const outras = firmes
     .filter((e) => e !== principal && e.faccao && e.faccao !== principal.faccao)
     .sort((a, b) => b.elo - a.elo)
-    .map((e) => ({ faccao: e.faccao!, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas }));
+    .map((e) => ({ faccao: e.faccao!, elo: e.elo, vitorias: e.vitorias, derrotas: e.derrotas, ...(typeof e.nivel === "number" ? { nivel: e.nivel } : {}) }));
   return outras.length ? { ...principal, outrasRacas: outras } : principal;
 }
 

@@ -74,7 +74,7 @@ export interface DadosAnimacao {
   quadros: QuadroAnimacao[];
   /** "en" na animação do top 15 internacional (textos em inglês e bandeiras); ausente = top 15 BR em português. */
   idioma?: "en";
-  /** WC3 internacional: o número é o nível da W3Champions (pontos de ranking), desenhado como a barra de nível deles. */
+  /** WC3 (internacional e BR): o número e a ordem são o nível da W3Champions (pontos de ranking), desenhado como a barra de nível deles. */
   nivel?: boolean;
 }
 
@@ -101,10 +101,11 @@ export function saldosAcumulados(
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const fotoPorJogador = new Map(JOGADORES.map((j) => [j.id, j.fotoUrl ?? null]));
 
-function jogadorAnimacao(jogoId: JogoId, id: string, racaFiltro: string | null = null): JogadorAnimacao {
+function jogadorAnimacao(jogoId: JogoId, id: string, racaFiltro: string | null = null, racaIcone: string | null = null): JogadorAnimacao {
   const c = contaPorId.get(id);
   const principal = c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
-  const raca = racaFiltro ?? principal;
+  // `racaIcone`: ranking geral por nível, em que o ícone é o da raça de maior nível da conta (sem pílula OFFRACE).
+  const raca = racaFiltro ?? racaIcone ?? principal;
   return {
     id,
     // O mesmo nick dos PNGs (letras que as fontes não desenham saem), para o jogador não ter dois nomes.
@@ -142,6 +143,43 @@ export function rankingDaRaca(s: Snapshot, jogoId: JogoId, raca: string): Map<st
   return new Map(lista.map((l, i) => [l.id, [i + 1, l.elo]]));
 }
 
+/** WC3: a animação BR sai pelo MMR (padrão, a ordem do site) ou pelo nível da W3Champions (como a internacional). */
+export type MedidaBr = "mmr" | "nivel";
+
+/** A coleta já traz o nível da W3Champions (gravado desde 30/11/2026)? */
+function temNivel(s: Snapshot): boolean {
+  return s.entradas.some((e) => e.nivel !== undefined);
+}
+
+/** A coleta já traz o nível das raças secundárias (gravado desde 04/12/2026)? */
+function temNivelPorRaca(s: Snapshot): boolean {
+  return s.entradas.some((e) => e.outrasRacas?.some((o) => o.nivel !== undefined));
+}
+
+/**
+ * Ranking BR pelo nível da W3Champions numa coleta, com a mesma regra do top internacional por nível:
+ * uma linha por conta, com a raça de maior nível, em ordem de nível e, no empate, de MMR. Com `raca`,
+ * vale o nível dessa raça (como principal ou secundária), como no filtro de raça. Entram todas as contas
+ * BR coletadas, não só o top 100 do MMR: quem joga muito pode ter nível alto com MMR mais baixo.
+ * Devolve posição e nível por conta, e a raça do nível usado.
+ */
+export function rankingPorNivel(s: Snapshot, jogoId: JogoId, raca: string | null): { pos: Map<string, [number, number]>; raca: Map<string, string> } {
+  const lista: { id: string; nivel: number; elo: number; raca: string }[] = [];
+  for (const e of s.entradas) {
+    const c = contaPorId.get(e.contaId);
+    const principal = c ? faccaoVisivel(jogoId, c.faccaoPrincipal) : "";
+    const opcoes = [
+      ...(e.nivel !== undefined ? [{ faccao: principal, nivel: e.nivel, elo: e.elo }] : []),
+      ...(e.outrasRacas ?? []).filter((o) => o.nivel !== undefined).map((o) => ({ faccao: o.faccao, nivel: o.nivel!, elo: o.elo })),
+    ].filter((o) => (raca ? o.faccao === raca : true));
+    if (!opcoes.length) continue;
+    const melhor = opcoes.reduce((a, b) => (b.nivel > a.nivel || (b.nivel === a.nivel && b.elo > a.elo) ? b : a));
+    lista.push({ id: e.contaId, nivel: melhor.nivel, elo: melhor.elo, raca: melhor.faccao });
+  }
+  lista.sort((a, b) => b.nivel - a.nivel || b.elo - a.elo);
+  return { pos: new Map(lista.map((l, i) => [l.id, [i + 1, l.nivel]])), raca: new Map(lista.map((l) => [l.id, l.raca])) };
+}
+
 /** Raças com animação própria: as do jogo que aparecem no ranking atual (como principal ou secundária). */
 export function racasDaAnimacao(jogoId: JogoId): string[] {
   const jogo = buscarJogo(jogoId);
@@ -161,16 +199,21 @@ export function racasDaAnimacao(jogoId: JogoId): string[] {
 /** Animação por raça nos mesmos jogos em que o site tem o filtro de raça. */
 const JOGOS_COM_RACA = new Set<JogoId>(["wc3", "sc2"]);
 
-export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | null = null): DadosAnimacao {
+export function chaveAnimacaoBr(jogoId: JogoId, periodo: Periodo, raca: string | null = null, medida: MedidaBr = "mmr") {
+  return `${jogoId}|${periodo}${raca ? `|${raca}` : ""}${medida === "nivel" ? "|nivel" : ""}`;
+}
+
+export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | null = null, medida: MedidaBr = "mmr"): DadosAnimacao {
   const jogo = buscarJogo(jogoId)!;
   const info = infoPeriodo(periodo);
+  const nivel = jogoId === "wc3" && medida === "nivel";
   const base: DadosAnimacao = {
     jogoId,
     periodo,
     sigla: jogo.sigla,
     nome: jogo.nome,
     cor: jogo.cor,
-    rating: jogo.rating,
+    rating: nivel ? "Nível" : jogo.rating,
     fonte: fonteDoJogo(jogoId) ?? jogo.fonte,
     rotuloPeriodo: info.curto,
     indisponivel: null,
@@ -180,6 +223,7 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
     avisoRaca: null,
     jogadores: [],
     quadros: [],
+    ...(nivel ? { nivel: true } : {}),
   };
   const atual = snapshotAtual(jogoId);
   if (!atual) return { ...base, indisponivel: `Ainda não há dados de ${jogo.nome}.` };
@@ -199,18 +243,34 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
   let avisoRaca: string | null = janelaReal?.parcial
     ? `O histórico de ${jogo.nome} ainda não cobre ${info.texto}: a animação cobre ${textoJanela(periodo, janelaReal, "")}. A capa mostra as datas de verdade.`
     : null;
-  if (raca) {
-    // Só as coletas com o MMR das raças secundárias dão a posição na raça; as mais antigas ficam de fora.
-    const validas = janela.filter(temRacasSecundarias);
-    if (!validas.length) return { ...base, indisponivel: `As coletas de ${jogo.nome} ${info.texto} ainda não trazem o MMR por raça.` };
+  if (raca || nivel) {
+    // Só as coletas com o dado da animação dão a posição: o MMR das raças secundárias (por raça), o nível
+    // (por nível) ou o nível das raças secundárias (por raça e nível). As mais antigas ficam de fora.
+    const valida = nivel ? (raca ? temNivelPorRaca : temNivel) : temRacasSecundarias;
+    const oQue = nivel ? (raca ? "O nível da W3Champions por raça" : "O nível da W3Champions") : "O MMR por raça";
+    const validas = janela.filter(valida);
+    if (!validas.length) {
+      return {
+        ...base,
+        indisponivel:
+          nivel && raca
+            ? `O nível da W3Champions das raças secundárias passou a ser coletado em 04/12/2026: a animação por raça e nível aparece depois da próxima coleta do ${jogo.sigla}.`
+            : nivel
+              ? `As coletas de ${jogo.nome} ${info.texto} ainda não trazem o nível da W3Champions.`
+              : `As coletas de ${jogo.nome} ${info.texto} ainda não trazem o MMR por raça.`,
+      };
+    }
+    const desde = new Date(validas[0].coletadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às");
+    const animacao = nivel ? (raca ? "a animação por raça e nível" : "a animação por nível") : "a animação por raça";
+    const naPosicao = nivel ? (raca ? "na raça pelo nível" : "pelo nível") : "na raça";
     if (validas[0] !== janela[0] && janelaReal?.parcial) {
       // Semana ou mês ainda incompletos: o período já começa "na coleta mais antiga disponível", então a
-      // animação por raça começa na primeira coleta com o MMR por raça e a variação de posição compara com ela
-      // (a capa e o subtítulo mostram essa data). Antes ficava tudo "–" aqui.
-      avisoRaca = `O MMR por raça só passou a ser coletado em ${new Date(validas[0].coletadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}: a animação por raça começa nessa coleta e a variação de posição compara com ela (a capa mostra as datas de verdade).`;
+      // animação começa na primeira coleta com o dado e a variação de posição compara com ela
+      // (a capa e o subtítulo mostram essa data).
+      avisoRaca = `${oQue} só passou a ser coletado em ${desde}: ${animacao} começa nessa coleta e a variação de posição compara com ela (a capa mostra as datas de verdade).`;
     } else if (validas[0] !== janela[0]) {
       variacaoComprovada = false;
-      avisoRaca = `O MMR por raça só passou a ser coletado em ${new Date(validas[0].coletadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}, depois do início do período. A animação começa nessa coleta e a variação aparece como "–", porque a posição na raça no início do período não é comprovável.`;
+      avisoRaca = `${oQue} só passou a ser coletado em ${desde}, depois do início do período. A animação começa nessa coleta e a variação aparece como "–", porque a posição ${naPosicao} no início do período não é comprovável.`;
     }
     janela = validas;
   }
@@ -219,13 +279,16 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
     (s, i, arr) => arr.indexOf(s) === i,
   );
   // Posição e rating de cada conta em cada coleta: do ranking geral ou do ranking da raça.
-  const posicoes = escolhidos.map((s) =>
-    raca ? rankingDaRaca(s, jogoId, raca) : new Map(s.entradas.map((e) => [e.contaId, [e.posicaoBR, e.elo] as [number, number]])),
-  );
+  const ratingsDe = (s: Snapshot) =>
+    nivel
+      ? rankingPorNivel(s, jogoId, raca).pos
+      : raca
+        ? rankingDaRaca(s, jogoId, raca)
+        : new Map(s.entradas.map((e) => [e.contaId, [e.posicaoBR, e.elo] as [number, number]]));
+  // Posição e número de cada conta em cada coleta: do ranking geral, da raça ou do nível.
+  const posicoes = escolhidos.map(ratingsDe);
   const ids = new Set<string>();
   for (const m of posicoes) for (const [id, [pos]] of m) if (pos <= TOP_ANIMACAO) ids.add(id);
-  const ratingsDe = (s: Snapshot) =>
-    raca ? rankingDaRaca(s, jogoId, raca) : new Map(s.entradas.map((e) => [e.contaId, [e.posicaoBR, e.elo] as [number, number]]));
   const pos = escolhidos.map((_, i) => {
     const p: Record<string, [number, number]> = {};
     for (const [id, v] of posicoes[i]) if (ids.has(id)) p[id] = v;
@@ -239,13 +302,17 @@ export function dadosAnimacao(jogoId: JogoId, periodo: Periodo, raca: string | n
       const iAnterior = lista.indexOf(s) - 1;
       return iAnterior >= 0 ? ratingsDe(lista[iAnterior]) : null;
     }),
+    nivel ? (v) => Math.round(v * 100) / 100 : undefined,
   );
+  // Por nível, no ranking geral: o ícone é o da raça de maior nível na coleta mais recente em que a conta aparece.
+  const racaDoNivel = new Map<string, string>();
+  if (nivel && !raca) for (const s of escolhidos) for (const [id, r] of rankingPorNivel(s, jogoId, null).raca) if (ids.has(id) && r) racaDoNivel.set(id, r);
   const quadros = escolhidos.map((s, i): QuadroAnimacao => ({ em: s.coletadoEm, pos: pos[i], delta: saldos[i] }));
   return {
     ...base,
     variacaoComprovada,
     avisoRaca,
-    jogadores: [...ids].map((id) => jogadorAnimacao(jogoId, id, raca)),
+    jogadores: [...ids].map((id) => jogadorAnimacao(jogoId, id, raca, racaDoNivel.get(id) ?? null)),
     quadros,
   };
 }
@@ -256,8 +323,13 @@ export function todasAnimacoes(): Record<string, DadosAnimacao> {
   for (const j of JOGOS) {
     const racas = racasDaAnimacao(j.id);
     for (const p of PERIODOS) {
-      saida[`${j.id}|${p.id}`] = dadosAnimacao(j.id, p.id);
-      for (const r of racas) saida[`${j.id}|${p.id}|${r}`] = dadosAnimacao(j.id, p.id, r);
+      saida[chaveAnimacaoBr(j.id, p.id)] = dadosAnimacao(j.id, p.id);
+      for (const r of racas) saida[chaveAnimacaoBr(j.id, p.id, r)] = dadosAnimacao(j.id, p.id, r);
+      // WC3: as mesmas animações pelo nível da W3Champions (geral e por raça).
+      if (j.id === "wc3") {
+        saida[chaveAnimacaoBr(j.id, p.id, null, "nivel")] = dadosAnimacao(j.id, p.id, null, "nivel");
+        for (const r of racas) saida[chaveAnimacaoBr(j.id, p.id, r, "nivel")] = dadosAnimacao(j.id, p.id, r, "nivel");
+      }
     }
   }
   return saida;

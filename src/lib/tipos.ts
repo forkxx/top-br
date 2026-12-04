@@ -66,8 +66,10 @@ export interface EntradaRanking {
   elo: number;
   vitorias: number;
   derrotas: number;
-  /** WC3: outras raças da conta, com o MMR de cada uma. */
+  /** WC3: outras raças da conta, com o MMR de cada uma (e o nível, nas coletas desde 04/12/2026). */
   outrasRacas?: OutraRaca[];
+  /** WC3: nível da W3Champions (pontos de ranking) da raça desta entrada; ausente nas coletas antes de 30/11/2026. */
+  nivel?: number;
 }
 
 export interface Snapshot {

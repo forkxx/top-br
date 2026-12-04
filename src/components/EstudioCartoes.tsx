@@ -329,11 +329,13 @@ export function EstudioCartoes({
     MODELOS_DE_JOGADOR.includes(m as ModeloCartao) && /^[a-z0-9-]+$/.test(jg) && !jogadores[jogoDaUrl].some((x) => x.slug === jg),
   );
   const [medidaWc3, setMedidaWc3] = useState<"nivel" | "mmr">(busca.get("medida") === "mmr" ? "mmr" : "nivel");
+  // Animação BR do WC3: pelo MMR (padrão, a ordem do site) ou pelo nível da W3Champions.
+  const [medidaBr, setMedidaBr] = useState<"nivel" | "mmr">(busca.get("medida") === "nivel" ? "nivel" : "mmr");
   const [racaEscolhida, setRaca] = useState<string>(racasDaAnimacao(animacoes, jogoDaUrl).includes(rc) ? rc : TODAS_RACAS);
   const detalhe = useRef<HTMLDivElement>(null);
 
-  const atualizar = (novo: { aba?: Aba; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string; raca?: string; medida?: "nivel" | "mmr" }) => {
-    const estado = { aba, periodo, modelo, jogador, raca: racaEscolhida, medida: medidaWc3, ...novo };
+  const atualizar = (novo: { aba?: Aba; periodo?: Periodo; modelo?: ModeloCartao; jogador?: string; raca?: string; medida?: "nivel" | "mmr"; medidaBr?: "nivel" | "mmr" }) => {
+    const estado = { aba, periodo, modelo, jogador, raca: racaEscolhida, medida: medidaWc3, medidaBr, ...novo };
     // Trocou de aba e o modelo não existe nela: abre o primeiro cartão da aba.
     if (!modeloNaAba(estado.modelo, estado.aba)) estado.modelo = estado.aba === JOGO_TODOS ? "relatorio" : "top10";
     const jogoEstado: JogoId = estado.aba === JOGO_TODOS ? JOGOS[0].id : estado.aba;
@@ -347,11 +349,12 @@ export function EstudioCartoes({
     setJogador(estado.jogador);
     setRaca(estado.raca);
     setMedidaWc3(estado.medida);
+    setMedidaBr(estado.medidaBr);
     if (novo.aba || novo.jogador) setForaDoTop(false);
     const extra = MODELOS_DE_JOGADOR.includes(estado.modelo)
       ? `&jogador=${estado.jogador}`
-      : estado.modelo === "animacao" && estado.raca !== TODAS_RACAS
-        ? `&raca=${encodeURIComponent(estado.raca)}`
+      : estado.modelo === "animacao" && (estado.raca !== TODAS_RACAS || (jogoEstado === "wc3" && estado.medidaBr === "nivel"))
+        ? `${estado.raca !== TODAS_RACAS ? `&raca=${encodeURIComponent(estado.raca)}` : ""}${jogoEstado === "wc3" && estado.medidaBr === "nivel" ? "&medida=nivel" : ""}`
         : estado.modelo === "animacao-internacional" && jogoEstado === "wc3" && estado.medida === "mmr"
           ? "&medida=mmr"
           : "";
@@ -376,7 +379,8 @@ export function EstudioCartoes({
   // WC3: a animação também sai por raça, com a posição na raça como no filtro do site.
   const racas = ehAnimacao ? racasDaAnimacao(animacoes, jogo) : [];
   const raca = racas.includes(racaEscolhida) ? racaEscolhida : TODAS_RACAS;
-  const chaveAnimacao = `${jogo}|${periodo}${raca === TODAS_RACAS ? "" : `|${raca}`}`;
+  const nivelBr = jogo === "wc3" && medidaBr === "nivel";
+  const chaveAnimacao = `${jogo}|${periodo}${raca === TODAS_RACAS ? "" : `|${raca}`}${nivelBr ? "|nivel" : ""}`;
   const coletas = useColetas();
   const todosIds = JOGOS.map((x) => x.id);
   const marca = (jogos: JogoId[]) => estadoCartoes(coletas.ultima, coletas.cartoes, jogos);
@@ -431,7 +435,20 @@ export function EstudioCartoes({
           ) : null}
           {ehAnimacao ? (
             <div className="animacao-coluna">
-              {/* WC3: ranking por raça logo acima da prévia, para ficar à vista. */}
+              {/* WC3: ordem pelo MMR ou pelo nível da W3Champions (como no internacional) e ranking por raça, logo acima da prévia. */}
+              {jogo === "wc3" ? (
+                <div className="seletor-raca">
+                  <Opcoes
+                    legenda="Ordem e número"
+                    opcoes={[
+                      { id: "mmr" as const, rotulo: "MMR" },
+                      { id: "nivel" as const, rotulo: "Nível W3Champions" },
+                    ]}
+                    valor={medidaBr}
+                    aoMudar={(v) => atualizar({ medidaBr: v })}
+                  />
+                </div>
+              ) : null}
               {racas.length ? (
                 <div className="seletor-raca">
                   <Opcoes
