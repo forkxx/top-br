@@ -100,7 +100,7 @@ interface Disposicao {
   dePara: boolean;
   /** Mostra "Top 15 sem entradas nem saídas" quando nada mudou (no feed some, para caber). */
   avisoSemMudanca: boolean;
-  /** "TOP 100" em vez de "TOP 100 MUNDIAL" nas pílulas do mundial, para caberem na linha do top 15. */
+  /** Pílulas do mundial mais compactas (letra menor), para "TOP 100 MUNDIAL" caber na linha do top 15. */
   mundialCurto: boolean;
   /** Mundial na mesma linha das pílulas do top 15; no stories, que tem altura de sobra, ele vai numa linha própria. */
   mundialNaLinha: boolean;
@@ -347,15 +347,16 @@ function MundialDia({ r, p, curto }: { r: ResumoHoje; p: number; curto: boolean 
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 9 * p,
+            gap: (curto ? 6 : 9) * p,
             height: 36 * p,
-            padding: `0 ${14 * p}px`,
+            padding: `0 ${(curto ? 10 : 14) * p}px`,
             borderRadius: 999,
             border: `${1.5 * p}px solid rgba(255,255,255,0.22)`,
             background: "rgba(255,255,255,0.07)",
           }}
         >
-          <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 19 * p, letterSpacing: 1.5 * p, color: CLARO }}>{curto ? `TOP ${f.ate}` : `TOP ${f.ate} MUNDIAL`}</div>
+          {/* Sempre "MUNDIAL": só "TOP 100" se lia como top 100 do Brasil. No feed, letra menor para caber. */}
+          <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: (curto ? 15 : 19) * p, letterSpacing: (curto ? 0.6 : 1.5) * p, color: CLARO }}>{`TOP ${f.ate} MUNDIAL`}</div>
           <BandeiraBR largura={Math.round(26 * p)} raio={3 * p} />
           <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 26 * p, lineHeight: 1, color: "#fff" }}>{String(f.total)}</div>
           <SetaVariacao v={f.variacao} p={p} tamanho={19 * p} />
@@ -380,7 +381,7 @@ function LinhaTop15({ r, D, largura, semMundial = false }: { r: ResumoHoje; D: D
       </div>
     );
   }
-  const larguraMundial = mundial.length && !semMundial ? mundial.length * (D.mundialCurto ? 180 : 262) * p + (mundial.length - 1) * 8 * p : 0;
+  const larguraMundial = mundial.length && !semMundial ? mundial.length * (D.mundialCurto ? 206 : 262) * p + (mundial.length - 1) * 8 * p : 0;
   const larguraPilulas = largura - rotulo - (larguraMundial ? larguraMundial + 12 * p : 0);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 * p, width: largura }}>

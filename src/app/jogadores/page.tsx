@@ -3,7 +3,7 @@ import { metadadosDaPagina } from "@/lib/compartilhar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { JOGADORES, LISTA } from "@/lib/dados";
 import { buscarJogo, JOGOS } from "@/lib/jogos";
-import { contasDoJogador } from "@/lib/ranking";
+import { contasDoJogador, rankingDoJogo } from "@/lib/ranking";
 import { ListaJogadores } from "@/components/ListaJogadores";
 import { contarBrasileiros } from "@/components/Rodape";
 
@@ -18,6 +18,8 @@ export default function Page() {
     .filter((x) => x.contas.length > 0)
     .sort((a, b) => a.jogador.nick.localeCompare(b.jogador.nick, "pt-BR"));
   const fmt = new Intl.NumberFormat("pt-BR");
+  // Posição e rating de cada conta no ranking do site (top 100 de cada jogo).
+  const noTop = new Map(JOGOS.flatMap((g) => rankingDoJogo(g.id, "7d").map((l) => [l.conta.id, { pos: l.atual.posicaoBR, elo: l.atual.elo }] as const)));
   const noRanking = contarBrasileiros().jogadores;
   return (
     <>
@@ -41,7 +43,7 @@ export default function Page() {
               nick: jogador.nick,
               fotoUrl: jogador.fotoUrl,
               uf: jogador.uf,
-              jogos: contas.map((c) => ({ id: c.jogoId, sigla: buscarJogo(c.jogoId)!.sigla })),
+              jogos: contas.map((c) => ({ id: c.jogoId, sigla: buscarJogo(c.jogoId)!.sigla, pos: noTop.get(c.id)?.pos ?? null, elo: noTop.get(c.id)?.elo ?? null })),
             }))}
             jogos={JOGOS.filter((g) => jogadores.some((x) => x.contas.some((c) => c.jogoId === g.id))).map((g) => ({ id: g.id, sigla: g.sigla }))}
           />

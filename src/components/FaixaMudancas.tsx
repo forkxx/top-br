@@ -91,6 +91,15 @@ export function FaixaMudancas({ mudancas, comJogo = false }: { mudancas: Mudanca
       <span className="faixa-rotulo" aria-hidden="true">
         Últimas mudanças
       </span>
+      {/* No celular a faixa mostra pouco mais de um item: "Ver todas" abre a lista inteira, parada. */}
+      <details className="faixa-todas">
+        <summary>Ver todas ({mudancas.length})</summary>
+        <ul className="faixa-lista" aria-label="Todas as mudanças das últimas 24 horas">
+          {mudancas.map((m) => (
+            <Item key={m.id} m={m} comJogo={comJogo} foco />
+          ))}
+        </ul>
+      </details>
       <div className="faixa-janela">
         <div className="faixa-trilho" style={estilo}>
           <ul>

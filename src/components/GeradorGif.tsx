@@ -97,8 +97,8 @@ const diaCurto = (iso: string, d: DadosAnimacao) => (d.idioma === "en" ? fmtDiaE
 
 /** Textos desenhados na animação: português no top 15 BR, inglês no top 15 internacional. */
 const TEXTOS = {
-  pt: { jogador: "JOGADOR", posicao: "POSIÇÃO", novo: "NOVO", agora: "AGORA", dados: "Dados", de: "de", a: "a", ranking: "RANKING BR" },
-  en: { jogador: "PLAYER", posicao: "RANK", novo: "NEW", agora: "NOW", dados: "Data", de: "from", a: "to", ranking: "WORLD RANKING" },
+  pt: { jogador: "JOGADOR", posicao: "±POS", novo: "NOVO", agora: "AGORA", dados: "Dados", de: "de", a: "a", ranking: "RANKING BR" },
+  en: { jogador: "PLAYER", posicao: "±RANK", novo: "NEW", agora: "NOW", dados: "Data", de: "from", a: "to", ranking: "WORLD RANKING" },
 };
 const textos = (d: DadosAnimacao) => TEXTOS[d.idioma ?? "pt"];
 
@@ -652,7 +652,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       ctx.fillText(d.rating.toUpperCase(), xElo - larguraNivel / 2, y0 + 14);
       ctx.textAlign = "right";
     } else ctx.fillText(d.rating.toUpperCase(), xElo, y0 + 14);
-    ctx.fillText("VAR.", xVarElo, y0 + 14);
+    ctx.fillText(`±${d.rating.toUpperCase()}`, xVarElo, y0 + 14);
     ctx.fillText(textos(d).posicao, xPlaca + wPlaca - 22, y0 + 14);
     ctx.textAlign = "left";
     y0 += story ? 30 : 26;
@@ -1456,6 +1456,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
             </button>
           ))}
         </div>
+        {/* No PC a prévia fica à esquerda (360 px) e o texto e os botões ao lado. */}
+        <div className="gif-corpo">
         <div className="previa-moldura pronta" style={{ aspectRatio: `${largura} / ${altura}` }}>
           <canvas
             ref={previa}
@@ -1464,6 +1466,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
             aria-label={`Prévia da animação do top 15 ${dados.idioma === "en" ? "internacional " : ""}de ${dados.nome}${dados.raca ? ` (${dados.raca})` : ""}${dados.nivel && dados.idioma !== "en" ? " pelo nível da W3Champions" : ""}`}
           />
         </div>
+        <div className="gif-lado">
         <p>
           <b>Animação do top 15{dados.idioma === "en" ? " internacional (em inglês)" : ""}{dados.raca ? ` · ${dados.raca}` : ""}{dados.nivel && dados.idioma !== "en" ? " · nível W3Champions" : ""}</b> · {Math.round(duracao(dados, formato))} s ·{" "}
           {dados.quadros.length} {dados.quadros.length === 1 ? "coleta" : "coletas"}
@@ -1500,6 +1503,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
             </ul>
           </details>
         ) : null}
+        </div>
+        </div>
       </div>
     </div>
   );

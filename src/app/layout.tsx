@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { CabecalhoCompacto } from "@/components/CabecalhoCompacto";
 import { Rodape } from "@/components/Rodape";
 import { DESCRICAO_SITE, NOME_SITE, SITE_URL, metadadosDaPagina } from "@/lib/compartilhar";
 import "./globals.css";
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${barlow.variable} ${inter.variable}`}>
       <body>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_APP }} />
+        <CabecalhoCompacto />
         {children}
         <Rodape />
       </body>

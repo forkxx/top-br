@@ -85,6 +85,9 @@ function mudancasNoPeriodo(linhas: LinhaVisivel[]) {
 
 const semInscricao = () => () => {};
 
+/** Nick sem acento e em minúsculas, para a busca da tabela. */
+const normalizar = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
 /** Linhas da tabela na abertura da página; o resto do top 100 entra no "Mostrar mais" (página leve no celular). */
 const LINHAS_INICIAIS = 50;
 /**
@@ -127,6 +130,9 @@ export function RankingInterativo({
   // as linhas deslizam pela animação própria da troca.
   const [cascata, setCascata] = useState(true);
   const [tudo, setTudo] = useState(false);
+  // Busca na tabela: filtra enquanto digita, inclusive nas linhas que ficam no "Mostrar mais".
+  const [q, setQ] = useState("");
+  const termo = normalizar(q);
   const [pronto, setPronto] = useState(false);
   useEffect(() => {
     const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
@@ -212,8 +218,9 @@ export function RankingInterativo({
   const resto: LinhaFiltro[] = filtrando ? linhasDaFaccao(linhas, faccao) : linhas.slice(3);
   const secundarias = resto.filter((l) => l.principal).length;
   // Com filtro a lista já é curta: mostra tudo. Sem filtro, os primeiros 50 e o botão para o resto.
-  const cortar = !filtrando && !tudo && linhas.length > LINHAS_INICIAIS;
-  const visiveis = (cortar ? resto.slice(0, LINHAS_INICIAIS - 3) : resto).slice(0, pronto ? undefined : LINHAS_NO_HTML - 3);
+  const achados: LinhaFiltro[] | null = termo ? (filtrando ? resto : linhas).filter((l) => normalizar(l.nick).includes(termo)) : null;
+  const cortar = !achados && !filtrando && !tudo && linhas.length > LINHAS_INICIAIS;
+  const visiveis = achados ?? (cortar ? resto.slice(0, LINHAS_INICIAIS - 3) : resto).slice(0, pronto ? undefined : LINHAS_NO_HTML - 3);
   const nomeFiltro = faccao === "" ? SEM_INFO : faccao;
 
   return (
@@ -287,11 +294,34 @@ export function RankingInterativo({
           </div>
         )}
         <div className="tabela-card">
+          <div className="busca-tabela" role="search">
+            <span aria-hidden="true">🔎</span>
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={`Achar um nick no top ${linhas.length}`}
+              aria-label={`Achar um nick no ranking de ${jogo.sigla}`}
+            />
+            {achados ? (
+              <small aria-live="polite">
+                {achados.length === 0
+                  ? "nenhum resultado"
+                  : achados.length === 1
+                  ? `1 resultado · #${achados[0].posicao}`
+                  : `${achados.length} resultados`}
+              </small>
+            ) : null}
+          </div>
           <table className="tabela-ranking">
             <thead>
               <tr>
                 <th scope="col">#</th>
-                {comVar ? <th scope="col">Var.</th> : null}
+                {comVar ? (
+                  <th scope="col" title="Variação de posição">
+                    ±POS
+                  </th>
+                ) : null}
                 <th scope="col">Jogador</th>
                 <th scope="col" className="hide-s">
                   Tendência
@@ -301,7 +331,7 @@ export function RankingInterativo({
                 </th>
                 {comVar ? (
                   <th scope="col" className="num">
-                    Var. {jogo.rating}
+                    ±{jogo.rating}
                   </th>
                 ) : null}
                 <th scope="col" className="num hide-m">
@@ -315,11 +345,11 @@ export function RankingInterativo({
                   key={l.principal ? `${l.id}-${l.faccao}` : l.id}
                   data-pos={l.principal ? undefined : l.posicao}
                   data-ant={l.posicaoAnterior ?? ""}
-                  className={[l.posicao === 1 || (filtrando && i === 0) ? "linha-lider" : "", cascata ? "entrada" : ""].join(" ").trim() || undefined}
+                  className={[l.posicao === 1 || (filtrando && i === 0) ? "linha-lider" : "", achados ? "linha-achada" : "", cascata && !achados ? "entrada" : ""].join(" ").trim() || undefined}
                   style={cascata ? ({ "--i": i } as CSSProperties) : undefined}
                 >
                   <td className="pos">
-                    {filtrando ? (
+                    {filtrando && !achados ? (
                       // Com filtro, a posição é a da raça (pelo MMR dela); a do ranking geral fica embaixo.
                       <span className="pos-faccao" title={l.principal ? `No ranking geral, ${l.nick} está em #${l.posicao} com ${l.principal}.` : `#${l.posicao} no ranking geral`}>
                         {i + 1}

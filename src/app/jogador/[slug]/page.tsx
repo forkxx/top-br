@@ -17,10 +17,13 @@ import { CartaJogador } from "@/components/CartaJogador";
 import { Contador } from "@/components/Contador";
 import { GerarCartaoPerfil } from "@/components/CartaoGerado";
 import { LinksExternos } from "@/components/LinksExternos";
-import { metadadosDaPagina } from "@/lib/compartilhar";
+import { metadadosDaPagina, urlAbsoluta } from "@/lib/compartilhar";
+import { linhaDaImagemLink } from "@/lib/imagem-jogador";
+import { taxaVitoria as taxa } from "@/lib/formato";
 import { linksDaConta } from "@/lib/perfis-externos";
 import { linhaDoTempo } from "@/lib/linha-tempo";
 import { LinhaDoTempo } from "@/components/LinhaDoTempo";
+import { CompartilharPerfil } from "@/components/CompartilharPerfil";
 
 export function generateStaticParams() {
   return JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
@@ -37,12 +40,30 @@ export async function generateMetadata({ params }: PageProps<"/jogador/[slug]">)
     .sort((a, b) => a.posicao - b.posicao);
   const nomes = [...new Set(contas.map((c) => buscarJogo(c.jogoId)!.nome))];
   const destaque = posicoes[0] ? `${posicoes[0].posicao}º do Brasil em ${posicoes[0].jogo.nome}. ` : "";
+  // Top 100 de algum jogo: prévia do link com a imagem do próprio jogador e os números no texto.
+  const img = linhaDaImagemLink(jogador.slug);
+  const a = img?.linha.atual;
+  const extras = img && a
+    ? {
+        urlImagem: urlAbsoluta(`/cartoes/link/${jogador.slug}.png`),
+        altImagem: `${jogador.nick}, #${a.posicaoBR} do Brasil em ${img.jogo.nome}`,
+        tituloCompartilhar: `${jogador.nick} é #${a.posicaoBR} do Brasil no ${img.jogo.sigla}`,
+        descricao: [
+          `${a.elo} de ${img.jogo.rating}`,
+          a.posicaoMundial ? `${img.jogo.posicaoMundialEstimada ? "~" : ""}#${a.posicaoMundial} no mundo` : null,
+          a.vitorias + a.derrotas > 0 ? `${taxa(a.vitorias, a.derrotas)}% de vitórias` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ") + `. Perfil de ${jogador.nick} no Top BR, o ranking dos brasileiros do RTS.`,
+      }
+    : {};
   return metadadosDaPagina({
     titulo: jogador.nick,
     descricao: `${destaque}Perfil de ${jogador.nick} no Top BR: posição no ranking brasileiro, evolução de ${nomes.length === 1 && contas[0] ? buscarJogo(contas[0].jogoId)!.rating : "ELO/MMR"} e histórico em ${nomes.join(", ")}.`,
     caminho: `/jogador/${jogador.slug}/`,
     jogo: posicoes[0]?.jogo.id ?? contas[0]?.jogoId,
     tipo: "profile",
+    ...extras,
   });
 }
 
@@ -52,7 +73,14 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
   const contas = contasDoJogador(jogador.id);
   if (contas.length === 0) notFound();
   const perfis = contas.map(perfilDaConta);
-  const nomes = contas.map((c) => buscarJogo(c.jogoId)!.nome);
+  const posicoesPorJogo = perfis
+    .map((p) => ({ jogo: buscarJogo(p.conta.jogoId)!, posicao: p.atual?.posicaoBR && p.atual.posicaoBR > 0 ? p.atual.posicaoBR : null }))
+    .sort((a, b) => (a.posicao ?? 1e9) - (b.posicao ?? 1e9));
+  const fontes = [...new Set(contas.map((c) => buscarJogo(c.jogoId)!.fonte))];
+  const melhor = posicoesPorJogo[0];
+  const textoCompartilhar = melhor?.posicao
+    ? `${jogador.nick} é #${melhor.posicao} do Brasil no ${melhor.jogo.nome}`
+    : `${jogador.nick} no Top BR, o ranking dos brasileiros do RTS`;
   // Moldura do avatar pela melhor posição atual no Brasil entre os jogos do jogador.
   const posicoes = perfis.map((p) => p.atual?.posicaoBR).filter((n): n is number => typeof n === "number" && n > 0);
   const melhorPosicao = posicoes.length ? Math.min(...posicoes) : null;
@@ -71,15 +99,24 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
         icone={<Avatar nome={jogador.nick} fotoUrl={jogador.fotoUrl} uf={jogador.uf} tamanho={72} posicao={melhorPosicao} raca={racaDoAvatar} />}
       >
         <div className="ph ph-perfil">
-          <p className="lead" style={{ margin: 0 }}>
-            Brasil{jogador.uf ? ` · ${jogador.uf}` : ""}
-            {jogador.verificado
-              ? " · na lista curada do Top BR"
-              : contas.every((c) => c.idExterno.startsWith("cbsc2-"))
-                ? " · inscrito na ladder da CBSC2"
-                : " · país BR informado no perfil da fonte"} · joga{" "}
-            {nomes.join(", ")}
-          </p>
+          {/* Selos: país, de onde veio a confirmação e a posição no Brasil em cada jogo. */}
+          <ul className="selos-perfil" aria-label="Sobre o jogador">
+            <li className="selo-pais">🇧🇷 Brasil{jogador.uf ? ` · ${jogador.uf}` : ""}</li>
+            <li className="selo-fonte">
+              ✓{" "}
+              {jogador.verificado
+                ? "na lista curada do Top BR"
+                : contas.every((c) => c.idExterno.startsWith("cbsc2-"))
+                  ? "inscrito na ladder da CBSC2"
+                  : `país confirmado ${fontes.length === 1 ? `na ${fontes[0]}` : "nas fontes"}`}
+            </li>
+            {posicoesPorJogo.map((pj) => (
+              <li key={pj.jogo.id} className="selo-posicao">
+                {pj.posicao ? `#${pj.posicao} do Brasil no ${pj.jogo.sigla}` : `${pj.jogo.sigla} · fora do top`}
+              </li>
+            ))}
+          </ul>
+          <CompartilharPerfil titulo={`${jogador.nick} · Top BR`} texto={textoCompartilhar} />
         </div>
       </Cabecalho>
       <main>
@@ -197,6 +234,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                         corFaccao={corDaFaccao(jogo.id, p.conta.faccaoPrincipal)}
                         atual={a}
                         variacao24h={p.variacao24h}
+                        faccaoRetrato={p.conta.faccaoPrincipal}
                       />
                       {comCarta.has(`${jogo.id}|${jogador.slug}`) ? (
                         <div className="acoes carta-acoes">

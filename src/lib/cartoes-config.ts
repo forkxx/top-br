@@ -13,7 +13,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "relatorio", rotulo: "Relatório do dia" },
   { id: "abertura", rotulo: "Capa de abertura" },
   { id: "mundial", rotulo: "Brasil no top mundial" },
-  { id: "total", rotulo: "Brasileiros nas rankeds" },
+  { id: "total", rotulo: "Contas brasileiras nas rankeds" },
   { id: "capa", rotulo: "Top 3 (capa do jogo)" },
   { id: "top10", rotulo: "Top 15" },
   { id: "internacional", rotulo: "Top 15 internacional" },

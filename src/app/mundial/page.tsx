@@ -29,6 +29,13 @@ export default function Page() {
   const jogos = mundialGeral();
   const com = jogos.filter((j) => j.temPosicao);
   const sem = jogos.filter((j) => !j.temPosicao);
+  // Escala única das barras: a maior faixa entre todos os jogos.
+  const maiorFaixa = Math.max(1, ...com.flatMap((m) => m.faixas.map((f) => f.total)));
+  // O brasileiro mais bem colocado no mundo em cada jogo, do melhor para o pior.
+  const melhores = com
+    .filter((m) => m.linhas.length)
+    .map((m) => ({ m, jogo: buscarJogo(m.jogoId)!, l: m.linhas[0] }))
+    .sort((a, b) => a.l.mundial - b.l.mundial);
   return (
     <>
       <Cabecalho
@@ -39,17 +46,40 @@ export default function Page() {
         <section className="band superficie" aria-labelledby="resumo-mundial">
           <div className="wrap">
             <h2 id="resumo-mundial">Brasileiros nos tops mundiais</h2>
-            <p className="meta intro">Quantos brasileiros estão em cada faixa do ranking mundial agora.</p>
+            <p className="meta intro">O brasileiro mais bem colocado no mundo em cada jogo e quantos estão em cada faixa do ranking mundial agora.</p>
+            {melhores.length ? (
+              <ol className="mundo-melhores" aria-label="Melhor brasileiro de cada jogo no ranking mundial">
+                {melhores.map(({ jogo, l }, i) => (
+                  <li key={jogo.id} className={i === 0 ? "ouro" : undefined} style={estiloDoJogo(jogo)}>
+                    <ChipJogo jogo={jogo} comCor />
+                    <b className="mundo-melhor-pos">
+                      {jogo.posicaoMundialEstimada ? "~" : ""}#{l.mundial}
+                      <small> no mundo</small>
+                    </b>
+                    <Link href={`/jogador/${l.linha.slug}#${jogo.id}`} className="mundo-melhor-nick">
+                      {l.linha.nick}
+                    </Link>
+                    <span className="meta">
+                      {l.linha.elo} {jogo.rating}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
             <div className="mundo-resumo">
               {com.map((m) => {
                 const jogo = buscarJogo(m.jogoId)!;
                 return (
                   <a key={m.jogoId} className="mundo-resumo-jogo" href={`#mundo-${m.jogoId}`} style={estiloDoJogo(jogo)}>
                     <ChipJogo jogo={jogo} comCor />
-                    <dl>
+                    {/* Barras na mesma escala para todos os jogos. */}
+                    <dl className="mundo-faixas">
                       {m.faixas.map((f) => (
                         <div key={f.ate}>
                           <dt>Top {f.ate}</dt>
+                          <span className="mundo-barra" aria-hidden="true">
+                            <i style={{ width: `${f.total ? Math.max(3, (f.total / maiorFaixa) * 100) : 0}%` }} />
+                          </span>
                           <dd className="num">{f.total}</dd>
                         </div>
                       ))}
@@ -86,7 +116,11 @@ export default function Page() {
                         <th>Jogador</th>
                         <th className="num">BR</th>
                         <th className="num">{jogo.rating}</th>
-                        {comVariacao ? <th className="num">{m.janela?.parcial ? `Desde ${diaMes(new Date(m.janela.desde))}` : "7 dias"}</th> : null}
+                        {comVariacao ? (
+                          <th className="num" title={`Posições mundiais ganhas ou perdidas ${m.janela?.parcial ? `desde ${diaMes(new Date(m.janela.desde))}` : "em 7 dias"}`}>
+                            ±POS <small className="th-periodo">{m.janela?.parcial ? `desde ${diaMes(new Date(m.janela.desde))}` : "7 dias"}</small>
+                          </th>
+                        ) : null}
                       </tr>
                     </thead>
                     <tbody>

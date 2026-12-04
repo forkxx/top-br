@@ -41,7 +41,10 @@ export function contarBrasileiros() {
   for (const id of jogos) {
     for (const e of snapshotAtual(id)?.entradas ?? []) jogadores.add(jogadorDaConta.get(e.contaId) ?? e.contaId);
   }
-  return { jogadores: jogadores.size, jogos: jogos.length };
+  const contas = jogos.reduce((t, id) => t + (snapshotAtual(id)?.entradas.length ?? 0), 0);
+  // Jogadores acompanhados: todos com conta em algum jogo, inclusive quem saiu do ranking (o número da página Jogadores).
+  const comConta = new Set(CONTAS.map((c) => c.jogadorId));
+  return { jogadores: jogadores.size, contas, acompanhados: comConta.size, jogos: jogos.length };
 }
 
 export function Rodape() {
@@ -61,7 +64,11 @@ export function Rodape() {
           </span>
           {total.jogadores > 0 ? (
             <p className="contador-br">
-              Rastreando <b>{fmt.format(total.jogadores)}</b> brasileiros{" "}
+              {/* Cada número pelo que ele conta: contas na coleta mais recente e pessoas acompanhadas. */}
+              <b>{fmt.format(total.contas)}</b> contas brasileiras nos rankings ·{" "}
+              <span className="sem-quebra">
+                <b>{fmt.format(total.acompanhados)}</b> jogadores acompanhados
+              </span>{" "}
               <span className="sem-quebra">
                 em <b>{total.jogos}</b> {total.jogos === 1 ? "jogo" : "jogos"}
               </span>

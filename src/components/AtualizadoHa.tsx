@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { dataHora } from "@/lib/formato";
 
-function relativo(ms: number) {
+export function relativo(ms: number) {
   const min = Math.max(0, Math.round(ms / 60_000));
   if (min < 1) return "agora mesmo";
   if (min < 60) return `há ${min} min`;

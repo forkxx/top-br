@@ -35,13 +35,38 @@ import { IconeFaccao } from "./SeloFaccao";
 import { BarraColeta } from "./BarraColeta";
 import { ProvedorVersao, estadoCartoes, useColetas, useVersaoCartoes } from "./PilulaColeta";
 import type { DadosAnimacao } from "@/lib/animacao";
+import { arquivoAnimacao } from "@/lib/arquivo-animacao";
+
+const BASE_ESTUDIO = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type JogadorCartao = { slug: string; nick: string; posicao: number };
 /** Raça da animação do top 15 (WC3): "todas" é o ranking geral. */
 const TODAS_RACAS = "todas";
 
 /** Raças com animação própria no jogo, na ordem em que vieram da página (a ordem do jogo). */
-function racasDaAnimacao(animacoes: Record<string, DadosAnimacao>, jogo: JogoId): string[] {
+/** Índice das animações que a página manda: os dados de cada uma ficam em /cartoes/animacao/<arquivo>.json. */
+export type IndiceAnimacoes = Record<string, { jogoId: JogoId; raca: string | null }>;
+
+/** Baixa os dados da animação só quando ela é aberta e mostra o gerador. */
+function AnimacaoSobDemanda({ chave }: { chave: string }) {
+  const [dados, setDados] = useState<DadosAnimacao | null>(null);
+  const [erro, setErro] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    fetch(`${BASE_ESTUDIO}/cartoes/animacao/${arquivoAnimacao(chave)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: DadosAnimacao) => vivo && setDados(d))
+      .catch(() => vivo && setErro(true));
+    return () => {
+      vivo = false;
+    };
+  }, [chave]);
+  if (erro) return <p className="pauta-vazia">Não deu para carregar a animação. Recarregue a página para tentar de novo.</p>;
+  if (!dados) return <p className="meta animacao-carregando">Carregando a animação…</p>;
+  return <GeradorGif dados={dados} />;
+}
+
+function racasDaAnimacao(animacoes: IndiceAnimacoes, jogo: JogoId): string[] {
   const racas: string[] = [];
   for (const [k, a] of Object.entries(animacoes)) {
     if (a.jogoId === jogo && a.raca && k.startsWith(`${jogo}|`) && !racas.includes(a.raca)) racas.push(a.raca);
@@ -165,6 +190,8 @@ type ItemPainel = {
   detalhe: string;
   /** Miniatura (o PNG do feed; a grade mostra a cópia WebP). Sem ela, um ícone no lugar. */
   miniatura: string | null;
+  /** Selo sobre a miniatura (ex.: "▶ 15 s" nas animações). */
+  selo?: string;
   baixar: Baixar[];
 };
 
@@ -221,8 +248,9 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
   }
   // Gerados na hora no navegador: abrem embaixo da grade.
   itens.push(item("carta", "gerada na hora", [], null));
-  itens.push(item("animacao", per, [], null));
-  itens.push(item("animacao-internacional", per, [], null));
+  // Animações: a miniatura é o cartão estático equivalente (o quadro final do vídeo é igual ao Top 15).
+  itens.push({ ...item("animacao", per, [], urlCartao(j, periodo, "top10", "feed")), selo: "▶ 15 s" });
+  itens.push({ ...item("animacao-internacional", per, [], urlInternacional(j, "feed")), selo: "▶ 15 s" });
   return itens;
 }
 
@@ -232,7 +260,7 @@ function modeloNaAba(m: ModeloCartao, aba: Aba): boolean {
 }
 
 /** Miniatura da grade: a cópia WebP do PNG, com a versão no ar; cai no PNG se a WebP não abrir. */
-function Miniatura({ src, rotulo }: { src: string | null; rotulo: string }) {
+function Miniatura({ src, rotulo, selo }: { src: string | null; rotulo: string; selo?: string }) {
   const versao = useVersaoCartoes();
   const [semWebp, setSemWebp] = useState(false);
   const [pronto, setPronto] = useState(false);
@@ -278,6 +306,7 @@ function Miniatura({ src, rotulo }: { src: string | null; rotulo: string }) {
           onError={() => (!semWebp ? setSemWebp(true) : undefined)}
         />
       )}
+      {selo ? <span className="painel-selo">{selo}</span> : null}
     </span>
   );
 }
@@ -300,7 +329,7 @@ export function EstudioCartoes({
   animacoes,
 }: {
   jogadores: Record<JogoId, JogadorCartao[]>;
-  animacoes: Record<string, DadosAnimacao>;
+  animacoes: IndiceAnimacoes;
 }) {
   const busca = useSearchParams();
   const j = busca.get("jogo") ?? "";
@@ -391,6 +420,9 @@ export function EstudioCartoes({
     <ProvedorVersao versao={coletas.conferido ? (coletas.cartoes?.geradoEm ?? "") : null}>
       <BarraColeta jogo={todos ? null : jogo} ultima={coletas.ultima} cartoes={coletas.cartoes} />
       <div className="estudio">
+        {/* No celular, jogo e período ficam grudados no topo enquanto a grade de modelos está na tela. */}
+        <div className="estudio-grade">
+        <div className="estudio-fixo">
         <div className="painel-abas" role="tablist" aria-label="Jogo">
           {[...JOGOS.map((x) => ({ id: x.id as Aba, rotulo: x.sigla, icone: x.id as JogoId | null })), { id: JOGO_TODOS as Aba, rotulo: "Todos os jogos", icone: null }].map((o) => {
             const mc = marca(o.id === JOGO_TODOS ? todosIds : [o.id as JogoId]);
@@ -406,11 +438,12 @@ export function EstudioCartoes({
         <div className="controles painel-periodo">
           <Opcoes legenda="Período" opcoes={PERIODOS.map((x) => ({ id: x.id, rotulo: x.rotulo }))} valor={periodo} aoMudar={(v) => atualizar({ periodo: v })} />
         </div>
+        </div>
         <ul className="painel-grade">
           {itens.map((it) => (
             <li key={it.modelo} className={`painel-item${it.modelo === modelo ? " escolhido" : ""}`}>
               <button type="button" className="painel-abrir" aria-pressed={it.modelo === modelo} onClick={() => abrir(it.modelo)} title="Ver as prévias grandes">
-                <Miniatura src={it.miniatura} rotulo={it.modelo === "carta" ? "carta" : "animacao"} />
+                <Miniatura src={it.miniatura} rotulo={it.modelo === "carta" ? "carta" : "animacao"} selo={it.selo} />
                 <b>{it.rotulo}</b>
                 <small>{it.detalhe}</small>
               </button>
@@ -418,6 +451,7 @@ export function EstudioCartoes({
             </li>
           ))}
         </ul>
+        </div>
         <div className="painel-detalhe" ref={detalhe}>
           <h2 className="painel-titulo">{titulo}</h2>
           {ehJogador && jogadores[jogo].length ? (
@@ -459,7 +493,7 @@ export function EstudioCartoes({
                   />
                 </div>
               ) : null}
-              <GeradorGif key={chaveAnimacao} dados={animacoes[chaveAnimacao]} />
+              <AnimacaoSobDemanda key={chaveAnimacao} chave={chaveAnimacao} />
             </div>
           ) : ehAnimacaoIntl ? (
             <div className="animacao-coluna">
@@ -476,7 +510,7 @@ export function EstudioCartoes({
                   />
                 </div>
               ) : null}
-              <GeradorGif key={chaveIntl} dados={animacoes[chaveIntl]} />
+              <AnimacaoSobDemanda key={chaveIntl} chave={chaveIntl} />
             </div>
           ) : ehJogador && (foraDoTop || jogadores[jogo].length === 0) ? (
             <div className="previas">

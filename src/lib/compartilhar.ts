@@ -41,6 +41,8 @@ export function metadadosDaPagina({
   jogo,
   altImagem,
   tipo = "website",
+  urlImagem,
+  tituloCompartilhar,
 }: {
   /** Título sem o " · Top BR" (o modelo do layout acrescenta). Sem título = página inicial. */
   titulo?: string;
@@ -51,12 +53,16 @@ export function metadadosDaPagina({
   jogo?: JogoId;
   altImagem?: string;
   tipo?: "website" | "profile";
+  /** Imagem própria da página (ex.: a do jogador), no lugar da do jogo. */
+  urlImagem?: string;
+  /** Título só da prévia do link (Open Graph/X), quando deve ser diferente do da aba. */
+  tituloCompartilhar?: string;
 }): Metadata {
   const url = urlAbsoluta(caminho);
-  const tituloCompleto = titulo ? `${titulo} · ${NOME_SITE}` : `${NOME_SITE} · Os melhores brasileiros do RTS`;
+  const tituloCompleto = tituloCompartilhar ?? (titulo ? `${titulo} · ${NOME_SITE}` : `${NOME_SITE} · Os melhores brasileiros do RTS`);
   const nomeJogo = jogo ? JOGOS.find((j) => j.id === jogo)?.nome : undefined;
   const imagem = {
-    url: urlImagemCompartilhar(jogo),
+    url: urlImagem ?? urlImagemCompartilhar(jogo),
     width: IMAGEM_COMPARTILHAR.largura,
     height: IMAGEM_COMPARTILHAR.altura,
     type: "image/png",

@@ -10,7 +10,7 @@ import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { diaMes, diaMesHora, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo } from "./jogos";
 import { LOGO_CHEVRONS, LOGO_SOMBRA, MARCA_CARTAO } from "./marca";
-import { ICONES_FACCAO } from "./icones-faccao";
+import { ICONES_FACCAO, arquivoFaccao } from "./icones-faccao";
 import { recursos } from "./recursos-cartao";
 import { rotuloJanela, textoJanela } from "./janela";
 import { uriHexagonos } from "./fundo-hex";
@@ -1270,7 +1270,12 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
   const fora = 18;
   const raio = 60;
   // Nick sozinho e maior, sem a linha "Brasil · #N no mundo".
-  const tamNick = caber(l.conta.nickNoJogo, larguraNick(jogoId, racaAoLadoDoNick(l), 860, 140), 140);
+  // Sem foto: o retrato mostra o ícone da raça (WC3 e SC2) ou o nome da civilização/deus (AoE e AoM)
+  // sobre a cor da facção; o "?" fica só para quem não tem nenhuma das duas informações.
+  const faccaoRetrato = fotoUrl ? "" : l.conta.faccaoPrincipal || "";
+  const iconeRetrato = !!faccaoRetrato && !!arquivoFaccao(jogoId, faccaoRetrato);
+  const faccaoNick = iconeRetrato ? "" : racaAoLadoDoNick(l);
+  const tamNick = caber(l.conta.nickNoJogo, larguraNick(jogoId, faccaoNick, 860, 140), 140);
   return (
     <div
       style={{
@@ -1369,7 +1374,9 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
                   width: retrato,
                   height: retrato,
                   borderRadius: 38,
-                  background: `linear-gradient(180deg, #1b2b22, #0b1510)`,
+                  background: faccaoRetrato
+                    ? `radial-gradient(circle at 50% 40%, ${rgba(corDaFaccao(jogoId, faccaoRetrato), 0.55)}, #0b1510 78%)`
+                    : `linear-gradient(180deg, #1b2b22, #0b1510)`,
                   alignItems: "center",
                   justifyContent: "center",
                   color: "#6f8579",
@@ -1377,13 +1384,21 @@ export function elementoCarta({ jogoId, slug }: { jogoId: JogoId; slug: string }
                   fontSize: 300,
                 }}
               >
-                <SemFoto jogoId={jogoId} raca={racaNoAvatar(l)} tamanho={retrato} />
+                {iconeRetrato ? (
+                  <IconeFaccaoCartao jogoId={jogoId} faccao={faccaoRetrato} tamanho={Math.round(retrato * 0.62)} />
+                ) : faccaoRetrato ? (
+                  <div style={{ display: "flex", padding: "0 30px", textAlign: "center", color: "#ffffff", fontSize: caber(faccaoRetrato, 420, 110), lineHeight: 1, textShadow: "0 6px 18px rgba(0,0,0,0.5)" }}>
+                    {nickDoCartao(faccaoRetrato).toUpperCase()}
+                  </div>
+                ) : (
+                  <SemFoto jogoId={jogoId} raca={racaNoAvatar(l)} tamanho={retrato} />
+                )}
               </div>
             )}
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 26 }}>
-          <NickComRaca jogoId={jogoId} faccao={racaAoLadoDoNick(l)} tamanho={tamNick}>
+          <NickComRaca jogoId={jogoId} faccao={faccaoNick} tamanho={tamNick}>
             <NickComSombra nick={l.conta.nickNoJogo} tamanho={tamNick} cor={jogo.cor} />
           </NickComRaca>
         </div>

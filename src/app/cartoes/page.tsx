@@ -21,7 +21,10 @@ export default function Page() {
     // Cartões de jogador saem para todo o ranking: gerados no navegador.
     jogadores[j.id] = rankingDoJogo(j.id, "7d").map((l) => ({ slug: l.jogador.slug, nick: l.conta.nickNoJogo, posicao: l.atual.posicaoBR }));
   }
-  const animacoes = { ...todasAnimacoes(), ...todasAnimacoesInternacionais() };
+  // Só o índice das animações (chave → jogo e raça); os dados de cada uma vêm em JSON quando ela é aberta.
+  const animacoes = Object.fromEntries(
+    Object.entries({ ...todasAnimacoes(), ...todasAnimacoesInternacionais() }).map(([k, a]) => [k, { jogoId: a.jogoId, raca: a.raca ?? null }]),
+  );
   return (
     <>
       <Cabecalho titulo="Estúdio de cartões" />

@@ -154,7 +154,7 @@ function BarraFatias({ jogos, soma, altura }: { jogos: TotalJogo[]; soma: number
   );
 }
 
-/** Destaque: bandeira, a soma em número gigante e "BRASILEIROS NAS RANKEDS". */
+/** Destaque: bandeira, a soma em número gigante e "CONTAS BRASILEIRAS NAS RANKEDS". */
 function Destaque({ soma, parcial, nJogos, tamanho, alinhar }: { soma: number; parcial: boolean; nJogos: number; tamanho: number; alinhar: "center" | "flex-start" }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: alinhar }}>
@@ -162,7 +162,7 @@ function Destaque({ soma, parcial, nJogos, tamanho, alinhar }: { soma: number; p
         <BandeiraBR largura={Math.round(tamanho * 0.62)} raio={Math.round(tamanho * 0.05)} />
         <NumeroGrande valor={soma} mais={parcial} tamanho={tamanho} cor={GERAL.cor} />
       </div>
-      <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: tamanho * 0.27, lineHeight: 1, color: AMARELO, letterSpacing: 2, marginTop: tamanho * 0.1 }}>BRASILEIROS NAS RANKEDS</div>
+      <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: tamanho * 0.22, lineHeight: 1, color: AMARELO, letterSpacing: 2, marginTop: tamanho * 0.1 }}>CONTAS BRASILEIRAS NAS RANKEDS</div>
       <div style={{ display: "flex", fontSize: tamanho * 0.12, color: CLARO, marginTop: tamanho * 0.05 }}>{`Contas no ranking 1v1 dos ${nJogos} jogos do Top BR`}</div>
     </div>
   );

@@ -191,6 +191,44 @@ function CartaoHoje({ r, comTitulo, agitado }: { r: ResumoHoje; comTitulo: boole
   );
 }
 
+/** 6º cartão da página inicial: a soma dos jogos e uma barra de posições trocadas por jogo. */
+function CartaoTotal({ resumos }: { resumos: ResumoHoje[] }) {
+  const com = resumos.filter((r) => r.temDados);
+  if (com.length < 2) return null;
+  const subiram = com.reduce((t, r) => t + r.subiram, 0);
+  const cairam = com.reduce((t, r) => t + r.cairam, 0);
+  const iguais = com.reduce((t, r) => t + r.iguais, 0);
+  const maior = Math.max(1, ...com.map((r) => r.giro));
+  const ordem = [...com].sort((a, b) => b.giro - a.giro);
+  return (
+    <article className="hoje-cartao hoje-total">
+      <h3 className="hoje-jogo">Os {com.length} jogos</h3>
+      <div className="hoje-contas">
+        <span className="up">▲ {subiram.toLocaleString("pt-BR")} subiram</span>
+        <span className="down">▼ {cairam.toLocaleString("pt-BR")} caíram</span>
+        <span>= {iguais.toLocaleString("pt-BR")} iguais</span>
+      </div>
+      <p className="hoje-total-titulo">Posições trocadas em 24 h</p>
+      <ul className="hoje-total-barras">
+        {ordem.map((r) => {
+          const jogo = buscarJogo(r.jogoId)!;
+          return (
+            <li key={r.jogoId} style={estiloDoJogo(jogo)}>
+              <span>
+                <IconeJogo id={jogo.id} className="hoje-total-icone" /> {jogo.sigla}
+              </span>
+              <i aria-hidden="true">
+                <b style={{ width: `${Math.max(2, (r.giro / maior) * 100)}%` }} />
+              </i>
+              <span className="num">{r.giro.toLocaleString("pt-BR")}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </article>
+  );
+}
+
 /**
  * Painel "Hoje": o que mudou nas últimas 24 h. Na página principal mostra todos os jogos,
  * do que mais mexeu para o que menos mexeu; na página de um jogo, só aquele.
@@ -210,6 +248,7 @@ export function PainelHoje({ jogoId }: { jogoId?: JogoId }) {
           {resumos.map((r) => (
             <CartaoHoje key={r.jogoId} r={r} comTitulo={!jogoId} agitado={r.jogoId === agitado} />
           ))}
+          {jogoId ? null : <CartaoTotal resumos={resumos} />}
         </div>
       </div>
     </section>

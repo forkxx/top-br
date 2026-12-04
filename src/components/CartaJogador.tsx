@@ -4,7 +4,8 @@ import { taxaVitoria } from "@/lib/formato";
 import { MARCA_CARTAO } from "@/lib/marca";
 import { LogoIcone } from "./LogoIcone";
 import type { EntradaRanking, Jogo } from "@/lib/tipos";
-import { racaAvatar } from "@/lib/faccoes";
+import { corDaFaccao, racaAvatar } from "@/lib/faccoes";
+import { arquivoFaccao } from "@/lib/icones-faccao";
 import { Avatar } from "./Avatar";
 import { ChipJogo } from "./ChipJogo";
 import { Contador } from "./Contador";
@@ -19,6 +20,7 @@ export function CartaJogador({
   corFaccao,
   atual,
   variacao24h = null,
+  faccaoRetrato = "",
 }: {
   jogo: Jogo;
   nick: string;
@@ -28,7 +30,12 @@ export function CartaJogador({
   atual: EntradaRanking;
   /** ELO ganho ou perdido em 24 h; null quando não há coleta para comparar (o selo some). */
   variacao24h?: number | null;
+  /** Raça, civilização ou deus principal (mesmo nos jogos que não mostram facção): vai no retrato sem foto. */
+  faccaoRetrato?: string;
 }) {
+  // Sem foto: ícone da raça (WC3 e SC2) ou nome da civilização/deus sobre a cor da facção, no lugar do "?".
+  const retratoFaccao = !fotoUrl && faccaoRetrato ? faccaoRetrato : "";
+  const iconeNoRetrato = !!retratoFaccao && !!arquivoFaccao(jogo.id, retratoFaccao);
   const tier = tierDaCarta(atual.posicaoBR, jogo.cor, jogo.corTexto);
   // Fontes sem vitórias e derrotas (SC2 pela CBSC2) gravam 0 e 0: mostra traço em vez de "0-0" e "0%".
   const temVD = atual.vitorias + atual.derrotas > 0;
@@ -50,10 +57,20 @@ export function CartaJogador({
           <ChipJogo jogo={jogo} comCor />
         </div>
         <div className="carta-retrato">
-          <Avatar nome={nick} fotoUrl={fotoUrl} tamanho={150} className="carta-avatar" raca={racaAvatar(jogo.id, { faccao, fotoUrl })} />
+          {retratoFaccao ? (
+            <span
+              className={`carta-sem-foto${iconeNoRetrato ? "" : " carta-sem-foto-nome"}`}
+              style={{ "--cf": corDaFaccao(jogo.id, retratoFaccao) } as CSSProperties}
+              title={`${nick} (${retratoFaccao})`}
+            >
+              {iconeNoRetrato ? <Avatar nome={nick} tamanho={150} className="carta-avatar" raca={{ jogoId: jogo.id, nome: retratoFaccao }} /> : <b>{retratoFaccao}</b>}
+            </span>
+          ) : (
+            <Avatar nome={nick} fotoUrl={fotoUrl} tamanho={150} className="carta-avatar" raca={racaAvatar(jogo.id, { faccao, fotoUrl })} />
+          )}
         </div>
         <figcaption className="carta-nick">
-          {faccao && !racaAvatar(jogo.id, { faccao, fotoUrl }) ? <IconeRaca jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
+          {faccao && !iconeNoRetrato && !racaAvatar(jogo.id, { faccao, fotoUrl }) ? <IconeRaca jogoId={jogo.id} nome={faccao} cor={corFaccao} rotulo={jogo.rotuloFaccao} /> : null}
           <span>{nick}</span>
         </figcaption>
         <div className="carta-elo">

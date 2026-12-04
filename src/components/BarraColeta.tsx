@@ -1,5 +1,6 @@
 "use client";
 
+import { SEM_PARTIDAS } from "./StatusPilula";
 import { useEffect, useRef, useState } from "react";
 import { HORAS_ENTRE_COLETAS, TEXTO_RITMO, inicioDoHorario } from "@/lib/agenda-coleta";
 import { diaMesHora } from "@/lib/formato";
@@ -128,11 +129,15 @@ function MovimentoJogos({ ultima, jogos, escolhido, agora }: { ultima: Coleta | 
                 {d ? diaMesHora(d).slice(-5) : "—"}
               </span>
             </span>
-            {m && !m.jogaram && !m.subiram && !m.cairam && !m.novos ? (
+            {m && (!m.jogaram || SEM_PARTIDAS.has(j)) && !m.subiram && !m.cairam && !m.novos ? (
               <span className="bc-jogo-mov" title={`Desde a coleta de ${diaMesHora(new Date(m.anterior))}`}><span>sem partidas novas</span></span>
             ) : m ? (
               <span className="bc-jogo-mov" title={`Desde a coleta de ${diaMesHora(new Date(m.anterior))}`}>
-                <span>{m.jogaram} jogaram</span>
+                {SEM_PARTIDAS.has(j) ? (
+                  <span className="bc-sem-partidas" title="A ladder da CBSC2 não traz vitórias e derrotas">partidas: a CBSC2 não informa</span>
+                ) : (
+                  <span>{m.jogaram} jogaram</span>
+                )}
                 <span className="sobe">▲ {m.subiram}</span>
                 <span className="cai">▼ {m.cairam}</span>
                 {m.novos ? <span className="novo" title="Entraram no top 100 brasileiro">★ {m.novos} no top 100</span> : null}
@@ -238,6 +243,8 @@ function useAgora(passoMs = 1000) {
  */
 export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ultima: Coleta | null; cartoes: Coleta | null }) {
   const { execucoes, jobs, semAcesso } = useAcoes();
+  // Em dia normal o painel fica compacto (uma faixa) e "Detalhes" abre o resto; se algo atrasa ou falha, abre sozinho.
+  const [detalhes, setDetalhes] = useState(false);
   const agora = useAgora();
   const jogos = JOGOS.map((j) => j.id);
   const estado = ultima?.estado ?? {};
@@ -274,19 +281,28 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
       ? "Sem acesso ao GitHub agora (limite de consultas): etapas pela publicação do site, horários estimados"
       : "Conferindo o GitHub…";
 
+  const compacto = p.situacao === "aguardando" && !detalhes;
   return (
-    <section className={`barra-coleta ${p.situacao}`} aria-label="Andamento da coleta">
+    <section className={`barra-coleta ${p.situacao}${compacto ? " bc-compacta" : ""}`} aria-label="Andamento da coleta">
       <div className="bc-topo">
         <span className="bc-titulo" role="status" aria-live="polite">
           <IconeEstado estado={estadoDaSituacao(p.situacao)} />
           {p.titulo}
           {p.situacao === "andamento" && p.faltaS !== null ? <small> · faltam uns {emQuanto(p.faltaS)}</small> : null}
         </span>
-        {p.link ? (
-          <a className="bc-link" href={p.link} target="_blank" rel="noreferrer">
-            Ver no GitHub
-          </a>
-        ) : null}
+        <span className="bc-acoes">
+          {compacto && prox ? <span className="bc-prox-curta">Próxima coleta {coletandoAgora ? "agora" : `às ${hora(prox.prevista)}`}</span> : null}
+          {p.link ? (
+            <a className="bc-link" href={p.link} target="_blank" rel="noreferrer">
+              Ver no GitHub
+            </a>
+          ) : null}
+          {p.situacao === "aguardando" ? (
+            <button type="button" className="btn bc-detalhes" aria-expanded={detalhes} onClick={() => setDetalhes((d) => !d)}>
+              {detalhes ? "Menos ▴" : "Detalhes ▾"}
+            </button>
+          ) : null}
+        </span>
       </div>
 
       <ol className="bc-trilho">
@@ -310,6 +326,8 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
         })}
       </ol>
 
+      {compacto ? null : (
+      <>
       <p className="bc-detalhe">
         {p.passoReal ? <b>{p.passoReal}. </b> : null}
         {p.situacao === "aguardando"
@@ -347,6 +365,8 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
           ) : null}
         </ul>
       ) : null}
+      </>
+      )}
       <p className="bc-fonte">{fonte}</p>
     </section>
   );
