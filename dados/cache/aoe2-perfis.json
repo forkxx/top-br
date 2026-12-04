@@ -608,6 +608,13 @@
     "faccao": "Hunos",
     "faccaoEm": "2026-11-29T00:33:52.007Z"
   },
+  "339835": {
+    "avatar": "https://avatars.steamstatic.com/c555920a0cafc0c52d741ae09ff01d3a24857ee2_medium.jpg",
+    "avatarEm": "2026-12-04T21:01:38.047Z",
+    "civId": 7,
+    "faccao": "Borgonheses",
+    "faccaoEm": "2026-12-04T21:01:38.047Z"
+  },
   "340119": {
     "avatar": "https://avatars.steamstatic.com/8cdd329b45eb0d9d24c4a9c8588e21b27ff368e3_medium.jpg",
     "avatarEm": "2026-12-02T18:01:48.521Z",
@@ -8328,7 +8335,10 @@
   },
   "18768620": {
     "avatar": null,
-    "avatarEm": "2026-12-03T18:01:31.525Z"
+    "avatarEm": "2026-12-03T18:01:31.525Z",
+    "civId": 40,
+    "faccao": "Tártaros",
+    "faccaoEm": "2026-12-04T21:01:35.576Z"
   },
   "18796220": {
     "avatar": null,
