@@ -67,6 +67,11 @@ jobs:
               done
             # A pílula do estúdio compara ultima.json (dados novos) com cartoes.json (de que coleta
             # são os PNGs no ar): aqui os PNGs são os anteriores, então o cartoes.json também.
+            # Mantém o CSS/JS da publicação anterior: quem ainda tem o HTML antigo em cache
+            # (o GitHub Pages guarda o HTML por até 10 min) continua achando os arquivos.
+            if [ -d .cache-cartoes/ultimo-site/_next/static ]; then
+              cp -rn .cache-cartoes/ultimo-site/_next/static/. out/_next/static/
+            fi
             if [ -f .cache-cartoes/ultimo-site/cartoes/coleta/cartoes.json ]; then
               cp .cache-cartoes/ultimo-site/cartoes/coleta/cartoes.json out/cartoes/coleta/cartoes.json
             else
@@ -122,14 +127,25 @@ jobs:
           # Entradas do cache que este build não usou (desenhos antigos) saem: quem foi lido ou
           # gravado agora tem data mais nova que o marcador.
           find .cache-cartoes -maxdepth 1 -type f ! -name '.inicio-do-build' ! -newer .cache-cartoes/.inicio-do-build -delete || true
-          rm -rf .cache-cartoes/ultimo-site && mkdir -p .cache-cartoes/ultimo-site
+          rm -rf "$RUNNER_TEMP/next-anterior"
+          if [ -d .cache-cartoes/ultimo-site/_next ]; then mv .cache-cartoes/ultimo-site/_next "$RUNNER_TEMP/next-anterior"; fi
+          rm -rf .cache-cartoes/ultimo-site && mkdir -p .cache-cartoes/ultimo-site/_next
           cp -r out/cartoes .cache-cartoes/ultimo-site/
+          cp -r out/_next/static .cache-cartoes/ultimo-site/_next/
           du -sh .cache-cartoes
       - if: github.event_name != 'pull_request'
         uses: actions/cache/save@v4
         with:
           path: .cache-cartoes
           key: cartoes-${{ github.run_id }}
+      # Mantém o CSS/JS da publicação anterior no site: quem abriu o site com o HTML antigo
+      # ainda em cache (até 10 min no GitHub Pages) não fica com a página sem estilo.
+      - name: Manter arquivos da publicação anterior
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -d "$RUNNER_TEMP/next-anterior/static" ]; then
+            cp -rn "$RUNNER_TEMP/next-anterior/static/." out/_next/static/
+          fi
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

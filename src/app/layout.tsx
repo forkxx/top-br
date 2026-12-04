@@ -69,8 +69,10 @@ export const viewport: Viewport = {
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 // Roda antes do React: guarda o pedido de instalação do navegador (o botão do rodapé usa depois)
+// recarrega uma vez, sem cache, se o CSS não carregou (HTML velho de uma publicação anterior)
 // e registra o service worker que torna o site instalável como aplicativo.
 const SCRIPT_APP = `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pedidoInstalacao=e});
+window.addEventListener("load",function(){try{var l=document.querySelectorAll('link[rel="stylesheet"]'),f=false;for(var i=0;i<l.length;i++){var s=l[i].sheet;if(!s||!s.cssRules.length)f=true}if(f&&!sessionStorage.getItem("topbr-recarga-css")){sessionStorage.setItem("topbr-recarga-css","1");var u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u)}}catch(e){}});
 if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("${BASE_PATH}/sw.js",{scope:"${BASE_PATH}/"}).catch(function(){})});`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
