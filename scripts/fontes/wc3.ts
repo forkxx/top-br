@@ -11,9 +11,9 @@ const BASE = "https://website-backend.w3champions.com/api";
 const GATEWAYS = [20, 10];
 const MODO_1V1 = 1;
 // Quem joga com várias raças tem um MMR por raça. Vale o maior MMR entre as raças com pelo
-// menos esse número de partidas na temporada; raça com poucos jogos (MMR ainda instável) só
-// conta se nenhuma outra chegar ao mínimo.
-const MINIMO_PARTIDAS = 20;
+// menos esse número de partidas na temporada (5, a MD5 padrão da W3Champions); raça com menos
+// jogos só conta se nenhuma outra chegar ao mínimo.
+const MINIMO_PARTIDAS = 5;
 
 /** A entrada da raça principal, com as outras raças firmes (que também passam do mínimo) em `outrasRacas`. */
 function racaPrincipal(racas: EntradaColetada[]): EntradaColetada {

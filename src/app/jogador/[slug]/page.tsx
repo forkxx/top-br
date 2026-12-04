@@ -141,7 +141,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                 {a?.outrasRacas?.length && faccaoVisivel(jogo.id, p.conta.faccaoPrincipal) ? (
                   <div className="racas">
                     <h3 className="racas-titulo">
-                      Raças que joga <span className="meta">· cada raça tem o próprio {jogo.rating}; contam as com 20 partidas ou mais</span>
+                      Raças que joga <span className="meta">· cada raça tem o próprio {jogo.rating}; contam as com 5 partidas ou mais</span>
                     </h3>
                     <ul className="racas-lista">
                       {[

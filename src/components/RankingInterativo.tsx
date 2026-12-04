@@ -34,7 +34,7 @@ const SEM_INFO = "Sem informação";
 /**
  * Linha do filtro de raça; `principal` marca quem entra pela raça secundária (e qual é a principal).
  * Nessas linhas, `variacaoElo` e `serie` são do MMR da raça secundária; `semVarRaca` diz que a coleta
- * do início do período não tinha o MMR dela (a raça ainda não tinha 20 partidas, por exemplo).
+ * do início do período não tinha o MMR dela (a raça ainda não tinha 5 partidas, por exemplo).
  */
 type LinhaFiltro = LinhaVisivel & { principal?: string; semVarRaca?: boolean };
 
