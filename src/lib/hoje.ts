@@ -3,7 +3,7 @@
 // sem coleta perto de 24 h atrás, o painel do jogo fica vazio e diz por quê.
 
 import { CONTAS, JOGADORES, infoDoSnapshot, snapshotsDoJogo } from "./dados";
-import { rankingVisivel, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
+import { TAMANHO_VARIACOES, rankingVisivel, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
 import type { JogoId, LinhaVisivel } from "./tipos";
 
 /** O corte do "top" no painel (o mesmo dos cartões de ranking). */
@@ -130,7 +130,10 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     veteranos.reduce<LinhaVisivel | null>((m, l) => (m === null || f(l) > f(m) ? l : m), null);
   const alta = melhor((l) => l.variacaoPosicao);
   const queda = melhor((l) => -l.variacaoPosicao);
-  const elo = melhor((l) => l.variacaoElo);
+  // Mais ELO/MMR ganho: entre o top 200 BR (TAMANHO_VARIACOES); as subidas e quedas de posição ficam no top 100.
+  const elo = rankingVisivel(jogoId, "24h", TAMANHO_VARIACOES)
+    .filter((l) => !l.novo && !l.semHistorico)
+    .reduce<LinhaVisivel | null>((m, l) => (m === null || l.variacaoElo > m.variacaoElo ? l : m), null);
 
   const entraram = linhas.filter((l) => l.posicao <= TOP_HOJE && (l.posicaoAnterior === null || l.posicaoAnterior > TOP_HOJE));
   const agoraPorConta = new Map(atual.entradas.map((e) => [e.contaId, e.posicaoBR]));

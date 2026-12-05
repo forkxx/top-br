@@ -10,7 +10,7 @@ import { Sparkline } from "@/components/Sparkline";
 import { VariacaoPosicao } from "@/components/Variacao";
 import { racaAvatar } from "@/lib/faccoes";
 import { JOGOS, infoPeriodo } from "@/lib/jogos";
-import { dataDaColeta, janelaDoPeriodo, rankingVisivel } from "@/lib/ranking";
+import { dataDaColeta, janelaDoPeriodo, maisEloDoPeriodo, rankingVisivel } from "@/lib/ranking";
 import { diaMes } from "@/lib/formato";
 import { janelaGeral } from "@/lib/janela";
 import { ChipJogo } from "@/components/ChipJogo";
@@ -93,7 +93,7 @@ export default function Inicio() {
             <h2 id="pauta">Destaques da semana por jogo</h2>
             <p className="meta intro">Prontos para virar post.</p>
             {porJogo.map(({ jogo, linhas, temporada }) => {
-              const itens = itensDestaque(linhas, semana.naJanela);
+              const itens = itensDestaque(linhas, semana.naJanela, maisEloDoPeriodo(jogo.id, "7d"));
               const cheios = itens.filter((item) => item.linha);
               return (
               <div key={jogo.id} className="pauta-jogo" style={estiloDoJogo(jogo)}>

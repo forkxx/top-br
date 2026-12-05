@@ -110,11 +110,14 @@ function lerFiltroDaUrl(): string | null {
 export function RankingInterativo({
   jogo,
   dados,
+  maisElo,
   periodos,
   periodoInicial,
 }: {
   jogo: Jogo;
   dados: Record<Periodo, LinhaVisivel[]>;
+  /** Quem mais ganhou ELO/MMR em cada período entre o top 200 BR (o ranking em `dados` vai até o 100). */
+  maisElo?: Record<Periodo, LinhaVisivel | null>;
   periodos: PeriodoInfo[];
   periodoInicial: Periodo;
 }) {
@@ -405,7 +408,7 @@ export function RankingInterativo({
           </Link>
         </div>
       </div>
-      <Destaques linhas={linhas} naJanela={info.naJanela} titulo={`Destaques ${info.texto}`} />
+      <Destaques linhas={linhas} naJanela={info.naJanela} titulo={`Destaques ${info.texto}`} maisElo={maisElo?.[periodo]} />
     </div>
   );
 }

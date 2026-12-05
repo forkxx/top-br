@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { PERIODOS, PERIODO_PADRAO } from "@/lib/jogos";
 import { TEXTO_RITMO, fonteDoJogo } from "@/lib/dados";
-import { dataDaColeta, janelaDoPeriodo, rankingPorPeriodo, temHistorico, totalRastreado } from "@/lib/ranking";
+import { dataDaColeta, janelaDoPeriodo, maisEloPorPeriodo, rankingPorPeriodo, temHistorico, totalRastreado } from "@/lib/ranking";
 import { rotuloJanela, textoJanela } from "@/lib/janela";
 import type { Jogo, JogoId, Periodo } from "@/lib/tipos";
 import { mudancasDoJogo } from "@/lib/mudancas";
@@ -68,6 +68,7 @@ export function PaginaRanking({ jogo, periodo }: { jogo: Jogo; periodo: Periodo 
           <RankingInterativo
             jogo={jogo}
             dados={dados}
+            maisElo={maisEloPorPeriodo(jogo.id)}
             periodoInicial={periodo}
             periodos={PERIODOS.map((p) => ({
               id: p.id,

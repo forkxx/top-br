@@ -26,8 +26,12 @@ export function destaquesSemDados(linhas: LinhaVisivel[]) {
 
 export const TEXTO_SEM_DESTAQUES = "Sem destaques ainda: o histórico de coletas ainda não cobre o período.";
 
-export function itensDestaque(linhas: LinhaVisivel[], naJanela: string): ItemDestaque[] {
-  const d = destaquesDoRanking(linhas);
+/**
+ * `maisElo`: quem mais ganhou ELO/MMR entre o top 200 BR (maisEloDoPeriodo), calculado no build. Sem ele,
+ * vale o das linhas recebidas (top 100).
+ */
+export function itensDestaque(linhas: LinhaVisivel[], naJanela: string, maisElo?: LinhaVisivel | null): ItemDestaque[] {
+  const d = { ...destaquesDoRanking(linhas), ...(maisElo !== undefined ? { maisElo } : {}) };
   const semDados = linhas.length === 0 || linhas[0].semHistorico;
   const rating = linhas[0] ? rotuloRating(linhas[0].jogoId) : "ELO";
   const itens: ItemDestaque[] = [
@@ -110,14 +114,14 @@ export function CartaoDestaque({
   );
 }
 
-export function Destaques({ linhas, naJanela, titulo }: { linhas: LinhaVisivel[]; naJanela: string; titulo?: string }) {
+export function Destaques({ linhas, naJanela, titulo, maisElo }: { linhas: LinhaVisivel[]; naJanela: string; titulo?: string; maisElo?: LinhaVisivel | null }) {
   return (
     <aside className="side" aria-label={titulo ?? "Destaques do período"}>
       {titulo ? <h3 className="side-titulo">{titulo}</h3> : null}
       {destaquesSemDados(linhas) ? (
         <p className="pauta-vazia">{TEXTO_SEM_DESTAQUES}</p>
       ) : (
-        itensDestaque(linhas, naJanela).map((item, i) => <CartaoDestaque item={item} key={item.tipo} indice={i + 3} />)
+        itensDestaque(linhas, naJanela, maisElo).map((item, i) => <CartaoDestaque item={item} key={item.tipo} indice={i + 3} />)
       )}
     </aside>
   );

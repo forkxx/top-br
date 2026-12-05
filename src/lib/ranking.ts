@@ -24,6 +24,13 @@ import type {
 /** Quantos jogadores o ranking mostra no máximo (top 100; se a fonte tiver menos brasileiros, mostra todos). */
 export const TAMANHO_TOP = 100;
 
+/**
+ * Até que posição BR entram os maiores ganhos e perdas de ELO/MMR (pedido do Max: top 200), em todos os
+ * jogos: cartões "Quem subiu", "Quem caiu" e "Ganhos e perdas", "Mais ELO/MMR ganho" do painel Hoje, do
+ * relatório do dia e dos destaques. O ranking exibido e as subidas e quedas de posição continuam no top 100.
+ */
+export const TAMANHO_VARIACOES = 200;
+
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const jogadorPorId = new Map(JOGADORES.map((j) => [j.id, j]));
 
@@ -89,18 +96,19 @@ export function temHistorico(jogoId: JogoId, periodo: Periodo): boolean {
   return janelaDoPeriodo(jogoId, periodo) !== null;
 }
 
-export function rankingDoJogo(jogoId: JogoId, periodo: Periodo): LinhaRanking[] {
+/** Ranking do jogo no período até a posição `tamanho` (padrão: o top 100 exibido). */
+export function rankingDoJogo(jogoId: JogoId, periodo: Periodo, tamanho: number = TAMANHO_TOP): LinhaRanking[] {
   const atual = snapshotAtual(jogoId);
   if (!atual) return [];
   const comparar = temHistorico(jogoId, periodo);
   const anterior = comparar ? snapshotInicioPeriodo(jogoId, periodo)! : null;
   const antes = new Map((anterior?.entradas ?? []).map((e) => [e.contaId, e]));
-  return atual.entradas.slice(0, TAMANHO_TOP).map((entrada) => {
+  return atual.entradas.slice(0, tamanho).map((entrada) => {
     const conta = contaPorId.get(entrada.contaId)!;
     const jogador = jogadorPorId.get(conta.jogadorId)!;
     const velha = antes.get(entrada.contaId);
     // Quem estava fora do top no início do período conta como "novo".
-    const novo = comparar && (!velha || velha.posicaoBR > TAMANHO_TOP);
+    const novo = comparar && (!velha || velha.posicaoBR > tamanho);
     return {
       conta,
       jogador,
@@ -194,8 +202,18 @@ export function paraVisivel(l: LinhaRanking, periodo: Periodo): LinhaVisivel {
   };
 }
 
-export function rankingVisivel(jogoId: JogoId, periodo: Periodo): LinhaVisivel[] {
-  return rankingDoJogo(jogoId, periodo).map((l) => paraVisivel(l, periodo));
+export function rankingVisivel(jogoId: JogoId, periodo: Periodo, tamanho: number = TAMANHO_TOP): LinhaVisivel[] {
+  return rankingDoJogo(jogoId, periodo, tamanho).map((l) => paraVisivel(l, periodo));
+}
+
+/** Quem mais ganhou ELO/MMR no período entre o top 200 BR (TAMANHO_VARIACOES); null se ninguém ganhou ou não há histórico. */
+export function maisEloDoPeriodo(jogoId: JogoId, periodo: Periodo): LinhaVisivel | null {
+  return calcularDestaques(rankingVisivel(jogoId, periodo, TAMANHO_VARIACOES)).maisElo;
+}
+
+/** maisEloDoPeriodo nos três períodos, para a página do ranking trocar de período sem recarregar. */
+export function maisEloPorPeriodo(jogoId: JogoId): Record<Periodo, LinhaVisivel | null> {
+  return Object.fromEntries(PERIODOS.map((p) => [p.id, maisEloDoPeriodo(jogoId, p.id)])) as Record<Periodo, LinhaVisivel | null>;
 }
 
 /** O ranking do jogo nos três períodos, para trocar de período sem recarregar. */

@@ -41,7 +41,7 @@ import { faccaoVisivel } from "./faccoes";
 import { comSinal, diaMes, diaMesHora } from "./formato";
 import { iconeJogoCartao } from "./icones-jogo-cartao";
 import { JOGOS, buscarJogo, infoPeriodo } from "./jogos";
-import { dataDaColeta, janelaDoPeriodo, rankingDoJogo, snapshotInicioPeriodo } from "./ranking";
+import { TAMANHO_VARIACOES, dataDaColeta, janelaDoPeriodo, rankingDoJogo, snapshotInicioPeriodo } from "./ranking";
 import { janelaGeral, rotuloJanela, textoJanela } from "./janela";
 import type { Jogo, JogoId, LinhaRanking, Periodo } from "./tipos";
 
@@ -96,7 +96,8 @@ const MAXIMO = 10;
 
 function itensDoJogo(jogoId: JogoId, periodo: Periodo, sobe: boolean): { itens: ItemVariacao[]; historico: boolean | null } {
   const jogo = buscarJogo(jogoId)!;
-  const linhas = rankingDoJogo(jogoId, periodo);
+  // Ganhos e perdas olham o top 200 BR (TAMANHO_VARIACOES), não só o top 100 exibido.
+  const linhas = rankingDoJogo(jogoId, periodo, TAMANHO_VARIACOES);
   if (!linhas.length) return { itens: [], historico: null };
   if (linhas[0].semHistorico) return { itens: [], historico: false };
   const itens = linhas
