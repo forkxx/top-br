@@ -933,6 +933,11 @@
     "faccao": "Rá",
     "faccaoEm": "2026-12-02T03:51:27.376Z"
   },
+  "1073842938": {
+    "civId": 7,
+    "faccao": "Thor",
+    "faccaoEm": "2026-12-05T21:01:04.659Z"
+  },
   "1073845748": {
     "avatar": "https://avatars.steamstatic.com/c49bcf7293ff15510a68f8625369dc92443b261b_medium.jpg",
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -1931,6 +1936,11 @@
     "civId": 5,
     "faccao": "Ísis",
     "faccaoEm": "2026-11-29T07:27:53.842Z"
+  },
+  "1075053139": {
+    "civId": 13,
+    "faccao": "Freyr",
+    "faccaoEm": "2026-12-05T21:01:04.659Z"
   },
   "1075059143": {
     "avatar": null,
@@ -4899,6 +4909,11 @@
     "civId": 1,
     "faccao": "Zeus",
     "faccaoEm": "2026-12-02T09:01:04.623Z"
+  },
+  "1077200693": {
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-05T21:01:04.659Z"
   },
   "1077202822": {
     "avatar": "https://avatars.steamstatic.com/791ad828f50e3ac4bd6f5ba7194fccdb6cf72818_medium.jpg",

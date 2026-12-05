@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-05T18:00:29.588Z",
+  "coletadoEm": "2026-12-05T21:00:28.112Z",
   "entradas": [
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2290,"posicaoMundial":1,"vitorias":7,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"1270139","nick":"Beasty","elo":2159,"posicaoMundial":2,"vitorias":17,"derrotas":3,"pais":"rs","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/67f1aea6fab9345ec84ba1f7526ce59bf7a7cbf6_medium.jpg"},
@@ -13,11 +13,11 @@
     {"idExterno":"8183755","nick":"FünfmalViereck","elo":2037,"posicaoMundial":6,"vitorias":18,"derrotas":5,"pais":"nl","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/98e8121b7b3c005a923d795e1c084620436ba6e6_medium.jpg"},
     {"idExterno":"520130","nick":"Chuckfrancis","elo":2021,"posicaoMundial":7,"vitorias":35,"derrotas":9,"pais":"fr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/7b94e81cfafbb0199bffb9f8b21954c7b9857ac6_medium.jpg"},
     {"idExterno":"773023","nick":"Bexder","elo":2011,"posicaoMundial":8,"vitorias":14,"derrotas":5,"pais":"de","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/bb58667624b7b126e2730a33ee6312642feb3939_medium.jpg"},
-    {"idExterno":"2806642","nick":"ナスCreator","elo":1961,"posicaoMundial":10,"vitorias":11,"derrotas":4,"pais":"jp","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/2630657960df2c2e209f9db86762ef6ec1e1bcc0_medium.jpg"},
-    {"idExterno":"18981388","nick":"zzc","elo":1948,"posicaoMundial":11,"vitorias":5,"derrotas":0,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/b14ddb2f487a9584c8fc9ae3ee8cebb29058eee4_medium.jpg"},
-    {"idExterno":"24388987","nick":"Cuno","elo":1938,"posicaoMundial":12,"vitorias":5,"derrotas":0,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/ea6502844f638b8d1ce65b8aae24c6ab403db7d2_medium.jpg"},
-    {"idExterno":"4703134","nick":"[Real] Starflark","elo":1932,"posicaoMundial":14,"vitorias":23,"derrotas":11,"pais":"cl","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/0bde55f106f9ffa13f240ccd5d314d9372bf7be0_medium.jpg"},
-    {"idExterno":"10367333","nick":"Cateran","elo":1927,"posicaoMundial":15,"vitorias":28,"derrotas":13,"pais":"tr","faccao":null,"avatar":null},
+    {"idExterno":"10367333","nick":"Cateran","elo":1983,"posicaoMundial":10,"vitorias":32,"derrotas":13,"pais":"tr","faccao":null,"avatar":null},
+    {"idExterno":"2806642","nick":"ナスCreator","elo":1961,"posicaoMundial":11,"vitorias":11,"derrotas":4,"pais":"jp","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/2630657960df2c2e209f9db86762ef6ec1e1bcc0_medium.jpg"},
+    {"idExterno":"18981388","nick":"zzc","elo":1948,"posicaoMundial":12,"vitorias":5,"derrotas":0,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/b14ddb2f487a9584c8fc9ae3ee8cebb29058eee4_medium.jpg"},
+    {"idExterno":"24388987","nick":"Cuno","elo":1938,"posicaoMundial":13,"vitorias":5,"derrotas":0,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/ea6502844f638b8d1ce65b8aae24c6ab403db7d2_medium.jpg"},
+    {"idExterno":"4703134","nick":"[Real] Starflark","elo":1932,"posicaoMundial":15,"vitorias":23,"derrotas":11,"pais":"cl","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/0bde55f106f9ffa13f240ccd5d314d9372bf7be0_medium.jpg"},
     {"idExterno":"11018483","nick":"YZY","elo":1922,"posicaoMundial":16,"vitorias":10,"derrotas":7,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/933860e5e7817b0fcb301f52c49fe266328fec3d_medium.jpg"},
     {"idExterno":"23488978","nick":"InnocenCe","elo":1915,"posicaoMundial":17,"vitorias":18,"derrotas":9,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"14611083","nick":"Deniskya","elo":1909,"posicaoMundial":18,"vitorias":5,"derrotas":0,"pais":"kz","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/56f38b91a890f8456172fe7cb99d8f8dc72892a9_medium.jpg"},
@@ -28,7 +28,7 @@
     {"idExterno":"24297453","nick":"zza","elo":1891,"posicaoMundial":23,"vitorias":40,"derrotas":33,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"20245854","nick":"传奇机长佐巴扬","elo":1875,"posicaoMundial":24,"vitorias":9,"derrotas":3,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"18338664","nick":"FishyMurky","elo":1873,"posicaoMundial":25,"vitorias":14,"derrotas":6,"pais":"tw","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg"},
-    {"idExterno":"24628216","nick":"Bakun","elo":1862,"posicaoMundial":26,"vitorias":27,"derrotas":15,"pais":"hu","faccao":null,"avatar":null},
+    {"idExterno":"12294160","nick":"wanyan94","elo":1861,"posicaoMundial":26,"vitorias":21,"derrotas":13,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"20591106","nick":"如果能回到过去就好了","elo":1858,"posicaoMundial":27,"vitorias":14,"derrotas":13,"pais":"us","faccao":null,"avatar":null}
   ]
 }
