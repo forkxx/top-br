@@ -8,7 +8,7 @@ import { estiloDoJogo, hrefRanking } from "@/components/PaginaRanking";
 import { IconeRaca } from "@/components/SeloFaccao";
 import { JOGADORES } from "@/lib/dados";
 import { corDaFaccao, faccaoVisivel, racaAvatar } from "@/lib/faccoes";
-import { taxaVitoria } from "@/lib/formato";
+import { diaMes, taxaVitoria } from "@/lib/formato";
 import { VariacaoElo } from "@/components/Variacao";
 import { buscarJogo } from "@/lib/jogos";
 import { buscarJogadorPorSlug, contasDoJogador, perfilDaConta, rankingDoJogo } from "@/lib/ranking";
@@ -213,7 +213,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                 <div className="pgrid">
                   <div>
                     <h3 style={{ marginBottom: 10 }}>
-                      {jogo.rating} nos últimos 30 dias
+                      {jogo.rating} {p.historicoDesde ? `desde ${diaMes(new Date(p.historicoDesde))}` : "nos últimos 30 dias"}
                       {p.variacao30d !== null ? (
                         <span className="var-titulo">
                           <VariacaoElo valor={p.variacao30d} rotulo={jogo.rating} />
@@ -221,7 +221,11 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                       ) : null}
                     </h3>
                     <div className="fig">
-                      <GraficoElo pontos={p.historico.map((h) => h.elo)} rotulo={jogo.rating} />
+                      <GraficoElo
+                        pontos={p.historico.map((h) => h.elo)}
+                        rotulo={jogo.rating}
+                        inicio={p.historicoDesde ? diaMes(new Date(p.historicoDesde)) : null}
+                      />
                     </div>
                   </div>
                   {a ? (

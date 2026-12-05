@@ -4,8 +4,12 @@ const W = 640;
 const H = 280;
 const M = { l: 48, r: 60, t: 22, b: 30 };
 
-/** Gráfico de linha do rating (ELO ou MMR), desenhado no servidor em SVG. */
-export function GraficoElo({ pontos, rotulo = "ELO" }: { pontos: number[]; rotulo?: string }) {
+/**
+ * Gráfico de linha do rating (ELO ou MMR), desenhado no servidor em SVG. Um ponto por coleta.
+ * `inicio` ("02/12") quando a conta tem menos de 30 dias de coletas: o eixo e o selo dizem o início
+ * real, em vez de "há 30 dias", para a linha não parecer 30 dias parados.
+ */
+export function GraficoElo({ pontos, rotulo = "ELO", inicio = null }: { pontos: number[]; rotulo?: string; inicio?: string | null }) {
   if (pontos.length < 2) {
     return <p className="meta">Ainda não há histórico suficiente para o gráfico.</p>;
   }
@@ -22,7 +26,7 @@ export function GraficoElo({ pontos, rotulo = "ELO" }: { pontos: number[]; rotul
   const ultimo = pontos[pontos.length - 1];
   const diff = ultimo - pontos[0];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${rotulo} foi de ${pontos[0]} para ${ultimo} em 30 dias`}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${rotulo} foi de ${pontos[0]} para ${ultimo} ${inicio ? `desde ${inicio}` : "em 30 dias"}`}>
       <g fontSize="12" fill="var(--muted)">
         {ticks.map((t) => (
           <g key={t}>
@@ -33,7 +37,7 @@ export function GraficoElo({ pontos, rotulo = "ELO" }: { pontos: number[]; rotul
           </g>
         ))}
         <text x={M.l} y={H - 10}>
-          há 30 dias
+          {inicio ? `desde ${inicio}` : "há 30 dias"}
         </text>
         <text x={W - M.r} y={H - 10} textAnchor="end">
           hoje
@@ -46,7 +50,7 @@ export function GraficoElo({ pontos, rotulo = "ELO" }: { pontos: number[]; rotul
         {ultimo}
       </text>
       <text x={M.l + 8} y={M.t + 14} fontSize="13" fontWeight="600" fill={diff >= 0 ? "var(--up)" : "var(--down)"}>
-        {comSeta(diff)} em 30 dias
+        {comSeta(diff)} {inicio ? `desde ${inicio}` : "em 30 dias"}
       </text>
     </svg>
   );

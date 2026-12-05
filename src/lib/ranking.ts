@@ -222,6 +222,8 @@ export interface PerfilConta {
   /** ELO dos últimos 30 dias, um ponto por coleta. */
   historico: { coletadoEm: string; elo: number }[];
   variacao30d: number | null;
+  /** Início real do gráfico quando a conta tem menos de 30 dias de coletas (ISO); null = 30 dias inteiros. */
+  historicoDesde: string | null;
   /** ELO ganho ou perdido nas últimas 24 h; null sem coleta de 24 h atrás para comparar. */
   variacao24h: number | null;
 }
@@ -249,6 +251,10 @@ export function perfilDaConta(conta: Conta): PerfilConta {
     picoElo: pontos.length ? Math.max(...pontos.map((p) => p.elo)) : null,
     historico,
     variacao30d: historico.length > 1 && atual ? atual.elo - historico[0].elo : null,
+    historicoDesde:
+      historico.length > 1 && ultimaColeta && new Date(ultimaColeta.coletadoEm).getTime() - new Date(historico[0].coletadoEm).getTime() < 29 * 24 * 3600_000
+        ? historico[0].coletadoEm
+        : null,
     variacao24h: antes24h && atual ? atual.elo - antes24h.elo : null,
   };
 }
