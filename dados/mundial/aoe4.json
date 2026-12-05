@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-05T03:00:29.722Z",
+  "coletadoEm": "2026-12-05T06:00:28.434Z",
   "entradas": [
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2290,"posicaoMundial":1,"vitorias":7,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"1270139","nick":"Beasty","elo":2159,"posicaoMundial":2,"vitorias":17,"derrotas":3,"pais":"rs","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/67f1aea6fab9345ec84ba1f7526ce59bf7a7cbf6_medium.jpg"},
@@ -28,7 +28,7 @@
     {"idExterno":"25056756","nick":"逐影l","elo":1866,"posicaoMundial":21,"vitorias":10,"derrotas":9,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"11989921","nick":"<梦限大>千石由乃","elo":1859,"posicaoMundial":22,"vitorias":8,"derrotas":1,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"20591106","nick":"如果能回到过去就好了","elo":1858,"posicaoMundial":23,"vitorias":14,"derrotas":13,"pais":"us","faccao":null,"avatar":null},
-    {"idExterno":"8130680","nick":"3D!Scatter","elo":1849,"posicaoMundial":24,"vitorias":9,"derrotas":9,"pais":"by","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/994f79743ea22adc33c9586d7550e40f602b0c49_medium.jpg"},
-    {"idExterno":"24297453","nick":"zza","elo":1843,"posicaoMundial":25,"vitorias":30,"derrotas":27,"pais":"cn","faccao":null,"avatar":null}
+    {"idExterno":"1487283","nick":"ciamgyic","elo":1851,"posicaoMundial":24,"vitorias":17,"derrotas":7,"pais":"tw","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_medium.jpg"},
+    {"idExterno":"8130680","nick":"3D!Scatter","elo":1849,"posicaoMundial":25,"vitorias":9,"derrotas":9,"pais":"by","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/994f79743ea22adc33c9586d7550e40f602b0c49_medium.jpg"}
   ]
 }
