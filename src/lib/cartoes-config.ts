@@ -23,7 +23,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "vitorias", rotulo: "Quem mais vence" },
   { id: "partidas", rotulo: "Quem mais joga" },
   { id: "carta", rotulo: "Carta do jogador" },
-  { id: "animacao", rotulo: "Top 15 em animação (MP4 e GIF)" },
+  { id: "animacao", rotulo: "Top 15 em animação (MP4, Shorts e WebM)" },
   { id: "animacao-internacional", rotulo: "Top 15 internacional em animação (inglês)" },
 ];
 

@@ -1,18 +1,17 @@
 "use client";
 
 // Animação do ranking: o top 15 subindo e descendo ao longo do período, desenhado num canvas
-// no navegador. O GIF (gifenc), o MP4 (WebCodecs + mp4-muxer, H.264) e o WebM (MediaRecorder) são
+// no navegador. O MP4 (WebCodecs + mp4-muxer, H.264) e o WebM (MediaRecorder) são
 // gerados sob demanda, sem nenhum arquivo pré-gerado no build nem servidor. O MP4 é o formato que abre
 // no WhatsApp, no iPhone e no Instagram; quando o navegador não tem codificador H.264 no WebCodecs,
 // tenta o MediaRecorder em MP4 (tempo real). Se o navegador codifica mas não entrega a configuração do
 // decodificador, o avcC é montado a partir dos quadros (ver lib/h264.ts). Se ainda assim o WebCodecs falhar (Firefox),
 // usa o codificador H.264 em WebAssembly de public/vendor (h264-mp4-encoder, MIT). Sem MP4 de jeito nenhum,
-// grava o WebM automaticamente e avisa em palavras simples (ou sugere o GIF). As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
+// grava o WebM automaticamente e avisa em palavras simples. As fotos vêm do <jogo>-fotos.json do próprio site (as mesmas
 // dos cartões, já embutidas em data URI): imagem de outro site "contaminaria" o canvas e bloquearia
 // a exportação. Sem foto, o avatar mostra o "?" (ou a raça, no SC2);
 // no WC3 (e no SC2 com foto) o ícone da raça vai entre a foto e o nick.
 
-import { GIFEncoder, applyPalette, quantize } from "gifenc";
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import { codecDoSps, montarAvcC, normalizarQuadro } from "@/lib/h264";
 import { useEffect, useRef, useState } from "react";
@@ -22,20 +21,12 @@ import { pintarHexagonos } from "@/lib/fundo-hex";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const TOP = 15;
-const INTRO = 1.2;
-const TRANSICAO = 0.9;
-const PAUSA = 0.3;
-const FINAL = 3;
 /**
  * Encerramento (formatos com loop): a tabela fica parada na última coleta, sai em cascata e a capa
  * entra por cima, parada até o fim do vídeo. A capa começa a entrar um pouco antes da tabela terminar de sair,
  * para não ficar um quadro vazio entre as duas.
  */
-const FINAL_PARADO = 2.2;
-const SAIDA_TABELA = 0.6;
 const SOBREPOE_SAIDA = 0.15;
-const ENTRADA_ENCERRAMENTO = 0.4;
-const ENCERRAMENTO = 1.3;
 /**
  * Bandeira do Brasil (proporção 10:7, o mesmo desenho da BandeiraBR dos PNGs) com o canto em `x, y` e largura `w`.
  */
@@ -71,19 +62,34 @@ function pintarBandeiraBR(ctx: CanvasRenderingContext2D, x: number, y: number, w
   ctx.restore();
 }
 
-/** Capa de abertura parada, o tempo que ela leva para sumir e a fusão final com a capa (loop). */
-const CAPA = 1.2;
+/** O tempo que a capa de abertura leva para sumir. */
 const SAIDA_CAPA = 0.35;
 /** Zona segura do stories (px): o Instagram cobre o topo e a base (a mesma regra dos PNGs). */
 const STORIES_TOPO = 250;
 const STORIES_BASE = 340;
-const FPS_GIF = 15;
 const FPS_VIDEO = 30;
 
-type Formato = "feed" | "stories";
+type Formato = "feed" | "stories" | "shorts";
 const FORMATOS: Record<Formato, { largura: number; altura: number; rotulo: string }> = {
   stories: { largura: 1080, altura: 1920, rotulo: "Stories 9:16" },
   feed: { largura: 1080, altura: 1080, rotulo: "Feed 1:1" },
+  shorts: { largura: 1080, altura: 1920, rotulo: "Shorts / Reels 9:16" },
+};
+/** Formatos verticais (mesmo desenho e mesma zona segura do stories). */
+const vertical = (formato: Formato) => formato !== "feed";
+
+/**
+ * Ritmo de cada formato, em segundos: capa de abertura, entrada da lista, cada transição entre coletas,
+ * pausa em cada coleta, ranking final parado, saída da tabela, entrada da capa final e capa final parada.
+ * Shorts (YouTube Shorts / Instagram Reels): transições mais lentas e o ranking final segurado bem mais tempo
+ * antes da capa de RANKING DO DIA/SEMANA/MÊS. Com o máximo de 8 coletas fica em ~35 s (o Shorts aceita até 60 s).
+ */
+type Ritmo = { capa: number; intro: number; transicao: number; pausa: number; finalParado: number; saidaTabela: number; entradaEncerramento: number; encerramento: number };
+const RITMO_PADRAO: Ritmo = { capa: 1.2, intro: 1.2, transicao: 0.9, pausa: 0.3, finalParado: 2.2, saidaTabela: 0.6, entradaEncerramento: 0.4, encerramento: 1.3 };
+const RITMO: Record<Formato, Ritmo> = {
+  feed: RITMO_PADRAO,
+  stories: RITMO_PADRAO,
+  shorts: { capa: 2, intro: 1.6, transicao: 1.8, pausa: 1.2, finalParado: 6, saidaTabela: 0.8, entradaEncerramento: 0.5, encerramento: 2.5 },
 };
 
 const fmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
@@ -115,21 +121,23 @@ const VISUAL: Record<
 > = {
   feed: { fontesMaiores: true, cabecalhoCompacto: true, podio: true, fotosGrandes: true, colunas: true, pilulas: true, capa: true, cascata: true, fundoRico: true, icone: true, loop: true },
   stories: { fontesMaiores: false, cabecalhoCompacto: false, podio: false, fotosGrandes: false, colunas: false, pilulas: true, capa: true, cascata: true, fundoRico: true, icone: true, loop: true },
+  shorts: { fontesMaiores: false, cabecalhoCompacto: false, podio: false, fotosGrandes: false, colunas: false, pilulas: true, capa: true, cascata: true, fundoRico: true, icone: true, loop: true },
 };
 
 /** Segundos até a lista aparecer (a capa de abertura vem antes). */
-const inicioLista = (formato: Formato) => (VISUAL[formato].capa ? CAPA : 0);
+const inicioLista = (formato: Formato) => (VISUAL[formato].capa ? RITMO[formato].capa : 0);
 
 /**
  * Marcos de tempo da animação: `fimLista` (chega à última coleta), `saida` (a tabela começa a sair),
  * `encerramento` (a capa final começa a entrar) e `total`. Sem loop, a tabela fica parada até o fim.
  */
 function tempos(d: DadosAnimacao, formato: Formato) {
-  const fimLista = inicioLista(formato) + INTRO + Math.max(0, d.quadros.length - 1) * (TRANSICAO + PAUSA);
-  if (!VISUAL[formato].loop) return { fimLista, saida: Infinity, encerramento: Infinity, total: fimLista + FINAL };
-  const saida = fimLista + FINAL_PARADO;
-  const encerramento = saida + SAIDA_TABELA - SOBREPOE_SAIDA;
-  return { fimLista, saida, encerramento, total: encerramento + ENTRADA_ENCERRAMENTO + ENCERRAMENTO };
+  const r = RITMO[formato];
+  const fimLista = inicioLista(formato) + r.intro + Math.max(0, d.quadros.length - 1) * (r.transicao + r.pausa);
+  if (!VISUAL[formato].loop) return { fimLista, saida: Infinity, encerramento: Infinity, total: fimLista + r.finalParado };
+  const saida = fimLista + r.finalParado;
+  const encerramento = saida + r.saidaTabela - SOBREPOE_SAIDA;
+  return { fimLista, saida, encerramento, total: encerramento + r.entradaEncerramento + r.encerramento };
 }
 
 function duracao(d: DadosAnimacao, formato: Formato) {
@@ -139,13 +147,14 @@ function duracao(d: DadosAnimacao, formato: Formato) {
 /** Em que ponto da animação estamos: índice do quadro-chave (fracionário durante a transição). */
 function progresso(d: DadosAnimacao, t: number, formato: Formato) {
   const k = d.quadros.length;
-  let resto = t - inicioLista(formato) - INTRO;
+  const { intro, transicao, pausa } = RITMO[formato];
+  let resto = t - inicioLista(formato) - intro;
   if (resto <= 0 || k < 2) return 0;
   for (let i = 0; i < k - 1; i++) {
-    if (resto < TRANSICAO) return i + suave(resto / TRANSICAO);
-    resto -= TRANSICAO;
-    if (resto < PAUSA) return i + 1;
-    resto -= PAUSA;
+    if (resto < transicao) return i + suave(resto / transicao);
+    resto -= transicao;
+    if (resto < pausa) return i + 1;
+    resto -= pausa;
   }
   return k - 1;
 }
@@ -563,11 +572,12 @@ function barraNivel(ctx: CanvasRenderingContext2D, pontos: number, x: number, cy
 
 function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: Fontes, imagens: Imagens) {
   const { largura: W, altura: H } = FORMATOS[formato];
-  const story = formato === "stories";
+  const story = vertical(formato);
   const op = VISUAL[formato];
+  const { intro: INTRO, saidaTabela: SAIDA_TABELA, entradaEncerramento: ENTRADA_ENCERRAMENTO } = RITMO[formato];
   const icone = imagens.get(ICONE_JOGO)?.foto ?? null;
   const marcos = tempos(d, formato);
-  const tLista = op.capa ? CAPA : 0;
+  const tLista = inicioLista(formato);
   ctx.save();
   ctx.clearRect(0, 0, W, H);
   pintarFundo(ctx, d, W, H);
@@ -877,7 +887,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     pintarCapa(ctx, d, W, H, f, icone);
     ctx.globalAlpha = 1;
   }
-  // Encerramento: a capa entra enquanto a tabela termina de sair e fica parada até o fim (no GIF, emenda com o início).
+  // Encerramento: a capa entra enquanto a tabela termina de sair e fica parada até o fim.
   if (op.loop && t > marcos.encerramento) {
     ctx.globalAlpha = Math.min(1, (t - marcos.encerramento) / ENTRADA_ENCERRAMENTO);
     pintarFundo(ctx, d, W, H);
@@ -984,15 +994,15 @@ class SemConfigH264 extends Error {
 
 // Mensagens para quem usa o Estúdio: sem termos técnicos.
 const AVISO_SEM_MP4_WEBM =
-  "Não deu para gerar o MP4 neste navegador, então baixamos o vídeo em WebM. O WebM abre no computador, mas não no WhatsApp nem no iPhone: para esses, use o GIF ou abra o Estúdio no Chrome, Edge ou Safari.";
+  "Não deu para gerar o MP4 neste navegador, então baixamos o vídeo em WebM. O WebM abre no computador, mas não no WhatsApp nem no iPhone: para esses, abra o Estúdio no Chrome, Edge ou Safari.";
 /** Motivo provável, em palavras simples, de cada tentativa de MP4 ter falhado. */
 const MOTIVO_WEBCODECS =
   "O codificador de vídeo embutido no navegador diz aceitar MP4, mas não entregou um vídeo utilizável (comum no Firefox).";
 const MOTIVO_WASM = "O codificador reserva do site não pôde ser baixado ou rodar (conexão instável, bloqueador ou pouca memória).";
 const AVISO_SEM_MP4 =
-  "Este navegador não conseguiu gerar o MP4. Baixe o WebM ou o GIF, ou abra o Estúdio no Chrome, Edge ou Safari para ter o MP4.";
+  "Este navegador não conseguiu gerar o MP4. Baixe o WebM, ou abra o Estúdio no Chrome, Edge ou Safari para ter o MP4.";
 const AVISO_SEM_VIDEO =
-  "Este navegador não conseguiu gerar vídeo. Baixe o GIF, ou abra o Estúdio no Chrome, Edge ou Safari para ter o MP4.";
+  "Este navegador não conseguiu gerar vídeo. Abra o Estúdio no Chrome, Edge ou Safari para ter o MP4.";
 
 const espera = () => new Promise((r) => setTimeout(r, 0));
 
@@ -1079,79 +1089,6 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       cancelAnimationFrame(quadro);
     };
   }, [dados, formato, emCarga]);
-
-  const gerarGif = async () => {
-    setOcupado(true);
-    try {
-      const f = fontes();
-      const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
-      // GIF em meia resolução: fica leve para mandar e o feed amplia sem perder muito.
-      const escala = 0.5;
-      const w = Math.round(largura * escala);
-      const h = Math.round(altura * escala);
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-      const pintar = (t: number) => {
-        ctx.setTransform(escala, 0, 0, escala, 0, 0);
-        desenhar(ctx, dados, formato, t, f, imagens);
-        return ctx.getImageData(0, 0, w, h).data;
-      };
-      // Paleta única, tirada do começo, do meio, da lista final e do último quadro.
-      const total = duracao(dados, formato);
-      const marcos = tempos(dados, formato);
-      const amostras = [0, total / 2, marcos.fimLista, total].map(pintar);
-      const junta = new Uint8ClampedArray(amostras.reduce((s, a) => s + a.length, 0));
-      let o = 0;
-      for (const a of amostras) {
-        junta.set(a, o);
-        o += a.length;
-      }
-      const paleta = quantize(junta, 256);
-      const gif = GIFEncoder();
-      // Quadros: parado nas pausas (um quadro longo), animado nas transições, na entrada e na fusão final.
-      const trechos: { t: number; ms: number }[] = [];
-      const parado = (t: number, seg: number) => trechos.push({ t, ms: seg * 1000 });
-      const animado = (de: number, ate: number) => {
-        const n = Math.max(1, Math.round((ate - de) * FPS_GIF));
-        for (let j = 1; j <= n; j++) trechos.push({ t: de + (j / n) * (ate - de) - 0.0001, ms: ((ate - de) * 1000) / n });
-      };
-      const visual = VISUAL[formato];
-      const capa = inicioLista(formato);
-      if (capa) parado(0, capa);
-      if (visual.cascata || visual.capa) animado(capa, capa + INTRO);
-      else parado(0, INTRO);
-      let t = capa + INTRO;
-      for (let i = 0; i < dados.quadros.length - 1; i++) {
-        animado(t, t + TRANSICAO);
-        t += TRANSICAO;
-        parado(t + PAUSA / 2, PAUSA);
-        t += PAUSA;
-      }
-      if (visual.loop) {
-        // Tabela parada, saída e entrada da capa. A capa parada do fim fica de fora: o GIF volta para a capa do início.
-        parado(marcos.fimLista + 0.0001, FINAL_PARADO);
-        animado(marcos.saida, marcos.encerramento + ENTRADA_ENCERRAMENTO);
-      } else parado(total, FINAL);
-      for (let i = 0; i < trechos.length; i++) {
-        const px = pintar(trechos[i].t);
-        gif.writeFrame(applyPalette(px, paleta), w, h, { palette: i === 0 ? paleta : undefined, delay: trechos[i].ms, repeat: 0 });
-        if (i % 4 === 0) {
-          setStatus(`Gerando GIF… ${Math.round((i / trechos.length) * 100)}%`);
-          await espera();
-        }
-      }
-      gif.finish();
-      const blob = new Blob([gif.bytes()], { type: "image/gif" });
-      entregar(blob, `${nomeBase}.gif`);
-      setStatus(`GIF pronto (${(blob.size / 1024 / 1024).toFixed(1)} MB, ${w}×${h}).`);
-    } catch (e) {
-      setStatus(`Não foi possível gerar o GIF: ${(e as Error).message}`);
-    } finally {
-      setOcupado(false);
-    }
-  };
 
   /**
    * MP4 pelo WebCodecs: quadro a quadro, sem esperar o tempo real (costuma levar poucos segundos).
@@ -1412,7 +1349,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       setStatus(`WebM pronto (${tamanho(blob)}, ${largura}×${altura}). Para WhatsApp e iPhone, prefira o MP4.`);
     } catch (e) {
       console.warn("[Top BR] WebM falhou:", e);
-      setStatus("Este navegador não conseguiu gravar o WebM. Baixe o GIF, ou abra o Estúdio no Chrome, Edge ou Safari.");
+      setStatus("Este navegador não conseguiu gravar o WebM. Abra o Estúdio no Chrome, Edge ou Safari.");
     } finally {
       setOcupado(false);
     }
@@ -1429,14 +1366,14 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
 
   const textoPadrao =
     codecsAtuais === undefined
-      ? `Verificando se este navegador gera MP4… O GIF sai em ${largura / 2}×${altura / 2}.`
+      ? `Verificando se este navegador gera MP4…`
       : modoMp4 === "webcodecs"
-        ? `MP4 e WebM em ${largura}×${altura}; o MP4 sai em poucos segundos e abre no WhatsApp, iPhone e Instagram. O GIF sai em ${largura / 2}×${altura / 2}.`
+        ? `MP4 e WebM em ${largura}×${altura}; o MP4 sai em poucos segundos e abre no WhatsApp, iPhone e Instagram.`
         : modoMp4 === "wasm"
-          ? `MP4 em ${largura}×${altura} pelo codificador do site (leva uns 10 a 30 s neste navegador) e abre no WhatsApp, iPhone e Instagram. O GIF sai em ${largura / 2}×${altura / 2}.`
+          ? `MP4 em ${largura}×${altura} pelo codificador do site (leva uns 10 a 30 s neste navegador) e abre no WhatsApp, iPhone e Instagram.`
           : modoMp4 === "gravador"
-            ? `MP4 e WebM em ${largura}×${altura}, gravados em tempo real (uns ${Math.round(duracao(dados, formato))} s). O GIF sai em ${largura / 2}×${altura / 2}.`
-            : `Este navegador não gera MP4 (use Chrome, Edge ou Safari atualizados). ${webm ? `O WebM sai em ${largura}×${altura}, mas não abre no WhatsApp nem no iPhone. ` : ""}O GIF sai em ${largura / 2}×${altura / 2}.`;
+            ? `MP4 e WebM em ${largura}×${altura}, gravados em tempo real (uns ${Math.round(duracao(dados, formato))} s).`
+            : `Este navegador não gera MP4 (use Chrome, Edge ou Safari atualizados). ${webm ? `O WebM sai em ${largura}×${altura}, mas não abre no WhatsApp nem no iPhone. ` : ""}`;
 
   if (dados.indisponivel) {
     return (
@@ -1475,9 +1412,6 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         <div className="acoes">
           <button className="btn forte" type="button" onClick={gerarMp4} disabled={ocupado || codecsAtuais === undefined || modoMp4 === null}>
             Baixar MP4
-          </button>
-          <button className="btn" type="button" onClick={gerarGif} disabled={ocupado}>
-            Baixar GIF
           </button>
           {webm ? (
             <button className="btn" type="button" onClick={gravarWebm} disabled={ocupado}>
