@@ -25,11 +25,18 @@ import type {
 export const TAMANHO_TOP = 100;
 
 /**
+ * Ranking ampliado (pedido do Max: top 200): a tabela de cada jogo abre com o top 100 e o botão
+ * "Mostrar mais" busca do 101 ao 200 sob demanda (/ranking-extra/<jogo>.json); a página Jogadores e a
+ * busca mostram posição e rating até aqui.
+ */
+export const TAMANHO_AMPLIADO = 200;
+
+/**
  * Até que posição BR entram os maiores ganhos e perdas de ELO/MMR (pedido do Max: top 200), em todos os
  * jogos: cartões "Quem subiu", "Quem caiu" e "Ganhos e perdas", "Mais ELO/MMR ganho" do painel Hoje, do
  * relatório do dia e dos destaques. O ranking exibido e as subidas e quedas de posição continuam no top 100.
  */
-export const TAMANHO_VARIACOES = 200;
+export const TAMANHO_VARIACOES = TAMANHO_AMPLIADO;
 
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const jogadorPorId = new Map(JOGADORES.map((j) => [j.id, j]));
@@ -214,6 +221,11 @@ export function maisEloDoPeriodo(jogoId: JogoId, periodo: Periodo): LinhaVisivel
 /** maisEloDoPeriodo nos três períodos, para a página do ranking trocar de período sem recarregar. */
 export function maisEloPorPeriodo(jogoId: JogoId): Record<Periodo, LinhaVisivel | null> {
   return Object.fromEntries(PERIODOS.map((p) => [p.id, maisEloDoPeriodo(jogoId, p.id)])) as Record<Periodo, LinhaVisivel | null>;
+}
+
+/** Do 101 ao 200 nos três períodos: a parte do ranking que a página só baixa ao clicar em "Mostrar mais". */
+export function rankingExtraPorPeriodo(jogoId: JogoId): Record<Periodo, LinhaVisivel[]> {
+  return Object.fromEntries(PERIODOS.map((p) => [p.id, rankingVisivel(jogoId, p.id, TAMANHO_AMPLIADO).slice(TAMANHO_TOP)])) as Record<Periodo, LinhaVisivel[]>;
 }
 
 /** O ranking do jogo nos três períodos, para trocar de período sem recarregar. */

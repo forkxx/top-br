@@ -88,7 +88,7 @@ const semInscricao = () => () => {};
 /** Nick sem acento e em minúsculas, para a busca da tabela. */
 const normalizar = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-/** Linhas da tabela na abertura da página; o resto do top 100 entra no "Mostrar mais" (página leve no celular). */
+/** Linhas da tabela na abertura da página; o resto do top 100 entra no "Mostrar mais" (página leve no celular), e depois dele o 101–200, baixado à parte. */
 const LINHAS_INICIAIS = 50;
 /**
  * Linhas que vêm prontas no HTML. As outras até LINHAS_INICIAIS entram logo depois, quando o
@@ -113,6 +113,7 @@ export function RankingInterativo({
   maisElo,
   periodos,
   periodoInicial,
+  totalAmpliado = 0,
 }: {
   jogo: Jogo;
   dados: Record<Periodo, LinhaVisivel[]>;
@@ -120,6 +121,8 @@ export function RankingInterativo({
   maisElo?: Record<Periodo, LinhaVisivel | null>;
   periodos: PeriodoInfo[];
   periodoInicial: Periodo;
+  /** Até que posição vai o ranking expandido (top 200, ou menos se a fonte tiver menos brasileiros). */
+  totalAmpliado?: number;
 }) {
   const [periodo, setPeriodo] = useState<Periodo>(periodoInicial);
   // null = todas as facções; "" = jogadores sem a informação na fonte.
@@ -133,6 +136,21 @@ export function RankingInterativo({
   // as linhas deslizam pela animação própria da troca.
   const [cascata, setCascata] = useState(true);
   const [tudo, setTudo] = useState(false);
+  // Do 101 ao 200: baixado só quando alguém pede (a página abre leve, com o top 100).
+  const [extra, setExtra] = useState<Record<Periodo, LinhaVisivel[]> | null>(null);
+  const [baixando, setBaixando] = useState<"" | "sim" | "erro">("");
+  const verTop200 = async () => {
+    setBaixando("sim");
+    try {
+      const r = await fetch(`${BASE}/ranking-extra/${jogo.id}.json`);
+      if (!r.ok) throw new Error(String(r.status));
+      setExtra(await r.json());
+      setTudo(true);
+      setBaixando("");
+    } catch {
+      setBaixando("erro");
+    }
+  };
   // Busca na tabela: filtra enquanto digita, inclusive nas linhas que ficam no "Mostrar mais".
   const [q, setQ] = useState("");
   const termo = normalizar(q);
@@ -148,11 +166,11 @@ export function RankingInterativo({
   }, []);
   const corpo = useRef<HTMLTableSectionElement>(null);
   const podio = useRef<HTMLDivElement>(null);
-  const linhas = dados[periodo];
+  const linhas = useMemo(() => (extra ? [...dados[periodo], ...(extra[periodo] ?? [])] : dados[periodo]), [dados, extra, periodo]);
   const info = periodos.find((p) => p.id === periodo)!;
   // Período sem histórico: as colunas de variação só teriam traços, então saem da tabela.
   const comVar = !info.semHistorico;
-  const opcoes = useMemo(() => opcoesFaccao(dados[periodoInicial]), [dados, periodoInicial]);
+  const opcoes = useMemo(() => opcoesFaccao(extra ? [...dados[periodoInicial], ...(extra[periodoInicial] ?? [])] : dados[periodoInicial]), [dados, extra, periodoInicial]);
   const filtrando = faccao !== null && opcoes.some((o) => o.id === faccao);
 
   // No celular a lista de facções rola de lado: traz a opção escolhida para a vista.
@@ -262,7 +280,7 @@ export function RankingInterativo({
             <div className="filtro-opcoes chips" ref={filtroEl}>
               <button type="button" className="chip" aria-pressed={!filtrando} onClick={() => filtrar(null)}>
                 Todas
-                <small>{dados[periodoInicial].length}</small>
+                <small>{dados[periodoInicial].length + (extra?.[periodoInicial]?.length ?? 0)}</small>
               </button>
               {opcoes.map((o) => (
                 <button
@@ -401,6 +419,16 @@ export function RankingInterativo({
               Mostrar mais {linhas.length - LINHAS_INICIAIS} (até o #{linhas.length})
             </button>
           </div>
+        ) : !extra && totalAmpliado > linhas.length ? (
+          <div className="mostrar-mais">
+            <button type="button" className="btn" onClick={verTop200} disabled={baixando === "sim"} aria-busy={baixando === "sim"}>
+              {baixando === "sim"
+                ? "Carregando…"
+                : baixando === "erro"
+                ? "Não carregou. Tentar de novo"
+                : `Mostrar mais ${totalAmpliado - linhas.length} (até o #${totalAmpliado})`}
+            </button>
+          </div>
         ) : null}
         <div className="acoes">
           <Link className="btn forte" href={`/cartoes?jogo=${jogo.id}&periodo=${periodo}`}>
@@ -408,7 +436,7 @@ export function RankingInterativo({
           </Link>
         </div>
       </div>
-      <Destaques linhas={linhas} naJanela={info.naJanela} titulo={`Destaques ${info.texto}`} maisElo={maisElo?.[periodo]} />
+      <Destaques linhas={dados[periodo]} naJanela={info.naJanela} titulo={`Destaques ${info.texto}`} maisElo={maisElo?.[periodo]} />
     </div>
   );
 }

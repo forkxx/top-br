@@ -3,7 +3,7 @@ import { metadadosDaPagina } from "@/lib/compartilhar";
 import { Cabecalho } from "@/components/Cabecalho";
 import { JOGADORES, LISTA } from "@/lib/dados";
 import { buscarJogo, JOGOS } from "@/lib/jogos";
-import { contasDoJogador, rankingDoJogo } from "@/lib/ranking";
+import { TAMANHO_AMPLIADO, contasDoJogador, rankingDoJogo } from "@/lib/ranking";
 import { ListaJogadores } from "@/components/ListaJogadores";
 import { contarBrasileiros } from "@/components/Rodape";
 
@@ -18,8 +18,8 @@ export default function Page() {
     .filter((x) => x.contas.length > 0)
     .sort((a, b) => a.jogador.nick.localeCompare(b.jogador.nick, "pt-BR"));
   const fmt = new Intl.NumberFormat("pt-BR");
-  // Posição e rating de cada conta no ranking do site (top 100 de cada jogo).
-  const noTop = new Map(JOGOS.flatMap((g) => rankingDoJogo(g.id, "7d").map((l) => [l.conta.id, { pos: l.atual.posicaoBR, elo: l.atual.elo }] as const)));
+  // Posição e rating de cada conta no ranking do site (top 200 de cada jogo, como a tabela expandida).
+  const noTop = new Map(JOGOS.flatMap((g) => rankingDoJogo(g.id, "7d", TAMANHO_AMPLIADO).map((l) => [l.conta.id, { pos: l.atual.posicaoBR, elo: l.atual.elo }] as const)));
   const noRanking = contarBrasileiros().jogadores;
   return (
     <>

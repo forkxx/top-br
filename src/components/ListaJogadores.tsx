@@ -12,11 +12,11 @@ export interface ItemJogador {
   nick: string;
   fotoUrl: string | null;
   uf: string;
-  /** pos: posição no Brasil (top 100) e rating atual; null = fora do top 100. */
+  /** pos: posição no Brasil (top 200) e rating atual; null = fora do top 200. */
   jogos: { id: JogoId; sigla: string; pos: number | null; elo: number | null }[];
 }
 
-/** Melhor posição do jogador (no jogo filtrado, se houver); fora do top 100 vai para o fim. */
+/** Melhor posição do jogador (no jogo filtrado, se houver); fora do top 200 vai para o fim. */
 function melhorPosicao(j: ItemJogador, jogo: JogoId | null) {
   const ps = j.jogos.filter((g) => (!jogo || g.id === jogo) && g.pos !== null).map((g) => g.pos!);
   return ps.length ? Math.min(...ps) : Infinity;
@@ -106,11 +106,11 @@ export function ListaJogadores({ jogadores, jogos }: { jogadores: ItemJogador[];
   );
 }
 
-/** Posição no Brasil e rating do melhor jogo (ou do jogo filtrado): "#1 BR · 2516"; "fora do top 100" quando não está no ranking. */
+/** Posição no Brasil e rating do melhor jogo (ou do jogo filtrado): "#1 BR · 2516"; "fora do top 200" quando não está no ranking. */
 function Selo({ j, jogo }: { j: ItemJogador; jogo: JogoId | null }) {
   const candidatos = j.jogos.filter((g) => !jogo || g.id === jogo);
   const melhor = candidatos.filter((g) => g.pos !== null).sort((a, b) => a.pos! - b.pos!)[0];
-  if (!melhor) return <span className="selo-pos fora">fora do top 100</span>;
+  if (!melhor) return <span className="selo-pos fora">fora do top 200</span>;
   return (
     <span className={`selo-pos${melhor.pos === 1 ? " lider" : ""}`}>
       #{melhor.pos} BR{j.jogos.length > 1 && !jogo ? ` ${melhor.sigla}` : ""} · {melhor.elo}
