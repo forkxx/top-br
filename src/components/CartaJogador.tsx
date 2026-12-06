@@ -33,7 +33,8 @@ export function CartaJogador({
   /** Raça, civilização ou deus principal (mesmo nos jogos que não mostram facção): vai no retrato sem foto. */
   faccaoRetrato?: string;
 }) {
-  // Sem foto: ícone da raça (WC3 e SC2) ou nome da civilização/deus sobre a cor da facção, no lugar do "?".
+  // Sem foto: ícone da raça (WC3 e SC2) ou brasão da civilização (AoE2 e AoE4) sobre a cor da facção, no lugar do "?";
+  // sem imagem (deuses do AoM ou civilização nova), vai o nome.
   const retratoFaccao = !fotoUrl && faccaoRetrato ? faccaoRetrato : "";
   const iconeNoRetrato = !!retratoFaccao && !!arquivoFaccao(jogo.id, retratoFaccao);
   const tier = tierDaCarta(atual.posicaoBR, jogo.cor, jogo.corTexto);
