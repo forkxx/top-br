@@ -410,33 +410,35 @@ const assinaturaRodape = (d: DadosAnimacao) => (temParceiro(d) ? "BY FORKXX & ON
 
 /**
  * Rodapé único (igual ao dos PNGs): logo e TOP BR BY FORKXX à esquerda; fonte e dia/hora da coleta à direita.
- * No internacional de AoE2 a assinatura é "BY FORKXX & ONIMARU" (parceria pedida por Max).
+ * No internacional de AoE2 a assinatura é "BY FORKXX & ONIMARU", com o emblema da Onimaru no lugar do logo (parceria pedida por Max).
  * `yBase` é a linha de base do texto; no stories o rodapé inteiro fica acima da zona segura.
  */
 function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes, imagens: Imagens) {
   const k = story ? 1.25 : 1;
-  const logo = 36 * k;
   ctx.save();
   ctx.fillStyle = "rgba(255,255,255,0.22)";
   ctx.fillRect(margem, yBase - 52 * k, W - 2 * margem, 2);
-  pintarLogo(ctx, margem, yBase - logo + 6 * k, logo);
+  // No internacional de AoE2 o emblema da Onimaru entra no lugar do logo do Top BR.
+  const emblema = temParceiro(d) ? imagens.get(LOGO_PARCEIRO)?.foto : null;
+  let xTexto: number;
+  if (emblema) {
+    const h = 46 * k;
+    const w = (h * emblema.naturalWidth) / emblema.naturalHeight;
+    ctx.drawImage(emblema, margem, yBase - h + 8 * k, w, h);
+    xTexto = margem + w + 12 * k;
+  } else {
+    const logo = 36 * k;
+    pintarLogo(ctx, margem, yBase - logo + 6 * k, logo);
+    xTexto = margem + logo + 12 * k;
+  }
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(32 * k)}px ${f.titulo}`;
-  const xTexto = margem + logo + 12 * k;
   ctx.fillText(assinaturaRodape(d), xTexto, yBase);
-  // Emblema da Onimaru logo depois da assinatura (só no internacional de AoE2).
-  const emblema = temParceiro(d) ? imagens.get(LOGO_PARCEIRO)?.foto : null;
-  if (emblema) {
-    const h = 46 * k;
-    const w = (h * emblema.naturalWidth) / emblema.naturalHeight;
-    ctx.drawImage(emblema, xTexto + ctx.measureText(assinaturaRodape(d)).width + 12 * k, yBase - h + 8 * k, w, h);
-  }
   ctx.textAlign = "right";
   ctx.fillStyle = "rgba(232,240,234,0.8)";
-  // Com o emblema da Onimaru o texto da fonte fica um pouco menor, para não encostar no emblema no stories.
-  ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1) * (emblema ? 0.9 : 1))}px ${f.texto}`;
+  ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
   ctx.fillText(`${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " BRT" : ""}`, W - margem, yBase);
   ctx.restore();
 }
