@@ -182,6 +182,8 @@ const ICONE_JOGO = "#icone-jogo";
 type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null; bandeira?: HTMLImageElement | null }>;
 /** Chave do ícone da raça do título (animação por raça) no mapa de imagens. */
 const ICONE_TITULO = "__raca-titulo";
+/** Chave do emblema da Onimaru (rodapé do internacional de AoE2) no mapa de imagens. */
+const LOGO_PARCEIRO = "__logo-parceiro";
 
 function abrirImagem(src: string): Promise<HTMLImageElement | null> {
   return new Promise((ok) => {
@@ -217,6 +219,7 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
       saida.set(j.id, { foto, raca, bandeira });
     }),
   );
+  if (temParceiro(d)) saida.set(LOGO_PARCEIRO, { foto: await abrirImagem(`${BASE}/parceiros/onimaru-emblema.webp`), raca: null });
   if (d.racaIconeTitulo) saida.set(ICONE_TITULO, { foto: null, raca: await abrirImagem(d.racaIconeTitulo) });
   return saida;
 }
@@ -402,14 +405,15 @@ function pintarLogo(ctx: CanvasRenderingContext2D, x: number, y: number, tam: nu
 }
 
 /** Assinatura do rodapé: "TOP BR BY FORKXX" em todos os vídeos, menos no internacional de AoE2. */
-const assinaturaRodape = (d: DadosAnimacao) => (d.idioma === "en" && d.jogoId === "aoe2" ? "BY FORKXX & ONIMARU" : "TOP BR BY FORKXX");
+const temParceiro = (d: DadosAnimacao) => d.idioma === "en" && d.jogoId === "aoe2";
+const assinaturaRodape = (d: DadosAnimacao) => (temParceiro(d) ? "BY FORKXX & ONIMARU" : "TOP BR BY FORKXX");
 
 /**
  * Rodapé único (igual ao dos PNGs): logo e TOP BR BY FORKXX à esquerda; fonte e dia/hora da coleta à direita.
  * No internacional de AoE2 a assinatura é "BY FORKXX & ONIMARU" (parceria pedida por Max).
  * `yBase` é a linha de base do texto; no stories o rodapé inteiro fica acima da zona segura.
  */
-function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes) {
+function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes, imagens: Imagens) {
   const k = story ? 1.25 : 1;
   const logo = 36 * k;
   ctx.save();
@@ -420,10 +424,19 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(32 * k)}px ${f.titulo}`;
-  ctx.fillText(assinaturaRodape(d), margem + logo + 12 * k, yBase);
+  const xTexto = margem + logo + 12 * k;
+  ctx.fillText(assinaturaRodape(d), xTexto, yBase);
+  // Emblema da Onimaru logo depois da assinatura (só no internacional de AoE2).
+  const emblema = temParceiro(d) ? imagens.get(LOGO_PARCEIRO)?.foto : null;
+  if (emblema) {
+    const h = 46 * k;
+    const w = (h * emblema.naturalWidth) / emblema.naturalHeight;
+    ctx.drawImage(emblema, xTexto + ctx.measureText(assinaturaRodape(d)).width + 12 * k, yBase - h + 8 * k, w, h);
+  }
   ctx.textAlign = "right";
   ctx.fillStyle = "rgba(232,240,234,0.8)";
-  ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
+  // Com o emblema da Onimaru o texto da fonte fica um pouco menor, para não encostar no emblema no stories.
+  ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1) * (emblema ? 0.9 : 1))}px ${f.texto}`;
   ctx.fillText(`${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " BRT" : ""}`, W - margem, yBase);
   ctx.restore();
 }
@@ -881,7 +894,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   // Rodapé
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
-  pintarRodape(ctx, d, W, margem, story ? H - STORIES_BASE - 10 : H - 30, story, f);
+  pintarRodape(ctx, d, W, margem, story ? H - STORIES_BASE - 10 : H - 30, story, f, imagens);
 
   ctx.globalAlpha = 1;
   // Capa sumindo por cima da lista que entra
