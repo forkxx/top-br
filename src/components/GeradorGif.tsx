@@ -401,8 +401,12 @@ function pintarLogo(ctx: CanvasRenderingContext2D, x: number, y: number, tam: nu
   ctx.restore();
 }
 
+/** Assinatura do rodapé: "TOP BR BY FORKXX" em todos os vídeos, menos no internacional de AoE2. */
+const assinaturaRodape = (d: DadosAnimacao) => (d.idioma === "en" && d.jogoId === "aoe2" ? "BY FORKXX & ONIMARU" : "TOP BR BY FORKXX");
+
 /**
  * Rodapé único (igual ao dos PNGs): logo e TOP BR BY FORKXX à esquerda; fonte e dia/hora da coleta à direita.
+ * No internacional de AoE2 a assinatura é "BY FORKXX & ONIMARU" (parceria pedida por Max).
  * `yBase` é a linha de base do texto; no stories o rodapé inteiro fica acima da zona segura.
  */
 function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes) {
@@ -416,7 +420,7 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(32 * k)}px ${f.titulo}`;
-  ctx.fillText("TOP BR BY FORKXX", margem + logo + 12 * k, yBase);
+  ctx.fillText(assinaturaRodape(d), margem + logo + 12 * k, yBase);
   ctx.textAlign = "right";
   ctx.fillStyle = "rgba(232,240,234,0.8)";
   ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
