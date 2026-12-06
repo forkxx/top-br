@@ -67,6 +67,12 @@ const SAIDA_CAPA = 0.35;
 /** Zona segura do stories (px): o Instagram cobre o topo e a base (a mesma regra dos PNGs). */
 const STORIES_TOPO = 250;
 const STORIES_BASE = 340;
+/**
+ * Zona segura do Shorts/Reels (px, em 1080×1920): Instagram Reels, YouTube Shorts e TikTok cobrem o topo (abas),
+ * a direita (curtir, comentar, compartilhar, salvar, menu) e a base (autor, legenda, música e barra de navegação).
+ * Margem direita bem maior que a esquerda e base de 440 px, pedido do Max em 06/12/2026 depois do Reel do AoE2.
+ */
+const SHORTS_ZONA = { esq: 72, dir: 150, topo: 250, base: 440 };
 const FPS_VIDEO = 30;
 
 type Formato = "feed" | "stories" | "shorts";
@@ -320,12 +326,15 @@ function misturar(a: string, b: string, p: number) {
 }
 
 /** Capa de abertura: ícone do jogo, TOP 15 e o período (no feed quadrado, tudo mais junto para caber em 1080 px). */
-function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number, f: Fontes, icone: HTMLImageElement | null) {
+function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number, f: Fontes, icone: HTMLImageElement | null, shorts = false) {
   const quadrada = H <= W;
   // Stories: posições a partir do meio da tela. Feed: a mesma ordem, encolhida e subida.
-  const e = quadrada ? 0.74 : 1;
-  const meio = quadrada ? H / 2 + 40 : H / 2;
+  // Shorts: encolhida e centrada na zona segura (fora dos botões da direita, das abas e da legenda).
+  const e = quadrada ? 0.74 : shorts ? 0.8 : 1;
+  const meio = quadrada ? H / 2 + 40 : shorts ? (SHORTS_ZONA.topo + H - SHORTS_ZONA.base) / 2 - 10 : H / 2;
   const y = (dy: number) => meio + dy * e;
+  ctx.save();
+  if (shorts) ctx.translate((SHORTS_ZONA.esq - SHORTS_ZONA.dir) / 2, 0);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   const ladoIcone = 320 * e;
@@ -360,6 +369,7 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   const q1 = d.quadros[d.quadros.length - 1].em;
   ctx.fillText(q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} → ${dataCurta(q1, d)}`, W / 2, y((extra ? 410 : 340) + desce));
   ctx.textAlign = "left";
+  ctx.restore();
 }
 
 /** Ícone do jogo dentro de um selo quadrado na cor do jogo (o mesmo selo dos PNGs). */
@@ -413,7 +423,11 @@ const assinaturaRodape = (d: DadosAnimacao) => (temParceiro(d) ? "BY FORKXX & ON
  * No internacional de AoE2 a assinatura é "BY FORKXX & ONIMARU", com o emblema da Onimaru no lugar do logo (parceria pedida por Max).
  * `yBase` é a linha de base do texto; no stories o rodapé inteiro fica acima da zona segura.
  */
-function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes, imagens: Imagens) {
+function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes, imagens: Imagens, margemDir = margem, empilhado = false) {
+  // Shorts (empilhado): a fonte e a data descem para uma linha própria, abaixo da assinatura, porque a largura
+  // útil (sem a coluna de botões da direita) não comporta as duas lado a lado.
+  const yData = yBase;
+  if (empilhado) yBase -= 40;
   const k = story ? 1.25 : 1;
   ctx.save();
   // No internacional de AoE2 a logo da Onimaru entra no lugar do logo do Top BR.
@@ -421,7 +435,7 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   ctx.fillStyle = "rgba(255,255,255,0.22)";
   // A logo da Onimaru é vertical: no stories/Shorts a linha do rodapé sobe um pouco para ela caber inteira
   // (no feed não há folga acima, então a logo desce mais perto da borda de baixo).
-  ctx.fillRect(margem, yBase - (emblema && story ? 62 : 52) * k, W - 2 * margem, 2);
+  ctx.fillRect(margem, yBase - (emblema && story ? 62 : 52) * k, W - margem - margemDir, 2);
   let xTexto: number;
   if (emblema) {
     // Logo inteira (vertical, com a palavra ONIMARU): ocupa toda a altura do rodapé.
@@ -440,10 +454,12 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(32 * k)}px ${f.titulo}`;
   ctx.fillText(assinaturaRodape(d), xTexto, yBase);
-  ctx.textAlign = "right";
+  ctx.textAlign = empilhado ? "left" : "right";
   ctx.fillStyle = "rgba(232,240,234,0.8)";
   ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
-  ctx.fillText(`${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " BRT" : ""}`, W - margem, yBase);
+  const fonte = `${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " BRT" : ""}`;
+  if (empilhado) ctx.fillText(fonte, xTexto, yData);
+  else ctx.fillText(fonte, W - margem, yBase);
   ctx.restore();
 }
 
@@ -596,6 +612,7 @@ function barraNivel(ctx: CanvasRenderingContext2D, pontos: number, x: number, cy
 function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Formato, t: number, f: Fontes, imagens: Imagens) {
   const { largura: W, altura: H } = FORMATOS[formato];
   const story = vertical(formato);
+  const shorts = formato === "shorts";
   const op = VISUAL[formato];
   const { intro: INTRO, saidaTabela: SAIDA_TABELA, entradaEncerramento: ENTRADA_ENCERRAMENTO } = RITMO[formato];
   const icone = imagens.get(ICONE_JOGO)?.foto ?? null;
@@ -606,11 +623,15 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   pintarFundo(ctx, d, W, H);
   // Capa de abertura: parada até tLista e some enquanto a lista entra.
   if (op.capa && t < tLista) {
-    pintarCapa(ctx, d, W, H, f, icone);
+    pintarCapa(ctx, d, W, H, f, icone, shorts);
     ctx.restore();
     return;
   }
-  const margem = 60;
+  // Margens: 60 px dos dois lados no feed e no stories; no Shorts, a zona segura das redes (direita bem maior).
+  const margem = shorts ? SHORTS_ZONA.esq : 60;
+  const margemDir = shorts ? SHORTS_ZONA.dir : 60;
+  const zonaTopo = shorts ? SHORTS_ZONA.topo : STORIES_TOPO;
+  const zonaBase = shorts ? SHORTS_ZONA.base : STORIES_BASE;
   const p = progresso(d, t, formato);
   const k = Math.round(p);
   const fim = t >= marcos.fimLista;
@@ -637,37 +658,42 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     y0 = 150;
   } else {
     // Stories: tudo abaixo dos 250 px de cima (zona segura). Selo e título à esquerda, linha do tempo à direita.
-    const topo = story ? STORIES_TOPO + 36 : 70;
+    const topo = story ? zonaTopo + 36 : 70;
     const tamIcone = op.icone && icone ? (story ? 104 : 150) : 0;
     const xTexto = margem + (tamIcone ? tamIcone + 24 : 0);
     if (tamIcone) {
-      if (story) pintarSelo(ctx, d, icone, margem, STORIES_TOPO, tamIcone);
+      if (story) pintarSelo(ctx, d, icone, margem, zonaTopo, tamIcone);
       else ctx.drawImage(icone!, margem, topo - 48, tamIcone, tamIcone);
     }
     ctx.fillStyle = "#ffd60a";
     ctx.font = `800 ${story ? 34 : 30}px ${f.titulo}`;
     ctx.fillText(story ? `${d.nome.toUpperCase()} · ${textos(d).ranking}` : d.sigla.toUpperCase(), xTexto, topo);
     ctx.fillStyle = "#ffffff";
-    pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 62 : 70), story ? 80 : 72, W - margem - xTexto - (story ? 330 : 0), f);
+    // Shorts: a linha do tempo desce para a linha do subtítulo, e o título usa a largura toda até a margem direita.
+    pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 62 : 70), story ? 80 : 72, W - margemDir - xTexto - (story && !shorts ? 330 : 0), f);
     ctx.fillStyle = "rgba(232,240,234,0.75)";
     ctx.font = `500 ${story ? 28 : 26}px ${f.texto}`;
     const tx = textos(d);
     const qFim = d.quadros[d.quadros.length - 1].em;
-    const periodo = q0.em === qFim ? `${d.nome} · ${dataCurta(qFim, d)}` : `${d.nome} · ${tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(qFim, d)}`;
+    // No Shorts o nome do jogo sai do subtítulo (já está na linha amarela) para sobrar lugar à linha do tempo.
+    const nomeSub = shorts ? "" : `${d.nome} · `;
+    const periodo = q0.em === qFim ? `${nomeSub}${dataCurta(qFim, d)}` : `${nomeSub}${shorts ? tx.de.charAt(0).toUpperCase() + tx.de.slice(1) : tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(qFim, d)}`;
     // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
-    ctx.fillText(periodo, tamIcone ? margem : xTexto, story ? STORIES_TOPO + 146 : topo + 112 + (tamIcone ? 40 : 0));
+    ctx.fillText(periodo, tamIcone ? margem : xTexto, story ? zonaTopo + 146 : topo + 112 + (tamIcone ? 40 : 0));
     // O nome do jogo já vai na linha amarela, então a linha do tempo leva só a data.
-    if (story) pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 300, yTopo: STORIES_TOPO, s: 1.0, sigla: false, ...linhaTempo }, f);
-    y0 = story ? STORIES_TOPO + 176 : 215;
+    if (shorts) pintarLinhaTempo(ctx, d, { xDir: W - margemDir, largura: 260, yTopo: zonaTopo + 104, s: 0.9, sigla: false, ...linhaTempo }, f);
+    else if (story) pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 300, yTopo: STORIES_TOPO, s: 1.0, sigla: false, ...linhaTempo }, f);
+    y0 = story ? zonaTopo + (shorts ? 208 : 176) : 215;
   }
 
   const colPos = margem + (story ? 70 : 54);
   const xPlaca = colPos;
-  const wPlaca = W - margem - xPlaca;
+  const wPlaca = W - margemDir - xPlaca;
   // Colunas da direita: ELO, variação de ELO desde a coleta anterior e variação de posição no período.
-  const recuoElo = story ? 330 : op.colunas ? 260 : 250;
+  // No Shorts a placa é mais estreita, então as colunas ficam um pouco mais juntas.
+  const recuoElo = shorts ? 300 : story ? 330 : op.colunas ? 260 : 250;
   const xElo = xPlaca + wPlaca - recuoElo;
-  const xVarElo = xPlaca + wPlaca - (story ? 160 : 140);
+  const xVarElo = xPlaca + wPlaca - (shorts ? 150 : story ? 160 : 140);
   /** Largura da barra de nível da W3Champions (WC3 internacional). */
   const larguraNivel = story ? 150 : 128;
   // Rótulos das colunas (no stories só os da direita, para dizer o que é cada número)
@@ -692,7 +718,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   }
 
   // Lista: no feed o top 3 ganha linhas 45% mais altas.
-  const yFim = story ? H - STORIES_BASE - 80 : H - (op.cabecalhoCompacto ? 75 : 85);
+  const yFim = story ? H - zonaBase - (shorts ? 140 : 80) : H - (op.cabecalhoCompacto ? 75 : 85);
   const pesos = Array.from({ length: TOP }, (_, i) => (op.podio && i < 3 ? 1.45 : 1));
   const unidade = (yFim - y0) / pesos.reduce((a, b) => a + b, 0);
   const pesoEm = (i: number) => pesos[Math.max(0, Math.min(TOP - 1, i))];
@@ -900,21 +926,21 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   // Rodapé
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
-  pintarRodape(ctx, d, W, margem, story ? H - STORIES_BASE - 10 : H - 30, story, f, imagens);
+  pintarRodape(ctx, d, W, margem, story ? H - zonaBase - 10 : H - 30, story, f, imagens, margemDir, shorts);
 
   ctx.globalAlpha = 1;
   // Capa sumindo por cima da lista que entra
   if (op.capa && t < tLista + SAIDA_CAPA) {
     ctx.globalAlpha = 1 - (t - tLista) / SAIDA_CAPA;
     pintarFundo(ctx, d, W, H);
-    pintarCapa(ctx, d, W, H, f, icone);
+    pintarCapa(ctx, d, W, H, f, icone, shorts);
     ctx.globalAlpha = 1;
   }
   // Encerramento: a capa entra enquanto a tabela termina de sair e fica parada até o fim.
   if (op.loop && t > marcos.encerramento) {
     ctx.globalAlpha = Math.min(1, (t - marcos.encerramento) / ENTRADA_ENCERRAMENTO);
     pintarFundo(ctx, d, W, H);
-    if (op.capa) pintarCapa(ctx, d, W, H, f, icone);
+    if (op.capa) pintarCapa(ctx, d, W, H, f, icone, shorts);
     ctx.globalAlpha = 1;
   }
   ctx.restore();
