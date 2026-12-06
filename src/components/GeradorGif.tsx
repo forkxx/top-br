@@ -182,7 +182,7 @@ const ICONE_JOGO = "#icone-jogo";
 type Imagens = Map<string, { foto: HTMLImageElement | null; raca: HTMLImageElement | null; bandeira?: HTMLImageElement | null }>;
 /** Chave do ícone da raça do título (animação por raça) no mapa de imagens. */
 const ICONE_TITULO = "__raca-titulo";
-/** Chave do emblema da Onimaru (rodapé do internacional de AoE2) no mapa de imagens. */
+/** Chave da logo da Onimaru (rodapé do internacional de AoE2) no mapa de imagens. */
 const LOGO_PARCEIRO = "__logo-parceiro";
 
 function abrirImagem(src: string): Promise<HTMLImageElement | null> {
@@ -219,7 +219,7 @@ async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
       saida.set(j.id, { foto, raca, bandeira });
     }),
   );
-  if (temParceiro(d)) saida.set(LOGO_PARCEIRO, { foto: await abrirImagem(`${BASE}/parceiros/onimaru-emblema.webp`), raca: null });
+  if (temParceiro(d)) saida.set(LOGO_PARCEIRO, { foto: await abrirImagem(`${BASE}/parceiros/onimaru-logo.webp`), raca: null });
   if (d.racaIconeTitulo) saida.set(ICONE_TITULO, { foto: null, raca: await abrirImagem(d.racaIconeTitulo) });
   return saida;
 }
@@ -416,17 +416,19 @@ const assinaturaRodape = (d: DadosAnimacao) => (temParceiro(d) ? "BY FORKXX & ON
 function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, margem: number, yBase: number, story: boolean, f: Fontes, imagens: Imagens) {
   const k = story ? 1.25 : 1;
   ctx.save();
-  ctx.fillStyle = "rgba(255,255,255,0.22)";
-  ctx.fillRect(margem, yBase - 52 * k, W - 2 * margem, 2);
-  // No internacional de AoE2 o emblema da Onimaru entra no lugar do logo do Top BR.
+  // No internacional de AoE2 a logo da Onimaru entra no lugar do logo do Top BR.
   const emblema = temParceiro(d) ? imagens.get(LOGO_PARCEIRO)?.foto : null;
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  // A logo da Onimaru é vertical: no stories/Shorts a linha do rodapé sobe um pouco para ela caber inteira
+  // (no feed não há folga acima, então a logo desce mais perto da borda de baixo).
+  ctx.fillRect(margem, yBase - (emblema && story ? 62 : 52) * k, W - 2 * margem, 2);
   let xTexto: number;
   if (emblema) {
-    // Recorte justo (sol, castelo e espada), mais alto que o logo do Top BR: ocupa quase todo o rodapé.
-    const h = 56 * k;
+    // Logo inteira (vertical, com a palavra ONIMARU): ocupa toda a altura do rodapé.
+    const h = story ? 78 * k : 70;
     const w = (h * emblema.naturalWidth) / emblema.naturalHeight;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(emblema, margem, yBase - h + 11 * k, w, h);
+    ctx.drawImage(emblema, margem, yBase - h + (story ? 20 * k : 16), w, h);
     xTexto = margem + w + 12 * k;
   } else {
     const logo = 36 * k;
