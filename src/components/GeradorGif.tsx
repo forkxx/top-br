@@ -422,9 +422,11 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   const emblema = temParceiro(d) ? imagens.get(LOGO_PARCEIRO)?.foto : null;
   let xTexto: number;
   if (emblema) {
-    const h = 46 * k;
+    // Recorte justo (sol, castelo e espada), mais alto que o logo do Top BR: ocupa quase todo o rodapé.
+    const h = 56 * k;
     const w = (h * emblema.naturalWidth) / emblema.naturalHeight;
-    ctx.drawImage(emblema, margem, yBase - h + 8 * k, w, h);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(emblema, margem, yBase - h + 11 * k, w, h);
     xTexto = margem + w + 12 * k;
   } else {
     const logo = 36 * k;
