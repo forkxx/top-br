@@ -3,9 +3,9 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-06T03:00:29.109Z",
+  "coletadoEm": "2026-12-06T06:00:34.006Z",
   "entradas": [
-    {"idExterno":"347269","nick":"wR.ACCM","elo":3054,"posicaoMundial":1,"vitorias":3214,"derrotas":1396,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_medium.jpg"},
+    {"idExterno":"347269","nick":"wR.ACCM","elo":3060,"posicaoMundial":1,"vitorias":3215,"derrotas":1396,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_medium.jpg"},
     {"idExterno":"212721","nick":"TAG_Sitaux","elo":3002,"posicaoMundial":2,"vitorias":2251,"derrotas":778,"pais":"fr","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/7c40c8282415daaae3c8877b6fcc6580fbc41c43_medium.jpg"},
     {"idExterno":"506898","nick":"VIT Liereyy","elo":2964,"posicaoMundial":3,"vitorias":1558,"derrotas":674,"pais":"at","faccao":"Coreanos","avatar":null},
     {"idExterno":"8793414","nick":"Oni.Lewis","elo":2960,"posicaoMundial":4,"vitorias":5260,"derrotas":3826,"pais":"gb","faccao":"Wei","avatar":"https://avatars.steamstatic.com/b019ce25554e1a66b053892623544bce90235e3d_medium.jpg"},
@@ -24,11 +24,11 @@
     {"idExterno":"199170","nick":"Oni.dogao","elo":2848,"posicaoMundial":17,"vitorias":2081,"derrotas":749,"pais":"br","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/0e164d1bed6d4ff0014f907ee7ea512a65aee562_medium.jpg"},
     {"idExterno":"271202","nick":"Oni.Vinchester","elo":2831,"posicaoMundial":18,"vitorias":1928,"derrotas":749,"pais":"ru","faccao":"Incas","avatar":"https://avatars.steamstatic.com/e5cd7107263e738de254e51bdb27002ce587296a_medium.jpg"},
     {"idExterno":"288714","nick":"TAG_Mihai06","elo":2822,"posicaoMundial":19,"vitorias":3451,"derrotas":2607,"pais":"ro","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/8ae5b17dbf9e8a7d992ec1944b313af5712be890_medium.jpg"},
-    {"idExterno":"2660491","nick":"Thành Cổ Quảng Trị","elo":2805,"posicaoMundial":20,"vitorias":3131,"derrotas":3062,"pais":"vn","faccao":"Magiares","avatar":"https://avatars.steamstatic.com/e817515e114b36ea2f5f35502dbb86f30d35c1df_medium.jpg"},
-    {"idExterno":"197964","nick":"_LY_Yo","elo":2804,"posicaoMundial":21,"vitorias":3200,"derrotas":1783,"pais":"cn","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/b3d52a1ebbcda5c4c5fd36d15c1e9591540deb67_medium.jpg"},
+    {"idExterno":"197964","nick":"_LY_Yo","elo":2804,"posicaoMundial":20,"vitorias":3200,"derrotas":1783,"pais":"cn","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/b3d52a1ebbcda5c4c5fd36d15c1e9591540deb67_medium.jpg"},
+    {"idExterno":"2660491","nick":"Thành Cổ Quảng Trị","elo":2803,"posicaoMundial":21,"vitorias":3132,"derrotas":3063,"pais":"vn","faccao":"Magiares","avatar":"https://avatars.steamstatic.com/e817515e114b36ea2f5f35502dbb86f30d35c1df_medium.jpg"},
     {"idExterno":"10748832","nick":"CC","elo":2801,"posicaoMundial":22,"vitorias":315,"derrotas":123,"pais":"cn","faccao":"Astecas","avatar":"https://avatars.steamstatic.com/738615b6a407d15bd83a12bcf3c9ecf95426f1d9_medium.jpg"},
-    {"idExterno":"6097615","nick":"Oni.doguinho","elo":2782,"posicaoMundial":23,"vitorias":438,"derrotas":181,"pais":"br","faccao":"Etíopes","avatar":null},
-    {"idExterno":"14152531","nick":"CNZS_Demonfou05","elo":2781,"posicaoMundial":24,"vitorias":314,"derrotas":121,"pais":"cn","faccao":"Romanos","avatar":"https://avatars.steamstatic.com/68e03a0b2db2b243591beb93e8402587038278bd_medium.jpg"},
-    {"idExterno":"339835","nick":"DS_StonePleaseAoE","elo":2775,"posicaoMundial":25,"vitorias":4861,"derrotas":3821,"pais":"de","faccao":"Borgonheses","avatar":"https://avatars.steamstatic.com/c555920a0cafc0c52d741ae09ff01d3a24857ee2_medium.jpg"}
+    {"idExterno":"5984120","nick":"Ux'Combitooo","elo":2800,"posicaoMundial":23,"vitorias":2520,"derrotas":1888,"pais":"mx","faccao":"Lituanos","avatar":"https://avatars.steamstatic.com/203d9886103a5a4c5a7bf18803ce3101dbf62878_medium.jpg"},
+    {"idExterno":"6097615","nick":"Oni.doguinho","elo":2782,"posicaoMundial":24,"vitorias":438,"derrotas":181,"pais":"br","faccao":"Etíopes","avatar":null},
+    {"idExterno":"14152531","nick":"CNZS_Demonfou05","elo":2781,"posicaoMundial":25,"vitorias":314,"derrotas":121,"pais":"cn","faccao":"Romanos","avatar":"https://avatars.steamstatic.com/68e03a0b2db2b243591beb93e8402587038278bd_medium.jpg"}
   ]
 }
