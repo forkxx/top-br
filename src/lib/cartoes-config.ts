@@ -24,7 +24,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "partidas", rotulo: "Quem mais joga" },
   { id: "carta", rotulo: "Carta do jogador" },
   { id: "animacao", rotulo: "Top 15 em animação (MP4, Shorts e WebM)" },
-  { id: "animacao-internacional", rotulo: "Top 15 internacional em animação (inglês)" },
+  { id: "animacao-internacional", rotulo: "Top 15 internacional em animação (inglês · MP4, Shorts e WebM)" },
 ];
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
