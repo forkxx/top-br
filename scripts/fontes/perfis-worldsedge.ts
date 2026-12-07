@@ -154,7 +154,8 @@ async function fotosSteam(raiz: string, title: string, contas: { id: string; nom
       if (!Array.isArray(jogadores)) throw new Error("resposta sem steamResults.response.players");
       for (const c of lote) {
         const p = jogadores.find((j) => j.steamid === c.nome.slice("/steam/".length));
-        const url = p?.avatarmedium || p?.avatarfull || null;
+        // A grande (184 px): a média (64 px) fica borrada na carta.
+        const url = p?.avatarfull || p?.avatarmedium || null;
         resultado.set(c.id, url && p?.avatarhash !== AVATAR_PADRAO_STEAM && !url.includes(AVATAR_PADRAO_STEAM) ? url : null);
       }
     } catch (erro) {

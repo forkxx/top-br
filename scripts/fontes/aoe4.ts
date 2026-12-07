@@ -70,7 +70,8 @@ interface CacheCivs {
 const ARQ_CACHE = join(PASTA_DADOS, "cache", "aoe4-civilizacoes.json");
 
 function urlAvatar(a: JogadorLeaderboard["avatars"]) {
-  const url = a?.medium || a?.full || a?.small;
+  // A grande (184 px): a média (64 px) fica borrada na carta.
+  const url = a?.full || a?.medium || a?.small;
   // O aoe4world devolve uma imagem genérica para quem não tem foto: melhor mostrar as iniciais.
   if (!url || url.includes("missing_avatar")) return null;
   return url.startsWith("//") ? `https:${url}` : url;

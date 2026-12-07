@@ -10,6 +10,7 @@
 // nick, UF e foto. Quem está nela aparece como "verificado".
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { fotoGrande } from "./foto-grande";
 import { join } from "node:path";
 import type { Conta, EntradaRanking, Jogador, JogoId, Snapshot } from "./tipos";
 import type { EntradaColetada, EstadoColeta, ListaCurada, SnapshotColetado } from "./tipos-coleta";
@@ -55,7 +56,7 @@ function lerSnapshots(jogo: JogoId): SnapshotColetado[] {
     .map((f) => lerJson<SnapshotColetado | SnapshotCompacto | null>(join(pasta, f), null))
     .map((s) => (s ? expandirSnapshot(s, perfis) : null))
     .filter((s): s is SnapshotColetado => !!s && Array.isArray(s.entradas))
-    .map((s) => ({ ...s, entradas: s.entradas.map((e) => ({ ...e, nick: limparNick(e.nick) })) }))
+    .map((s) => ({ ...s, entradas: s.entradas.map((e) => ({ ...e, nick: limparNick(e.nick), avatar: fotoGrande(e.avatar) })) }))
     .sort((a, b) => a.coletadoEm.localeCompare(b.coletadoEm));
 }
 
