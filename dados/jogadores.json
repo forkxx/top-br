@@ -22,6 +22,9 @@
   ],
   "paisCorrigido": [
     { "jogo": "aoe2", "idExterno": "196240", "pais": "no", "motivo": "Oni.TheViper (TheViper) é da Noruega; a fonte informa Alemanha" },
-    { "jogo": "aoe2", "idExterno": "347269", "pais": "vn", "motivo": "wR.ACCM (ACCM) é do Vietnã; a fonte informa Austrália" }
+    { "jogo": "aoe2", "idExterno": "347269", "pais": "vn", "motivo": "wR.ACCM (ACCM) é do Vietnã; a fonte informa Austrália" },
+    { "jogo": "aoe2", "idExterno": "10710012", "pais": "cn", "motivo": "_LY_抖音肥龙 (Vivi) é da China segundo a Liquipedia; a fonte informa Hong Kong" },
+    { "jogo": "wc3", "idExterno": "IFFI#1561", "pais": "cn", "motivo": "IFFI (Infi) é da China segundo a Liquipedia; a fonte informa Hong Kong" },
+    { "jogo": "wc3", "idExterno": "Orcbrave#3966", "pais": "cn", "motivo": "Orcbrave é da China segundo a Liquipedia; a fonte informa Hong Kong" }
   ]
 }
