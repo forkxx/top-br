@@ -127,7 +127,15 @@ export function urlPartidas(jogo: JogoId, formato: FormatoCartao) {
   return `${BASE}/cartoes/partidas/${jogo}/${formato}.png`;
 }
 
-/** Cartão geral "Relatório do dia": o resumo das últimas 24 h de todos os jogos (os dados do painel Hoje). Não depende do jogo nem do período. */
-export function urlRelatorio(formato: FormatoCartao) {
-  return `${BASE}/cartoes/relatorio/${formato}.png`;
+/** Nome do PNG do relatório: "stories.png" no dia (o nome de sempre) e "stories-7d.png" / "stories-30d.png" na semana e no mês. */
+export function arquivoRelatorio(formato: FormatoCartao, periodo: Periodo = "24h") {
+  return periodo === "24h" ? `${formato}.png` : `${formato}-${periodo}.png`;
 }
+
+/** Cartão geral "Relatório do dia / da semana / do mês": o resumo do período em todos os jogos (no dia, os dados do painel Hoje). */
+export function urlRelatorio(formato: FormatoCartao, periodo: Periodo = "24h") {
+  return `${BASE}/cartoes/relatorio/${arquivoRelatorio(formato, periodo)}`;
+}
+
+/** Rótulo do relatório no estúdio, conforme o período. */
+export const ROTULO_RELATORIO: Record<Periodo, string> = { "24h": "Relatório do dia", "7d": "Relatório da semana", "30d": "Relatório do mês" };

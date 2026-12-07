@@ -4,7 +4,7 @@
 
 import { CONTAS, JOGADORES, infoDoSnapshot, snapshotsDoJogo } from "./dados";
 import { TAMANHO_VARIACOES, rankingVisivel, snapshotAtual, snapshotInicioPeriodo, temHistorico } from "./ranking";
-import type { JogoId, LinhaVisivel } from "./tipos";
+import type { JogoId, LinhaVisivel, Periodo } from "./tipos";
 
 /** O corte do "top" no painel (o mesmo dos cartões de ranking). */
 export const TOP_HOJE = 15;
@@ -57,6 +57,8 @@ function temporadaNovaDo(jogoId: JogoId): TemporadaNova | null {
 
 export interface ResumoHoje {
   jogoId: JogoId;
+  /** Janela do resumo: 24 h no painel Hoje; o relatório da semana e do mês usam 7d e 30d. */
+  periodo: Periodo;
   /** false quando ainda não há coleta de 24 h atrás para comparar. */
   temDados: boolean;
   /** Primeira coleta disponível do jogo (para o aviso de estado vazio). */
@@ -100,10 +102,12 @@ export function pontuacaoAgitacao(r: Pick<ResumoHoje, "entraram" | "sairam" | "g
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const jogadorPorId = new Map(JOGADORES.map((j) => [j.id, j]));
 
-export function resumoHoje(jogoId: JogoId): ResumoHoje {
+/** Resumo do jogo no período (padrão: as últimas 24 h do painel Hoje). Na semana e no mês a janela pode ser parcial (ver janelaDoPeriodo). */
+export function resumoHoje(jogoId: JogoId, periodo: Periodo = "24h"): ResumoHoje {
   const lista = snapshotsDoJogo(jogoId);
   const base: ResumoHoje = {
     jogoId,
+    periodo,
     temDados: false,
     primeiraColeta: lista[0]?.coletadoEm ?? null,
     temporadaNova: null,
@@ -121,17 +125,17 @@ export function resumoHoje(jogoId: JogoId): ResumoHoje {
     giroNoTop: 0,
     agitacao: 0,
   };
-  if (!temHistorico(jogoId, "24h")) return { ...base, temporadaNova: temporadaNovaDo(jogoId) };
-  const inicio = snapshotInicioPeriodo(jogoId, "24h")!;
+  if (!temHistorico(jogoId, periodo)) return { ...base, temporadaNova: temporadaNovaDo(jogoId) };
+  const inicio = snapshotInicioPeriodo(jogoId, periodo)!;
   const atual = snapshotAtual(jogoId)!;
-  const linhas = rankingVisivel(jogoId, "24h");
+  const linhas = rankingVisivel(jogoId, periodo);
   const veteranos = linhas.filter((l) => !l.novo && !l.semHistorico);
   const melhor = (f: (l: LinhaVisivel) => number) =>
     veteranos.reduce<LinhaVisivel | null>((m, l) => (m === null || f(l) > f(m) ? l : m), null);
   const alta = melhor((l) => l.variacaoPosicao);
   const queda = melhor((l) => -l.variacaoPosicao);
   // Mais ELO/MMR ganho: entre o top 200 BR (TAMANHO_VARIACOES); as subidas e quedas de posição ficam no top 100.
-  const elo = rankingVisivel(jogoId, "24h", TAMANHO_VARIACOES)
+  const elo = rankingVisivel(jogoId, periodo, TAMANHO_VARIACOES)
     .filter((l) => !l.novo && !l.semHistorico)
     .reduce<LinhaVisivel | null>((m, l) => (m === null || l.variacaoElo > m.variacaoElo ? l : m), null);
 

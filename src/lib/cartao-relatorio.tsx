@@ -1,4 +1,5 @@
-// Cartão geral "Relatório do dia": o mais importante das últimas 24 h de todos os jogos num cartão
+// Cartão geral "Relatório do dia" (ou "da semana" / "do mês", conforme o período escolhido no estúdio):
+// o mais importante da janela em todos os jogos num cartão
 // só, no fundo do cartão "Brasil no mundial". Cada jogo é uma linha zebrada com a barra da cor do
 // jogo à esquerda: selo e líder, e três caixas (mais ELO/MMR, maior alta e maior queda) com foto,
 // nick e de → para. Os rótulos das caixas aparecem uma vez só no topo. Embaixo, as pílulas de quem
@@ -12,21 +13,23 @@ import type { ReactNode } from "react";
 import { AMARELO, AvatarCartao, BandeiraBR, CAI, CLARO, Cabeca, IconeFaccaoCartao, LogoMarca, Moldura, SOBE, STORIES_BASE, STORIES_TOPO, Triangulo, nickDoCartao, rgba } from "./cartoes";
 import { FORMATOS, type FormatoCartao } from "./cartoes-config";
 import { SeloJogo, estiloPainel } from "./cartao-mundial";
-import { GERAL, rodapeGeral, siglas } from "./cartoes-variacao";
+import { GERAL, periodoReal, rodapeGeral, siglas } from "./cartoes-variacao";
 import { faccaoVisivel } from "./faccoes";
 import { recursos } from "./recursos-cartao";
 import { dataHora, diaMesHora } from "./formato";
 import { TOP_HOJE, resumoHoje, type ResumoHoje } from "./hoje";
 import { infoDoSnapshot } from "./dados";
-import { JOGOS, buscarJogo } from "./jogos";
+import { JOGOS, buscarJogo, infoPeriodo } from "./jogos";
 import { rankingVisivel, snapshotAtual, snapshotInicioPeriodo } from "./ranking";
-import type { Jogo, LinhaVisivel } from "./tipos";
+import type { Jogo, LinhaVisivel, Periodo } from "./tipos";
 
 /* ------------------------------------------------------------------ */
 /* Dados                                                               */
 /* ------------------------------------------------------------------ */
 
 export interface Relatorio {
+  /** Janela do relatório: 24 h (do dia), 7 dias (da semana) ou 30 dias (do mês). */
+  periodo: Periodo;
   /** Jogos com comparação de 24 h, do mais agitado para o menos agitado (a mesma ordem do painel Hoje). */
   comDados: ResumoHoje[];
   /** Jogos ainda sem 24 h de coletas para comparar. */
@@ -37,12 +40,19 @@ export interface Relatorio {
   ate: Date | null;
 }
 
-export function relatorioDoDia(): Relatorio {
-  const todos = JOGOS.map((j) => resumoHoje(j.id));
+/** Título do cabeçalho conforme o período escolhido no estúdio. */
+export const TITULO_RELATORIO: Record<Periodo, string> = { "24h": "RELATÓRIO DO DIA", "7d": "RELATÓRIO DA SEMANA", "30d": "RELATÓRIO DO MÊS" };
+
+/** "24 h de coletas" no dia; na semana e no mês basta uma janela parcial de 12 h (ver janelaDoPeriodo). */
+const minimoHistorico = (periodo: Periodo) => (periodo === "24h" ? "24 h" : "12 h");
+
+export function relatorioDoDia(periodo: Periodo = "24h"): Relatorio {
+  const todos = JOGOS.map((j) => resumoHoje(j.id, periodo));
   const comDados = todos.filter((r) => r.temDados).sort((a, b) => b.agitacao - a.agitacao || b.giro - a.giro);
   const semDados = todos.filter((r) => !r.temDados);
   const datas = comDados.map((r) => (r.ate ? new Date(r.ate).getTime() : 0)).filter(Boolean);
   return {
+    periodo,
     comDados,
     semDados,
     totalGiro: comDados.reduce((s, r) => s + r.giro, 0),
@@ -52,9 +62,9 @@ export function relatorioDoDia(): Relatorio {
 
 const jogoDe = (r: ResumoHoje) => buscarJogo(r.jogoId)!;
 
-/** O #1 BR do jogo agora, com o ELO/MMR ganho ou perdido nas 24 h (null se ele não tem histórico). */
+/** O #1 BR do jogo agora, com o ELO/MMR ganho ou perdido no período do resumo (null se ele não tem histórico). */
 export function liderDoDia(r: ResumoHoje): { l: LinhaVisivel; variacao: number | null } | null {
-  const l = rankingVisivel(r.jogoId, "24h")[0];
+  const l = rankingVisivel(r.jogoId, r.periodo)[0];
   if (!l) return null;
   return { l, variacao: l.novo || l.semHistorico ? null : l.variacaoElo };
 }
@@ -65,17 +75,17 @@ export const FAIXAS_RELATORIO = [100, 500] as const;
 export interface FaixaMundialDia {
   ate: number;
   total: number;
-  /** Quantos brasileiros a mais (ou a menos) que na coleta de 24 h atrás; null sem comparação (outra temporada ou sem posição antes). */
+  /** Quantos brasileiros a mais (ou a menos) que na coleta do início do período; null sem comparação (outra temporada ou sem posição antes). */
   variacao: number | null;
 }
 
-/** Brasileiros no top 100 e top 500 mundial agora e a variação desde a coleta usada nas 24 h. Vazio se a fonte não informa a posição mundial. */
+/** Brasileiros no top 100 e top 500 mundial agora e a variação desde a coleta do início do período. Vazio se a fonte não informa a posição mundial. */
 export function mundialDoDia(r: ResumoHoje): FaixaMundialDia[] {
   const atual = snapshotAtual(r.jogoId);
   const posicoes = (entradas: { posicaoMundial?: number | null }[]) => entradas.map((e) => e.posicaoMundial).filter((n): n is number => typeof n === "number" && n > 0);
   const agora = atual ? posicoes(atual.entradas) : [];
   if (!agora.length) return [];
-  const inicio = r.temDados ? snapshotInicioPeriodo(r.jogoId, "24h") : undefined;
+  const inicio = r.temDados ? snapshotInicioPeriodo(r.jogoId, r.periodo) : undefined;
   const mesma = inicio && atual && infoDoSnapshot(inicio.id)?.temporada === infoDoSnapshot(atual.id)?.temporada;
   const antes = mesma ? posicoes(inicio.entradas) : [];
   return FAIXAS_RELATORIO.map((ate) => {
@@ -514,19 +524,19 @@ function PainelTemporadaNova({ r, D, largura, indice }: { r: ResumoHoje; D: Disp
           </div>
           <Corta tamanho={22 * p}>{textoTemporadaNova(r)}</Corta>
         </div>
-        <Corta tamanho={18 * p} cor={CLARO} peso={500}>{`Ranking zerado · ${ranqueados(t.jogadores)} · alta e queda voltam com 24 h de coletas`}</Corta>
+        <Corta tamanho={18 * p} cor={CLARO} peso={500}>{`Ranking zerado · ${ranqueados(t.jogadores)} · alta e queda voltam com ${minimoHistorico(r.periodo)} de coletas`}</Corta>
         <MundialDia r={r} p={p} curto={D.mundialCurto} />
       </div>
     </div>
   );
 }
 
-/** Painel compacto de um jogo sem 24 h de coletas: só o aviso. */
+/** Painel compacto de um jogo sem histórico para comparar no período: só o aviso. */
 function PainelSemDados({ r, D }: { r: ResumoHoje; D: Disposicao }) {
   const { p } = D;
   const jogo = jogoDe(r);
   const texto = r.primeiraColeta
-    ? `Ainda sem 24 h de coletas para comparar (primeira coleta em ${dataHora(new Date(r.primeiraColeta))})`
+    ? `Ainda sem ${minimoHistorico(r.periodo)} de coletas para comparar (primeira coleta em ${dataHora(new Date(r.primeiraColeta))})`
     : "Sem dados ainda";
   return (
     <div style={{ ...estiloPainel(jogo, p), alignItems: "center", padding: `${10 * p}px ${22 * p}px`, gap: 16 * p, opacity: 0.85 }}>
@@ -540,14 +550,17 @@ function PainelSemDados({ r, D }: { r: ResumoHoje; D: Disposicao }) {
 /* Cartão                                                              */
 /* ------------------------------------------------------------------ */
 
-export function elementoRelatorio(formato: FormatoCartao) {
+export function elementoRelatorio(formato: FormatoCartao, periodo: Periodo = "24h") {
   const dim = FORMATOS.find((f) => f.id === formato)!;
-  const D = DISPOSICAO[formato];
+  const rel = relatorioDoDia(periodo);
+  // Selo à direita: "24 H", "7 DIAS", "30 DIAS" ou, com histórico ainda curto, "DESDE 01/12" (a janela de verdade).
+  const real = periodoReal(rel.comDados.map(jogoDe), periodo);
+  // No stories, que já vai até o limite, a linha "Histórico: ..." (janelas diferentes por jogo) cabe com os painéis um pouco menores.
+  const D = formato === "stories" && real.nota ? { ...DISPOSICAO[formato], p: 0.93 } : DISPOSICAO[formato];
   const { s } = D;
   const px = parseInt(D.padding.split(" ")[1], 10);
   const util = dim.largura - 2 * px;
-  const rel = relatorioDoDia();
-  const cabecalho = <Cabeca jogo={GERAL} s={s} rotulo="RELATÓRIO DO DIA" soRotulo direita="24 H" icone={<LogoMarca tamanho={58 * s} />} />;
+  const cabecalho = <Cabeca jogo={GERAL} s={s} rotulo={TITULO_RELATORIO[periodo]} soRotulo direita={real.direita} icone={<LogoMarca tamanho={58 * s} />} />;
   const corpo: ReactNode = rel.comDados.length ? (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: D.vao }}>
       <RotulosTopo D={D} largura={util} />
@@ -560,11 +573,13 @@ export function elementoRelatorio(formato: FormatoCartao) {
       {rel.semDados.filter((r) => !r.temporadaNova).map((r) => (
         <PainelSemDados key={r.jogoId} r={r} D={D} />
       ))}
+      {/* Jogos com janelas parciais diferentes: diz o histórico de cada um em vez de fingir 7 ou 30 dias. */}
+      {real.nota ? <div style={{ display: "flex", flexShrink: 0, minWidth: 0 }}><Corta tamanho={17 * D.p} cor={CLARO} peso={500}>{real.nota}</Corta></div> : null}
     </div>
   ) : (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 18 * s }}>
-      <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 64 * s, lineHeight: 1.05 }}>Ainda sem 24 h de histórico</div>
-      <div style={{ display: "flex", fontSize: 30 * s, color: CLARO, lineHeight: 1.35 }}>O relatório aparece quando os jogos tiverem coletas de 24 h atrás para comparar.</div>
+      <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 64 * s, lineHeight: 1.05 }}>{`Ainda sem ${minimoHistorico(periodo)} de histórico`}</div>
+      <div style={{ display: "flex", fontSize: 30 * s, color: CLARO, lineHeight: 1.35 }}>{`O relatório aparece quando os jogos tiverem ${minimoHistorico(periodo)} de coletas para comparar.`}</div>
     </div>
   );
 
@@ -581,18 +596,21 @@ export function elementoRelatorio(formato: FormatoCartao) {
 /* Legenda                                                             */
 /* ------------------------------------------------------------------ */
 
-export function legendaRelatorio(): string {
-  const rel = relatorioDoDia();
-  if (!rel.comDados.length) return "Os rankings do Top BR ainda não têm 24 horas de coletas para comparar. O relatório do dia aparece em breve.";
+export function legendaRelatorio(periodo: Periodo = "24h"): string {
+  const rel = relatorioDoDia(periodo);
+  const info = infoPeriodo(periodo);
+  const nome = `Relatório ${info.curto}`;
+  if (!rel.comDados.length) return `Os rankings do Top BR ainda não têm ${minimoHistorico(periodo)} de coletas para comparar. O ${nome.toLowerCase()} aparece em breve.`;
   const n = rel.comDados.length;
-  const partes = [`📋 Relatório do dia do Top BR: o que mudou nos rankings brasileiros nas últimas 24 horas${rel.ate ? ` (até ${dataHora(rel.ate)})` : ""}.`];
+  const real = periodoReal(rel.comDados.map(jogoDe), periodo);
+  const partes = [`📋 ${nome} do Top BR: o que mudou nos rankings brasileiros ${real.texto}${rel.ate ? ` (até ${dataHora(rel.ate)})` : ""}.`];
   partes.push(`🔁 ${rel.totalGiro} posições trocadas ${n === 1 ? `em ${jogoDe(rel.comDados[0]).nome}` : `nos ${n} jogos`}.`);
   for (const r of rel.comDados) {
     const jogo = jogoDe(r);
     const linhas = [`\n🎮 ${jogo.nome}`];
     const { maiorAlta: a, maiorQueda: q, maisElo: e } = r;
     const lider = liderDoDia(r);
-    if (lider) linhas.push(`👑 Líder: ${lider.l.nick}, ${lider.l.elo} ${jogo.rating}${lider.variacao === null ? "" : ` (${lider.variacao > 0 ? "+" : lider.variacao < 0 ? "−" : ""}${Math.abs(lider.variacao)} no dia)`}`);
+    if (lider) linhas.push(`👑 Líder: ${lider.l.nick}, ${lider.l.elo} ${jogo.rating}${lider.variacao === null ? "" : ` (${lider.variacao > 0 ? "+" : lider.variacao < 0 ? "−" : ""}${Math.abs(lider.variacao)} ${info.naJanela})`}`);
     linhas.push(e ? `⚡ Mais ${jogo.rating}: ${e.nick}, +${e.variacaoElo} (${e.elo - e.variacaoElo} → ${e.elo})` : `⚡ Ninguém ganhou ${jogo.rating}`);
     linhas.push(a ? `📈 Maior alta: ${a.nick}, #${a.posicaoAnterior} → #${a.posicao} (subiu ${a.variacaoPosicao})` : "📈 Ninguém subiu");
     linhas.push(q ? `📉 Maior queda: ${q.nick}, #${q.posicaoAnterior} → #${q.posicao} (caiu ${-q.variacaoPosicao})` : "📉 Ninguém caiu");
@@ -601,7 +619,7 @@ export function legendaRelatorio(): string {
     if (!r.entraram.length && !r.sairam.length) linhas.push(`Top ${TOP_HOJE} sem entradas nem saídas.`);
     const mundial = mundialDoDia(r);
     if (mundial.length) {
-      const var_ = (v: number | null) => (v === null || v === 0 ? "" : ` (${v > 0 ? "+" : "−"}${Math.abs(v)} no dia)`);
+      const var_ = (v: number | null) => (v === null || v === 0 ? "" : ` (${v > 0 ? "+" : "−"}${Math.abs(v)} ${info.naJanela})`);
       linhas.push(`🌎 No ranking mundial: ${mundial.map((f) => `${f.total} no top ${f.ate}${var_(f.variacao)}`).join(", ")}`);
     }
     partes.push(linhas.join("\n"));
@@ -614,7 +632,7 @@ export function legendaRelatorio(): string {
     partes.push(linhas.join("\n"));
   }
   const semHistorico = rel.semDados.filter((r) => !r.temporadaNova);
-  if (semHistorico.length) partes.push(`\nAinda sem 24 h de histórico para comparar: ${siglas(semHistorico.map(jogoDe))}.`);
+  if (semHistorico.length) partes.push(`\nAinda sem ${minimoHistorico(periodo)} de histórico para comparar: ${siglas(semHistorico.map(jogoDe))}.`);
   const rodape = rodapeGeral(rel.comDados.map(jogoDe));
   if (rodape) partes.push(`\n${rodape}.`);
   return partes.join("\n");

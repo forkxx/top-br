@@ -21,6 +21,7 @@ import {
   urlTotal,
   urlPontos,
   urlRelatorio,
+  ROTULO_RELATORIO,
   urlPartidas,
   urlVitorias,
   type FormatoCartao,
@@ -217,7 +218,11 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
   });
   if (aba === JOGO_TODOS) {
     return [
-      item("relatorio", "últimas 24 h", tres((f) => urlRelatorio(f), "topbr-relatorio-do-dia")),
+      // O relatório acompanha o período: do dia (24 h), da semana (7 dias) ou do mês (30 dias).
+      {
+        ...item("relatorio", periodo === "24h" ? "últimas 24 h" : per, tres((f) => urlRelatorio(f, periodo), { "24h": "topbr-relatorio-do-dia", "7d": "topbr-relatorio-da-semana", "30d": "topbr-relatorio-do-mes" }[periodo])),
+        rotulo: ROTULO_RELATORIO[periodo],
+      },
       item(
         "abertura",
         per,
@@ -414,7 +419,7 @@ export function EstudioCartoes({
   const todosIds = JOGOS.map((x) => x.id);
   const marca = (jogos: JogoId[]) => estadoCartoes(coletas.ultima, coletas.cartoes, jogos);
   const escolhido = itens.find((x) => x.modelo === modelo);
-  const titulo = `${rotuloModelo(modelo)} · ${todos ? "todos os jogos" : JOGOS.find((x) => x.id === jogo)?.sigla}${escolhido ? ` · ${escolhido.detalhe}` : ""}`;
+  const titulo = `${escolhido?.rotulo ?? rotuloModelo(modelo)} · ${todos ? "todos os jogos" : JOGOS.find((x) => x.id === jogo)?.sigla}${escolhido ? ` · ${escolhido.detalhe}` : ""}`;
 
   return (
     <ProvedorVersao versao={coletas.conferido ? (coletas.cartoes?.geradoEm ?? "") : null}>

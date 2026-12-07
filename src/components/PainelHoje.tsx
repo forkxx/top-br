@@ -234,7 +234,7 @@ function CartaoTotal({ resumos }: { resumos: ResumoHoje[] }) {
  * do que mais mexeu para o que menos mexeu; na página de um jogo, só aquele.
  */
 export function PainelHoje({ jogoId }: { jogoId?: JogoId }) {
-  const resumos = (jogoId ? [jogoId] : JOGOS.map((j) => j.id)).map(resumoHoje);
+  const resumos = (jogoId ? [jogoId] : JOGOS.map((j) => j.id)).map((id) => resumoHoje(id));
   if (!jogoId) resumos.sort((a, b) => Number(b.temDados) - Number(a.temDados) || b.agitacao - a.agitacao || b.giro - a.giro);
   const agitado = !jogoId && resumos.filter((r) => r.temDados).length > 1 && resumos[0].agitacao > 0 ? resumos[0].jogoId : null;
   return (
