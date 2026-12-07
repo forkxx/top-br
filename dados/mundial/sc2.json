@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-07T09:00:30.416Z",
+  "coletadoEm": "2026-12-07T12:00:34.813Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6698,"posicaoMundial":1,"vitorias":119,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-1","idPerfil":"5124994","nick":"Serral","elo":6644,"posicaoMundial":2,"vitorias":25,"derrotas":12,"pais":"fi","faccao":"Zerg","avatar":null},
@@ -26,8 +26,8 @@
     {"idExterno":"341074546","idPerfil":"341074546","nick":"YoumuKonpaku","elo":6071,"posicaoMundial":19,"vitorias":61,"derrotas":37,"pais":null,"faccao":"Terran","avatar":null},
     {"idExterno":"pro-288","idPerfil":"1034795","nick":"ART","elo":6047,"posicaoMundial":20,"vitorias":44,"derrotas":25,"pais":"ru","faccao":"Protoss","avatar":null},
     {"idExterno":"341391075","idPerfil":"341391075","nick":"iiiiiiiiiiii","elo":6012,"posicaoMundial":21,"vitorias":113,"derrotas":17,"pais":null,"faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-169","idPerfil":"1124870","nick":"Nicoract","elo":6000,"posicaoMundial":22,"vitorias":280,"derrotas":169,"pais":"ru","faccao":"Terran","avatar":null},
-    {"idExterno":"pro-45","idPerfil":"108521","nick":"SortOf","elo":5967,"posicaoMundial":23,"vitorias":51,"derrotas":11,"pais":"se","faccao":"Zerg","avatar":null},
+    {"idExterno":"pro-45","idPerfil":"1344267","nick":"SortOf","elo":6007,"posicaoMundial":22,"vitorias":47,"derrotas":10,"pais":"se","faccao":"Zerg","avatar":null},
+    {"idExterno":"pro-169","idPerfil":"1124870","nick":"Nicoract","elo":6000,"posicaoMundial":23,"vitorias":280,"derrotas":169,"pais":"ru","faccao":"Terran","avatar":null},
     {"idExterno":"pro-7","idPerfil":"682497","nick":"Neeb","elo":5962,"posicaoMundial":24,"vitorias":139,"derrotas":75,"pais":"us","faccao":"Protoss","avatar":null},
     {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":5941,"posicaoMundial":25,"vitorias":156,"derrotas":49,"pais":null,"faccao":"Protoss","avatar":null}
   ]

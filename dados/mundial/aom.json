@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-07T09:00:30.416Z",
+  "coletadoEm": "2026-12-07T12:00:34.813Z",
   "entradas": [
     {"idExterno":"1073772283","nick":"NOC | Mati","elo":2400,"posicaoMundial":1,"vitorias":2576,"derrotas":684,"pais":"de","faccao":"Fuxi","avatar":"https://avatars.steamstatic.com/7bffd5446896ac6962c31e25564c984e1555e9cf_full.jpg"},
     {"idExterno":"1075868772","nick":"133Divine","elo":2399,"posicaoMundial":2,"vitorias":1312,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_full.jpg"},
@@ -29,6 +29,6 @@
     {"idExterno":"1073764190","nick":"IamMagic","elo":2171,"posicaoMundial":22,"vitorias":374,"derrotas":195,"pais":"ca","faccao":"Amaterasu","avatar":null},
     {"idExterno":"1073759084","nick":"Axel_Rose","elo":2170,"posicaoMundial":23,"vitorias":1318,"derrotas":932,"pais":"ve","faccao":"Odin","avatar":"https://avatars.steamstatic.com/ffbdc229d7e6be5d03c434e31b213ef1dc2f6c2a_full.jpg"},
     {"idExterno":"1073784756","nick":"Aces.TheRapl","elo":2169,"posicaoMundial":24,"vitorias":876,"derrotas":432,"pais":"at","faccao":"Zeus","avatar":"https://avatars.steamstatic.com/3da55f5bb3a65e6da30b9ec4de0d06ba92982050_full.jpg"},
-    {"idExterno":"1076911223","nick":"IHopeThisWorks","elo":2159,"posicaoMundial":25,"vitorias":192,"derrotas":87,"pais":"au","faccao":"Zeus","avatar":null}
+    {"idExterno":"1073900453","nick":"[DoD]FireFox","elo":2161,"posicaoMundial":25,"vitorias":2374,"derrotas":1645,"pais":"de","faccao":"Hades","avatar":null}
   ]
 }
