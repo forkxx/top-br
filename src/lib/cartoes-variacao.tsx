@@ -324,8 +324,8 @@ function Heroi({ item, geral, largura, s, marcar }: { item: ItemVariacao; geral:
   );
 }
 
-/** Largura (escala 1) da coluna "AGORA" com a posição atual, nas listas de um jogo só. */
-const COLUNA_AGORA = 66;
+/** Largura (escala 1) da coluna "AGORA" com o ELO/MMR atual, nas listas de um jogo só. */
+const COLUNA_AGORA = 80;
 /** Largura (escala 1) da coluna da variação: só os pontos, ou pontos e percentual no cartão geral. */
 const VALOR = 104;
 const VALOR_GERAL = 152;
@@ -363,9 +363,9 @@ function Linha({
       </div>
       {geral ? <IconeJogo jogo={jogo} tamanho={c.jogo * s} /> : null}
       {marcar ? <EspacoMarcar altura={36 * s} traco={Math.max(2, 3 * s)} largura={c.pilula * s} estilo={{ flexShrink: 0 }} /> : null}
-      {/* Posição atual: coluna própria, em letra grande (o rótulo "AGORA" e a unidade ficam uma vez só no topo da lista). */}
+      {/* ELO/MMR atual: coluna própria, em letra grande (o rótulo "AGORA" e a unidade ficam uma vez só no topo da lista). */}
       {geral ? null : (
-        <div style={{ display: "flex", width: COLUNA_AGORA * s, justifyContent: "flex-end", fontFamily: "Barlow, CJK", fontSize: 32 * s, color: "#ffffff" }}>{item.outraRaca ? "–" : `#${l.atual.posicaoBR}`}</div>
+        <div style={{ display: "flex", width: COLUNA_AGORA * s, justifyContent: "flex-end", fontFamily: "Barlow, CJK", fontSize: 32 * s, color: "#ffffff" }}>{l.atual.elo}</div>
       )}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", width: c.valor * s, gap: 2 * s }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 * s, color: item.pontos > 0 ? SOBE : CAI }}>
@@ -582,7 +582,7 @@ export function legendaVariacao(alvo: JogoOuTodos, periodo: Periodo, modelo: Mod
   const lista = r.itens
     .map((x, i) => {
       const quem = geral ? `${x.l.conta.nickNoJogo} (${x.jogo.sigla}${x.outraRaca ? `, ${x.outraRaca}` : ""})` : nickComRaca(x);
-      const extra = geral ? `, ${pctComSinal(x.pct)}` : x.outraRaca ? "" : `, agora #${x.l.atual.posicaoBR}`;
+      const extra = geral ? `, ${pctComSinal(x.pct)}` : `, agora com ${x.l.atual.elo}`;
       return `${i + 1}. ${quem}: ${comSinal(x.pontos)} de ${x.jogo.rating}${extra}`;
     })
     .join("\n");
