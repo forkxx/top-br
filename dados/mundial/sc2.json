@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-08T06:00:30.119Z",
+  "coletadoEm": "2026-12-08T09:00:28.658Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6698,"posicaoMundial":1,"vitorias":119,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-1","idPerfil":"5124994","nick":"Serral","elo":6644,"posicaoMundial":2,"vitorias":25,"derrotas":12,"pais":"fi","faccao":"Zerg","avatar":null},
@@ -25,8 +25,8 @@
     {"idExterno":"pro-35","idPerfil":"242306","nick":"Gerald","elo":6077,"posicaoMundial":18,"vitorias":57,"derrotas":38,"pais":"pl","faccao":"Protoss","avatar":null},
     {"idExterno":"341074546","idPerfil":"341074546","nick":"YoumuKonpaku","elo":6071,"posicaoMundial":19,"vitorias":61,"derrotas":37,"pais":null,"faccao":"Terran","avatar":null},
     {"idExterno":"pro-288","idPerfil":"1034795","nick":"ART","elo":6047,"posicaoMundial":20,"vitorias":44,"derrotas":25,"pais":"ru","faccao":"Protoss","avatar":null},
-    {"idExterno":"341391075","idPerfil":"341391075","nick":"iiiiiiiiiiii","elo":6015,"posicaoMundial":21,"vitorias":120,"derrotas":21,"pais":null,"faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-45","idPerfil":"1344267","nick":"SortOf","elo":6007,"posicaoMundial":22,"vitorias":47,"derrotas":10,"pais":"se","faccao":"Zerg","avatar":null},
+    {"idExterno":"pro-45","idPerfil":"108521","nick":"SortOf","elo":6027,"posicaoMundial":21,"vitorias":59,"derrotas":11,"pais":"se","faccao":"Zerg","avatar":null},
+    {"idExterno":"341391075","idPerfil":"341391075","nick":"iiiiiiiiiiii","elo":6015,"posicaoMundial":22,"vitorias":120,"derrotas":21,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":5941,"posicaoMundial":23,"vitorias":156,"derrotas":49,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-169","idPerfil":"1124870","nick":"Nicoract","elo":5928,"posicaoMundial":24,"vitorias":290,"derrotas":177,"pais":"ru","faccao":"Terran","avatar":null},
     {"idExterno":"pro-150","idPerfil":"207480","nick":"Shino","elo":5915,"posicaoMundial":25,"vitorias":54,"derrotas":38,"pais":"fr","faccao":"Zerg","avatar":null}
