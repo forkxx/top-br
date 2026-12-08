@@ -1,12 +1,12 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-08T09:00:28.658Z",
-    "ultimoSucesso": "2026-12-08T09:00:28.658Z",
+    "ultimaTentativa": "2026-12-08T12:00:34.327Z",
+    "ultimoSucesso": "2026-12-08T12:00:34.327Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 403,
     "totalBr": 403,
-    "duracaoS": 12.5,
+    "duracaoS": 12.9,
     "chamadas": 10,
     "novasTentativas": 0,
     "http429": 0,
@@ -14,55 +14,55 @@
     "kbBaixados": 393
   },
   "aoe2": {
-    "ultimaTentativa": "2026-12-08T09:00:28.658Z",
-    "ultimoSucesso": "2026-12-08T09:00:28.658Z",
+    "ultimaTentativa": "2026-12-08T12:00:34.327Z",
+    "ultimoSucesso": "2026-12-08T12:00:34.327Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 1613,
-    "duracaoS": 64.5,
-    "chamadas": 58,
+    "duracaoS": 67.6,
+    "chamadas": 54,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 6087
+    "kbBaixados": 4087
   },
   "wc3": {
-    "ultimaTentativa": "2026-12-08T09:00:28.658Z",
-    "ultimoSucesso": "2026-12-08T09:00:28.658Z",
+    "ultimaTentativa": "2026-12-08T12:00:34.327Z",
+    "ultimoSucesso": "2026-12-08T12:00:34.327Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 219,
-    "duracaoS": 96.2,
+    "duracaoS": 102.4,
     "chamadas": 118,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 8510
+    "kbBaixados": 8512
   },
   "aom": {
-    "ultimaTentativa": "2026-12-08T09:00:28.658Z",
-    "ultimoSucesso": "2026-12-08T09:00:28.658Z",
+    "ultimaTentativa": "2026-12-08T12:00:34.327Z",
+    "ultimoSucesso": "2026-12-08T12:00:34.327Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 876,
-    "duracaoS": 51,
-    "chamadas": 52,
+    "duracaoS": 41.8,
+    "chamadas": 47,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 9879
+    "kbBaixados": 3515
   },
   "sc2": {
-    "ultimaTentativa": "2026-12-08T09:00:28.658Z",
-    "ultimoSucesso": "2026-12-08T09:00:28.658Z",
+    "ultimaTentativa": "2026-12-08T12:00:34.327Z",
+    "ultimoSucesso": "2026-12-08T12:00:34.327Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 164,
-    "duracaoS": 33.9,
-    "chamadas": 61,
+    "duracaoS": 34.4,
+    "chamadas": 59,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 5340
+    "kbBaixados": 5161
   }
 }
