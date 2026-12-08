@@ -2752,7 +2752,7 @@
     "avatarEm": "2026-12-01T18:30:42.405Z",
     "civId": 10,
     "faccao": "Kronos",
-    "faccaoEm": "2026-12-01T18:30:42.405Z"
+    "faccaoEm": "2026-12-08T21:01:10.140Z"
   },
   "1075850543": {
     "avatar": "https://avatars.steamstatic.com/087a48aab0d1f27af6c4e0dce8d9a071c2b3ec6f_full.jpg",
@@ -4970,6 +4970,11 @@
     "civId": 2,
     "faccao": "Hades",
     "faccaoEm": "2026-12-02T12:01:13.705Z"
+  },
+  "1077203945": {
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-08T21:01:10.140Z"
   },
   "1077205095": {
     "avatar": "https://avatars.steamstatic.com/332102d8266d0e7049a09659289a8c4940c76933_full.jpg",
