@@ -501,6 +501,11 @@
     "faccao": "Kronos",
     "faccaoEm": "2026-12-06T09:01:10.559Z"
   },
+  "1073762188": {
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-08T06:01:06.812Z"
+  },
   "1073763425": {
     "avatar": "https://avatars.steamstatic.com/3dd9229b07ea24b45b19ab4b918d76e03efc7528_full.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -1027,7 +1032,7 @@
     "avatarEm": "2026-12-01T05:00:45.718Z",
     "civId": 7,
     "faccao": "Thor",
-    "faccaoEm": "2026-12-01T05:00:45.718Z"
+    "faccaoEm": "2026-12-08T06:01:06.812Z"
   },
   "1073870300": {
     "avatar": "https://avatars.steamstatic.com/df3f3d71f73426331609e0df3ed6f192bafcc2f7_full.jpg",
