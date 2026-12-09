@@ -97,6 +97,11 @@ const excluidas = new Set(LISTA.excluir.map((c) => chave(c.jogo, c.idExterno)));
   const recente = new Map<string, { elo: number; antiga: boolean }>();
   for (const jogo of JOGOS_IDS)
     for (const s of BRUTOS[jogo]) for (const e of s.entradas) recente.set(chave(jogo, e.idExterno), { elo: e.elo, antiga: !!e.temporadaAnterior });
+  // Contas que só aparecem no top mundial (estrangeiros, ex.: Jens e mayhem no WC3): vale o ELO da coleta atual dele.
+  for (const jogo of JOGOS_IDS) {
+    const t = lerJson<{ entradas?: { idExterno: string; elo: number }[] }>(join(PASTA, "mundial", `${jogo}.json`), {});
+    for (const e of t.entradas ?? []) if (!recente.has(chave(jogo, e.idExterno))) recente.set(chave(jogo, e.idExterno), { elo: e.elo, antiga: false });
+  }
   const ganha = (a: string, b: string) => {
     const x = recente.get(a)!;
     const y = recente.get(b)!;
