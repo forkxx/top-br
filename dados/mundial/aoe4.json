@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-09T06:00:32.378Z",
+  "coletadoEm": "2026-12-09T09:00:31.511Z",
   "entradas": [
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2290,"posicaoMundial":1,"vitorias":7,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"8354416","nick":"EL.loueMT","elo":2279,"posicaoMundial":2,"vitorias":29,"derrotas":7,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/c943363c88b0431a866ab57c378b41e762121761_full.jpg"},
@@ -28,7 +28,7 @@
     {"idExterno":"4703134","nick":"[Real] Starflark","elo":1975,"posicaoMundial":22,"vitorias":38,"derrotas":19,"pais":"cl","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/0bde55f106f9ffa13f240ccd5d314d9372bf7be0_full.jpg"},
     {"idExterno":"17252920","nick":"玖兰枢·夜幕","elo":1973,"posicaoMundial":23,"vitorias":36,"derrotas":18,"pais":"hk","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/90fc73f4d56f00ebd8d1bee8280d0fcbab68fd4a_full.jpg"},
     {"idExterno":"9298419","nick":"VES Numudan","elo":1968,"posicaoMundial":24,"vitorias":6,"derrotas":4,"pais":"se","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/e8faa4f3e240c4798188b57e21205acfd030bc30_full.jpg"},
-    {"idExterno":"24297453","nick":"zza","elo":1955,"posicaoMundial":25,"vitorias":59,"derrotas":40,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"20720840","nick":"xTavsanAoe","elo":1954,"posicaoMundial":26,"vitorias":18,"derrotas":5,"pais":"tr","faccao":null,"avatar":null}
+    {"idExterno":"20720840","nick":"xTavsanAoe","elo":1954,"posicaoMundial":25,"vitorias":18,"derrotas":5,"pais":"tr","faccao":null,"avatar":null},
+    {"idExterno":"18981388","nick":"zzc","elo":1948,"posicaoMundial":26,"vitorias":5,"derrotas":0,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/b14ddb2f487a9584c8fc9ae3ee8cebb29058eee4_full.jpg"}
   ]
 }
