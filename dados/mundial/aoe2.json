@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-10T00:00:32.633Z",
+  "coletadoEm": "2026-12-10T03:00:31.388Z",
   "entradas": [
     {"idExterno":"347269","nick":"wR.ACCM","elo":3032,"posicaoMundial":1,"vitorias":3225,"derrotas":1401,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_full.jpg"},
     {"idExterno":"212721","nick":"TAG_Sitaux","elo":3027,"posicaoMundial":2,"vitorias":2255,"derrotas":778,"pais":"fr","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/7c40c8282415daaae3c8877b6fcc6580fbc41c43_full.jpg"},
@@ -28,7 +28,7 @@
     {"idExterno":"10748832","nick":"CC","elo":2801,"posicaoMundial":21,"vitorias":315,"derrotas":123,"pais":"cn","faccao":"Poloneses","avatar":"https://avatars.steamstatic.com/738615b6a407d15bd83a12bcf3c9ecf95426f1d9_full.jpg"},
     {"idExterno":"2309468","nick":"AiM | Whocl","elo":2789,"posicaoMundial":22,"vitorias":2878,"derrotas":2424,"pais":"cl","faccao":"Mongóis","avatar":"https://avatars.steamstatic.com/4f388e07956179407f6d0bf96c3780ceda29fa2c_full.jpg"},
     {"idExterno":"19867271","nick":"OS+ | NeoZz","elo":2786,"posicaoMundial":23,"vitorias":932,"derrotas":589,"pais":"fr","faccao":"Turcos","avatar":null},
-    {"idExterno":"182749","nick":"DS_Dragonstar","elo":2779,"posicaoMundial":24,"vitorias":2305,"derrotas":1435,"pais":"in","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/36a82e63d9cc5755ea95bd0055f8d751ff33a647_full.jpg"},
-    {"idExterno":"2463959","nick":"RoR | Benanji","elo":2775,"posicaoMundial":25,"vitorias":1790,"derrotas":1194,"pais":"de","faccao":"Incas","avatar":null}
+    {"idExterno":"14152531","nick":"CNZS_Demonfou05","elo":2784,"posicaoMundial":24,"vitorias":320,"derrotas":124,"pais":"cn","faccao":"Romanos","avatar":"https://avatars.steamstatic.com/68e03a0b2db2b243591beb93e8402587038278bd_full.jpg"},
+    {"idExterno":"182749","nick":"DS_Dragonstar","elo":2779,"posicaoMundial":25,"vitorias":2305,"derrotas":1435,"pais":"in","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/36a82e63d9cc5755ea95bd0055f8d751ff33a647_full.jpg"}
   ]
 }

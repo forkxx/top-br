@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-10T00:00:32.633Z",
+  "coletadoEm": "2026-12-10T03:00:31.388Z",
   "entradas": [
     {"idExterno":"1075868772","nick":"133Divine","elo":2407,"posicaoMundial":1,"vitorias":1313,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_full.jpg"},
     {"idExterno":"1073772283","nick":"NOC | Mati","elo":2400,"posicaoMundial":2,"vitorias":2576,"derrotas":684,"pais":"de","faccao":"Fuxi","avatar":"https://avatars.steamstatic.com/7bffd5446896ac6962c31e25564c984e1555e9cf_full.jpg"},
@@ -29,6 +29,6 @@
     {"idExterno":"1073759084","nick":"Axel_Rose","elo":2170,"posicaoMundial":22,"vitorias":1318,"derrotas":932,"pais":"ve","faccao":"Odin","avatar":"https://avatars.steamstatic.com/ffbdc229d7e6be5d03c434e31b213ef1dc2f6c2a_full.jpg"},
     {"idExterno":"1076911223","nick":"IHopeThisWorks","elo":2159,"posicaoMundial":23,"vitorias":192,"derrotas":87,"pais":"au","faccao":"Zeus","avatar":null},
     {"idExterno":"1073744551","nick":"[KeeN]_Grass","elo":2150,"posicaoMundial":24,"vitorias":487,"derrotas":276,"pais":"us","faccao":"Set","avatar":"https://avatars.steamstatic.com/54cdc5026b2a4b6d539a4ed2c23659b3bea7d338_full.jpg"},
-    {"idExterno":"1077081883","nick":"二郎顯聖真君","elo":2147,"posicaoMundial":25,"vitorias":252,"derrotas":145,"pais":"hk","faccao":"Nüwa","avatar":null}
+    {"idExterno":"1076068558","nick":"bones","elo":2148,"posicaoMundial":25,"vitorias":852,"derrotas":373,"pais":"us","faccao":"Set","avatar":null}
   ]
 }
