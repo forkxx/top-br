@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-10T03:00:31.388Z",
+  "coletadoEm": "2026-12-10T06:00:33.263Z",
   "entradas": [
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2290,"posicaoMundial":1,"vitorias":7,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"8354416","nick":"EL.loueMT","elo":2286,"posicaoMundial":2,"vitorias":30,"derrotas":7,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/c943363c88b0431a866ab57c378b41e762121761_full.jpg"},
@@ -14,8 +14,8 @@
     {"idExterno":"1270139","nick":"Beasty","elo":2159,"posicaoMundial":7,"vitorias":17,"derrotas":3,"pais":"rs","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/67f1aea6fab9345ec84ba1f7526ce59bf7a7cbf6_full.jpg"},
     {"idExterno":"8432378","nick":"VES Anotand","elo":2117,"posicaoMundial":8,"vitorias":7,"derrotas":0,"pais":"by","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/8275ab80948ef9e81d93fed14fe6ed8e9041c6e6_full.jpg"},
     {"idExterno":"8183755","nick":"FünfmalViereck","elo":2106,"posicaoMundial":9,"vitorias":31,"derrotas":15,"pais":"nl","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/98e8121b7b3c005a923d795e1c084620436ba6e6_full.jpg"},
-    {"idExterno":"23488978","nick":"InnocenCe","elo":2105,"posicaoMundial":10,"vitorias":34,"derrotas":15,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"6924135","nick":"Engines Of Creation","elo":2099,"posicaoMundial":11,"vitorias":32,"derrotas":8,"pais":"hu","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/bfec289ccafa430ebae152a53aca86fdaa88f896_full.jpg"},
+    {"idExterno":"6924135","nick":"Engines Of Creation","elo":2099,"posicaoMundial":10,"vitorias":32,"derrotas":8,"pais":"hu","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/bfec289ccafa430ebae152a53aca86fdaa88f896_full.jpg"},
+    {"idExterno":"23488978","nick":"InnocenCe","elo":2091,"posicaoMundial":11,"vitorias":37,"derrotas":16,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"773023","nick":"Bexder","elo":2091,"posicaoMundial":12,"vitorias":34,"derrotas":10,"pais":"de","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/bb58667624b7b126e2730a33ee6312642feb3939_full.jpg"},
     {"idExterno":"20985555","nick":"NSG!The Lucky Noob","elo":2084,"posicaoMundial":13,"vitorias":5,"derrotas":0,"pais":"eg","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/160e7c445291112fc30a2b33776198da13d43de9_full.jpg"},
     {"idExterno":"11953874","nick":"WSG.哔哩哔哩！干杯~","elo":2082,"posicaoMundial":14,"vitorias":8,"derrotas":1,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/698dca79e8b99acc683b82838a5e7da611d1859b_full.jpg"},
@@ -29,6 +29,6 @@
     {"idExterno":"9298419","nick":"VES Numudan","elo":1968,"posicaoMundial":23,"vitorias":6,"derrotas":4,"pais":"se","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/e8faa4f3e240c4798188b57e21205acfd030bc30_full.jpg"},
     {"idExterno":"20720840","nick":"xTavsanAoe","elo":1954,"posicaoMundial":24,"vitorias":18,"derrotas":5,"pais":"tr","faccao":null,"avatar":null},
     {"idExterno":"1123680","nick":"Age of Pathfinding","elo":1953,"posicaoMundial":25,"vitorias":24,"derrotas":10,"pais":"cz","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/3a1b728bf116cba2e7b760e44e511fd95015ae0e_full.jpg"},
-    {"idExterno":"1487283","nick":"ciamgyic","elo":1950,"posicaoMundial":26,"vitorias":37,"derrotas":15,"pais":"tw","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"}
+    {"idExterno":"23319195","nick":"Green","elo":1951,"posicaoMundial":26,"vitorias":40,"derrotas":19,"pais":"tr","faccao":null,"avatar":null}
   ]
 }
