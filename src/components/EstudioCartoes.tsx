@@ -17,9 +17,7 @@ import {
   urlCapa,
   urlCartao,
   urlInternacional,
-  urlMundial,
   urlTotal,
-  urlPontos,
   urlRelatorio,
   ROTULO_RELATORIO,
   urlPartidas,
@@ -198,7 +196,7 @@ type ItemPainel = {
 
 const NOME_PERIODO: Record<Periodo, string> = { "24h": "dia", "7d": "semana", "30d": "mes" };
 /** Modelos que só existem juntando os jogos (aba "Todos os jogos"). */
-const SO_TODOS: ModeloCartao[] = ["relatorio", "abertura", "mundial", "total", "pontos"];
+const SO_TODOS: ModeloCartao[] = ["relatorio", "abertura", "total"];
 
 function rotuloModelo(m: ModeloCartao) {
   return MODELOS.find((x) => x.id === m)?.rotulo ?? m;
@@ -230,8 +228,6 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
       ),
       item("subiu", per, tres((f) => urlCartao(JOGO_TODOS, periodo, "subiu", f), `topbr-todos-${periodo}-subiu`)),
       item("caiu", per, tres((f) => urlCartao(JOGO_TODOS, periodo, "caiu", f), `topbr-todos-${periodo}-caiu`)),
-      item("pontos", per, tres((f) => urlPontos(periodo, f), `topbr-ganhos-e-perdas-${periodo}`)),
-      item("mundial", "sem período", tres((f) => urlMundial(f), "topbr-brasil-no-mundial")),
       item("total", "sem período", tres((f) => urlTotal(f), "topbr-brasileiros-nas-rankeds")),
     ];
   }

@@ -3,8 +3,8 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "relatorio" | "abertura" | "mundial" | "total" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "pontos" | "vitorias" | "partidas" | "carta" | "animacao" | "animacao-internacional";
-export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "mundial" | "total" | "animacao" | "animacao-internacional" | "internacional" | "pontos" | "vitorias" | "partidas">;
+export type ModeloCartao = "relatorio" | "abertura" | "total" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "vitorias" | "partidas" | "carta" | "animacao" | "animacao-internacional";
+export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "total" | "animacao" | "animacao-internacional" | "internacional" | "vitorias" | "partidas">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
@@ -12,14 +12,12 @@ export type FormatoCartao = "stories" | "feed" | "horizontal";
 export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "relatorio", rotulo: "Relatório do dia" },
   { id: "abertura", rotulo: "Capa de abertura" },
-  { id: "mundial", rotulo: "Brasil no top mundial" },
   { id: "total", rotulo: "Contas brasileiras nas rankeds" },
   { id: "capa", rotulo: "Top 3 (capa do jogo)" },
   { id: "top10", rotulo: "Top 15" },
   { id: "internacional", rotulo: "Top 15 internacional" },
   { id: "subiu", rotulo: "Maiores altas" },
   { id: "caiu", rotulo: "Maiores quedas" },
-  { id: "pontos", rotulo: "Ganhos e perdas" },
   { id: "vitorias", rotulo: "Quem mais vence" },
   { id: "partidas", rotulo: "Quem mais joga" },
   { id: "carta", rotulo: "Carta do jogador" },
@@ -29,7 +27,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "mundial" && m.id !== "total" && m.id !== "animacao" && m.id !== "animacao-internacional" && m.id !== "internacional" && m.id !== "pontos" && m.id !== "vitorias" && m.id !== "partidas",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "total" && m.id !== "animacao" && m.id !== "animacao-internacional" && m.id !== "internacional" && m.id !== "vitorias" && m.id !== "partidas",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
@@ -94,11 +92,6 @@ export function urlAbertura(periodo: Periodo, formato: FormatoAbertura) {
   return `${BASE}/cartoes/abertura/${periodo}/${formato}.png`;
 }
 
-/** Cartão "Brasil no mundial": brasileiros no top 10, 100, 500 e 1000 mundial de cada jogo. Não depende do jogo nem do período. */
-export function urlMundial(formato: FormatoCartao) {
-  return `${BASE}/cartoes/mundial/${formato}.png`;
-}
-
 /** Cartão "Brasileiros nas rankeds": o total de contas BR no ranking de cada jogo e a soma. Não depende do jogo nem do período. */
 export function urlTotal(formato: FormatoCartao) {
   return `${BASE}/cartoes/total/${formato}.png`;
@@ -107,11 +100,6 @@ export function urlTotal(formato: FormatoCartao) {
 /** Cartão "Top 15 internacional": o top 15 mundial do jogo, com o país de cada um. Não depende do período. */
 export function urlInternacional(jogo: JogoId, formato: FormatoCartao) {
   return `${BASE}/cartoes/internacional/${jogo}/${formato}.png`;
-}
-
-/** Cartão geral "Ganhos e perdas": os 10 maiores ganhos e perdas de pontos de rating, todos os jogos juntos. Depende só do período. */
-export function urlPontos(periodo: Periodo, formato: FormatoCartao) {
-  return `${BASE}/cartoes/pontos/${periodo}/${formato}.png`;
 }
 
 /** Cartão "Quem mais vence": top 10 de aproveitamento do ranking BR do jogo. Não depende do período; o SC2 não tem (sem V/D na fonte). */

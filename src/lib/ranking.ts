@@ -33,7 +33,7 @@ export const TAMANHO_AMPLIADO = 200;
 
 /**
  * Até que posição BR entram os maiores ganhos e perdas de ELO/MMR (pedido do Max: top 200), em todos os
- * jogos: cartões "Quem subiu", "Quem caiu" e "Ganhos e perdas", "Mais ELO/MMR ganho" do painel Hoje, do
+ * jogos: cartões "Quem subiu" e "Quem caiu", "Mais ELO/MMR ganho" do painel Hoje, do
  * relatório do dia e dos destaques. O ranking exibido e as subidas e quedas de posição continuam no top 100.
  */
 export const TAMANHO_VARIACOES = TAMANHO_AMPLIADO;
