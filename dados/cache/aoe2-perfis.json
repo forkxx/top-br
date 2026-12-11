@@ -90,6 +90,11 @@
     "faccao": "Teutônicos",
     "faccaoEm": "2026-12-09T15:01:57.523Z"
   },
+  "89909": {
+    "civId": 0,
+    "faccao": "Armênios",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
+  },
   "92343": {
     "avatar": "https://avatars.steamstatic.com/2139b7f822e0214ad355a823df4c927cfc98146c_full.jpg",
     "avatarEm": "2026-12-07T03:04:32.885Z",
@@ -1377,9 +1382,9 @@
   "916222": {
     "avatar": null,
     "avatarEm": "2026-12-10T21:01:35.203Z",
-    "civId": 29,
-    "faccao": "Malineses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 33,
+    "faccao": "Poloneses",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "918587": {
     "avatar": null,
@@ -1547,7 +1552,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 17,
     "faccao": "Godos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "1052490": {
     "avatar": "https://avatars.steamstatic.com/716b67f88a1c5f61e6d788c3f0e34cdb3103c304_full.jpg",
@@ -2343,7 +2348,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 17,
     "faccao": "Godos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "2041995": {
     "avatar": "https://avatars.steamstatic.com/b6e036828abd9546e00b19df459c9028b383eb99_full.jpg",
@@ -2789,7 +2794,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 15,
     "faccao": "Francos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "2369000": {
     "avatar": "https://avatars.steamstatic.com/62b6da647f7d187bd0812a3ffa58db3fd928bab6_full.jpg",
@@ -3202,7 +3207,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 12,
     "faccao": "Cumanos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "2774730": {
     "avatar": null,
@@ -3977,7 +3982,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 10,
     "faccao": "Celtas",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "3599989": {
     "avatar": "https://avatars.steamstatic.com/c59ffee6b85bddb95f5573ffb8115a211e78bcf0_full.jpg",
@@ -4068,7 +4073,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 30,
     "faccao": "Maias",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "3882050": {
     "avatar": "https://avatars.steamstatic.com/8fe5e2072ee2c0f857b982259ae3286a7aebff93_full.jpg",
@@ -4614,7 +4619,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 41,
     "faccao": "Teutônicos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "4572087": {
     "avatar": null,
@@ -5167,7 +5172,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 11,
     "faccao": "Chineses",
-    "faccaoEm": "2026-12-04T12:01:34.158Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "5450413": {
     "avatar": "https://avatars.steamstatic.com/7d2dfdbb8233e71cb927b7e9cb17a28065c8a052_full.jpg",
@@ -6190,9 +6195,9 @@
   "8959780": {
     "avatar": null,
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 11,
-    "faccao": "Chineses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 26,
+    "faccao": "Lituanos",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "8998270": {
     "avatar": null,
@@ -6249,6 +6254,11 @@
     "civId": 5,
     "faccao": "Britões",
     "faccaoEm": "2026-12-09T21:01:33.952Z"
+  },
+  "9328581": {
+    "civId": 30,
+    "faccao": "Maias",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "9335891": {
     "avatar": "https://avatars.steamstatic.com/73cbac9bfbbae9c4e0ad9b39527e7e4b9c1e0099_full.jpg",
@@ -6358,9 +6368,9 @@
   "9700044": {
     "avatar": "https://avatars.steamstatic.com/f6ce20e6d4408aa3d93dbeebe1e794be6ddf4f11_full.jpg",
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 39,
-    "faccao": "Espanhóis",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 24,
+    "faccao": "Khmer",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "9753390": {
     "avatar": "https://avatars.steamstatic.com/fed814715e552ef4f40f22b361036101f669b1fe_full.jpg",
@@ -6575,7 +6585,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 33,
     "faccao": "Poloneses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "10092751": {
     "avatar": null,
@@ -6783,7 +6793,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 4,
     "faccao": "Boêmios",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "10658424": {
     "avatar": null,
@@ -6818,7 +6828,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 35,
     "faccao": "Romanos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "10727918": {
     "avatar": null,
@@ -7101,7 +7111,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 18,
     "faccao": "Gurjaras",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "11467905": {
     "avatar": "https://avatars.steamstatic.com/fa942543931b0a9331436ef93d5734890e6ae7ba_full.jpg",
@@ -7197,9 +7207,9 @@
   "11687403": {
     "avatar": "https://avatars.steamstatic.com/73fa7ee86ebca5f81310aed1393b782db2b0ad33_full.jpg",
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 37,
-    "faccao": "Sicilianos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 31,
+    "faccao": "Mongóis",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "11713218": {
     "avatar": null,
@@ -7246,9 +7256,9 @@
   "11772691": {
     "avatar": "https://avatars.steamstatic.com/7bacc098eb1718456a65c655a3579a22da68614a_full.jpg",
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 31,
-    "faccao": "Mongóis",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 15,
+    "faccao": "Francos",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "11774780": {
     "avatar": null,
@@ -7521,7 +7531,12 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 15,
     "faccao": "Francos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
+  },
+  "12298030": {
+    "civId": 34,
+    "faccao": "Portugueses",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "12315661": {
     "avatar": "https://avatars.steamstatic.com/debe42958596ac2260e1e75442eb22776b18f97d_full.jpg",
@@ -7953,7 +7968,12 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 7,
     "faccao": "Borgonheses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
+  },
+  "15006331": {
+    "civId": 41,
+    "faccao": "Teutônicos",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "15007979": {
     "avatar": null,
@@ -8049,6 +8069,11 @@
     "civId": 24,
     "faccao": "Khmer",
     "faccaoEm": "2026-12-03T18:01:31.525Z"
+  },
+  "15262788": {
+    "civId": 0,
+    "faccao": "Armênios",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "15283523": {
     "avatar": null,
@@ -8312,7 +8337,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 41,
     "faccao": "Teutônicos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "15945378": {
     "avatar": null,
@@ -8431,7 +8456,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 23,
     "faccao": "Japoneses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "16777921": {
     "avatar": null,
@@ -8662,7 +8687,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 24,
     "faccao": "Khmer",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "17559020": {
     "avatar": null,
@@ -8683,7 +8708,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 31,
     "faccao": "Mongóis",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "17690180": {
     "avatar": "https://avatars.steamstatic.com/bba051bc3f64187da74c0fc820084c95c76e0e88_full.jpg",
@@ -8739,14 +8764,14 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 24,
     "faccao": "Khmer",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "17877396": {
     "avatar": null,
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 37,
-    "faccao": "Sicilianos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 35,
+    "faccao": "Romanos",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "17887021": {
     "avatar": null,
@@ -8781,7 +8806,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 42,
     "faccao": "Turcos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "17983862": {
     "avatar": "https://avatars.steamstatic.com/bee5bdced46ae5b98da5a390db271290d7676792_full.jpg",
@@ -8914,7 +8939,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 15,
     "faccao": "Francos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "18377061": {
     "avatar": null,
@@ -9224,9 +9249,9 @@
   "19204783": {
     "avatar": null,
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 34,
-    "faccao": "Portugueses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 18,
+    "faccao": "Gurjaras",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "19207949": {
     "avatar": null,
@@ -9262,7 +9287,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 7,
     "faccao": "Borgonheses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "19439373": {
     "avatar": null,
@@ -9346,7 +9371,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 42,
     "faccao": "Turcos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "19651334": {
     "avatar": "https://avatars.steamstatic.com/9f8d99ece301fb6953a9c2679ae73f2e742a656c_full.jpg",
@@ -9554,7 +9579,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 7,
     "faccao": "Borgonheses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "20240189": {
     "avatar": "https://avatars.steamstatic.com/44ef8c0117bb1012c41ded4f592cf4577e174abe_full.jpg",
@@ -10287,7 +10312,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 34,
     "faccao": "Portugueses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "22469239": {
     "avatar": null,
@@ -10436,6 +10461,11 @@
     "faccao": "Khitans",
     "faccaoEm": "2026-12-05T03:05:01.572Z"
   },
+  "22970239": {
+    "civId": 12,
+    "faccao": "Cumanos",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
+  },
   "23024903": {
     "avatar": null,
     "avatarEm": "2026-12-02T18:01:48.521Z",
@@ -10490,7 +10520,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 15,
     "faccao": "Francos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "23226153": {
     "avatar": null,
@@ -10693,7 +10723,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 4,
     "faccao": "Boêmios",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "23679628": {
     "avatar": null,
@@ -10877,7 +10907,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 15,
     "faccao": "Francos",
-    "faccaoEm": "2026-12-04T12:01:34.158Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24080893": {
     "avatar": null,
@@ -11024,7 +11054,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 23,
     "faccao": "Japoneses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24463416": {
     "avatar": "https://avatars.steamstatic.com/0cdf0a6afaa4ec6b661713e09bc26f1381ac18fa_full.jpg",
@@ -11076,7 +11106,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 34,
     "faccao": "Portugueses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24500835": {
     "avatar": "https://avatars.steamstatic.com/afaa1e2e803c69ee40149ce3cdb64b2446e99121_full.jpg",
@@ -11090,7 +11120,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 4,
     "faccao": "Boêmios",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24507763": {
     "avatar": "https://avatars.steamstatic.com/17fb2a173a321678f7211505451aeb8146684b33_full.jpg",
@@ -11134,6 +11164,11 @@
     "faccao": "Persas",
     "faccaoEm": "2026-12-11T15:01:53.019Z"
   },
+  "24577918": {
+    "civId": 59,
+    "faccao": "Mapuches",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
+  },
   "24601564": {
     "avatar": null,
     "avatarEm": "2026-12-06T00:01:33.546Z",
@@ -11174,7 +11209,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 11,
     "faccao": "Chineses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24686857": {
     "avatar": "https://avatars.steamstatic.com/c7eaafa1342074be115b55147e329da6f778bc2f_full.jpg",
@@ -11193,9 +11228,9 @@
   "24696030": {
     "avatar": "https://avatars.steamstatic.com/b7df90b3b279a73367b05d75751df6c00d03574a_full.jpg",
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 31,
-    "faccao": "Mongóis",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 44,
+    "faccao": "Vikings",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24701542": {
     "avatar": "https://avatars.steamstatic.com/1c5189873725945017b359d5f42e8488cd1161e7_full.jpg",
@@ -11258,7 +11293,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 15,
     "faccao": "Francos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24841074": {
     "avatar": "https://avatars.steamstatic.com/fb5ba4fc948a7e2c0411988216ff5bf26319c64f_full.jpg",
@@ -11314,7 +11349,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 21,
     "faccao": "Hindustanis",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "24927512": {
     "avatar": "https://avatars.steamstatic.com/54cedb6df7b15b0303510ced6e2648944b5611fa_full.jpg",
@@ -11356,7 +11391,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 10,
     "faccao": "Celtas",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "25032623": {
     "avatar": "https://avatars.steamstatic.com/dc55788624bd6eac90d33f8923c2666c04feeed9_full.jpg",
@@ -11391,7 +11426,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 41,
     "faccao": "Teutônicos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "25071964": {
     "avatar": "https://avatars.steamstatic.com/0a4ca597bd81ec63b0a53d838e26de1a703c49f5_full.jpg",
@@ -11557,9 +11592,9 @@
   "25296192": {
     "avatar": "https://avatars.steamstatic.com/cecfe0c6abae166b8b0d3ddd1d3c0afdf4168595_full.jpg",
     "avatarEm": "2026-12-10T18:01:34.932Z",
-    "civId": 23,
-    "faccao": "Japoneses",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "civId": 43,
+    "faccao": "Vietnamitas",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "25301444": {
     "avatar": null,
@@ -12007,6 +12042,11 @@
     "faccao": "Celtas",
     "faccaoEm": "2026-12-11T15:01:53.019Z"
   },
+  "25904709": {
+    "civId": 14,
+    "faccao": "Etíopes",
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
+  },
   "25936993": {
     "avatar": "https://avatars.steamstatic.com/c60a5c445ff19841bcadaaaf045925be26df5e3a_full.jpg",
     "avatarEm": "2026-12-10T21:01:35.203Z",
@@ -12040,7 +12080,7 @@
     "avatarEm": "2026-12-10T21:01:35.203Z",
     "civId": 37,
     "faccao": "Sicilianos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "25980288": {
     "avatar": "https://avatars.steamstatic.com/f50801730962a2c29745e2babecda2b33e3c19f0_full.jpg",
@@ -12082,7 +12122,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 15,
     "faccao": "Francos",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "26011198": {
     "avatar": "https://avatars.steamstatic.com/a47f1d929d0f16f77d0c27094896e5afc7a148ae_full.jpg",
@@ -12145,7 +12185,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 26,
     "faccao": "Lituanos",
-    "faccaoEm": "2026-12-04T12:01:34.158Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "26098272": {
     "avatar": "https://avatars.steamstatic.com/4ceacddd29e1f109528d315f4af12a1fcb6da1b2_full.jpg",
@@ -12542,7 +12582,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 32,
     "faccao": "Persas",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "26300666": {
     "avatar": null,
@@ -12584,7 +12624,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 5,
     "faccao": "Britões",
-    "faccaoEm": "2026-12-04T15:01:40.662Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "26319170": {
     "avatar": "https://avatars.steamstatic.com/f997e371deb1bc7c9f06ff5d2287184fe8e9d0c4_full.jpg",
@@ -12661,7 +12701,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 24,
     "faccao": "Khmer",
-    "faccaoEm": "2026-12-04T12:01:34.158Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "26392864": {
     "avatar": "https://avatars.steamstatic.com/099104450429c313b9a8abd10a993d850271ca58_full.jpg",
@@ -12731,7 +12771,7 @@
     "avatarEm": "2026-12-10T18:01:34.932Z",
     "civId": 44,
     "faccao": "Vikings",
-    "faccaoEm": "2026-12-04T12:01:34.158Z"
+    "faccaoEm": "2026-12-11T21:01:19.216Z"
   },
   "26426127": {
     "avatar": null,
