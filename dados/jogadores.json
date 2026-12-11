@@ -10,7 +10,7 @@
     { "jogo": "sc2", "idExterno": "cbsc2-4a77761e-2d16-4efb-bab0-a8f87c1e988d", "motivo": "EON não é brasileiro, removido a pedido do Max" }
   ],
   "mesmaPessoa": [
-    { "jogo": "aoe2", "contas": ["199170", "6097615", "26267479"], "motivo": "Oni.dogao, Oni.doguinho e Oni.VouDroparEmVoceHein são a mesma pessoa (Dogão)" },
+    { "jogo": "aoe2", "contas": ["199170", "6097615", "26267479"], "nick": "Oni.dogao", "motivo": "Oni.dogao, Oni.doguinho e Oni.VouDroparEmVoceHein são a mesma pessoa (Dogão)" },
     { "jogo": "aom", "contas": ["1074941723", "1075892894", "1073749124", "1076288607", "1075711479"], "motivo": "Zapata, GDM_Zapata, Zapata_BR, ZapataAoM e Zapata_PE são a mesma pessoa" },
     { "jogo": "aom", "contas": ["1073744706", "1074416344", "1075638730"], "motivo": "Mosca_, Harald_FineHair e Fly_DoubleAgent são a mesma pessoa (Mosca)" },
     { "jogo": "aom", "contas": ["1075552576", "1077050477"], "motivo": "Phantom e Oyarzabal são a mesma pessoa" },

@@ -93,18 +93,25 @@ const excluidas = new Set(LISTA.excluir.map((c) => chave(c.jogo, c.idExterno)));
 // Contas da mesma pessoa (`mesmaPessoa` na lista): vale o ELO da aparição mais recente de cada conta
 // nas coletas; todas menos a de ELO mais alto entram na exclusão. No SC2, conta com MMR desta
 // temporada ganha de conta com MMR de temporada anterior, qualquer que seja o MMR.
+// Antes de tudo, conta que está na coleta mais recente ganha de conta que sumiu do ranking da fonte
+// (ex.: AoE2, Oni.dogao parado com 2848 saiu do ranking em 09/12/2026 e escondia o Oni.doguinho,
+// a conta que o Dogão usa agora; o grupo inteiro sumia do ranking).
 {
-  const recente = new Map<string, { elo: number; antiga: boolean }>();
-  for (const jogo of JOGOS_IDS)
-    for (const s of BRUTOS[jogo]) for (const e of s.entradas) recente.set(chave(jogo, e.idExterno), { elo: e.elo, antiga: !!e.temporadaAnterior });
+  const recente = new Map<string, { elo: number; antiga: boolean; naAtual: boolean }>();
+  for (const jogo of JOGOS_IDS) {
+    const atual = BRUTOS[jogo].at(-1);
+    for (const s of BRUTOS[jogo])
+      for (const e of s.entradas) recente.set(chave(jogo, e.idExterno), { elo: e.elo, antiga: !!e.temporadaAnterior, naAtual: s === atual });
+  }
   // Contas que só aparecem no top mundial (estrangeiros, ex.: Jens e mayhem no WC3): vale o ELO da coleta atual dele.
   for (const jogo of JOGOS_IDS) {
     const t = lerJson<{ entradas?: { idExterno: string; elo: number }[] }>(join(PASTA, "mundial", `${jogo}.json`), {});
-    for (const e of t.entradas ?? []) if (!recente.has(chave(jogo, e.idExterno))) recente.set(chave(jogo, e.idExterno), { elo: e.elo, antiga: false });
+    for (const e of t.entradas ?? []) if (!recente.has(chave(jogo, e.idExterno))) recente.set(chave(jogo, e.idExterno), { elo: e.elo, antiga: false, naAtual: true });
   }
   const ganha = (a: string, b: string) => {
     const x = recente.get(a)!;
     const y = recente.get(b)!;
+    if (x.naAtual !== y.naAtual) return x.naAtual;
     return x.antiga !== y.antiga ? !x.antiga : x.elo > y.elo;
   };
   for (const g of LISTA.mesmaPessoa ?? []) {
