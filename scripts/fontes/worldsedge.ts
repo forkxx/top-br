@@ -135,10 +135,16 @@ export async function coletarWorldsEdge(opcoes: {
       vistos.add(id);
     } else if (!faltando.includes(id)) faltando.push(id);
   }
-  for (let i = 0; i < faltando.length; i += 50) {
-    const ids = faltando.slice(i, i + 50).map(Number).filter(Number.isFinite);
-    const r = await buscarJson<Resposta>(`${BASE}/GetPersonalStat?title=${title}&profile_ids=${encodeURIComponent(JSON.stringify(ids))}`);
-    brasileiros.push(...juntar(r, leaderboardId, nomes).filter((e) => curadasSet.has(e.idExterno) || e.pais === "br"));
+  // ~1.400 contas no AoE2 (29 lotes de 50): também PAGINAS_SIMULTANEAS lotes por vez.
+  const lotes: number[][] = [];
+  for (let i = 0; i < faltando.length; i += 50) lotes.push(faltando.slice(i, i + 50).map(Number).filter(Number.isFinite));
+  for (let i = 0; i < lotes.length; i += PAGINAS_SIMULTANEAS) {
+    const respostas = await Promise.all(
+      lotes
+        .slice(i, i + PAGINAS_SIMULTANEAS)
+        .map((ids) => buscarJson<Resposta>(`${BASE}/GetPersonalStat?title=${title}&profile_ids=${encodeURIComponent(JSON.stringify(ids))}`)),
+    );
+    for (const r of respostas) brasileiros.push(...juntar(r, leaderboardId, nomes).filter((e) => curadasSet.has(e.idExterno) || e.pais === "br"));
   }
   brasileiros.sort((a, b) => b.elo - a.elo);
   await completarPerfis({ jogo, base: BASE, title, entradas: brasileiros, nomes });
