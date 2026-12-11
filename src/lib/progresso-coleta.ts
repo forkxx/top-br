@@ -251,6 +251,14 @@ export function calcularProgresso(e: Entrada): Progresso {
     if (coleta && coleta.conclusion === "success" && e.publicada !== null && pub && pub.conclusion === "cancelled" && ms(pub.created_at) > ms(coleta.created_at) && e.publicada < inicio(coleta) - 60_000) {
       return { ...base, situacao: "atrasado", etapa: "paginas", titulo: "Coleta feita, publicação cancelada", passoReal: "A próxima publicação leva os dados novos ao ar", aoVivo: true, link: pub.html_url };
     }
+    // O GitHub manda: se a última publicação válida terminou bem depois da última coleta que baixou dados,
+    // os cartões novos já foram ao ar, mesmo que o cartoes.json lido pelo navegador ainda seja o anterior
+    // (cópia velha em cache). Sem isto o painel ficava em "Aguardando os cartões novos" até a coleta seguinte.
+    const coletaComDados = e.execucoes.find((x) => x.name === NOME_COLETA && x.conclusion === "success" && durS(x) > COLETA_COM_DADOS_S);
+    const pubValida = valida(NOME_PAGES);
+    if (coletaComDados && pubValida?.conclusion === "success" && inicio(pubValida) >= inicio(coletaComDados) - 60_000) {
+      return { ...base, situacao: "aguardando", etapa: null, titulo: "Tudo em dia", aoVivo: true };
+    }
   }
   // Sem nada rodando (ou sem acesso ao GitHub): o que o site diz.
   if (e.cartoesEmDia === false) {

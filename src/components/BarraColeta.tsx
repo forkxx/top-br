@@ -275,7 +275,9 @@ export function BarraColeta({ jogo, ultima, cartoes }: { jogo: JogoId | null; ul
 
   const tempos = temposDasEtapas(execucoes, agora, ultima?.geradoEm ? new Date(ultima.geradoEm).getTime() : null);
   const idxAtual = p.etapa ? ETAPAS.findIndex((x) => x.id === p.etapa) : ETAPAS.length;
-  const fonte = p.aoVivo
+  // Com as execuções do GitHub em mãos, o rodapé não fica em "Conferindo" (antes dependia de p.aoVivo,
+  // que é falso no estado "aguardando os cartões novos", e a frase ficava parada).
+  const fonte = p.aoVivo || execucoes
     ? "Etapa ao vivo pelo GitHub Actions · tempo restante e próximas coletas são estimativas"
     : semAcesso
       ? "Sem acesso ao GitHub agora (limite de consultas): etapas pela publicação do site, horários estimados"
