@@ -1,8 +1,9 @@
 "use client";
 
+import type React from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { inicioDoHorario } from "@/lib/agenda-coleta";
-import { ICONE_ESTADO, NOME_ESTADO, type EstadoVisual } from "@/lib/progresso-coleta";
+import { NOME_ESTADO, type EstadoVisual } from "@/lib/progresso-coleta";
 import type { MovimentoColeta } from "@/lib/ranking";
 import type { JogoId } from "@/lib/tipos";
 
@@ -21,10 +22,32 @@ export type Coleta = {
 export function IconeEstado({ estado, rotulo }: { estado: EstadoVisual; rotulo?: string }) {
   return (
     <span className={`ic-estado ${estado}`} role="img" aria-label={rotulo ?? NOME_ESTADO[estado]}>
-      {ICONE_ESTADO[estado]}
+      <svg viewBox="0 0 16 16" aria-hidden="true">{SIMBOLO_ESTADO[estado]}</svg>
     </span>
   );
 }
+
+/**
+ * Símbolos desenhados em SVG (antes eram caracteres de texto): ficam centrados e inteiros em qualquer
+ * tamanho e fonte, sem o "!" cortado e o "✓" torto que apareciam nos círculos pequenos da legenda.
+ */
+const SIMBOLO_ESTADO: Record<EstadoVisual, React.ReactNode> = {
+  "em-dia": <path d="M4.2 8.4l2.6 2.6 5-5.4" />,
+  atualizando: (
+    <>
+      <path d="M12 8a4 4 0 1 1-1.3-2.95" />
+      <path d="M11.2 2.6v2.7H8.5" />
+    </>
+  ),
+  atrasado: (
+    <>
+      <path d="M8 3.8v4.9" />
+      <circle cx="8" cy="11.9" r="1.35" />
+    </>
+  ),
+  falhou: <path d="M5 5l6 6M11 5l-6 6" />,
+  neutro: <path d="M4.5 8h0M8 8h0M11.5 8h0" />,
+};
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** De quanto em quanto tempo a pílula confere de novo (a publicação dos cartões leva uns 5 min). */
