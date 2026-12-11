@@ -295,6 +295,43 @@ function pilulaOffrace(ctx: CanvasRenderingContext2D, x: number, cy: number, pla
   ctx.restore();
 }
 
+/**
+ * Bandeira 4:3 com acabamento: sombra leve, cantos arredondados, brilho sutil em cima e contorno fino
+ * (claro por fora, escuro por dentro), para bandeiras claras (Japão, Áustria) e escuras não sumirem no fundo.
+ */
+function desenharBandeira(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const r = Math.max(2, h * 0.16);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = h * 0.25;
+  ctx.shadowOffsetY = h * 0.06;
+  retangulo(ctx, x, y, w, h, r);
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  retangulo(ctx, x, y, w, h, r);
+  ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, x, y, w, h);
+  const brilho = ctx.createLinearGradient(0, y, 0, y + h);
+  brilho.addColorStop(0, "rgba(255,255,255,0.18)");
+  brilho.addColorStop(0.5, "rgba(255,255,255,0)");
+  brilho.addColorStop(1, "rgba(0,0,0,0.12)");
+  ctx.fillStyle = brilho;
+  ctx.fillRect(x, y, w, h);
+  retangulo(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, r - 0.75);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(0,0,0,0.28)";
+  ctx.stroke();
+  ctx.restore();
+  retangulo(ctx, x, y, w, h, r);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(255,255,255,0.30)";
+  ctx.stroke();
+}
+
 function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -840,9 +877,9 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     // No WC3 o espaço da raça fica reservado mesmo sem ícone (ex.: aleatório), para os nicks alinharem.
     const xNick = racaAoLado || colunaRaca ? xRaca + tamRaca + plate * 0.22 : xAvatar + tamAvatar + plate * 0.28;
     let nick = l.j.nick;
-    // Internacional: bandeira do país (4:3) logo depois do nick; sem desenho, a sigla do país.
+    // Internacional: bandeira do país (4:3) logo depois do nick, na altura das letras maiúsculas; sem desenho, a sigla.
     const refBandeira = Math.min(plate, unidade * 0.82);
-    const hBandeira = Math.round(refBandeira * 0.42);
+    const hBandeira = Math.round(refBandeira * 0.54);
     const wBandeira = Math.round((hBandeira * 4) / 3);
     const temPais = d.idioma === "en" && !!l.j.pais;
     const maxNick = xElo - (d.nivel ? larguraNivel + 30 : 110) - xNick - (temPais ? wBandeira + refBandeira * 0.3 : 0);
@@ -852,15 +889,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
       const xB = xNick + ctx.measureText(nick).width + refBandeira * 0.25;
       const imgB = img?.bandeira ?? null;
       if (imgB) {
-        ctx.save();
-        retangulo(ctx, xB, cy - hBandeira / 2, wBandeira, hBandeira, Math.max(2, hBandeira * 0.14));
-        ctx.clip();
-        ctx.drawImage(imgB, xB, cy - hBandeira / 2, wBandeira, hBandeira);
-        ctx.restore();
-        retangulo(ctx, xB, cy - hBandeira / 2, wBandeira, hBandeira, Math.max(2, hBandeira * 0.14));
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "rgba(255,255,255,0.45)";
-        ctx.stroke();
+        desenharBandeira(ctx, imgB, xB, cy - hBandeira / 2, wBandeira, hBandeira);
       } else {
         const fonteNick = ctx.font;
         ctx.font = `700 ${Math.round(hBandeira * 0.8)}px ${f.texto}`;
@@ -1111,7 +1140,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     : "";
   const nomeBase = `topbr-${dados.jogoId}-${dados.periodo}-animacao${dados.idioma === "en" ? (dados.jogoId === "wc3" ? (dados.nivel ? "-world-nivel" : "-world-mmr") : "-world") : dados.nivel ? "-nivel" : ""}${sufixoRaca}-${formato}`;
 
-  // Prévia em loop (meia resolução)
+  // Prévia em loop, na resolução do vídeo (o CSS reduz): nítida no celular e nas telas de alta densidade.
   useEffect(() => {
     const canvas = previa.current;
     if (!canvas || dados.indisponivel) return;
@@ -1127,7 +1156,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         if (!vivo) return;
         // Mesma linha do tempo do MP4 (termina com a capa parada) e recomeça na capa do início.
         const t = reduzir ? total : ((agora - inicio) / 1000) % total;
-        ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         desenhar(ctx, dados, formato, Math.min(t, total), f, imagens);
         if (!reduzir) quadro = requestAnimationFrame(passo);
       };
@@ -1447,8 +1476,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
         <div className="previa-moldura pronta" style={{ aspectRatio: `${largura} / ${altura}` }}>
           <canvas
             ref={previa}
-            width={largura / 2}
-            height={altura / 2}
+            width={largura}
+            height={altura}
             aria-label={`Prévia da animação do top 15 ${dados.idioma === "en" ? "internacional " : ""}de ${dados.nome}${dados.raca ? ` (${dados.raca})` : ""}${dados.nivel && dados.idioma !== "en" ? " pelo nível da W3Champions" : ""}`}
           />
         </div>

@@ -62,10 +62,37 @@ function Bandeira({ pais, tamanho }: { pais: string | null; tamanho: number }) {
   const largura = Math.round((altura * 4) / 3);
   const img = recursos().bandeira(pais);
   if (img) {
+    // Acabamento igual ao da animação: cantos arredondados, sombra leve, brilho sutil em cima e contorno fino
+    // (claro por fora, escuro por dentro) para bandeiras claras e escuras não sumirem no fundo.
+    const raio = Math.max(3, altura * 0.16);
     return (
-      <div style={{ display: "flex", width: largura, height: altura, borderRadius: Math.max(3, altura * 0.14), overflow: "hidden", border: "1.5px solid rgba(255,255,255,0.45)", flexShrink: 0 }}>
+      <div
+        style={{
+          display: "flex",
+          position: "relative",
+          width: largura,
+          height: altura,
+          borderRadius: raio,
+          overflow: "hidden",
+          flexShrink: 0,
+          boxShadow: `0 ${Math.round(altura * 0.08)}px ${Math.round(altura * 0.3)}px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(255,255,255,0.3)`,
+        }}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element -- desenhado pelo Satori, não é página */}
         <img src={img} width={largura} height={altura} alt="" style={{ width: largura, height: altura, objectFit: "cover" }} />
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: largura,
+            height: altura,
+            borderRadius: raio,
+            border: "1.5px solid rgba(0,0,0,0.28)",
+            backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.12) 100%)",
+          }}
+        />
       </div>
     );
   }
