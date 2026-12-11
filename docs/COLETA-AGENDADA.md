@@ -17,8 +17,10 @@ na mesma execução e com o mesmo horário de dados, uma vez por horário de col
 
 Custo com 3 h: os jogos rodam em paralelo e o mais lento (WC3, ~100 s e ~120 chamadas à W3Champions) define o
 tempo, uns 2 a 3 min por coleta, 8 coletas e 8 publicações por dia mais a publicação. O repositório é público, então os minutos do Actions não são
-cobrados. O AoE2 continua com a leitura completa do ranking uma vez por dia (`scripts/fontes/aoe2.ts`); nas outras
-coletas lê só o top 5.000 e os brasileiros conhecidos. Os snapshots ficam 35 dias e depois viram um ponto por dia
+cobrados. A leitura completa do ranking do AoE2 roda uma vez por dia
+fora da coleta, no workflow `Lista completa do AoE2` (01:40 de Brasília, `scripts/aoe2-completa.ts`), e só grava
+`dados/cache/aoe2-br-completo.json`, sem publicar o site; as coletas leem o top 5.000 e os brasileiros dessa lista.
+Até 11/12/2026 ela rodava dentro da coleta das 00h, que levava ~5 min em vez de ~2. Os snapshots ficam 35 dias e depois viram um ponto por dia
 em `dados/historico/`.
 
 ## Agendador de fora (opcional, recomendado)
@@ -41,6 +43,6 @@ juntos sem coletar em dobro.
 ## Medidas de cada coleta
 
 Cada jogo grava em `dados/estado.json`, além do resultado, as medidas da última tentativa: `duracaoS`,
-`chamadas`, `novasTentativas`, `http429`, `naoMudou304` (respostas "não mudou" das requisições condicionais) e
+`chamadas`, `novasTentativas`, `http429`, `naoMudou304` (sempre 0: as requisições condicionais saíram em 11/12/2026, nenhuma fonte respondia 304) e
 `kbBaixados`. Os jogos são coletados em paralelo; dentro de cada jogo as chamadas seguem uma por vez, com as
-mesmas pausas de antes.
+mesmas pausas de antes, menos no WC3 (3 ligas por vez) e no ranking da World's Edge (2 páginas por vez).
