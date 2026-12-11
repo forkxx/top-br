@@ -5521,6 +5521,11 @@
     "faccao": "Shennong",
     "faccaoEm": "2026-12-08T09:01:10.070Z"
   },
+  "1077397370": {
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-11T15:01:25.746Z"
+  },
   "1077398429": {
     "avatar": null,
     "avatarEm": "2026-11-29T00:36:32.662Z",
@@ -6514,5 +6519,12 @@
     "civId": 1,
     "faccao": "Zeus",
     "faccaoEm": "2026-12-06T21:01:09.984Z"
+  },
+  "1077743115": {
+    "avatar": null,
+    "avatarEm": "2026-12-11T15:01:25.746Z",
+    "civId": 21,
+    "faccao": "Huitzilopochtli",
+    "faccaoEm": "2026-12-11T15:01:25.746Z"
   }
 }
