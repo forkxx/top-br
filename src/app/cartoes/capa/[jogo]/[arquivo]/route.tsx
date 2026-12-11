@@ -4,7 +4,7 @@ import { FONTES_CARTAO } from "@/lib/fontes-cartao";
 import { prepararFotos } from "@/lib/fotos-cartao";
 import { JOGOS, ehJogoId } from "@/lib/jogos";
 
-// Capa do ranking da semana: uma por jogo em cada formato (feed 4:5 e stories 9:16), gerada no build.
+// Capa do ranking da semana: uma por jogo em cada formato (feed 4:5, stories 9:16 e horizontal 16:9), gerada no build.
 export const dynamic = "force-static";
 
 export function generateStaticParams() {

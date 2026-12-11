@@ -70,13 +70,14 @@ export function urlCarta(jogo: JogoId, slug: string) {
   return `${BASE}/cartoes/carta/${jogo}/${slug}.png`;
 }
 
-/** Capa do ranking da semana (top 3 em cartas colecionáveis): feed 4:5 e stories 9:16. */
-export const FORMATOS_CAPA: { id: "feed" | "stories"; rotulo: string; medida: string; largura: number; altura: number }[] = [
+/** Capa do ranking da semana (top 3 em cartas colecionáveis): feed 4:5, stories 9:16 e horizontal 16:9. */
+export const FORMATOS_CAPA: { id: "feed" | "stories" | "horizontal"; rotulo: string; medida: string; largura: number; altura: number }[] = [
   { id: "stories", rotulo: "Capa stories 9:16", medida: "1080×1920", largura: 1080, altura: 1920 },
   { id: "feed", rotulo: "Capa feed 4:5", medida: "1080×1350", largura: 1080, altura: 1350 },
+  { id: "horizontal", rotulo: "Capa horizontal 16:9", medida: "1920×1080", largura: 1920, altura: 1080 },
 ];
 
-export function urlCapa(jogo: JogoId, formato: "feed" | "stories") {
+export function urlCapa(jogo: JogoId, formato: "feed" | "stories" | "horizontal") {
   return `${BASE}/cartoes/capa/${jogo}/${formato}.png`;
 }
 

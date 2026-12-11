@@ -237,7 +237,7 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
     item(
       "capa",
       "sem período",
-      FORMATOS_CAPA.map((f) => ({ id: f.id, rotulo: f.id === "stories" ? "Stories" : "Feed 4:5", src: urlCapa(j, f.id), arquivo: `topbr-${j}-capa-semana-${f.id}.png` })),
+      FORMATOS_CAPA.map((f) => ({ id: f.id, rotulo: { stories: "Stories", feed: "Feed 4:5", horizontal: "16:9" }[f.id], src: urlCapa(j, f.id), arquivo: `topbr-${j}-capa-semana-${f.id}.png` })),
     ),
     item("subiu", per, tres((f) => urlCartao(j, periodo, "subiu", f), `topbr-${j}-${periodo}-subiu`)),
     item("caiu", per, tres((f) => urlCartao(j, periodo, "caiu", f), `topbr-${j}-${periodo}-caiu`)),

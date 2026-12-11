@@ -1585,8 +1585,8 @@ export function CartaVitrine({
   );
 }
 
-/** Formatos da capa: retrato 4:5 do feed e 9:16 do stories. */
-export type FormatoCapa = "feed" | "stories";
+/** Formatos da capa: retrato 4:5 do feed, 9:16 do stories e horizontal 16:9. */
+export type FormatoCapa = "feed" | "stories" | "horizontal";
 
 /** "22/11 a 29/11": a semana que termina na última coleta do jogo. */
 function semanaDaCapa(jogoId: JogoId) {
@@ -1611,11 +1611,14 @@ interface DisposicaoCapa {
   /** Quanto as cartas laterais avançam sobre a margem, para tamparem menos as do centro. */
   sangra: number;
   marcar: boolean;
+  /** Horizontal: largura da coluna de texto à esquerda (título, semana e o pódio em linhas); as cartas ficam à direita. */
+  coluna?: number;
 }
 
 const DISPOSICAO_CAPA: Record<FormatoCapa, DisposicaoCapa> = {
   feed: { largura: CARTA.largura, altura: CARTA.altura, s: 1, padding: "56px 60px 44px", px: 60, titulo: 112, centro: 430, lado: 315, desce: 80, sangra: 26, marcar: false },
   stories: { largura: 1080, altura: 1920, s: 1.25, padding: `${STORIES_TOPO}px 70px ${STORIES_BASE}px`, px: 70, titulo: 112, centro: 450, lado: 335, desce: 100, sangra: 40, marcar: true },
+  horizontal: { largura: 1920, altura: 1080, s: 1.1, padding: "52px 88px 40px", px: 88, titulo: 120, centro: 430, lado: 320, desce: 80, sangra: 0, marcar: false, coluna: 700 },
 };
 
 /** Capa do ranking da semana: título, semana e as três cartas do pódio. */
@@ -1625,7 +1628,8 @@ export function elementoCapa({ jogoId, formato }: { jogoId: JogoId; formato: For
   const linhas = recursos().ranking(jogoId, "7d").map(paraCartao).slice(0, 3);
   if (linhas.length === 0) return cartaoSemDados(jogo, D.largura, D.altura);
   const { s } = D;
-  const util = D.largura - 2 * D.px;
+  // No 16:9 as cartas ocupam só a área à direita da coluna de texto.
+  const util = D.largura - 2 * D.px - (D.coluna ?? 0);
   const hc = Math.round(D.centro * 1.52);
   const hl = Math.round(D.lado * 1.52);
   const pilula = D.marcar ? { altura: 58, traco: 4, margem: 50, largura: 240 } : null;
@@ -1641,15 +1645,7 @@ export function elementoCapa({ jogoId, formato }: { jogoId: JogoId; formato: For
     { l: linhas[2], w: D.lado, h: hl, left: util - D.lado + D.sangra, top: D.desce, giro: 7 },
     { l: linhas[0], w: D.centro, h: hc, left: (util - D.centro) / 2, top: 0, giro: 0 },
   ].filter((c) => c.l);
-    return (
-    <Moldura jogo={jogo} largura={D.largura} altura={D.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
-      <Cabeca jogo={jogo} s={s} direita="TOP 3 BR" />
-      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        {tituloCartao("Top 3 da semana", D.titulo, jogo, `${26 * s}px 0 ${10 * s}px`)}
-        <div style={{ display: "flex", alignItems: "center", gap: 14 * s, fontFamily: "Barlow, CJK", fontSize: 40 * s, color: CLARO, letterSpacing: 1 }}>
-          <div style={{ display: "flex", color: AMARELO }}>{jogo.nome.toUpperCase()}</div>
-          {semana ? <div style={{ display: "flex" }}>{`· ${semana}`}</div> : null}
-        </div>
+  const grupoCartas = (
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
           <div style={{ display: "flex", position: "relative", width: util, height: alturaGrupo, backgroundImage: halo }}>
             {cartas.map((c) => (
@@ -1676,6 +1672,48 @@ export function elementoCapa({ jogoId, formato }: { jogoId: JogoId; formato: For
               : null}
           </div>
         </div>
+  );
+  const subtitulo = (
+    <div style={{ display: "flex", alignItems: "center", gap: 14 * s, fontFamily: "Barlow, CJK", fontSize: 40 * s, color: CLARO, letterSpacing: 1 }}>
+      <div style={{ display: "flex", color: AMARELO }}>{jogo.nome.toUpperCase()}</div>
+      {semana ? <div style={{ display: "flex" }}>{`· ${semana}`}</div> : null}
+    </div>
+  );
+  if (D.coluna) {
+    // 16:9: título, semana e o pódio em linhas na coluna da esquerda; as três cartas à direita.
+    const medalha = [null, "#ffd60a", "#cfd8dc", "#d08a4a"];
+    return (
+      <Moldura jogo={jogo} largura={D.largura} altura={D.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
+        <Cabeca jogo={jogo} s={s} direita="TOP 3 BR" />
+        <div style={{ display: "flex", flex: 1 }}>
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: D.coluna, paddingRight: 90 }}>
+            {tituloCartao("Top 3 da semana", D.titulo, jogo, `0 0 ${14 * s}px`)}
+            {subtitulo}
+            <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 44 }}>
+              {linhas.map((l) => {
+                const p = l.atual.posicaoBR;
+                return (
+                  <div key={l.conta.id} style={{ display: "flex", alignItems: "center", gap: 20, fontFamily: "Barlow, CJK", fontSize: 44, color: CLARO }}>
+                    <div style={{ display: "flex", width: 74, color: medalha[p] ?? CLARO }}>{`${p}º`}</div>
+                    <div style={{ display: "flex", flex: 1, color: "#fff", overflow: "hidden", whiteSpace: "nowrap" }}>{l.conta.nickNoJogo}</div>
+                    <div style={{ display: "flex", color: AMARELO }}>{`${l.atual.elo}`}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {grupoCartas}
+        </div>
+      </Moldura>
+    );
+  }
+  return (
+    <Moldura jogo={jogo} largura={D.largura} altura={D.altura} padding={D.padding} s={s} rodapeDireita={rodapeTexto(jogo)}>
+      <Cabeca jogo={jogo} s={s} direita="TOP 3 BR" />
+      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+        {tituloCartao("Top 3 da semana", D.titulo, jogo, `${26 * s}px 0 ${10 * s}px`)}
+        {subtitulo}
+        {grupoCartas}
       </div>
     </Moldura>
   );
