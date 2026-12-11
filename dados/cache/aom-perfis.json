@@ -4058,7 +4058,7 @@
   "1076882416": {
     "civId": 15,
     "faccao": "Nüwa",
-    "faccaoEm": "2026-12-04T00:01:22.571Z"
+    "faccaoEm": "2026-12-11T03:01:13.802Z"
   },
   "1076884016": {
     "avatar": "https://avatars.steamstatic.com/140c85ff667670b32db200beeac04c75c12dc1de_full.jpg",
@@ -6494,6 +6494,11 @@
     "civId": 12,
     "faccao": "Gaia",
     "faccaoEm": "2026-12-04T06:30:18.763Z"
+  },
+  "1077734342": {
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-11T03:01:13.802Z"
   },
   "1077738491": {
     "civId": 11,
