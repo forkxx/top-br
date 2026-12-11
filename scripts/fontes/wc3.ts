@@ -100,34 +100,49 @@ export const wc3: Fonte = {
   async coletar(curadas) {
     const temporada = await temporadaAtual();
     const porConta = new Map<string, EntradaColetada[]>();
+    // As ligas são lidas 3 por vez (com a mesma pausa de 0,7 s depois de cada chamada): em fila eram
+    // ~118 chamadas em ~97 s, o jogo mais lento da coleta (auditoria da publicação, ciclo 08).
+    // A ordem das contas não depende da ordem de chegada: tudo é reordenado por MMR no fim.
+    const SIMULTANEAS = 3;
+    const lerLiga = (gateway: number, liga: number) =>
+      buscarJson<ItemLadder[]>(`${BASE}/ladder/${liga}?gateWay=${gateway}&gameMode=${MODO_1V1}&season=${temporada}`, { pausaMs: 700 });
+    const juntarItens = (itens: ItemLadder[]) => {
+      for (const item of itens) {
+        const info = item.playersInfo?.[0];
+        if (!info?.battleTag || !item.player || typeof item.player.mmr !== "number") continue;
+        const chave = info.battleTag.toLowerCase();
+        // Quem joga com mais de uma raça aparece uma vez por raça; a escolha fica para o fim.
+        if (!porConta.has(chave)) porConta.set(chave, []);
+        porConta.get(chave)!.push({
+          idExterno: info.battleTag,
+          nick: info.battleTag.split("#")[0],
+          elo: item.player.mmr,
+          posicaoMundial: null,
+          vitorias: item.player.wins ?? 0,
+          derrotas: item.player.losses ?? 0,
+          pais: paisDe(info),
+          faccao: RACAS[item.race ?? -1] ?? null,
+          avatar: urlRetrato(info),
+          ...(typeof item.rankingPoints === "number" && Number.isFinite(item.rankingPoints) ? { nivel: Math.round(item.rankingPoints * 1000) / 1000 } : {}),
+        });
+      }
+    };
     for (const [gateway, ids] of await ligas(temporada)) {
       let vaziasSeguidas = 0;
-      for (const liga of ids) {
-        const itens = await buscarJson<ItemLadder[]>(
-          `${BASE}/ladder/${liga}?gateWay=${gateway}&gameMode=${MODO_1V1}&season=${temporada}`,
-          { pausaMs: 700 },
-        );
-        validar(Array.isArray(itens), `ladder ${liga} não é uma lista`);
-        vaziasSeguidas = itens.length === 0 ? vaziasSeguidas + 1 : 0;
-        if (vaziasSeguidas >= 3 && liga > 5) break;
-        for (const item of itens) {
-          const info = item.playersInfo?.[0];
-          if (!info?.battleTag || !item.player || typeof item.player.mmr !== "number") continue;
-          const chave = info.battleTag.toLowerCase();
-          // Quem joga com mais de uma raça aparece uma vez por raça; a escolha fica para o fim.
-          if (!porConta.has(chave)) porConta.set(chave, []);
-          porConta.get(chave)!.push({
-            idExterno: info.battleTag,
-            nick: info.battleTag.split("#")[0],
-            elo: item.player.mmr,
-            posicaoMundial: null,
-            vitorias: item.player.wins ?? 0,
-            derrotas: item.player.losses ?? 0,
-            pais: paisDe(info),
-            faccao: RACAS[item.race ?? -1] ?? null,
-            avatar: urlRetrato(info),
-            ...(typeof item.rankingPoints === "number" && Number.isFinite(item.rankingPoints) ? { nivel: Math.round(item.rankingPoints * 1000) / 1000 } : {}),
-          });
+      let parar = false;
+      for (let i = 0; i < ids.length && !parar; i += SIMULTANEAS) {
+        const lote = ids.slice(i, i + SIMULTANEAS);
+        const respostas = await Promise.all(lote.map((liga) => lerLiga(gateway, liga)));
+        // Processa na ordem das ligas, com a mesma regra de parada de antes (3 ligas vazias seguidas depois da 5).
+        for (let k = 0; k < lote.length; k++) {
+          const itens = respostas[k];
+          validar(Array.isArray(itens), `ladder ${lote[k]} não é uma lista`);
+          vaziasSeguidas = itens.length === 0 ? vaziasSeguidas + 1 : 0;
+          if (vaziasSeguidas >= 3 && lote[k] > 5) {
+            parar = true;
+            break;
+          }
+          juntarItens(itens);
         }
       }
     }

@@ -43,12 +43,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Respostas guardadas para as requisições condicionais (ETag/Last-Modified) de scripts/lib/http.ts.
-      - uses: actions/cache@v4
-        with:
-          path: .cache-http
-          key: coleta-http-${{ github.run_id }}
-          restore-keys: coleta-http-
       # Os scripts usam só módulos nativos do Node: não precisa de npm ci.
       - name: Coletar
         id: coleta
@@ -67,10 +61,11 @@ jobs:
       # Commits feitos com o GITHUB_TOKEN não disparam outros workflows,
       # então a publicação do site é chamada explicitamente.
       - name: Publicar o site
-        if: steps.commit.outputs.mudou == 'true'
+        if: steps.commit.outputs.publicar == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref main
+        # origem=coleta: a publicação pula o lint (só dados/ mudou).
+        run: gh workflow run pages.yml --ref main -f origem=coleta
       - name: Abrir issue se uma fonte falhou duas vezes seguidas
         if: steps.coleta.outputs.falhas != ''
         env:

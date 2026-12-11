@@ -63,6 +63,46 @@ function juntar(r: Resposta, leaderboardId: number, nomes: Map<string, string>):
   return entradas;
 }
 
+/** Páginas do ranking pedidas ao mesmo tempo (cada uma ainda espera a pausa de 1 s depois da resposta). */
+const PAGINAS_SIMULTANEAS = 2;
+
+/**
+ * Lê o ranking do topo até `topo` posições, PAGINAS_SIMULTANEAS páginas por vez (em fila eram ~25
+ * páginas em ~1,4 s cada no AoE2; auditoria da publicação, ciclo 09). Para na primeira página
+ * incompleta ou no rankTotal da API.
+ */
+export async function lerRanking(opcoes: { base?: string; title: string; leaderboardId: number; topo: number; nomes?: Map<string, string> }) {
+  const { base: BASE = BASE_AOE, title, leaderboardId, topo, nomes = new Map<string, string>() } = opcoes;
+  let rankTotal: number | null = null;
+  const todas: EntradaColetada[] = [];
+  let fim = false;
+  for (let start = 1; start <= topo && !fim; start += POR_PAGINA * PAGINAS_SIMULTANEAS) {
+    const inicios: number[] = [];
+    for (let k = 0; k < PAGINAS_SIMULTANEAS; k++) {
+      const s = start + k * POR_PAGINA;
+      if (s <= topo && (rankTotal === null || s <= rankTotal)) inicios.push(s);
+    }
+    const respostas = await Promise.all(
+      inicios.map((s) =>
+        buscarJson<Resposta>(`${BASE}/getLeaderBoard2?leaderboard_id=${leaderboardId}&title=${title}&sortBy=1&start=${s}&count=${POR_PAGINA}`),
+      ),
+    );
+    for (let k = 0; k < respostas.length; k++) {
+      const r = respostas[k];
+      validar(r?.result?.code === 0, `getLeaderBoard2 respondeu ${JSON.stringify(r?.result)}`);
+      if (typeof r.rankTotal === "number") rankTotal = r.rankTotal;
+      const pagina = juntar(r, leaderboardId, nomes);
+      todas.push(...pagina);
+      if (pagina.length < POR_PAGINA || (r.rankTotal && inicios[k] + POR_PAGINA > r.rankTotal)) {
+        fim = true;
+        break;
+      }
+    }
+  }
+  validar(todas.length > 0, "ranking vazio");
+  return { todas, rankTotal, nomes };
+}
+
 export async function coletarWorldsEdge(opcoes: {
   title: string;
   leaderboardId: number;
@@ -80,20 +120,8 @@ export async function coletarWorldsEdge(opcoes: {
   extrasBr?: string[];
 }): Promise<ResultadoFonte & { brasileirosAbaixoDoCorte: string[]; rankTotal: number | null }> {
   const { title, leaderboardId, topo, curadas, base: BASE = BASE_AOE, jogo, extrasBr = [] } = opcoes;
-  let rankTotal: number | null = null;
-  const todas: EntradaColetada[] = [];
   const nomes = new Map<string, string>();
-  for (let start = 1; start <= topo; start += POR_PAGINA) {
-    const r = await buscarJson<Resposta>(
-      `${BASE}/getLeaderBoard2?leaderboard_id=${leaderboardId}&title=${title}&sortBy=1&start=${start}&count=${POR_PAGINA}`,
-    );
-    validar(r?.result?.code === 0, `getLeaderBoard2 respondeu ${JSON.stringify(r?.result)}`);
-    if (typeof r.rankTotal === "number") rankTotal = r.rankTotal;
-    const pagina = juntar(r, leaderboardId, nomes);
-    todas.push(...pagina);
-    if (pagina.length < POR_PAGINA || (r.rankTotal && start + POR_PAGINA > r.rankTotal)) break;
-  }
-  validar(todas.length > 0, "ranking vazio");
+  const { todas, rankTotal } = await lerRanking({ base: BASE, title, leaderboardId, topo, nomes });
   const brasileiros = todas.filter((e) => e.pais === "br");
   const vistos = new Set(brasileiros.map((e) => e.idExterno));
   const porId = new Map(todas.map((e) => [e.idExterno, e]));

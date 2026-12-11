@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/pos-build-cartoes.mjs",
+    "build": "next build && node scripts/pos-build-site.mjs && node scripts/pos-build-cartoes.mjs",
     "start": "next start",
     "lint": "eslint"
   },

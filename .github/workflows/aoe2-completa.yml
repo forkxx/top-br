@@ -1,0 +1,34 @@
+name: Lista completa do AoE2
+
+# Uma vez por dia, às 01:40 de Brasília (04:40 UTC), no meio do intervalo entre as coletas de 00h e 03h:
+# lê o ranking inteiro do AoE2 e grava a lista de brasileiros abaixo do top 5.000
+# (dados/cache/aoe2-br-completo.json). Não publica o site: a coleta seguinte usa a lista nova.
+# Fica fora do workflow "Coletar rankings" para o Estúdio não contar esta execução como coleta.
+on:
+  schedule:
+    - cron: "40 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aoe2-completa
+  cancel-in-progress: false
+
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ler o ranking inteiro do AoE2
+        run: node --experimental-strip-types scripts/aoe2-completa.ts
+      - name: Gravar no repositório
+        run: |
+          git config user.name "top-br-coleta"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash scripts/gravar-dados.sh

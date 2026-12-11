@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import type { NextConfig } from "next";
 
 // No GitHub Pages o site fica em https://<usuário>.github.io/top-br/,
@@ -10,6 +11,9 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   basePath,
+  // O Next usa CPUs − 1 workers para gerar as páginas; o runner do GitHub tem 4 CPUs e o processo
+  // principal fica quase parado nessa fase. Com todos: geração de 62 s para 52 s (auditoria, ciclo 14).
+  experimental: { cpus: availableParallelism() },
 };
 
 export default nextConfig;

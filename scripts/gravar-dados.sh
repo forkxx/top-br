@@ -51,6 +51,13 @@ for i in 1 2 3 4; do
   git commit -q -m "Coleta de rankings $(date -u +%Y-%m-%dT%H:%MZ)"
   if git push -q origin HEAD:main; then
     echo "mudou=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+    # Só dados/cache/ mudou (por exemplo a leitura completa do AoE2 numa chamada vazia): nada muda no
+    # site, então ele não é publicado de novo.
+    if git diff --name-only HEAD~1 HEAD | grep -qv '^dados/cache/'; then
+      echo "publicar=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+    else
+      echo "Só dados/cache/ mudou: o site não precisa ser publicado."
+    fi
     exit 0
   fi
   sleep $((i * 5))

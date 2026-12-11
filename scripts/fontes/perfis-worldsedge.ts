@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { EntradaColetada } from "../../src/lib/tipos-coleta.ts";
 import { PASTA_DADOS } from "../lib/armazenamento.ts";
-import { buscarJson } from "../lib/http.ts";
+import { buscarJson, ErroDefinitivo } from "../lib/http.ts";
 import { nomeLegivel } from "./tipos.ts";
 
 const DIAS_VALIDADE = 7;
@@ -159,7 +159,11 @@ async function fotosSteam(raiz: string, title: string, contas: { id: string; nom
         resultado.set(c.id, url && p?.avatarhash !== AVATAR_PADRAO_STEAM && !url.includes(AVATAR_PADRAO_STEAM) ? url : null);
       }
     } catch (erro) {
-      console.warn(`  fotos Steam de ${lote.length} contas não vieram: ${(erro as Error).message}`);
+      // 404 é definitivo (o proxy Steam da World's Edge responde 404 em todas as coletas desde
+      // dezembro de 2026): não adianta tentar os outros lotes agora (auditoria da publicação, ciclo 10).
+      const restantes = steam.length - i;
+      console.warn(`  fotos Steam de ${erro instanceof ErroDefinitivo ? restantes : lote.length} contas não vieram: ${(erro as Error).message}`);
+      if (erro instanceof ErroDefinitivo) break;
     }
   }
   return resultado;

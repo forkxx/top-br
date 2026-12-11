@@ -5,15 +5,24 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      origem:
+        description: "Quem chamou (coleta = só os dados mudaram: pula o lint)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# Uma publicação nova não cancela a que já está rodando: ela espera na fila (o GitHub guarda só a
+# mais nova na fila, que sai da main mais recente e leva tudo). Antes, um push de código no meio da
+# publicação de uma coleta jogava fora 5 a 10 min de trabalho (auditoria da publicação, ciclo 18).
+# Em pull request continua cancelando.
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # O site fica em https://<usuário>.github.io/<repositório>/
@@ -24,6 +33,8 @@ jobs:
   # falharam pararam no lint, e a coleta das 08:19 de 30/11 só foi ao ar 13 min depois.
   # Erros de verdade continuam barrando a publicação, porque o build roda o TypeScript.
   lint:
+    # A coleta só muda dados/: o lint não tem o que olhar (auditoria da publicação, ciclo 19).
+    if: inputs.origem != 'coleta'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,9 +65,20 @@ jobs:
           key: cartoes-${{ github.run_id }}
           restore-keys: cartoes-
       - name: Build sem desenhar cartões
-        run: npx next build
+        run: |
+          npx next build
+          node scripts/pos-build-site.mjs
+          # O cartoes.json desta coleta vai para a etapa completa (aqui ele é trocado pelo anterior).
+          mkdir -p "$RUNNER_TEMP/cartoes-json"
+          cp out/cartoes/coleta/cartoes.json "$RUNNER_TEMP/cartoes-json/" 2>/dev/null || true
         env:
           CARTOES_ADIADOS: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartoes-json
+          path: ${{ runner.temp }}/cartoes-json
+          retention-days: 1
+          if-no-files-found: ignore
       - name: Pôr os cartões anteriores no lugar
         run: |
           if [ -d .cache-cartoes/ultimo-site/cartoes ]; then
@@ -95,16 +117,23 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Tempo limite curto: em 7 de 32 horários (07 a 11/12/2026) este deploy ficou de 3 a 10 min em
+      # "syncing_files", e a versão completa (que espera este job) ficou parada junto. Se passar de
+      # 2 min, ele é cancelado e a completa, com os dados e os cartões, vai ao ar logo em seguida
+      # (auditoria da publicação, ciclos 02 e 03).
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
           artifact_name: site-rapido
+          timeout: 120000
         continue-on-error: true
 
   # Etapa completa, parte 1: os cartões que mudaram são desenhados em 4 jobs paralelos (cache por
   # conteúdo em .cache-cartoes, ver src/lib/png-cartao.ts). Cada job desenha só o seu grupo
-  # (CARTOES_GRUPO, ver GRUPOS_CARTOES) e entrega os arquivos novos do cache como artefato.
-  # Antes (até 11/12/2026) tudo rodava num job só: ~8 min.
+  # (CARTOES_GRUPO, ver GRUPOS_CARTOES) e não gera as páginas de jogador (CARTOES_SO), que vêm da
+  # etapa rápida. Entrega como artefato os PNGs prontos do grupo, os arquivos novos do cache e a
+  # lista das entradas do cache que usou.
+  # Até 11/12/2026: os 4 jobs e o build final geravam o site inteiro (4.538 páginas) cada um.
   cartoes:
     runs-on: ubuntu-latest
     strategy:
@@ -125,29 +154,38 @@ jobs:
       - name: Desenhar os cartões do grupo ${{ matrix.grupo }}
         env:
           CARTOES_GRUPO: ${{ matrix.grupo }}
+          CARTOES_SO: "1"
         run: |
           mkdir -p .cache-cartoes
           find .cache-cartoes -maxdepth 1 -type f -printf '%f\n' | sort > "$RUNNER_TEMP/antes.txt"
+          touch "$RUNNER_TEMP/inicio"
           npx next build
           node scripts/resumo-cartoes.mjs "${{ matrix.grupo }}"
-          # Só os arquivos que este job criou no cache vão para o job final.
-          mkdir -p "$RUNNER_TEMP/novos"
+          E="$RUNNER_TEMP/entrega"
+          mkdir -p "$E/cache" "$E/png" "$E/usados"
+          # Arquivos que este job criou no cache.
           find .cache-cartoes -maxdepth 1 -type f ! -name '.*' -printf '%f\n' | sort |
             comm -13 "$RUNNER_TEMP/antes.txt" - |
-            while IFS= read -r f; do cp ".cache-cartoes/$f" "$RUNNER_TEMP/novos/"; done
-          echo "Arquivos novos no cache: $(ls "$RUNNER_TEMP/novos" | wc -l)"
+            while IFS= read -r f; do cp ".cache-cartoes/$f" "$E/cache/"; done
+          # Entradas do cache lidas ou gravadas neste build (o job final apaga as que ninguém usou).
+          find .cache-cartoes -maxdepth 1 -type f ! -name '.*' -newer "$RUNNER_TEMP/inicio" -printf '%f\n' > "$E/usados/${{ matrix.grupo }}.txt"
+          # PNGs de verdade (os de outros grupos são marcadores de texto com ~50 bytes).
+          (cd out && find cartoes -type f -name '*.png' -size +100c -print0 | xargs -0 -r cp --parents -t "$E/png")
+          echo "Arquivos novos no cache: $(ls "$E/cache" | wc -l) · PNGs prontos: $(find "$E/png" -type f | wc -l) · entradas usadas: $(wc -l < "$E/usados/${{ matrix.grupo }}.txt")"
       - uses: actions/upload-artifact@v4
         with:
           name: cartoes-${{ matrix.grupo }}
-          path: ${{ runner.temp }}/novos
+          path: ${{ runner.temp }}/entrega
           retention-days: 1
           if-no-files-found: ignore
 
-  # Etapa completa, parte 2: junta os cartões dos 4 jobs no cache e monta o site com todos
-  # reaproveitados (nada é desenhado aqui, a não ser o que mudou entre um job e outro).
+  # Etapa completa, parte 2: pega o site da etapa rápida (mesmo commit, mesmas páginas) e põe por cima
+  # os PNGs novos dos 4 jobs, sem rodar o next build de novo. Sem o site rápido (pull request ou
+  # primeira publicação sem cache), monta tudo com o build completo, como antes.
   # O nome "build" é usado pela barra de progresso do Estúdio (src/lib/progresso-coleta.ts).
   build:
-    needs: cartoes
+    needs: [cartoes, rapido]
+    if: always() && needs.cartoes.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -161,22 +199,52 @@ jobs:
           path: .cache-cartoes
           key: cartoes-${{ github.run_id }}
           restore-keys: cartoes-
-      - name: Juntar os cartões dos jobs paralelos
+      - name: Juntar o que os jobs de cartões entregaram
         uses: actions/download-artifact@v4
         with:
           pattern: cartoes-*
-          path: .cache-cartoes
+          path: ${{ runner.temp }}/entrega
           merge-multiple: true
-      - name: Build estático
+      - name: Site da etapa rápida
+        id: rapido
+        if: needs.rapido.result == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: site-rapido
+          path: ${{ runner.temp }}/site-rapido
+      - name: Montar o site
+        env:
+          TEM_RAPIDO: ${{ steps.rapido.outcome == 'success' }}
         run: |
-          mkdir -p .cache-cartoes && touch .cache-cartoes/.inicio-do-build
-          npm run build
+          E="$RUNNER_TEMP/entrega"
+          mkdir -p .cache-cartoes
+          if [ -d "$E/cache" ]; then cp -rn "$E/cache/." .cache-cartoes/; fi
+          if [ "$TEM_RAPIDO" = "true" ] && [ -f "$RUNNER_TEMP/site-rapido/artifact.tar" ]; then
+            echo "Reaproveitando as páginas da etapa rápida."
+            mkdir -p out && tar -xf "$RUNNER_TEMP/site-rapido/artifact.tar" -C out
+            # Cartões novos por cima dos da publicação anterior.
+            cp -r "$E/png/cartoes/." out/cartoes/
+            if [ -f "$E/cartoes.json" ]; then cp "$E/cartoes.json" out/cartoes/coleta/cartoes.json; fi
+            # WebPs e resumo, como no fim do npm run build (as WebPs usadas ganham data nova).
+            touch "$RUNNER_TEMP/antes-webp"
+            node scripts/pos-build-cartoes.mjs
+            # Cache: fica o que algum job usou ou o que as WebPs usaram agora.
+            cat "$E"/usados/*.txt 2>/dev/null | sort -u > "$RUNNER_TEMP/usados.txt"
+            apagadas=0
+            while IFS= read -r f; do
+              if [ ! ".cache-cartoes/$f" -nt "$RUNNER_TEMP/antes-webp" ]; then rm -f ".cache-cartoes/$f"; apagadas=$((apagadas + 1)); fi
+            done < <(find .cache-cartoes -maxdepth 1 -type f ! -name '.*' -printf '%f\n' | sort | comm -23 - "$RUNNER_TEMP/usados.txt")
+            echo "Entradas sem uso apagadas do cache: $apagadas"
+          else
+            echo "Sem o site da etapa rápida: build completo."
+            touch .cache-cartoes/.inicio-do-build
+            npm run build
+            find .cache-cartoes -maxdepth 1 -type f ! -name '.inicio-do-build' ! -newer .cache-cartoes/.inicio-do-build -delete || true
+          fi
       - name: Guardar os cartões para a próxima publicação
         if: github.event_name != 'pull_request'
         run: |
-          # Entradas do cache que este build não usou (desenhos antigos) saem: quem foi lido ou
-          # gravado agora tem data mais nova que o marcador.
-          find .cache-cartoes -maxdepth 1 -type f ! -name '.inicio-do-build' ! -newer .cache-cartoes/.inicio-do-build -delete || true
           rm -rf "$RUNNER_TEMP/next-anterior"
           if [ -d .cache-cartoes/ultimo-site/_next ]; then mv .cache-cartoes/ultimo-site/_next "$RUNNER_TEMP/next-anterior"; fi
           rm -rf .cache-cartoes/ultimo-site && mkdir -p .cache-cartoes/ultimo-site/_next

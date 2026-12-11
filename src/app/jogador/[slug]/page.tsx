@@ -26,7 +26,11 @@ import { LinhaDoTempo } from "@/components/LinhaDoTempo";
 import { CompartilharPerfil } from "@/components/CompartilharPerfil";
 
 export function generateStaticParams() {
-  return JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
+  const todos = JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
+  // Nos jobs que só desenham cartões (.github/workflows/pages.yml), as 3.674 páginas de jogador não
+  // são usadas: o site final reaproveita as da etapa rápida. Uma fica, porque o export estático não
+  // aceita rota dinâmica sem nenhuma página (auditoria da publicação, ciclo 20).
+  return process.env.CARTOES_SO === "1" ? todos.slice(0, 1) : todos;
 }
 
 export async function generateMetadata({ params }: PageProps<"/jogador/[slug]">): Promise<Metadata> {
