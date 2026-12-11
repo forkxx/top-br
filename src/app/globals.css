@@ -430,6 +430,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .falhou { --est: light-dark(#c8102e, #e5484d); }
 .neutro { --est: var(--muted); }
 .ic-estado { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--est); color: light-dark(#fff, #06110b); font: 900 11px/1 var(--fonte-texto); box-shadow: 0 0 0 3px color-mix(in srgb, var(--est) 22%, transparent); }
+.ic-estado svg { width: 68%; height: 68%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ic-estado svg circle { fill: currentColor; stroke: none; }
 .ic-estado.atualizando { animation: ic-girar 1.6s linear infinite; }
 @keyframes ic-girar { to { transform: rotate(360deg); } }
 .barra-coleta .bc-titulo .ic-estado { width: 20px; height: 20px; font-size: 12px; }
@@ -451,11 +453,15 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface) 85%, transparent)
 .bc-marco small { font-size: 10px; line-height: 1; color: light-dark(#a35f00, #ffbf3c); white-space: nowrap; }
 .bc-agora { position: absolute; top: 0; height: 40px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 2px; }
 .bc-agora small { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 2px); font-size: 10px; font-weight: 700; white-space: nowrap; }
-.bc-tentativa, .bc-tentativa-ic { position: absolute; top: 17px; width: 8px; height: 14px; margin-left: -4px; border-radius: 3px; background: #f5a300; }
-.bc-tentativa-ic { position: static; display: inline-block; margin: 0; vertical-align: -2px; }
-.bc-regua-legenda { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
-.bc-regua-legenda span { display: inline-flex; align-items: center; gap: 5px; }
-.bc-regua-legenda .ic-estado { width: 14px; height: 14px; font-size: 9px; box-shadow: none; animation: none; }
+.bc-tentativa { position: absolute; top: 17px; width: 8px; height: 14px; margin-left: -4px; border-radius: 3px; background: #f5a300; }
+/* Legenda: os quatro ícones na mesma caixa de 16 px, centrados na linha do texto; no celular, duas colunas. */
+.bc-regua-legenda { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.bc-regua-legenda > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.bc-tentativa-ic { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; }
+.bc-tentativa-ic::before { content: ""; width: 6px; height: 12px; border-radius: 2px; background: #f5a300; }
+@media (max-width: 480px) { .bc-regua-legenda { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 20px; } }
+.bc-regua-legenda .ic-estado { width: 16px; height: 16px; box-shadow: none; animation: none; }
+.bc-regua-legenda .ic-estado svg { stroke-width: 2.8; }
 /* Movimento por jogo (ideia 16). */
 .bc-jogos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
 .bc-jogos li { display: grid; align-content: start; gap: 4px; padding: 7px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--est) 35%, var(--line)); background: color-mix(in srgb, var(--est) 6%, var(--bg)); }
