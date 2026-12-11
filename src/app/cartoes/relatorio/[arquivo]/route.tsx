@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/relatorio/[arquivo]">) {
-  if (cartoesAdiados()) return cartaoAdiado();
+  if (await cartoesAdiados("relatorio", params)) return cartaoAdiado();
   const { arquivo } = await params;
   const alvo = ARQUIVOS.find((a) => a.arquivo === arquivo);
   if (!alvo) return new Response("Cartão não encontrado", { status: 404 });

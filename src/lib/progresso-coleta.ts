@@ -147,7 +147,7 @@ function textoPassoColeta(jobs: Job[] | null): string | null {
   return "Preparando a coleta";
 }
 
-/** Na publicação, a etapa rápida (rapido + publicar-rapido) é "páginas"; o resto (build + deploy), "cartões". */
+/** Na publicação, a etapa rápida (rapido + publicar-rapido) é "páginas"; o resto (cartoes + build + deploy), "cartões". */
 function etapaDaPublicacao(jobs: Job[] | null): { etapa: Etapa; passo: string | null } | null {
   if (!jobs || !jobs.length) return null;
   const por = (n: string) => jobs.find((j) => j.name === n);
@@ -159,7 +159,10 @@ function etapaDaPublicacao(jobs: Job[] | null): { etapa: Etapa; passo: string | 
   if (!paginasProntas) {
     return { etapa: "paginas", passo: rapido && rodando(rapido) ? "Montando as páginas com os dados novos" : "Pondo as páginas no ar" };
   }
-  if (build && rodando(build)) return { etapa: "cartoes", passo: "Desenhando os cartões que mudaram" };
+  // Os cartões são desenhados em jobs paralelos ("cartoes (link-1)" etc.) e montados no job "build".
+  const desenho = jobs.filter((j) => j.name.startsWith("cartoes"));
+  if (desenho.some(rodando)) return { etapa: "cartoes", passo: "Desenhando os cartões que mudaram" };
+  if (build && rodando(build)) return { etapa: "cartoes", passo: "Montando o site com os cartões novos" };
   if (deploy && rodando(deploy)) return { etapa: "cartoes", passo: "Pondo os cartões no ar" };
   return { etapa: "cartoes", passo: null };
 }

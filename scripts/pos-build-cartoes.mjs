@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
+import { resumoCartoes } from "./resumo-cartoes.mjs";
 
 const OUT = join(process.cwd(), "out", "cartoes");
 const CACHE = join(process.cwd(), ".cache-cartoes");
@@ -38,7 +39,7 @@ for (let i = 0; i < lista.length; i += 8) {
         utimesSync(guardada, new Date(), new Date()); // usada neste build: fica no cache
         doCache++;
       } else {
-        const webp = await sharp(bytes).webp({ quality: 90, effort: 4 }).toBuffer();
+        const webp = await sharp(bytes).webp({ quality: 90, effort: 2 }).toBuffer();
         writeFileSync(destino, webp);
         if (existsSync(CACHE)) writeFileSync(guardada, webp);
         feitas++;
@@ -52,3 +53,4 @@ console.log(
   `Cartões: ${lista.length} PNGs (${mb(bytesPng)} MB) e ${lista.length} WebPs (${mb(bytesWebp)} MB): ` +
     `${doCache} WebPs do cache, ${feitas} feitas agora, em ${((Date.now() - inicio) / 1000).toFixed(1)} s.`,
 );
+resumoCartoes();

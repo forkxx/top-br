@@ -13,7 +13,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/abertura/[periodo]/[arquivo]">) {
-  if (cartoesAdiados()) return cartaoAdiado();
+  if (await cartoesAdiados("abertura", params)) return cartaoAdiado();
   const { periodo, arquivo } = await params;
   const dim = FORMATOS_ABERTURA.find((f) => `${f.id}.png` === arquivo);
   if (!dim || !ehPeriodo(periodo)) return new Response("Capa não encontrada", { status: 404 });

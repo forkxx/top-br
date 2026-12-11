@@ -14,7 +14,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/vitorias/[jogo]/[arquivo]">) {
-  if (cartoesAdiados()) return cartaoAdiado();
+  if (await cartoesAdiados("vitorias", params)) return cartaoAdiado();
   const { jogo, arquivo } = await params;
   const dim = FORMATOS.find((f) => `${f.id}.png` === arquivo);
   if (!dim || !ehJogoId(jogo) || !JOGOS_VITORIAS.includes(jogo)) return new Response("Cartão não encontrado", { status: 404 });

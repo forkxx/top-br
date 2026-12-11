@@ -101,9 +101,53 @@ jobs:
           artifact_name: site-rapido
         continue-on-error: true
 
-  # Etapa completa: desenha só os cartões que mudaram (cache por conteúdo em .cache-cartoes,
-  # ver src/lib/png-cartao.ts), comprime em PNG de 256 cores e gera as prévias WebP.
+  # Etapa completa, parte 1: os cartões que mudaram são desenhados em 4 jobs paralelos (cache por
+  # conteúdo em .cache-cartoes, ver src/lib/png-cartao.ts). Cada job desenha só o seu grupo
+  # (CARTOES_GRUPO, ver GRUPOS_CARTOES) e entrega os arquivos novos do cache como artefato.
+  # Antes (até 11/12/2026) tudo rodava num job só: ~8 min.
+  cartoes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        grupo: [link-1, link-2, imagem, demais]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache-cartoes
+          key: cartoes-${{ github.run_id }}
+          restore-keys: cartoes-
+      - name: Desenhar os cartões do grupo ${{ matrix.grupo }}
+        env:
+          CARTOES_GRUPO: ${{ matrix.grupo }}
+        run: |
+          mkdir -p .cache-cartoes
+          find .cache-cartoes -maxdepth 1 -type f -printf '%f\n' | sort > "$RUNNER_TEMP/antes.txt"
+          npx next build
+          node scripts/resumo-cartoes.mjs "${{ matrix.grupo }}"
+          # Só os arquivos que este job criou no cache vão para o job final.
+          mkdir -p "$RUNNER_TEMP/novos"
+          find .cache-cartoes -maxdepth 1 -type f ! -name '.*' -printf '%f\n' | sort |
+            comm -13 "$RUNNER_TEMP/antes.txt" - |
+            while IFS= read -r f; do cp ".cache-cartoes/$f" "$RUNNER_TEMP/novos/"; done
+          echo "Arquivos novos no cache: $(ls "$RUNNER_TEMP/novos" | wc -l)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartoes-${{ matrix.grupo }}
+          path: ${{ runner.temp }}/novos
+          retention-days: 1
+          if-no-files-found: ignore
+
+  # Etapa completa, parte 2: junta os cartões dos 4 jobs no cache e monta o site com todos
+  # reaproveitados (nada é desenhado aqui, a não ser o que mudou entre um job e outro).
+  # O nome "build" é usado pela barra de progresso do Estúdio (src/lib/progresso-coleta.ts).
   build:
+    needs: cartoes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -117,6 +161,12 @@ jobs:
           path: .cache-cartoes
           key: cartoes-${{ github.run_id }}
           restore-keys: cartoes-
+      - name: Juntar os cartões dos jobs paralelos
+        uses: actions/download-artifact@v4
+        with:
+          pattern: cartoes-*
+          path: .cache-cartoes
+          merge-multiple: true
       - name: Build estático
         run: |
           mkdir -p .cache-cartoes && touch .cache-cartoes/.inicio-do-build

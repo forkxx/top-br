@@ -20,7 +20,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/carta/[jogo]/[arquivo]">) {
-  if (cartoesAdiados()) return cartaoAdiado();
+  if (await cartoesAdiados("carta", params)) return cartaoAdiado();
   const { jogo, arquivo } = await params;
   if (arquivo === ARQUIVO_DESLIGADO) return imagemDesligada();
   if (!ehJogoId(jogo) || !arquivo.endsWith(".png")) return new Response("Carta não encontrada", { status: 404 });

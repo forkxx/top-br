@@ -22,7 +22,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/imagem/[jogo]/[periodo]/[modelo]/[arquivo]">) {
-  if (cartoesAdiados()) return cartaoAdiado();
+  if (await cartoesAdiados("imagem", params)) return cartaoAdiado();
   const { jogo, periodo, modelo, arquivo } = await params;
   const formato = arquivo.replace(/\.png$/, "");
   if (!ehJogoOuTodos(jogo) || !ehPeriodo(periodo) || !ehModeloRanking(modelo) || !arquivo.endsWith(".png") || !ehFormato(formato)) {

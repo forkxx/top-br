@@ -12,7 +12,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/link/[arquivo]">) {
-  if (cartoesAdiados()) return cartaoAdiado();
+  if (await cartoesAdiados("link", params)) return cartaoAdiado();
   const { arquivo } = await params;
   const achado = linhaDaImagemLink(arquivo.replace(/\.png$/, ""));
   if (!achado) return new Response("Imagem não encontrada", { status: 404 });

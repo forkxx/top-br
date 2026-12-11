@@ -12,7 +12,7 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/capa/[jogo]/[arquivo]">) {
-  if (cartoesAdiados()) return cartaoAdiado();
+  if (await cartoesAdiados("capa", params)) return cartaoAdiado();
   const { jogo, arquivo } = await params;
   const dim = FORMATOS_CAPA.find((f) => `${f.id}.png` === arquivo);
   if (!ehJogoId(jogo) || !dim) return new Response("Capa não encontrada", { status: 404 });
