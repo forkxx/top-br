@@ -969,6 +969,11 @@
     "faccao": "Gaia",
     "faccaoEm": "2026-12-06T12:03:19.059Z"
   },
+  "1073854993": {
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-12T21:00:48.120Z"
+  },
   "1073857859": {
     "avatar": "https://avatars.steamstatic.com/0e9c8d8f8ddc05a9ff51c602c7893fef7220bfc1_full.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -5117,6 +5122,11 @@
     "civId": 18,
     "faccao": "Tsukuyomi",
     "faccaoEm": "2026-12-09T18:01:15.051Z"
+  },
+  "1077266046": {
+    "civId": 11,
+    "faccao": "Oranos",
+    "faccaoEm": "2026-12-12T21:00:48.120Z"
   },
   "1077270297": {
     "avatar": null,
