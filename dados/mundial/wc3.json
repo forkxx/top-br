@@ -3,7 +3,7 @@
   "fonte": "W3Champions",
   "modo": "1v1",
   "temporada": "25",
-  "coletadoEm": "2026-12-12T08:21:15.960Z",
+  "coletadoEm": "2026-12-12T09:00:27.055Z",
   "entradas": [
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2902,"posicaoMundial":1,"vitorias":417,"derrotas":53,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.778},
     {"idExterno":"SooooK#31962","nick":"SooooK","elo":2863,"posicaoMundial":2,"vitorias":168,"derrotas":23,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","nivel":61.862,"outrasRacas":[{"faccao":"Orc","elo":2521,"vitorias":45,"derrotas":10,"nivel":49.465},{"faccao":"Morto-vivo","elo":1905,"vitorias":5,"derrotas":0,"nivel":13.299}]},
@@ -41,7 +41,7 @@
     {"idExterno":"Odinnsdagr#2292","nick":"Odinnsdagr","elo":2671,"posicaoMundial":7,"vitorias":705,"derrotas":304,"pais":"ru","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/HUMAN_5.jpg?v=2","nivel":58.827},
     {"idExterno":"전소인#3190","nick":"전소인","elo":2809,"posicaoMundial":8,"vitorias":87,"derrotas":11,"pais":"kr","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_1.jpg?v=2","nivel":58.818},
     {"idExterno":"hazy123123#3311","nick":"hazy123123","elo":2648,"posicaoMundial":9,"vitorias":237,"derrotas":85,"pais":"cn","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/RANDOM_5.jpg?v=2","nivel":58.721},
-    {"idExterno":"LeMei#2161","nick":"LeMei","elo":2533,"posicaoMundial":10,"vitorias":1042,"derrotas":447,"pais":"kz","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/NIGHTELF_18.jpg?v=2","nivel":58.509},
+    {"idExterno":"LeMei#2161","nick":"LeMei","elo":2521,"posicaoMundial":10,"vitorias":1042,"derrotas":448,"pais":"kz","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/NIGHTELF_18.jpg?v=2","nivel":58.509},
     {"idExterno":"Sonik#21222","nick":"Sonik","elo":2620,"posicaoMundial":11,"vitorias":662,"derrotas":297,"pais":"ua","faccao":"Elfo Noturno","avatar":null,"nivel":58.488},
     {"idExterno":"KAHO#31819","nick":"KAHO","elo":2859,"posicaoMundial":12,"vitorias":68,"derrotas":8,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_14.jpg?v=2","nivel":58.164},
     {"idExterno":"qiuqiuLoveU#3668","nick":"qiuqiuLoveU","elo":2762,"posicaoMundial":13,"vitorias":87,"derrotas":11,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2","nivel":57.52},
