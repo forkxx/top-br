@@ -117,7 +117,7 @@ export function RankingInterativo({
 }: {
   jogo: Jogo;
   dados: Record<Periodo, LinhaVisivel[]>;
-  /** Quem mais ganhou ELO/MMR em cada período entre o top 200 BR (o ranking em `dados` vai até o 100). */
+  /** Quem mais ganhou ELO/MMR em cada período entre todos os BRs (o ranking em `dados` vai até o 100). */
   maisElo?: Record<Periodo, LinhaVisivel | null>;
   periodos: PeriodoInfo[];
   periodoInicial: Periodo;

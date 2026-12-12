@@ -27,7 +27,7 @@ export function destaquesSemDados(linhas: LinhaVisivel[]) {
 export const TEXTO_SEM_DESTAQUES = "Sem destaques ainda: o histórico de coletas ainda não cobre o período.";
 
 /**
- * `maisElo`: quem mais ganhou ELO/MMR entre o top 200 BR (maisEloDoPeriodo), calculado no build. Sem ele,
+ * `maisElo`: quem mais ganhou ELO/MMR entre todos os BRs (maisEloDoPeriodo), calculado no build. Sem ele,
  * vale o das linhas recebidas (top 100).
  */
 export function itensDestaque(linhas: LinhaVisivel[], naJanela: string, maisElo?: LinhaVisivel | null): ItemDestaque[] {

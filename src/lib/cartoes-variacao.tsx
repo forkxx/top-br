@@ -96,7 +96,7 @@ const MAXIMO = 10;
 
 function itensDoJogo(jogoId: JogoId, periodo: Periodo, sobe: boolean): { itens: ItemVariacao[]; historico: boolean | null } {
   const jogo = buscarJogo(jogoId)!;
-  // Ganhos e perdas olham o top 200 BR (TAMANHO_VARIACOES), não só o top 100 exibido.
+  // Ganhos e perdas olham todos os BRs da coleta (TAMANHO_VARIACOES), não só o top 100 exibido.
   const linhas = rankingDoJogo(jogoId, periodo, TAMANHO_VARIACOES);
   if (!linhas.length) return { itens: [], historico: null };
   if (linhas[0].semHistorico) return { itens: [], historico: false };

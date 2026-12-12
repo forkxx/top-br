@@ -32,11 +32,13 @@ export const TAMANHO_TOP = 100;
 export const TAMANHO_AMPLIADO = 200;
 
 /**
- * Até que posição BR entram os maiores ganhos e perdas de ELO/MMR (pedido do Max: top 200), em todos os
- * jogos: cartões "Quem subiu" e "Quem caiu", "Mais ELO/MMR ganho" do painel Hoje, do
- * relatório do dia e dos destaques. O ranking exibido e as subidas e quedas de posição continuam no top 100.
+ * Até que posição BR entram os maiores ganhos e perdas de ELO/MMR: todos os brasileiros da coleta
+ * (pedido do Max, 12/12/2026; antes era o top 200). A coleta já traz todos os BRs de cada jogo, então
+ * isso não muda o tempo de coleta. Vale para os cartões "Quem subiu" e "Quem caiu", o "Mais ELO/MMR
+ * ganho" do painel Hoje, do relatório do dia e dos destaques. O ranking exibido e as subidas e quedas
+ * de posição continuam no top 100.
  */
-export const TAMANHO_VARIACOES = TAMANHO_AMPLIADO;
+export const TAMANHO_VARIACOES = Number.POSITIVE_INFINITY;
 
 const contaPorId = new Map(CONTAS.map((c) => [c.id, c]));
 const jogadorPorId = new Map(JOGADORES.map((j) => [j.id, j]));
@@ -213,9 +215,14 @@ export function rankingVisivel(jogoId: JogoId, periodo: Periodo, tamanho: number
   return rankingDoJogo(jogoId, periodo, tamanho).map((l) => paraVisivel(l, periodo));
 }
 
-/** Quem mais ganhou ELO/MMR no período entre o top 200 BR (TAMANHO_VARIACOES); null se ninguém ganhou ou não há histórico. */
+/**
+ * Quem mais ganhou ELO/MMR no período entre todos os BRs (TAMANHO_VARIACOES); null se ninguém ganhou ou
+ * não há histórico. Escolhe sobre as linhas cruas e só monta a linha visível (com a série) do vencedor:
+ * com todos os BRs (1.600 no AoE2), montar a série de cada um pesaria no build.
+ */
 export function maisEloDoPeriodo(jogoId: JogoId, periodo: Periodo): LinhaVisivel | null {
-  return calcularDestaques(rankingVisivel(jogoId, periodo, TAMANHO_VARIACOES)).maisElo;
+  const melhor = calcularDestaques(rankingDoJogo(jogoId, periodo, TAMANHO_VARIACOES)).maisElo;
+  return melhor ? paraVisivel(melhor, periodo) : null;
 }
 
 /** maisEloDoPeriodo nos três períodos, para a página do ranking trocar de período sem recarregar. */
