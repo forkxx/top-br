@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-12T09:00:27.055Z",
+  "coletadoEm": "2026-12-12T12:00:27.235Z",
   "entradas": [
     {"idExterno":"347269","nick":"wR.ACCM","elo":3054,"posicaoMundial":1,"vitorias":3229,"derrotas":1402,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_full.jpg"},
     {"idExterno":"212721","nick":"TAG_Sitaux","elo":3027,"posicaoMundial":2,"vitorias":2255,"derrotas":778,"pais":"fr","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/7c40c8282415daaae3c8877b6fcc6580fbc41c43_full.jpg"},
@@ -21,7 +21,7 @@
     {"idExterno":"10710012","nick":"_LY_抖音肥龙","elo":2874,"posicaoMundial":14,"vitorias":1101,"derrotas":585,"pais":"hk","faccao":"Espanhóis","avatar":null},
     {"idExterno":"251265","nick":"TAG_MbL_","elo":2873,"posicaoMundial":15,"vitorias":7961,"derrotas":3498,"pais":"no","faccao":"Portugueses","avatar":"https://avatars.steamstatic.com/5eb7108d820a3de59c39eda6700206592edc91f6_full.jpg"},
     {"idExterno":"196240","nick":"Oni.TheViper","elo":2868,"posicaoMundial":16,"vitorias":1903,"derrotas":1057,"pais":"de","faccao":"Bizantinos","avatar":"https://avatars.steamstatic.com/eefa125e4e662af9600355746783166942b8a1ff_full.jpg"},
-    {"idExterno":"1754629","nick":"SalzZ_classicpro","elo":2854,"posicaoMundial":17,"vitorias":2176,"derrotas":1210,"pais":"ua","faccao":"Bengalis","avatar":"https://avatars.steamstatic.com/90b3c10eb0be8496eb004b8967c0afecd546a700_full.jpg"},
+    {"idExterno":"1754629","nick":"SalzZ_classicpro","elo":2860,"posicaoMundial":17,"vitorias":2179,"derrotas":1210,"pais":"ua","faccao":"Bengalis","avatar":"https://avatars.steamstatic.com/90b3c10eb0be8496eb004b8967c0afecd546a700_full.jpg"},
     {"idExterno":"16847348","nick":"ANKR.Blve","elo":2853,"posicaoMundial":18,"vitorias":968,"derrotas":842,"pais":"tw","faccao":"Italianos","avatar":"https://avatars.steamstatic.com/063a56c467c06059d09094377bf252035dfb8041_full.jpg"},
     {"idExterno":"1531083","nick":"Oni.FreakinAndy","elo":2842,"posicaoMundial":19,"vitorias":3200,"derrotas":1870,"pais":"at","faccao":"Coreanos","avatar":null},
     {"idExterno":"10748832","nick":"CC","elo":2831,"posicaoMundial":20,"vitorias":317,"derrotas":123,"pais":"cn","faccao":"Poloneses","avatar":"https://avatars.steamstatic.com/738615b6a407d15bd83a12bcf3c9ecf95426f1d9_full.jpg"},
