@@ -2501,6 +2501,11 @@
     "faccao": "Vikings",
     "faccaoEm": "2026-12-10T09:01:27.878Z"
   },
+  "2135484": {
+    "civId": 18,
+    "faccao": "Gurjaras",
+    "faccaoEm": "2026-12-13T18:00:59.377Z"
+  },
   "2135630": {
     "avatar": null,
     "avatarEm": "2026-12-10T15:01:38.264Z",
@@ -8690,9 +8695,9 @@
   "17346853": {
     "avatar": null,
     "avatarEm": "2026-12-06T15:01:29.956Z",
-    "civId": 34,
-    "faccao": "Portugueses",
-    "faccaoEm": "2026-12-06T15:01:29.956Z"
+    "civId": 6,
+    "faccao": "Búlgaros",
+    "faccaoEm": "2026-12-13T18:00:59.377Z"
   },
   "17355435": {
     "avatar": "https://avatars.steamstatic.com/38d900c289b47bac7ad5f9938d2ef692d75cf487_full.jpg",
@@ -11990,9 +11995,9 @@
   "25650172": {
     "avatar": null,
     "avatarEm": "2026-12-06T15:01:29.956Z",
-    "civId": 14,
-    "faccao": "Etíopes",
-    "faccaoEm": "2026-12-06T15:01:29.956Z"
+    "civId": 35,
+    "faccao": "Romanos",
+    "faccaoEm": "2026-12-13T18:00:59.377Z"
   },
   "25668032": {
     "avatar": null,

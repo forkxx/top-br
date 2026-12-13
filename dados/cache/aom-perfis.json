@@ -2419,7 +2419,7 @@
     "avatarEm": "2026-12-06T15:01:08.114Z",
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-06T15:01:08.114Z"
+    "faccaoEm": "2026-12-13T18:00:46.656Z"
   },
   "1075550416": {
     "avatar": "https://avatars.steamstatic.com/ff035e47aaa64cc1790bea90672993b821f10f97_full.jpg",
@@ -3284,6 +3284,11 @@
     "civId": 10,
     "faccao": "Kronos",
     "faccaoEm": "2026-12-13T12:00:51.510Z"
+  },
+  "1076259001": {
+    "civId": 19,
+    "faccao": "Susanoo",
+    "faccaoEm": "2026-12-13T18:00:46.656Z"
   },
   "1076266461": {
     "avatar": "https://avatars.steamstatic.com/cc1e7bae855916ef1e4b036c573a3bdd04a076e2_full.jpg",
