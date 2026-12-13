@@ -946,7 +946,7 @@
   "1073842938": {
     "civId": 7,
     "faccao": "Thor",
-    "faccaoEm": "2026-12-05T21:01:04.659Z"
+    "faccaoEm": "2026-12-13T00:00:51.289Z"
   },
   "1073845748": {
     "avatar": "https://avatars.steamstatic.com/c49bcf7293ff15510a68f8625369dc92443b261b_full.jpg",
@@ -1015,6 +1015,11 @@
     "civId": 10,
     "faccao": "Kronos",
     "faccaoEm": "2026-12-09T15:01:30.990Z"
+  },
+  "1073862892": {
+    "civId": 11,
+    "faccao": "Oranos",
+    "faccaoEm": "2026-12-13T00:00:51.289Z"
   },
   "1073865090": {
     "avatar": null,
@@ -1972,7 +1977,7 @@
   "1075053139": {
     "civId": 13,
     "faccao": "Freyr",
-    "faccaoEm": "2026-12-05T21:01:04.659Z"
+    "faccaoEm": "2026-12-13T00:00:51.289Z"
   },
   "1075059143": {
     "avatar": null,
@@ -4997,7 +5002,7 @@
   "1077200693": {
     "civId": 1,
     "faccao": "Zeus",
-    "faccaoEm": "2026-12-05T21:01:04.659Z"
+    "faccaoEm": "2026-12-13T00:00:51.289Z"
   },
   "1077202822": {
     "avatar": "https://avatars.steamstatic.com/791ad828f50e3ac4bd6f5ba7194fccdb6cf72818_full.jpg",
