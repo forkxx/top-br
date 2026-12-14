@@ -49,6 +49,18 @@ jobs:
         env:
           AGENDADA: ${{ (github.event_name == 'schedule' || inputs.agendada) && '--agendada' || '' }}
         run: node --experimental-strip-types scripts/coletar.ts $AGENDADA ${{ inputs.jogos }}
+      # Partidas 1v1 com adversário e ELO de cada uma (confrontos do perfil e cartão "Nêmesis",
+      # scripts/partidas.ts). Só quando a coleta gravou um snapshot novo; se falhar, o resto segue.
+      - name: Coletar partidas
+        if: steps.coleta.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          if git status --porcelain dados/snapshots | grep -q .; then
+            node --experimental-strip-types scripts/partidas.ts
+          else
+            echo "Sem snapshot novo: as partidas ficam para a próxima coleta."
+          fi
       - name: Reconstruir histórico do AoE4
         if: inputs.reconstruir_aoe4
         run: node --experimental-strip-types scripts/reconstruir-aoe4.ts

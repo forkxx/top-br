@@ -57,7 +57,7 @@ export function fotosInternacionais(jogoId: JogoId) {
 }
 
 /** Bandeira do país (4:3), ou a sigla numa pílula se não houver desenho. Sem país, nada. */
-function Bandeira({ pais, tamanho }: { pais: string | null; tamanho: number }) {
+export function Bandeira({ pais, tamanho }: { pais: string | null; tamanho: number }) {
   if (!pais) return null;
   const altura = Math.round(tamanho * 1.05);
   const largura = Math.round((altura * 4) / 3);

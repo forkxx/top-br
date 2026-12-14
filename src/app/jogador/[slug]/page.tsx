@@ -24,6 +24,8 @@ import { linksDaConta } from "@/lib/perfis-externos";
 import { linhaDoTempo } from "@/lib/linha-tempo";
 import { LinhaDoTempo } from "@/components/LinhaDoTempo";
 import { CompartilharPerfil } from "@/components/CompartilharPerfil";
+import { Confrontos } from "@/components/Confrontos";
+import { ALCANCE_DA_FONTE, confrontosDaConta } from "@/lib/partidas";
 
 export function generateStaticParams() {
   const todos = JOGADORES.filter((j) => contasDoJogador(j.id).length > 0).map((j) => ({ slug: j.slug }));
@@ -262,6 +264,7 @@ export default async function Page({ params }: PageProps<"/jogador/[slug]">) {
                   ) : null}
                 </div>
                 <LinhaDoTempo marcos={tempo.marcos} desde={tempo.desde} rotulo={jogo.rating} />
+                <Confrontos dados={confrontosDaConta(p.conta)} rotulo={jogo.rating} alcance={ALCANCE_DA_FONTE[jogo.id]} />
                 <div className="acoes">
                   <Link className="btn" href={hrefRanking(jogo.id)}>
                     Ranking de {jogo.sigla}

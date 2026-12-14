@@ -22,6 +22,8 @@ import {
   ROTULO_RELATORIO,
   urlPartidas,
   urlVitorias,
+  urlNemesis,
+  JOGOS_NEMESIS,
   type FormatoCartao,
   type ModeloCartao,
 } from "@/lib/cartoes-config";
@@ -260,6 +262,17 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
   if (JOGOS_VITORIAS.includes(j)) {
     itens.push(item("vitorias", "sem período", tres((f) => urlVitorias(j, f), `topbr-${j}-quem-mais-vence`)));
     itens.push(item("partidas", "sem período", tres((f) => urlPartidas(j, f), `topbr-${j}-quem-mais-joga`)));
+  }
+  // Nêmesis: semana ou mês (no período "24 horas" vale a semana, pouca partida para um confronto).
+  if (JOGOS_NEMESIS.includes(j)) {
+    const pn = periodo === "30d" ? "30d" : "7d";
+    itens.push(
+      item(
+        "nemesis",
+        pn === "30d" ? "30 dias" : "7 dias",
+        (["stories", "feed"] as const).map((f) => ({ id: f, rotulo: f === "stories" ? "Stories" : "Feed", src: urlNemesis(j, f, pn), arquivo: `topbr-${j}-nemesis-${NOME_PERIODO[pn]}-${f}.png` })),
+      ),
+    );
   }
   // Gerados na hora no navegador: abrem embaixo da grade.
   itens.push(item("carta", "gerada na hora", [], null));

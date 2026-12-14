@@ -1292,3 +1292,25 @@ td.num .var { justify-content: flex-end; }
 .pagina-404 h2 + .lista-sugestoes { margin-top: 2px; }
 .pagina-404 > .btn { justify-self: start; }
 .busca-404 + h2, .lista-sugestoes + .busca-404 { margin-top: 0; }
+
+/* Confrontos do perfil: contra quem mais ganhou e mais perdeu ELO */
+.confrontos { margin: 22px 0 8px; }
+.conf-titulo { font-size: 18px; margin: 0 0 10px; }
+.conf-titulo .meta { font: 400 13px var(--fonte-texto); text-transform: none; letter-spacing: 0; }
+.conf-periodos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.conf-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 12px; }
+.conf-coluna { border: 1px solid var(--line); border-top: 3px solid var(--cc); border-radius: 10px; background: var(--surface); padding: 12px 14px; }
+.conf-ganhou { --cc: var(--up); }
+.conf-perdeu { --cc: var(--down); }
+.conf-coluna h4 { margin: 0 0 8px; font: 700 13px var(--fonte-texto); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.conf-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.conf-item { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.conf-pais { flex: none; width: 1.6em; text-align: center; font-size: 20px; line-height: 1; }
+.conf-quem { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.conf-nick { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.conf-nick { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+.conf-quem small { color: var(--muted); font-size: 12px; }
+.conf-saldo { flex: none; font: 800 20px/1 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.conf-vazio { margin: 0; color: var(--muted); font-size: 14px; }
+.conf-vazio-geral, .conf-aviso { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; color: var(--muted); font-size: 14px; margin: 0; }
+.conf-nota { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
