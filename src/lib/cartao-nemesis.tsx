@@ -68,7 +68,7 @@ function Linha({ r, l, s, largura, i }: { r: Rivalidade; l: LinhaRanking; s: num
           <div style={{ display: "flex", fontSize: 17 * s, color: CLARO, flexShrink: 0 }}>{`#${l.atual.posicaoBR} BR`}</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 * s, minWidth: 0, fontSize: 19 * s, color: CLARO }}>
-          <div style={{ display: "flex", flexShrink: 0 }}>nêmesis:</div>
+          <div style={{ display: "flex", flexShrink: 0 }}>Nêmesis:</div>
           <Bandeira pais={n.pais} tamanho={20 * s} />
           <div style={{ display: "block", fontWeight: 700, color: "#fff", flexShrink: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nickDoCartao(n.nick)}</div>
           <div style={{ display: "flex", flexShrink: 0 }}>{`· ${n.vitorias}V ${n.derrotas}D`}</div>
