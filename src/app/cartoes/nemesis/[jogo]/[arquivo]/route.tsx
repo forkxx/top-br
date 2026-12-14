@@ -6,7 +6,7 @@ import { prepararFotosAvulsas } from "@/lib/fotos-cartao";
 import { ehJogoId } from "@/lib/jogos";
 
 // Cartões "Nêmesis BR" e "Nêmesis internacional" (o adversário brasileiro ou estrangeiro que mais tirou ELO
-// de cada brasileiro na semana ou no mês): stories e feed. Arquivo: <origem>-<formato>-<período>.png
+// de cada brasileiro na semana ou no mês): stories, feed e 16:9. Arquivo: <origem>-<formato>-<período>.png
 // (ex.: br-feed-7d.png). Só nos jogos com partidas na fonte (o SC2 fica de fora).
 export const dynamic = "force-static";
 
@@ -19,10 +19,10 @@ export function generateStaticParams() {
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/nemesis/[jogo]/[arquivo]">) {
   if (await cartoesAdiados("nemesis", params)) return cartaoAdiado();
   const { jogo, arquivo } = await params;
-  const m = /^(br|int)-(feed|stories)-(7d|30d)\.png$/.exec(arquivo);
+  const m = /^(br|int)-(feed|stories|horizontal)-(7d|30d)\.png$/.exec(arquivo);
   if (!m || !ehJogoId(jogo) || !JOGOS_COM_PARTIDAS.includes(jogo)) return new Response("Cartão não encontrado", { status: 404 });
   const origem = m[1] as OrigemNemesis;
-  const formato = m[2] as "feed" | "stories";
+  const formato = m[2] as "feed" | "stories" | "horizontal";
   const periodo = m[3] as "7d" | "30d";
   const dim = FORMATOS_NEMESIS.find((f) => f.id === formato)!;
   await Promise.all([prepararFotosAvulsas(rivalidadesDoCartao(jogo, periodo, origem).map((x) => x.l.jogador.fotoUrl)), prepararCamadas(jogo)]);

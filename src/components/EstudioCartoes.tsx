@@ -271,7 +271,7 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
         item(
           o === "br" ? "nemesis-br" : "nemesis-int",
           pn === "30d" ? "30 dias" : "7 dias",
-          (["stories", "feed"] as const).map((f) => ({ id: f, rotulo: f === "stories" ? "Stories" : "Feed", src: urlNemesis(j, o, f, pn), arquivo: `topbr-${j}-nemesis-${o}-${NOME_PERIODO[pn]}-${f}.png` })),
+          (["stories", "feed", "horizontal"] as const).map((f) => ({ id: f, rotulo: { stories: "Stories", feed: "Feed", horizontal: "16:9" }[f], src: urlNemesis(j, o, f, pn), arquivo: `topbr-${j}-nemesis-${o}-${NOME_PERIODO[pn]}-${f}.png` })),
         ),
       );
   }
