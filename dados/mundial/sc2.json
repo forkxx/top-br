@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-14T06:00:29.528Z",
+  "coletadoEm": "2026-12-14T09:00:31.750Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6721,"posicaoMundial":1,"vitorias":122,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-5","idPerfil":"235030","nick":"Clem","elo":6655,"posicaoMundial":2,"vitorias":32,"derrotas":12,"pais":"fr","faccao":"Terran","avatar":null},
@@ -29,6 +29,6 @@
     {"idExterno":"341391075","idPerfil":"341391075","nick":"iiiiiiiiiiii","elo":6015,"posicaoMundial":22,"vitorias":120,"derrotas":21,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-175","idPerfil":"196498","nick":"YoungYakov","elo":5970,"posicaoMundial":23,"vitorias":108,"derrotas":71,"pais":"ru","faccao":"Zerg","avatar":null},
     {"idExterno":"pro-56","idPerfil":"108245","nick":"SpeCial","elo":5967,"posicaoMundial":24,"vitorias":62,"derrotas":8,"pais":"mx","faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-45","idPerfil":"108521","nick":"SortOf","elo":5955,"posicaoMundial":25,"vitorias":117,"derrotas":26,"pais":"se","faccao":"Zerg","avatar":null}
+    {"idExterno":"pro-518293","idPerfil":"341220535","nick":"千年之狐","elo":5941,"posicaoMundial":25,"vitorias":66,"derrotas":13,"pais":"cn","faccao":"Terran","avatar":null}
   ]
 }
