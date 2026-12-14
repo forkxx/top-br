@@ -148,9 +148,3 @@ export function nemesisDoJogo(jogo: JogoId, contas: Conta[], periodo: PeriodoCon
 export function partidasAtualizadasEm(jogo: JogoId): string | null {
   return ARQUIVOS.get(jogo)?.atualizadoEm ?? null;
 }
-
-/** Bandeira em emoji a partir do código do país (ex.: "br" → 🇧🇷). */
-export function bandeiraEmoji(pais: string | null): string {
-  if (!pais || !/^[a-z]{2}$/i.test(pais)) return "🏳️";
-  return String.fromCodePoint(...[...pais.toUpperCase()].map((l) => 0x1f1e6 + l.charCodeAt(0) - 65));
-}

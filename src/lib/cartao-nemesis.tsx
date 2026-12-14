@@ -15,6 +15,7 @@ import {
   TituloDuplo,
   cartaoSemDados,
   estiloVidro,
+  nickDoCartao,
   paraCartao,
   rgba,
   rodapeTexto,
@@ -38,7 +39,7 @@ export const FORMATOS_NEMESIS: { id: FormatoNemesis; largura: number; altura: nu
 
 const TITULO: Record<PeriodoNemesis, string> = { "7d": "Nêmesis da semana", "30d": "Nêmesis do mês" };
 const JANELA: Record<PeriodoNemesis, string> = { "7d": "últimos 7 dias", "30d": "últimos 30 dias" };
-const MAXIMO: Record<FormatoNemesis, number> = { feed: 8, stories: 10 };
+const MAXIMO: Record<FormatoNemesis, number> = { feed: 8, stories: 8 };
 
 /** Rivalidades do cartão, com a linha do ranking de cada brasileiro (para foto e posição). */
 export function rivalidadesDoCartao(jogoId: JogoId, periodo: PeriodoNemesis, max = 10): { r: Rivalidade; l: LinhaRanking }[] {
@@ -63,7 +64,7 @@ function Linha({ r, l, s, largura, i }: { r: Rivalidade; l: LinhaRanking; s: num
         <div style={{ display: "flex", alignItems: "center", gap: 8 * s, minWidth: 0, fontSize: 19 * s, color: CLARO }}>
           <div style={{ display: "flex", flexShrink: 0 }}>nêmesis:</div>
           <Bandeira pais={n.pais} tamanho={20 * s} />
-          <div style={{ display: "block", fontWeight: 700, color: "#fff", flexShrink: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.nick}</div>
+          <div style={{ display: "block", fontWeight: 700, color: "#fff", flexShrink: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nickDoCartao(n.nick)}</div>
           <div style={{ display: "flex", flexShrink: 0 }}>{`· ${n.vitorias}V ${n.derrotas}D`}</div>
         </div>
       </div>
@@ -103,9 +104,9 @@ export function elementoNemesis({ jogoId, formato, periodo }: { jogoId: JogoId; 
         <div style={{ display: "flex" }}>{`Quem mais tirou ${jogo.rating} de cada brasileiro`}</div>
         <div style={{ display: "flex" }}>{`Saldo dos confrontos no 1v1 · ${JANELA[periodo]}`}</div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: (stories ? 12 : 7) * s }}>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: (stories ? 10 : 7) * s }}>
         {itens.map((x, k) => (
-          <Linha key={x.l.conta.id} r={x.r} l={x.l} s={stories ? 1.02 * s : 0.82} largura={largura} i={k + 1} />
+          <Linha key={x.l.conta.id} r={x.r} l={x.l} s={stories ? s : 0.82} largura={largura} i={k + 1} />
         ))}
       </div>
     </Moldura>
