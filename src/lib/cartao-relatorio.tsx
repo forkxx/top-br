@@ -1,7 +1,7 @@
 // Cartão geral "Relatório do dia" (ou "da semana" / "do mês", conforme o período escolhido no estúdio):
 // o mais importante da janela em todos os jogos num cartão
 // só, no fundo do cartão "Brasil no mundial". Cada jogo é uma linha zebrada com a barra da cor do
-// jogo à esquerda: selo e líder, e três caixas (mais ELO/MMR, maior alta e maior queda) com foto,
+// jogo à esquerda: selo e líder, e três caixas (mais ELO/MMR, menos ELO/MMR e maior queda) com foto,
 // nick e de → para. Os rótulos das caixas aparecem uma vez só no topo. Embaixo, as pílulas de quem
 // entrou e saiu do top 15 e os brasileiros no top 100/500 mundial.
 //
@@ -150,21 +150,22 @@ function Corta({ children, tamanho, cor = "#fff", peso = 600 }: { children: Reac
   );
 }
 
-type TipoCelula = "alta" | "queda" | "elo";
+type TipoCelula = "elo" | "menos" | "queda";
 
-const ROTULO: Record<TipoCelula, string> = { elo: "MAIS ELO/MMR", alta: "MAIOR ALTA", queda: "MAIOR QUEDA" };
-/** Ordem das células: o maior ganho de ELO/MMR primeiro. */
-const ORDEM_CELULAS: TipoCelula[] = ["elo", "alta", "queda"];
-const corDe = (tipo: TipoCelula) => (tipo === "queda" ? CAI : SOBE);
+const ROTULO: Record<TipoCelula, string> = { elo: "MAIS ELO/MMR", menos: "MENOS ELO/MMR", queda: "MAIOR QUEDA" };
+/** Ordem das células: o maior ganho de ELO/MMR, a maior perda de ELO/MMR e a maior queda de posição. */
+const ORDEM_CELULAS: TipoCelula[] = ["elo", "menos", "queda"];
+const corDe = (tipo: TipoCelula) => (tipo === "elo" ? SOBE : CAI);
 
 /** Uma das três células do jogo, numa caixa na cor do destaque: número grande, foto, nick embaixo e de → para. */
 function Celula({ tipo, r, jogo, D }: { tipo: TipoCelula; r: ResumoHoje; jogo: Jogo; D: Disposicao }) {
   const { p } = D;
-  const l = tipo === "alta" ? r.maiorAlta : tipo === "queda" ? r.maiorQueda : r.maisElo;
+  const l = tipo === "menos" ? r.menosElo : tipo === "queda" ? r.maiorQueda : r.maisElo;
   const cor = corDe(tipo);
-  const vazio = tipo === "alta" ? "Ninguém subiu" : tipo === "queda" ? "Ninguém caiu" : `Ninguém ganhou ${jogo.rating}`;
-  const valor = l ? (tipo === "elo" ? `+${l.variacaoElo}` : `${Math.abs(l.variacaoPosicao)}`) : "";
-  const dePara = l ? (tipo === "elo" ? `${l.elo - l.variacaoElo} → ${l.elo}` : `#${l.posicaoAnterior} → #${l.posicao}`) : "";
+  const vazio = tipo === "menos" ? `Ninguém perdeu ${jogo.rating}` : tipo === "queda" ? "Ninguém caiu" : `Ninguém ganhou ${jogo.rating}`;
+  const rating = tipo !== "queda";
+  const valor = l ? (tipo === "elo" ? `+${l.variacaoElo}` : tipo === "menos" ? `−${Math.abs(l.variacaoElo)}` : `${Math.abs(l.variacaoPosicao)}`) : "";
+  const dePara = l ? (rating ? `${l.elo - l.variacaoElo} → ${l.elo}` : `#${l.posicaoAnterior} → #${l.posicao}`) : "";
   return (
     <div
       style={{
@@ -184,7 +185,7 @@ function Celula({ tipo, r, jogo, D }: { tipo: TipoCelula; r: ResumoHoje; jogo: J
       {l ? (
         <div style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
           <div style={{ display: "flex", alignItems: "center", gap: 4 * p, color: cor, flexShrink: 0 }}>
-            {tipo === "elo" ? null : <Triangulo tamanho={22 * p} cor={cor} paraBaixo={tipo === "queda"} />}
+            {rating ? null : <Triangulo tamanho={22 * p} cor={cor} paraBaixo={tipo === "queda"} />}
             <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 46 * p, lineHeight: 1, textShadow: `0 0 ${14 * p}px ${rgba(cor, 0.55)}` }}>{valor}</div>
           </div>
           <Avatar l={l} tamanho={40 * p} />
@@ -479,7 +480,7 @@ const ranqueados = (n: number) => (n === 1 ? "1 brasileiro já ranqueado" : `${n
 
 /**
  * Painel de um jogo que acabou de virar a temporada: o líder BR de agora e o selo "TEMPORADA NOVA",
- * sem alta e queda (o ranking zerou e não há 24 h da temporada nova para comparar).
+ * sem as comparações (o ranking zerou e não há 24 h da temporada nova para comparar).
  */
 function PainelTemporadaNova({ r, D, largura, indice }: { r: ResumoHoje; D: Disposicao; largura: number; indice: number }) {
   const { p } = D;
@@ -608,11 +609,11 @@ export function legendaRelatorio(periodo: Periodo = "24h"): string {
   for (const r of rel.comDados) {
     const jogo = jogoDe(r);
     const linhas = [`\n🎮 ${jogo.nome}`];
-    const { maiorAlta: a, maiorQueda: q, maisElo: e } = r;
+    const { menosElo: m, maiorQueda: q, maisElo: e } = r;
     const lider = liderDoDia(r);
     if (lider) linhas.push(`👑 Líder: ${lider.l.nick}, ${lider.l.elo} ${jogo.rating}${lider.variacao === null ? "" : ` (${lider.variacao > 0 ? "+" : lider.variacao < 0 ? "−" : ""}${Math.abs(lider.variacao)} ${info.naJanela})`}`);
     linhas.push(e ? `⚡ Mais ${jogo.rating}: ${e.nick}, +${e.variacaoElo} (${e.elo - e.variacaoElo} → ${e.elo})` : `⚡ Ninguém ganhou ${jogo.rating}`);
-    linhas.push(a ? `📈 Maior alta: ${a.nick}, #${a.posicaoAnterior} → #${a.posicao} (subiu ${a.variacaoPosicao})` : "📈 Ninguém subiu");
+    linhas.push(m ? `🔻 Menos ${jogo.rating}: ${m.nick}, −${Math.abs(m.variacaoElo)} (${m.elo - m.variacaoElo} → ${m.elo})` : `🔻 Ninguém perdeu ${jogo.rating}`);
     linhas.push(q ? `📉 Maior queda: ${q.nick}, #${q.posicaoAnterior} → #${q.posicao} (caiu ${-q.variacaoPosicao})` : "📉 Ninguém caiu");
     if (r.entraram.length) linhas.push(`↗️ Entraram no top ${TOP_HOJE}: ${r.entraram.map((l) => `${l.nick} (#${l.posicao})`).join(", ")}`);
     if (r.sairam.length) linhas.push(`↘️ Saíram do top ${TOP_HOJE}: ${r.sairam.map((x) => `${x.nick} (${x.agora === null ? "fora do ranking" : `#${x.agora}`})`).join(", ")}`);

@@ -74,6 +74,8 @@ export interface ResumoHoje {
   maiorAlta: LinhaVisivel | null;
   maiorQueda: LinhaVisivel | null;
   maisElo: LinhaVisivel | null;
+  /** Quem mais perdeu ELO/MMR no período, entre todos os BRs com histórico (o espelho de maisElo). */
+  menosElo: LinhaVisivel | null;
   entraram: LinhaVisivel[];
   sairam: SaiuDoTop[];
   /** Quantos jogadores (com histórico) subiram, caíram e ficaram na mesma posição nas 24 h. */
@@ -116,6 +118,7 @@ export function resumoHoje(jogoId: JogoId, periodo: Periodo = "24h"): ResumoHoje
     maiorAlta: null,
     maiorQueda: null,
     maisElo: null,
+    menosElo: null,
     entraram: [],
     sairam: [],
     subiram: 0,
@@ -135,10 +138,12 @@ export function resumoHoje(jogoId: JogoId, periodo: Periodo = "24h"): ResumoHoje
   const alta = melhor((l) => l.variacaoPosicao);
   const queda = melhor((l) => -l.variacaoPosicao);
   // Mais ELO/MMR ganho: entre todos os BRs (TAMANHO_VARIACOES); as subidas e quedas de posição ficam no top 100.
-  const eloCru = rankingDoJogo(jogoId, periodo, TAMANHO_VARIACOES)
-    .filter((l) => !l.novo && !l.semHistorico)
-    .reduce<LinhaRanking | null>((m, l) => (m === null || l.variacaoElo > m.variacaoElo ? l : m), null);
+  // Menos ELO/MMR: o mesmo universo, quem mais perdeu.
+  const comHistorico = rankingDoJogo(jogoId, periodo, TAMANHO_VARIACOES).filter((l) => !l.novo && !l.semHistorico);
+  const eloCru = comHistorico.reduce<LinhaRanking | null>((m, l) => (m === null || l.variacaoElo > m.variacaoElo ? l : m), null);
+  const menosCru = comHistorico.reduce<LinhaRanking | null>((m, l) => (m === null || l.variacaoElo < m.variacaoElo ? l : m), null);
   const elo = eloCru ? paraVisivel(eloCru, periodo) : null;
+  const menos = menosCru ? paraVisivel(menosCru, periodo) : null;
 
   const entraram = linhas.filter((l) => l.posicao <= TOP_HOJE && (l.posicaoAnterior === null || l.posicaoAnterior > TOP_HOJE));
   const agoraPorConta = new Map(atual.entradas.map((e) => [e.contaId, e.posicaoBR]));
@@ -165,6 +170,7 @@ export function resumoHoje(jogoId: JogoId, periodo: Periodo = "24h"): ResumoHoje
     maiorAlta: alta && alta.variacaoPosicao > 0 ? alta : null,
     maiorQueda: queda && queda.variacaoPosicao < 0 ? queda : null,
     maisElo: elo && elo.variacaoElo > 0 ? elo : null,
+    menosElo: menos && menos.variacaoElo < 0 ? menos : null,
     entraram,
     sairam,
     subiram: veteranos.filter((l) => l.variacaoPosicao > 0).length,
