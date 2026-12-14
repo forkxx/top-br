@@ -26,6 +26,13 @@ let motor: Promise<void> | null = null;
 let fontes: Promise<Fonte[]> | null = null;
 const jogos = new Map<JogoId, DadosCartaoJogo>();
 const jogosEmCarga = new Map<JogoId, Promise<DadosCartaoJogo>>();
+/**
+ * Versão dos cartões no ar (o `geradoEm` de cartoes.json) com que cada jogo foi carregado. Quando
+ * sai uma coleta nova, a página aberta baixa os dados de novo em vez de seguir com os da memória.
+ */
+const versaoDoJogo = new Map<JogoId, string>();
+const versaoDasFotos = new Map<JogoId, string>();
+const naUrl = (versao: string) => (versao ? `?v=${encodeURIComponent(versao)}` : "");
 const fotos = new Map<string, string | null>();
 
 async function baixar(caminho: string) {
@@ -66,10 +73,12 @@ function carregarFontes() {
   return fontes;
 }
 
-function carregarJogo(jogoId: JogoId) {
+function carregarJogo(jogoId: JogoId, versao = "") {
+  if (versao && versaoDoJogo.get(jogoId) !== versao) jogosEmCarga.delete(jogoId);
   let p = jogosEmCarga.get(jogoId);
   if (!p) {
-    p = baixar(`/cartoes/dados/${jogoId}.json`)
+    if (versao) versaoDoJogo.set(jogoId, versao);
+    p = baixar(`/cartoes/dados/${jogoId}.json${naUrl(versao)}`)
       .then((r) => r.json() as Promise<DadosCartaoJogo>)
       .then(async (d) => {
         // Ícones das raças: o JSON traz o caminho; o Satori precisa da imagem embutida.
@@ -105,10 +114,12 @@ function carregarJogo(jogoId: JogoId) {
 const fotosEmCarga = new Map<JogoId, Promise<void>>();
 
 /** Fotos conferidas e embutidas no build (as mesmas dos PNGs); só baixadas quando o jogador tem foto. */
-function carregarFotos(jogoId: JogoId) {
+function carregarFotos(jogoId: JogoId, versao = "") {
+  if (versao && versaoDasFotos.get(jogoId) !== versao) fotosEmCarga.delete(jogoId);
   let p = fotosEmCarga.get(jogoId);
   if (!p) {
-    p = baixar(`/cartoes/dados/${jogoId}-fotos.json`)
+    if (versao) versaoDasFotos.set(jogoId, versao);
+    p = baixar(`/cartoes/dados/${jogoId}-fotos.json${naUrl(versao)}`)
       .then((r) => r.json() as Promise<Record<string, string>>)
       .then((d) => {
         for (const [url, dado] of Object.entries(d)) fotos.set(url, dado);
@@ -183,17 +194,17 @@ async function svgParaPng(svg: string, largura: number, altura: number): Promise
 }
 
 /** Legenda sugerida para o cartão, igual à do estúdio. */
-export async function legendaGerada(jogoId: JogoId, slug: string) {
-  await carregarJogo(jogoId);
+export async function legendaGerada(jogoId: JogoId, slug: string, versao = "") {
+  await carregarJogo(jogoId, versao);
   return legendaCarta(jogoId, slug);
 }
 
 /** Gera o PNG do cartão do jogador. null se o jogador não estiver no ranking do jogo. */
-export async function gerarCartao(jogoId: JogoId, slug: string): Promise<Blob | null> {
-  const [, dados] = await Promise.all([carregarFontes(), carregarJogo(jogoId)]);
+export async function gerarCartao(jogoId: JogoId, slug: string, versao = ""): Promise<Blob | null> {
+  const [, dados] = await Promise.all([carregarFontes(), carregarJogo(jogoId, versao)]);
   const linha = dados.ranking["7d"].find((l) => l.jogador.slug === slug);
   if (!linha) return null;
-  if (linha.jogador.fotoUrl) await carregarFotos(jogoId);
+  if (linha.jogador.fotoUrl) await carregarFotos(jogoId, versao);
   const elemento = elementoCarta({ jogoId, slug });
   if (!elemento) return null;
   const { largura, altura } = CARTA;

@@ -117,10 +117,15 @@ export function useColetas() {
     const id = window.setInterval(conferir, INTERVALO_MS);
     const aoVoltar = () => document.visibilityState === "visible" && conferir();
     document.addEventListener("visibilitychange", aoVoltar);
+    // No celular o navegador pode congelar a aba e devolvê-la da memória (bfcache) sem
+    // "visibilitychange"; o "pageshow" com `persisted` cobre esse caso.
+    const aoRestaurar = (e: PageTransitionEvent) => e.persisted && conferir();
+    window.addEventListener("pageshow", aoRestaurar);
     return () => {
       vivo = false;
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", aoVoltar);
+      window.removeEventListener("pageshow", aoRestaurar);
     };
   }, []);
   return { ultima, cartoes, conferido };

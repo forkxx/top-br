@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
 import { LOGO_CHEVRONS, LOGO_SOMBRA } from "@/lib/marca";
 import { pintarHexagonos } from "@/lib/fundo-hex";
+import { useVersaoCartoes } from "./PilulaColeta";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const TOP = 15;
@@ -201,12 +202,13 @@ function abrirImagem(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** Foto e ícone da raça de cada jogador da animação, por id da conta. Falhas viram o "?". */
-async function carregarImagens(d: DadosAnimacao): Promise<Imagens> {
+async function carregarImagens(d: DadosAnimacao, versao: string): Promise<Imagens> {
   const saida: Imagens = new Map();
   let fotos: Record<string, string> = {};
   if (d.jogadores.some((j) => j.fotoUrl)) {
     try {
-      const r = await fetch(`${BASE}/cartoes/dados/${d.jogoId}-fotos.json`);
+      // Com a versão dos cartões no ar, o navegador não usa o JSON de fotos de uma coleta anterior.
+      const r = await fetch(`${BASE}/cartoes/dados/${d.jogoId}-fotos.json${versao ? `?v=${encodeURIComponent(versao)}` : ""}`);
       if (r.ok) fotos = await r.json();
     } catch {
       // segue sem fotos
@@ -1085,13 +1087,14 @@ const AVISO_SEM_VIDEO =
 const espera = () => new Promise((r) => setTimeout(r, 0));
 
 export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
+  const versao = useVersaoCartoes();
   const [formato, setFormato] = useState<Formato>("stories");
   const [status, setStatus] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const previa = useRef<HTMLCanvasElement>(null);
   // Fotos carregadas uma vez por animação (a prévia e as exportações esperam por elas).
   const [emCarga] = useState(() =>
-    typeof window === "undefined" || dados.indisponivel ? Promise.resolve<Imagens>(new Map()) : carregarImagens(dados),
+    typeof window === "undefined" || dados.indisponivel ? Promise.resolve<Imagens>(new Map()) : carregarImagens(dados, versao ?? ""),
   );
   // O estúdio só existe no navegador (depende da URL), então dá para checar o suporte a vídeo já aqui.
   const [webm] = useState(() => (typeof window === "undefined" ? null : tipoGravador(MIMES_WEBM)));

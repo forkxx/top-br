@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ModeloGerado } from "@/lib/gerador-cartao";
 import type { JogoId, Periodo } from "@/lib/tipos";
+import { useVersaoCartoes } from "./PilulaColeta";
 
 // Cartões de jogador gerados na hora, no navegador. O gerador (e o motor de ~1,4 MB) só é
 // baixado na primeira vez que um cartão é pedido.
@@ -12,9 +13,13 @@ const carregar = () => import("@/lib/gerador-cartao");
 type Estado = { fase: "parado" | "gerando" | "erro" } | { fase: "pronto"; blob: Blob; url: string };
 
 /** Gera o PNG do cartão enquanto `ativo` (a prévia do estúdio gera assim que aparece). */
-function useCartao(jogo: JogoId, slug: string, periodo: Periodo, modelo: ModeloGerado, ativo: boolean) {
+function useCartao(jogo: JogoId, slug: string, periodo: Periodo, modelo: ModeloGerado, ligado: boolean) {
   const [pedido, setPedido] = useState(0);
-  const chave = `${jogo}|${slug}|${periodo}|${modelo}|${pedido}`;
+  // Versão dos cartões no ar: quando sai uma coleta nova, o cartão é gerado de novo com os dados
+  // novos, sem precisar recarregar a página. No estúdio é null enquanto confere; fora dele, "".
+  const versao = useVersaoCartoes();
+  const ativo = ligado && versao !== null;
+  const chave = `${jogo}|${slug}|${periodo}|${modelo}|${pedido}|${versao}`;
   // O resultado guarda a chave do pedido: enquanto não bate com a atual, o cartão está sendo gerado.
   const [resultado, setResultado] = useState<{ chave: string; estado: Estado }>({ chave: "", estado: { fase: "parado" } });
   useEffect(() => {
@@ -22,7 +27,7 @@ function useCartao(jogo: JogoId, slug: string, periodo: Periodo, modelo: ModeloG
     let vivo = true;
     let url = "";
     carregar()
-      .then((g) => g.gerarCartao(jogo, slug))
+      .then((g) => g.gerarCartao(jogo, slug, versao ?? ""))
       .then((blob) => {
         if (!vivo) return;
         if (!blob) return setResultado({ chave, estado: { fase: "erro" } });
@@ -34,8 +39,8 @@ function useCartao(jogo: JogoId, slug: string, periodo: Periodo, modelo: ModeloG
       vivo = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [jogo, slug, periodo, modelo, ativo, chave]);
-  const estado: Estado = !ativo || !slug ? { fase: "parado" } : resultado.chave === chave ? resultado.estado : { fase: "gerando" };
+  }, [jogo, slug, periodo, modelo, ativo, chave, versao]);
+  const estado: Estado = !ligado || !slug ? { fase: "parado" } : !ativo ? { fase: "gerando" } : resultado.chave === chave ? resultado.estado : { fase: "gerando" };
   return { estado, tentarDeNovo: () => setPedido((n) => n + 1) };
 }
 
@@ -197,19 +202,21 @@ export function GerarCartaoPerfil({
 }
 
 /** Legenda do cartão de jogador, calculada no navegador com os mesmos dados do cartão. */
-export function useLegendaGerada(jogo: JogoId, slug: string, periodo: Periodo, modelo: ModeloGerado, ativo: boolean) {
-  const chave = `${jogo}|${slug}|${periodo}|${modelo}`;
+export function useLegendaGerada(jogo: JogoId, slug: string, periodo: Periodo, modelo: ModeloGerado, ligado: boolean) {
+  const versao = useVersaoCartoes();
+  const ativo = ligado && versao !== null;
+  const chave = `${jogo}|${slug}|${periodo}|${modelo}|${versao}`;
   const [legenda, setLegenda] = useState({ chave: "", texto: "" });
   useEffect(() => {
     if (!ativo || !slug) return;
     let vivo = true;
     carregar()
-      .then((g) => g.legendaGerada(jogo, slug))
+      .then((g) => g.legendaGerada(jogo, slug, versao ?? ""))
       .then((texto) => vivo && setLegenda({ chave, texto }))
       .catch(() => vivo && setLegenda({ chave, texto: "" }));
     return () => {
       vivo = false;
     };
-  }, [jogo, slug, periodo, modelo, ativo, chave]);
+  }, [jogo, slug, periodo, modelo, ativo, chave, versao]);
   return ativo && legenda.chave === chave ? legenda.texto : "";
 }
