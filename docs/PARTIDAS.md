@@ -9,8 +9,10 @@ Daí saem:
 
 - a seção **Confrontos** do perfil (`src/components/Confrontos.tsx`): contra quem o jogador mais ganhou e
   mais perdeu ELO em 7 dias, 30 dias, 1 ano e todo o histórico guardado;
-- o cartão **Nêmesis** (`src/lib/cartao-nemesis.tsx`, `/cartoes/nemesis/<jogo>/<feed|stories>-<7d|30d>.png`):
-  para cada brasileiro do ranking, o adversário que mais tirou ELO dele no período.
+- os cartões **Nêmesis BR** e **Nêmesis internacional** (`src/lib/cartao-nemesis.tsx`, `/cartoes/nemesis/<jogo>/<br|int>-<feed|stories>-<7d|30d>.png`):
+  para cada brasileiro do ranking, o adversário brasileiro (ou estrangeiro) que mais tirou ELO dele no período.
+
+No perfil, os confrontos têm o filtro Todos / Brasil / Internacional (país do adversário na fonte; sem país conta como internacional).
 
 ## O que cada fonte permite
 

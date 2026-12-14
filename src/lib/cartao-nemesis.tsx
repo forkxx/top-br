@@ -1,4 +1,4 @@
-// Cartão "Nêmesis": para cada brasileiro do ranking, o adversário (brasileiro ou estrangeiro) que mais
+// Cartões "Nêmesis BR" e "Nêmesis internacional": para cada brasileiro do ranking, o adversário brasileiro (ou estrangeiro) que mais
 // tirou ELO dele no 1v1 na semana ou no mês; as maiores perdas primeiro. Os dados vêm da coleta de
 // partidas (dados/partidas/<jogo>.json, ver src/lib/partidas.ts). Feed 1:1 e stories 9:16.
 // O SC2 fica de fora: a ladder da CBSC2 não informa as partidas.
@@ -23,6 +23,10 @@ import {
 import { Bandeira } from "./cartao-internacional";
 import { buscarJogo } from "./jogos";
 import { JOGOS_COM_PARTIDAS, nemesisDoJogo, type Rivalidade } from "./partidas";
+
+/** Cartões separados: o brasileiro ("br") e o estrangeiro ("int") que mais tirou ELO de cada brasileiro. */
+export type OrigemNemesis = "br" | "int";
+export const ORIGENS_NEMESIS: OrigemNemesis[] = ["br", "int"];
 import { rankingDoJogo, TAMANHO_AMPLIADO } from "./ranking";
 import type { JogoId, LinhaRanking } from "./tipos";
 
@@ -37,16 +41,18 @@ export const FORMATOS_NEMESIS: { id: FormatoNemesis; largura: number; altura: nu
   { id: "feed", largura: 1080, altura: 1080 },
 ];
 
-const TITULO: Record<PeriodoNemesis, string> = { "7d": "Nêmesis da semana", "30d": "Nêmesis do mês" };
+const TITULO: Record<PeriodoNemesis, string> = { "7d": "da semana", "30d": "do mês" };
+const NOME: Record<OrigemNemesis, string> = { br: "Nêmesis BR", int: "Nêmesis internacional" };
+const QUEM: Record<OrigemNemesis, string> = { br: "O brasileiro que mais tirou", int: "O estrangeiro que mais tirou" };
 const JANELA: Record<PeriodoNemesis, string> = { "7d": "últimos 7 dias", "30d": "últimos 30 dias" };
-const MAXIMO: Record<FormatoNemesis, number> = { feed: 8, stories: 8 };
+const MAXIMO: Record<FormatoNemesis, number> = { feed: 8, stories: 7 };
 
 /** Rivalidades do cartão, com a linha do ranking de cada brasileiro (para foto e posição). */
-export function rivalidadesDoCartao(jogoId: JogoId, periodo: PeriodoNemesis, max = 10): { r: Rivalidade; l: LinhaRanking }[] {
+export function rivalidadesDoCartao(jogoId: JogoId, periodo: PeriodoNemesis, origem: OrigemNemesis, max = 10): { r: Rivalidade; l: LinhaRanking }[] {
   if (!JOGOS_COM_PARTIDAS.includes(jogoId)) return [];
   const linhas = rankingDoJogo(jogoId, "7d", TAMANHO_AMPLIADO);
   const porConta = new Map(linhas.map((l) => [l.conta.id, l]));
-  return nemesisDoJogo(jogoId, linhas.map((l) => l.conta), periodo, max).map((r) => ({ r, l: porConta.get(r.conta.id)! }));
+  return nemesisDoJogo(jogoId, linhas.map((l) => l.conta), periodo, origem, max).map((r) => ({ r, l: porConta.get(r.conta.id)! }));
 }
 
 function Linha({ r, l, s, largura, i }: { r: Rivalidade; l: LinhaRanking; s: number; largura: number; i: number }) {
@@ -76,10 +82,10 @@ function Linha({ r, l, s, largura, i }: { r: Rivalidade; l: LinhaRanking; s: num
   );
 }
 
-export function elementoNemesis({ jogoId, formato, periodo }: { jogoId: JogoId; formato: FormatoNemesis; periodo: PeriodoNemesis }) {
+export function elementoNemesis({ jogoId, formato, periodo, origem }: { jogoId: JogoId; formato: FormatoNemesis; periodo: PeriodoNemesis; origem: OrigemNemesis }) {
   const jogo = buscarJogo(jogoId)!;
   const dim = FORMATOS_NEMESIS.find((f) => f.id === formato)!;
-  const itens = rivalidadesDoCartao(jogoId, periodo, MAXIMO[formato]).map((x) => ({ ...x, l: paraCartao(x.l) }));
+  const itens = rivalidadesDoCartao(jogoId, periodo, origem, MAXIMO[formato]).map((x) => ({ ...x, l: paraCartao(x.l) }));
   if (!itens.length) {
     return cartaoSemDados(jogo, dim.largura, dim.altura, {
       texto: JOGOS_COM_PARTIDAS.includes(jogoId) ? "Sem partidas guardadas ainda" : "A fonte não informa as partidas",
@@ -99,9 +105,9 @@ export function elementoNemesis({ jogoId, formato, periodo }: { jogoId: JogoId; 
       rodapeDireita={rodapeTexto(jogo)}
     >
       <Cabeca jogo={jogo} s={s} direita="1v1" />
-      <TituloDuplo texto={TITULO[periodo]} tamanho={stories ? 96 : 66} jogo={jogo} margem={`${16 * s}px 0 ${8 * s}px`} />
+      <TituloDuplo texto={stories ? NOME[origem] : `${NOME[origem]} ${TITULO[periodo]}`} resto={stories ? TITULO[periodo] : undefined} tamanho={stories ? 92 : 66} jogo={jogo} margem={`${16 * s}px 0 ${8 * s}px`} />
       <div style={{ display: "flex", flexDirection: "column", fontSize: 21 * s, color: rgba("#ffffff", 0.72), lineHeight: 1.3, marginBottom: 16 * s }}>
-        <div style={{ display: "flex" }}>{`Quem mais tirou ${jogo.rating} de cada brasileiro`}</div>
+        <div style={{ display: "flex" }}>{`${QUEM[origem]} ${jogo.rating} de cada brasileiro`}</div>
         <div style={{ display: "flex" }}>{`Saldo dos confrontos no 1v1 · ${JANELA[periodo]}`}</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: (stories ? 10 : 7) * s }}>

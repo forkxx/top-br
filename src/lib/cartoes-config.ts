@@ -3,8 +3,8 @@
 
 import type { JogoId, Periodo } from "./tipos";
 
-export type ModeloCartao = "relatorio" | "abertura" | "total" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "vitorias" | "partidas" | "nemesis" | "carta" | "animacao" | "animacao-internacional";
-export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "total" | "animacao" | "animacao-internacional" | "internacional" | "vitorias" | "partidas" | "nemesis">;
+export type ModeloCartao = "relatorio" | "abertura" | "total" | "capa" | "top10" | "internacional" | "subiu" | "caiu" | "vitorias" | "partidas" | "nemesis-br" | "nemesis-int" | "carta" | "animacao" | "animacao-internacional";
+export type ModeloRanking = Exclude<ModeloCartao, "relatorio" | "carta" | "capa" | "abertura" | "total" | "animacao" | "animacao-internacional" | "internacional" | "vitorias" | "partidas" | "nemesis-br" | "nemesis-int">;
 /** Modelos feitos para um jogador só (o estúdio mostra a lista de jogadores). */
 export const MODELOS_DE_JOGADOR: ModeloCartao[] = ["carta"];
 export type FormatoCartao = "stories" | "feed" | "horizontal";
@@ -20,7 +20,8 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
   { id: "caiu", rotulo: "Maiores quedas" },
   { id: "vitorias", rotulo: "Quem mais vence" },
   { id: "partidas", rotulo: "Quem mais joga" },
-  { id: "nemesis", rotulo: "Nêmesis" },
+  { id: "nemesis-br", rotulo: "Nêmesis BR" },
+  { id: "nemesis-int", rotulo: "Nêmesis internacional" },
   { id: "carta", rotulo: "Carta do jogador" },
   { id: "animacao", rotulo: "Top 15 em animação (MP4, Shorts e WebM)" },
   { id: "animacao-internacional", rotulo: "Top 15 internacional em animação (inglês · MP4, Shorts e WebM)" },
@@ -28,7 +29,7 @@ export const MODELOS: { id: ModeloCartao; rotulo: string }[] = [
 
 /** Modelos de ranking, que saem nos três formatos (stories, feed e horizontal 16:9). Os de jogador e a capa têm formatos próprios. */
 export const MODELOS_RANKING = MODELOS.filter(
-  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "total" && m.id !== "animacao" && m.id !== "animacao-internacional" && m.id !== "internacional" && m.id !== "vitorias" && m.id !== "partidas" && m.id !== "nemesis",
+  (m): m is { id: ModeloRanking; rotulo: string } => !MODELOS_DE_JOGADOR.includes(m.id) && m.id !== "relatorio" && m.id !== "capa" && m.id !== "abertura" && m.id !== "total" && m.id !== "animacao" && m.id !== "animacao-internacional" && m.id !== "internacional" && m.id !== "vitorias" && m.id !== "partidas" && m.id !== "nemesis-br" && m.id !== "nemesis-int",
 );
 
 /** Modelos que também saem no geral, com todos os jogos juntos ("todos" no lugar do jogo). */
@@ -133,7 +134,7 @@ export const ROTULO_RELATORIO: Record<Periodo, string> = { "24h": "Relatório do
 /** Jogos com partidas na fonte (adversário e ELO de cada partida): os únicos com o cartão "Nêmesis". O SC2 fica de fora. */
 export const JOGOS_NEMESIS: JogoId[] = ["wc3", "aoe4", "aoe2", "aom"];
 
-/** Cartão "Nêmesis": o adversário que mais tirou ELO de cada brasileiro na semana (7d) ou no mês (30d). Stories e feed. */
-export function urlNemesis(jogo: JogoId, formato: "feed" | "stories", periodo: "7d" | "30d") {
-  return `${BASE}/cartoes/nemesis/${jogo}/${formato}-${periodo}.png`;
+/** Cartões "Nêmesis BR" e "Nêmesis internacional": o adversário brasileiro ou estrangeiro que mais tirou ELO de cada brasileiro na semana (7d) ou no mês (30d). Stories e feed. */
+export function urlNemesis(jogo: JogoId, origem: "br" | "int", formato: "feed" | "stories", periodo: "7d" | "30d") {
+  return `${BASE}/cartoes/nemesis/${jogo}/${origem}-${formato}-${periodo}.png`;
 }

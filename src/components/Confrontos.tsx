@@ -5,8 +5,15 @@
 
 import { useState } from "react";
 import Link from "./LinkIntencao";
-import type { Adversario, ConfrontosConta } from "@/lib/partidas";
+import type { Adversario, ConfrontosConta, OrigemAdversario } from "@/lib/partidas";
 import { PERIODOS_CONFRONTO, type PeriodoConfronto } from "@/lib/formato-partidas";
+
+const ORIGENS: { id: OrigemAdversario; rotulo: string }[] = [
+  { id: "todos", rotulo: "Todos" },
+  { id: "br", rotulo: "Brasil" },
+  { id: "int", rotulo: "Internacional" },
+];
+const CONTRA: Record<OrigemAdversario, string> = { todos: "", br: " de brasileiros", int: " de estrangeiros" };
 
 const data = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" });
 
@@ -62,6 +69,7 @@ function Coluna({ titulo, lista, vazio, rotulo, tipo }: { titulo: string; lista:
 
 export function Confrontos({ dados, rotulo, alcance }: { dados: ConfrontosConta; rotulo: string; alcance: string }) {
   const [periodo, setPeriodo] = useState<PeriodoConfronto>("7d");
+  const [origem, setOrigem] = useState<OrigemAdversario>("todos");
   const titulo = (
     <h3 className="conf-titulo">
       Confrontos <span className="meta">· contra quem mais ganhou e mais perdeu {rotulo} no 1v1</span>
@@ -79,7 +87,8 @@ export function Confrontos({ dados, rotulo, alcance }: { dados: ConfrontosConta;
       </div>
     );
   }
-  const p = dados.periodos.find((x) => x.periodo === periodo)!;
+  const per = dados.periodos.find((x) => x.periodo === periodo)!;
+  const p = { ...per.por[origem], parcialDesde: per.parcialDesde };
   return (
     <div className="confrontos">
       {titulo}
@@ -90,16 +99,24 @@ export function Confrontos({ dados, rotulo, alcance }: { dados: ConfrontosConta;
           </button>
         ))}
       </div>
+      <div className="conf-periodos conf-origens" role="group" aria-label="Adversários">
+        {ORIGENS.map((o) => (
+          <button key={o.id} type="button" className="chip" aria-pressed={o.id === origem} onClick={() => setOrigem(o.id)}>
+            {o.rotulo}
+            <small>{per.por[o.id].partidas}</small>
+          </button>
+        ))}
+      </div>
       {p.partidas === 0 ? (
-        <p className="conf-vazio conf-vazio-geral">Nenhuma partida 1v1 ranqueada guardada neste período.</p>
+        <p className="conf-vazio conf-vazio-geral">Nenhuma partida 1v1 ranqueada{CONTRA[origem] ? ` contra${CONTRA[origem].replace(" de", "")}` : ""} guardada neste período.</p>
       ) : (
         <div className="conf-grade">
-          <Coluna titulo={`Mais ganhou ${rotulo} contra`} lista={p.ganhou} vazio={`Não ganhou ${rotulo} de ninguém no período.`} rotulo={rotulo} tipo="ganhou" />
-          <Coluna titulo={`Mais perdeu ${rotulo} contra`} lista={p.perdeu} vazio={`Não perdeu ${rotulo} para ninguém no período.`} rotulo={rotulo} tipo="perdeu" />
+          <Coluna titulo={`Mais ganhou ${rotulo} contra`} lista={p.ganhou} vazio={`Não ganhou ${rotulo} de ${origem === "todos" ? "ninguém" : origem === "br" ? "nenhum brasileiro" : "nenhum estrangeiro"} no período.`} rotulo={rotulo} tipo="ganhou" />
+          <Coluna titulo={`Mais perdeu ${rotulo} contra`} lista={p.perdeu} vazio={`Não perdeu ${rotulo} para ${origem === "todos" ? "ninguém" : origem === "br" ? "nenhum brasileiro" : "nenhum estrangeiro"} no período.`} rotulo={rotulo} tipo="perdeu" />
         </div>
       )}
       <p className="conf-nota meta">
-        {p.partidas > 0 ? `${p.partidas} ${p.partidas === 1 ? "partida" : "partidas"} no período. ` : ""}
+        {p.partidas > 0 ? `${p.partidas} ${p.partidas === 1 ? "partida" : "partidas"}${CONTRA[origem] ? ` contra${CONTRA[origem].replace(" de", "")}` : ""} no período. ` : ""}
         {p.parcialDesde ? `Histórico guardado desde ${data(p.parcialDesde)}: o período ainda não está completo. ` : ""}
         {alcance} Atualizado em {data(dados.atualizadoEm)}.
       </p>

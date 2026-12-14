@@ -266,13 +266,14 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
   // Nêmesis: semana ou mês (no período "24 horas" vale a semana, pouca partida para um confronto).
   if (JOGOS_NEMESIS.includes(j)) {
     const pn = periodo === "30d" ? "30d" : "7d";
-    itens.push(
-      item(
-        "nemesis",
-        pn === "30d" ? "30 dias" : "7 dias",
-        (["stories", "feed"] as const).map((f) => ({ id: f, rotulo: f === "stories" ? "Stories" : "Feed", src: urlNemesis(j, f, pn), arquivo: `topbr-${j}-nemesis-${NOME_PERIODO[pn]}-${f}.png` })),
-      ),
-    );
+    for (const o of ["br", "int"] as const)
+      itens.push(
+        item(
+          o === "br" ? "nemesis-br" : "nemesis-int",
+          pn === "30d" ? "30 dias" : "7 dias",
+          (["stories", "feed"] as const).map((f) => ({ id: f, rotulo: f === "stories" ? "Stories" : "Feed", src: urlNemesis(j, o, f, pn), arquivo: `topbr-${j}-nemesis-${o}-${NOME_PERIODO[pn]}-${f}.png` })),
+        ),
+      );
   }
   // Gerados na hora no navegador: abrem embaixo da grade.
   itens.push(item("carta", "gerada na hora", [], null));

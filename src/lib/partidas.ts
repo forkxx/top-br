@@ -58,11 +58,20 @@ export interface Adversario {
   derrotas: number;
 }
 
-export interface ConfrontosPeriodo {
-  periodo: PeriodoConfronto;
+/** Filtro dos adversários: todos, só brasileiros ou só estrangeiros (país da fonte; sem país conta como estrangeiro). */
+export type OrigemAdversario = "todos" | "br" | "int";
+export const ORIGENS: OrigemAdversario[] = ["todos", "br", "int"];
+
+export interface ListaConfrontos {
   partidas: number;
   ganhou: Adversario[];
   perdeu: Adversario[];
+}
+
+export interface ConfrontosPeriodo {
+  periodo: PeriodoConfronto;
+  /** Por origem do adversário. */
+  por: Record<OrigemAdversario, ListaConfrontos>;
   /** O histórico guardado começa depois do início do período: vale só desde essa data (ISO). */
   parcialDesde: string | null;
 }
@@ -83,6 +92,8 @@ function adversario(a: ArquivoPartidas, jogo: JogoId, c: Confronto): Adversario 
     derrotas: c.derrotas,
   };
 }
+
+const paisDoRival = (a: ArquivoPartidas, jogo: JogoId, c: Confronto) => paisExibido(jogo, a.rivais[c.rival][0], a.rivais[c.rival][2]);
 
 /** Partidas guardadas da conta (com as das outras contas da mesma pessoa) e desde quando valem. */
 function partidasDaConta(a: ArquivoPartidas, conta: Conta): { p: PartidaGuardada[]; desde: string | null } | null {
@@ -106,13 +117,19 @@ export function confrontosDaConta(conta: Conta, max = 3): ConfrontosConta {
   const desdeS = dados.desde ? Date.parse(dados.desde) / 1000 : null;
   const periodos = PERIODOS_CONFRONTO.map(({ id, dias }) => {
     const inicio = inicioDoPeriodo(refS, dias);
-    const lista = confrontos(dados.p, inicio);
-    const { ganhou, perdeu } = extremos(lista, max);
+    const todos = confrontos(dados.p, inicio);
+    const ehBr = (c: Confronto) => paisDoRival(a, conta.jogoId, c) === "br";
+    const montar = (lista: Confronto[]): ListaConfrontos => {
+      const { ganhou, perdeu } = extremos(lista, max);
+      return {
+        partidas: lista.reduce((n, c) => n + c.vitorias + c.derrotas, 0),
+        ganhou: ganhou.map((c) => adversario(a, conta.jogoId, c)),
+        perdeu: perdeu.map((c) => adversario(a, conta.jogoId, c)),
+      };
+    };
     return {
       periodo: id,
-      partidas: lista.reduce((n, c) => n + c.vitorias + c.derrotas, 0),
-      ganhou: ganhou.map((c) => adversario(a, conta.jogoId, c)),
-      perdeu: perdeu.map((c) => adversario(a, conta.jogoId, c)),
+      por: { todos: montar(todos), br: montar(todos.filter(ehBr)), int: montar(todos.filter((c) => !ehBr(c))) },
       parcialDesde: desdeS !== null && desdeS > inicio + 86_400 ? dados.desde : null,
     };
   });
@@ -129,7 +146,7 @@ export interface Rivalidade {
  * Cartão "Nêmesis": para cada conta do ranking BR, o adversário que mais tirou ELO dela no período;
  * as maiores perdas primeiro. `contas` vem na ordem do ranking (desempate pela posição).
  */
-export function nemesisDoJogo(jogo: JogoId, contas: Conta[], periodo: PeriodoConfronto, max = 8): Rivalidade[] {
+export function nemesisDoJogo(jogo: JogoId, contas: Conta[], periodo: PeriodoConfronto, origem: OrigemAdversario = "todos", max = 8): Rivalidade[] {
   const a = ARQUIVOS.get(jogo);
   if (!a) return [];
   const dias = PERIODOS_CONFRONTO.find((p) => p.id === periodo)!.dias;
@@ -138,7 +155,8 @@ export function nemesisDoJogo(jogo: JogoId, contas: Conta[], periodo: PeriodoCon
   for (const conta of contas) {
     const dados = partidasDaConta(a, conta);
     if (!dados) continue;
-    const pior = extremos(confrontos(dados.p, inicio), 1).perdeu[0];
+    const lista = confrontos(dados.p, inicio).filter((c) => origem === "todos" || (paisDoRival(a, jogo, c) === "br") === (origem === "br"));
+    const pior = extremos(lista, 1).perdeu[0];
     if (pior) saida.push({ conta, nemesis: adversario(a, jogo, pior) });
   }
   return saida.sort((x, y) => x.nemesis.saldo - y.nemesis.saldo).slice(0, max);
