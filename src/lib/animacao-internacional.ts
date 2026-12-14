@@ -20,7 +20,8 @@ const COM_RACA = new Set<JogoId>(["wc3", "sc2"]);
 
 // Mesmo padrão do português ("do dia", "da semana", "do mês"): "Top 15 of the day".
 const ROTULO_EN: Record<Periodo, string> = { "24h": "of the day", "7d": "of the week", "30d": "of the month" };
-const dataHoraPt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+// Horários do internacional em UTC (pedido do Max).
+const dataHoraPt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
 
 /** Nome da fonte em inglês. */
 const fonteEn = (fonte: string) => fonte.replace("API da World's Edge", "World's Edge API");
@@ -146,7 +147,7 @@ export function dadosAnimacaoInternacional(jogoId: JogoId, periodo: Periodo, med
         ? "Só há uma coleta do top mundial até agora: a animação mostra a lista atual, sem variação."
         : cobreTudo
           ? null
-          : `O histórico do top mundial começou em ${dataHoraPt.format(new Date(lista[0].coletadoEm)).replace(",", " às")}, então a animação cobre desde lá, e não o período inteiro (${info.rotulo}).`,
+          : `O histórico do top mundial começou em ${dataHoraPt.format(new Date(lista[0].coletadoEm)).replace(",", " às")} UTC, então a animação cobre desde lá, e não o período inteiro (${info.rotulo}).`,
     jogadores,
     quadros,
   };

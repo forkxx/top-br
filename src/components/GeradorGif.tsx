@@ -100,12 +100,17 @@ const RITMO: Record<Formato, Ritmo> = {
 };
 
 const fmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-const fmtEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" });
-/** "29/11 às 17:30" ou, na animação internacional (inglês), "Nov 29, 17:30". */
+// A animação internacional (inglês) mostra os horários em UTC (pedido do Max), com timeZone fixo para não
+// depender do fuso do navegador; o top BR segue no horário de Brasília.
+const fmtEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+/** "29/11 às 17:30" ou, na animação internacional (inglês), "Nov 29, 20:30" (UTC). */
 const dataCurta = (iso: string, d?: DadosAnimacao) => (d?.idioma === "en" ? fmtEn.format(new Date(iso)) : fmt.format(new Date(iso)).replace(",", " às"));
 const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+const fmtHoraUtc = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+/** Hora da etiqueta da linha do tempo: "17:30" no top BR, "20:30 UTC" no internacional. */
+const horaCurta = (iso: string, d: DadosAnimacao) => (d.idioma === "en" ? `${fmtHoraUtc.format(new Date(iso))} UTC` : fmtHora.format(new Date(iso)));
 const fmtDiaPt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
-const fmtDiaEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Sao_Paulo" });
+const fmtDiaEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const diaCurto = (iso: string, d: DadosAnimacao) => (d.idioma === "en" ? fmtDiaEn : fmtDiaPt).format(new Date(iso)).toUpperCase();
 
 /** Textos desenhados na animação: português no top 15 BR, inglês no top 15 internacional. */
@@ -406,7 +411,7 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   ctx.font = `500 ${Math.round(38 * (quadrada ? 0.84 : 1))}px ${f.texto}`;
   const q0 = d.quadros[0].em;
   const q1 = d.quadros[d.quadros.length - 1].em;
-  ctx.fillText(q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} → ${dataCurta(q1, d)}`, W / 2, y((extra ? 410 : 340) + desce));
+  ctx.fillText(`${q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} → ${dataCurta(q1, d)}`}${d.idioma === "en" ? " UTC" : ""}`, W / 2, y((extra ? 410 : 340) + desce));
   ctx.textAlign = "left";
   ctx.restore();
 }
@@ -496,7 +501,7 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   ctx.textAlign = empilhado ? "left" : "right";
   ctx.fillStyle = "rgba(232,240,234,0.8)";
   ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
-  const fonte = `${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " BRT" : ""}`;
+  const fonte = `${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " UTC" : ""}`;
   if (empilhado) ctx.fillText(fonte, xTexto, yData);
   else ctx.fillText(fonte, W - margem, yBase);
   ctx.restore();
@@ -589,7 +594,7 @@ function pintarLinhaTempo(
   ctx.fillStyle = "rgba(11,18,14,0.75)";
   for (const m of ms.slice(1, -1)) ctx.fillRect(x0 + ((m - ms[0]) / vao) * (x1 - x0) - 1.5 * s, yBarra - h / 2, 3 * s, h);
   // Etiqueta com a hora da coleta atual
-  const rotulo = o.fim ? textos(d).agora : fmtHora.format(new Date(d.quadros[o.atual].em));
+  const rotulo = o.fim ? textos(d).agora : horaCurta(d.quadros[o.atual].em, d);
   ctx.font = `800 ${Math.round(20 * s)}px ${f.titulo}`;
   const wp = ctx.measureText(rotulo).width + 18 * s;
   const hp = 28 * s;
@@ -716,7 +721,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     const qFim = d.quadros[d.quadros.length - 1].em;
     // No Shorts o nome do jogo sai do subtítulo (já está na linha amarela) para sobrar lugar à linha do tempo.
     const nomeSub = shorts ? "" : `${d.nome} · `;
-    const periodo = q0.em === qFim ? `${nomeSub}${dataCurta(qFim, d)}` : `${nomeSub}${shorts ? tx.de.charAt(0).toUpperCase() + tx.de.slice(1) : tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(qFim, d)}`;
+    const periodo = `${q0.em === qFim ? `${nomeSub}${dataCurta(qFim, d)}` : `${nomeSub}${shorts ? tx.de.charAt(0).toUpperCase() + tx.de.slice(1) : tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(qFim, d)}`}${d.idioma === "en" ? " UTC" : ""}`;
     // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
     ctx.fillText(periodo, tamIcone ? margem : xTexto, story ? zonaTopo + 146 : topo + 112 + (tamIcone ? 40 : 0));
     // O nome do jogo já vai na linha amarela, então a linha do tempo leva só a data.

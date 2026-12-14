@@ -13,8 +13,9 @@ import type { JogoId, LinhaRanking } from "./tipos";
 
 const ROTULO_CABECA = "WORLD RANKING";
 
-const dataEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Sao_Paulo" });
-const dataHoraEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" });
+// Horários do internacional em UTC (pedido do Max), formatados com timeZone fixo para não depender do fuso da máquina.
+const dataEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const dataHoraEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
 /** "Nov 29" */
 const diaMesEn = (iso: string) => dataEn.format(new Date(iso));
 
@@ -118,7 +119,7 @@ function rodape(jogoId: JogoId) {
   const t = topoMundial(jogoId);
   const jogo = buscarJogo(jogoId)!;
   const fonte = fonteEn(t?.fonte ?? jogo.fonte);
-  return `Data: ${fonte}${t ? ` · ${dataHoraEn.format(new Date(t.coletadoEm))} (BRT)` : ""}`;
+  return `Data: ${fonte}${t ? ` · ${dataHoraEn.format(new Date(t.coletadoEm))} UTC` : ""}`;
 }
 
 export function elementoInternacional({ jogoId, formato }: { jogoId: JogoId; formato: FormatoCartao }) {
