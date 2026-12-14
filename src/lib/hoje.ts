@@ -76,6 +76,8 @@ export interface ResumoHoje {
   maisElo: LinhaVisivel | null;
   /** Quem mais perdeu ELO/MMR no período, entre todos os BRs com histórico (o espelho de maisElo). */
   menosElo: LinhaVisivel | null;
+  /** Quem mais venceu no período (vitórias novas desde a coleta do início), entre todos os BRs com histórico. */
+  maisVitorias: { l: LinhaVisivel; vitorias: number; derrotas: number } | null;
   entraram: LinhaVisivel[];
   sairam: SaiuDoTop[];
   /** Quantos jogadores (com histórico) subiram, caíram e ficaram na mesma posição nas 24 h. */
@@ -119,6 +121,7 @@ export function resumoHoje(jogoId: JogoId, periodo: Periodo = "24h"): ResumoHoje
     maiorQueda: null,
     maisElo: null,
     menosElo: null,
+    maisVitorias: null,
     entraram: [],
     sairam: [],
     subiram: 0,
@@ -144,6 +147,17 @@ export function resumoHoje(jogoId: JogoId, periodo: Periodo = "24h"): ResumoHoje
   const menosCru = comHistorico.reduce<LinhaRanking | null>((m, l) => (m === null || l.variacaoElo < m.variacaoElo ? l : m), null);
   const elo = eloCru ? paraVisivel(eloCru, periodo) : null;
   const menos = menosCru ? paraVisivel(menosCru, periodo) : null;
+  // Mais vitórias: vitórias e derrotas novas desde o início da janela (contadores que voltam para trás, como em correções da fonte, ficam de fora).
+  const inicioPorConta = new Map(inicio.entradas.map((e) => [e.contaId, e]));
+  let vit: { l: LinhaRanking; vitorias: number; derrotas: number } | null = null;
+  for (const l of comHistorico) {
+    const antes = inicioPorConta.get(l.conta.id);
+    if (!antes) continue;
+    const v = l.atual.vitorias - antes.vitorias;
+    const d = l.atual.derrotas - antes.derrotas;
+    if (v <= 0 || d < 0) continue;
+    if (!vit || v > vit.vitorias || (v === vit.vitorias && d < vit.derrotas)) vit = { l, vitorias: v, derrotas: d };
+  }
 
   const entraram = linhas.filter((l) => l.posicao <= TOP_HOJE && (l.posicaoAnterior === null || l.posicaoAnterior > TOP_HOJE));
   const agoraPorConta = new Map(atual.entradas.map((e) => [e.contaId, e.posicaoBR]));
@@ -171,6 +185,7 @@ export function resumoHoje(jogoId: JogoId, periodo: Periodo = "24h"): ResumoHoje
     maiorQueda: queda && queda.variacaoPosicao < 0 ? queda : null,
     maisElo: elo && elo.variacaoElo > 0 ? elo : null,
     menosElo: menos && menos.variacaoElo < 0 ? menos : null,
+    maisVitorias: vit ? { l: paraVisivel(vit.l, periodo), vitorias: vit.vitorias, derrotas: vit.derrotas } : null,
     entraram,
     sairam,
     subiram: veteranos.filter((l) => l.variacaoPosicao > 0).length,

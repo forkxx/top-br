@@ -1,7 +1,7 @@
 // Cartão geral "Relatório do dia" (ou "da semana" / "do mês", conforme o período escolhido no estúdio):
 // o mais importante da janela em todos os jogos num cartão
 // só, no fundo do cartão "Brasil no mundial". Cada jogo é uma linha zebrada com a barra da cor do
-// jogo à esquerda: selo e líder, e três caixas (mais ELO/MMR, menos ELO/MMR e maior queda) com foto,
+// jogo à esquerda: selo e líder, e três caixas (mais ELO/MMR, menos ELO/MMR e mais vitórias) com foto,
 // nick e de → para. Os rótulos das caixas aparecem uma vez só no topo. Embaixo, as pílulas de quem
 // entrou e saiu do top 15 e os brasileiros no top 100/500 mundial.
 //
@@ -150,22 +150,29 @@ function Corta({ children, tamanho, cor = "#fff", peso = 600 }: { children: Reac
   );
 }
 
-type TipoCelula = "elo" | "menos" | "queda";
+type TipoCelula = "elo" | "menos" | "vitorias";
 
-const ROTULO: Record<TipoCelula, string> = { elo: "MAIS ELO/MMR", menos: "MENOS ELO/MMR", queda: "MAIOR QUEDA" };
-/** Ordem das células: o maior ganho de ELO/MMR, a maior perda de ELO/MMR e a maior queda de posição. */
-const ORDEM_CELULAS: TipoCelula[] = ["elo", "menos", "queda"];
-const corDe = (tipo: TipoCelula) => (tipo === "elo" ? SOBE : CAI);
+const ROTULO: Record<TipoCelula, string> = { elo: "MAIS ELO/MMR", menos: "MENOS ELO/MMR", vitorias: "MAIS VITÓRIAS" };
+/** Ordem das células: o maior ganho de ELO/MMR, a maior perda de ELO/MMR e quem mais venceu no período. */
+const ORDEM_CELULAS: TipoCelula[] = ["elo", "menos", "vitorias"];
+const corDe = (tipo: TipoCelula) => (tipo === "menos" ? CAI : SOBE);
+
+/** A fonte do jogo informa vitórias e derrotas? (A CBSC2, do SC2, manda sempre 0.) */
+const fonteTemVitorias = (r: ResumoHoje) => (snapshotAtual(r.jogoId)?.entradas ?? []).some((e) => e.vitorias > 0 || e.derrotas > 0);
+
+/** "1 vitória" / "34 vitórias". */
+const vitorias = (n: number) => (n === 1 ? "1 vitória" : `${n} vitórias`);
 
 /** Uma das três células do jogo, numa caixa na cor do destaque: número grande, foto, nick embaixo e de → para. */
 function Celula({ tipo, r, jogo, D }: { tipo: TipoCelula; r: ResumoHoje; jogo: Jogo; D: Disposicao }) {
   const { p } = D;
-  const l = tipo === "menos" ? r.menosElo : tipo === "queda" ? r.maiorQueda : r.maisElo;
+  const v = r.maisVitorias;
+  const l = tipo === "menos" ? r.menosElo : tipo === "vitorias" ? v?.l ?? null : r.maisElo;
   const cor = corDe(tipo);
-  const vazio = tipo === "menos" ? `Ninguém perdeu ${jogo.rating}` : tipo === "queda" ? "Ninguém caiu" : `Ninguém ganhou ${jogo.rating}`;
-  const rating = tipo !== "queda";
-  const valor = l ? (tipo === "elo" ? `+${l.variacaoElo}` : tipo === "menos" ? `−${Math.abs(l.variacaoElo)}` : `${Math.abs(l.variacaoPosicao)}`) : "";
-  const dePara = l ? (rating ? `${l.elo - l.variacaoElo} → ${l.elo}` : `#${l.posicaoAnterior} → #${l.posicao}`) : "";
+  const vazio = tipo === "menos" ? `Ninguém perdeu ${jogo.rating}` : tipo === "vitorias" ? (fonteTemVitorias(r) ? "Ninguém venceu" : "Fonte sem vitórias") : `Ninguém ganhou ${jogo.rating}`;
+  const valor = !l ? "" : tipo === "elo" ? `+${l.variacaoElo}` : tipo === "menos" ? `−${Math.abs(l.variacaoElo)}` : String(v!.vitorias);
+  // Mais vitórias: "34 vitórias em 60 partidas" no lugar do ELO de antes → depois.
+  const dePara = !l ? "" : tipo === "vitorias" ? `${vitorias(v!.vitorias)} em ${v!.vitorias + v!.derrotas} jogos` : `${l.elo - l.variacaoElo} → ${l.elo}`;
   return (
     <div
       style={{
@@ -185,7 +192,6 @@ function Celula({ tipo, r, jogo, D }: { tipo: TipoCelula; r: ResumoHoje; jogo: J
       {l ? (
         <div style={{ display: "flex", alignItems: "center", gap: 10 * p }}>
           <div style={{ display: "flex", alignItems: "center", gap: 4 * p, color: cor, flexShrink: 0 }}>
-            {rating ? null : <Triangulo tamanho={22 * p} cor={cor} paraBaixo={tipo === "queda"} />}
             <div style={{ display: "flex", fontFamily: "Barlow, CJK", fontSize: 46 * p, lineHeight: 1, textShadow: `0 0 ${14 * p}px ${rgba(cor, 0.55)}` }}>{valor}</div>
           </div>
           <Avatar l={l} tamanho={40 * p} />
@@ -525,7 +531,7 @@ function PainelTemporadaNova({ r, D, largura, indice }: { r: ResumoHoje; D: Disp
           </div>
           <Corta tamanho={22 * p}>{textoTemporadaNova(r)}</Corta>
         </div>
-        <Corta tamanho={18 * p} cor={CLARO} peso={500}>{`Ranking zerado · ${ranqueados(t.jogadores)} · alta e queda voltam com ${minimoHistorico(r.periodo)} de coletas`}</Corta>
+        <Corta tamanho={18 * p} cor={CLARO} peso={500}>{`Ranking zerado · ${ranqueados(t.jogadores)} · as comparações voltam com ${minimoHistorico(r.periodo)} de coletas`}</Corta>
         <MundialDia r={r} p={p} curto={D.mundialCurto} />
       </div>
     </div>
@@ -609,12 +615,12 @@ export function legendaRelatorio(periodo: Periodo = "24h"): string {
   for (const r of rel.comDados) {
     const jogo = jogoDe(r);
     const linhas = [`\n🎮 ${jogo.nome}`];
-    const { menosElo: m, maiorQueda: q, maisElo: e } = r;
+    const { menosElo: m, maisVitorias: v, maisElo: e } = r;
     const lider = liderDoDia(r);
     if (lider) linhas.push(`👑 Líder: ${lider.l.nick}, ${lider.l.elo} ${jogo.rating}${lider.variacao === null ? "" : ` (${lider.variacao > 0 ? "+" : lider.variacao < 0 ? "−" : ""}${Math.abs(lider.variacao)} ${info.naJanela})`}`);
     linhas.push(e ? `⚡ Mais ${jogo.rating}: ${e.nick}, +${e.variacaoElo} (${e.elo - e.variacaoElo} → ${e.elo})` : `⚡ Ninguém ganhou ${jogo.rating}`);
     linhas.push(m ? `🔻 Menos ${jogo.rating}: ${m.nick}, −${Math.abs(m.variacaoElo)} (${m.elo - m.variacaoElo} → ${m.elo})` : `🔻 Ninguém perdeu ${jogo.rating}`);
-    linhas.push(q ? `📉 Maior queda: ${q.nick}, #${q.posicaoAnterior} → #${q.posicao} (caiu ${-q.variacaoPosicao})` : "📉 Ninguém caiu");
+    linhas.push(v ? `🏆 Mais vitórias: ${v.l.nick}, ${vitorias(v.vitorias)} em ${v.vitorias + v.derrotas} partidas` : (fonteTemVitorias(r) ? "🏆 Ninguém venceu" : "🏆 A fonte não informa vitórias"));
     if (r.entraram.length) linhas.push(`↗️ Entraram no top ${TOP_HOJE}: ${r.entraram.map((l) => `${l.nick} (#${l.posicao})`).join(", ")}`);
     if (r.sairam.length) linhas.push(`↘️ Saíram do top ${TOP_HOJE}: ${r.sairam.map((x) => `${x.nick} (${x.agora === null ? "fora do ranking" : `#${x.agora}`})`).join(", ")}`);
     if (!r.entraram.length && !r.sairam.length) linhas.push(`Top ${TOP_HOJE} sem entradas nem saídas.`);
