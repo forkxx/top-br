@@ -283,6 +283,36 @@ function textoPosicao(l: LinhaRanking) {
   return "mesma posição";
 }
 
+/**
+ * Pedido do Max: o rating do 1º no início do período e agora ("ELO 1234 → 1406"), logo abaixo da
+ * variação. O de antes é o atual menos a variação do período (a mesma conta do percentual).
+ */
+function AntesDepois({ antes, agora, rating, pontos, s }: { antes: number; agora: number; rating: string; pontos: number; s: number }) {
+  const cor = pontos > 0 ? SOBE : CAI;
+  const t = 50 * s;
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 8 * s,
+        paddingLeft: 22 * s,
+        borderLeft: `${Math.max(2, 3 * s)}px solid ${rgba("#ffffff", 0.18)}`,
+        fontFamily: "Barlow, CJK",
+        lineHeight: 1,
+        whiteSpace: "nowrap",
+      }}
+    >
+      <div style={{ display: "flex", fontSize: t * 0.5, color: CLARO, letterSpacing: 1 }}>{`${rating} ANTES → AGORA`}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 * s, fontSize: t }}>
+        <div style={{ display: "flex", color: rgba("#ffffff", 0.75) }}>{antes}</div>
+        <div style={{ display: "flex", fontSize: t * 0.9, color: cor }}>→</div>
+        <div style={{ display: "flex", color: "#fff" }}>{agora}</div>
+      </div>
+    </div>
+  );
+}
+
 /** O 1º da lista em destaque: avatar grande, nick, variação enorme e a situação atual. */
 function Heroi({ item, geral, largura, s, marcar }: { item: ItemVariacao; geral: boolean; largura: number; s: number; marcar: boolean }) {
   const { l, jogo } = item;
@@ -292,7 +322,7 @@ function Heroi({ item, geral, largura, s, marcar }: { item: ItemVariacao; geral:
   const sobraNick = larguraTexto - (faccao ? 64 * s : 0);
   const tamNick = caber(l.conta.nickNoJogo, sobraNick, 92 * s);
   const sub = item.outraRaca
-    ? `${geral ? `${pctComSinal(item.pct)} · ` : ""}Jogando de ${item.outraRaca} · ${l.atual.elo} de ${jogo.rating}`
+    ? `${geral ? `${pctComSinal(item.pct)} · ` : ""}Jogando de ${item.outraRaca}`
     : geral
       ? `${pctComSinal(item.pct)} · #${l.atual.posicaoBR} do Brasil no ${jogo.sigla}`
       : `Agora #${l.atual.posicaoBR} do Brasil · ${textoPosicao(l)}`;
@@ -316,8 +346,10 @@ function Heroi({ item, geral, largura, s, marcar }: { item: ItemVariacao; geral:
           {marcar ? <EspacoMarcar altura={44 * s} traco={Math.max(2, 3 * s)} largura={260 * s} /> : null}
         </div>
       </div>
-      <div style={{ display: "flex", marginTop: 20 * s }}>
+      {/* Ao lado da variação; se não couber (16:9, coluna estreita), desce para a linha de baixo. */}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 36 * s, rowGap: 16 * s, marginTop: 20 * s }}>
         <Valor pontos={item.pontos} tamanho={150 * s} unidade={jogo.rating} />
+        <AntesDepois antes={l.atual.elo - item.pontos} agora={l.atual.elo} rating={jogo.rating} pontos={item.pontos} s={s} />
       </div>
       <div style={{ display: "flex", fontSize: 30 * s, marginTop: 12 * s, color: CLARO }}>{sub}</div>
     </div>
