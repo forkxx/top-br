@@ -6,7 +6,7 @@ import type { OutraRaca } from "./tipos-coleta";
 
 export type JogoId = "wc3" | "aom" | "aoe2" | "aoe4" | "sc2";
 
-export type Periodo = "24h" | "7d" | "30d";
+export type Periodo = "24h" | "48h" | "7d" | "30d";
 
 export interface Jogo {
   id: JogoId;

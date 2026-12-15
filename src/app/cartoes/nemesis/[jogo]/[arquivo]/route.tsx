@@ -19,11 +19,11 @@ export function generateStaticParams() {
 export async function GET(_req: Request, { params }: RouteContext<"/cartoes/nemesis/[jogo]/[arquivo]">) {
   if (await cartoesAdiados("nemesis", params)) return cartaoAdiado();
   const { jogo, arquivo } = await params;
-  const m = /^(br|int)-(feed|stories|horizontal)-(24h|7d|30d)\.png$/.exec(arquivo);
+  const m = /^(br|int)-(feed|stories|horizontal)-(24h|48h|7d|30d)\.png$/.exec(arquivo);
   if (!m || !ehJogoId(jogo) || !JOGOS_COM_PARTIDAS.includes(jogo)) return new Response("Cartão não encontrado", { status: 404 });
   const origem = m[1] as OrigemNemesis;
   const formato = m[2] as "feed" | "stories" | "horizontal";
-  const periodo = m[3] as "24h" | "7d" | "30d";
+  const periodo = m[3] as "24h" | "48h" | "7d" | "30d";
   const dim = FORMATOS_NEMESIS.find((f) => f.id === formato)!;
   await Promise.all([prepararFotosAvulsas(rivalidadesDoCartao(jogo, periodo, origem).map((x) => x.l.jogador.fotoUrl)), prepararCamadas(jogo)]);
   return respostaCartao(elementoNemesis({ jogoId: jogo, formato, periodo, origem }), { width: dim.largura, height: dim.altura, fonts: FONTES_CARTAO });

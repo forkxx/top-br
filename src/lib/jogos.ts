@@ -80,6 +80,7 @@ export const JOGOS: Jogo[] = [
 
 export const PERIODOS: { id: Periodo; rotulo: string; texto: string; curto: string; naJanela: string; horas: number }[] = [
   { id: "24h", rotulo: "24 h", texto: "nas últimas 24 horas", curto: "do dia", naJanela: "em 24 h", horas: 24 },
+  { id: "48h", rotulo: "48 h", texto: "nas últimas 48 horas", curto: "de 48 horas", naJanela: "em 48 h", horas: 48 },
   { id: "7d", rotulo: "7 dias", texto: "nos últimos 7 dias", curto: "da semana", naJanela: "na semana", horas: 24 * 7 },
   { id: "30d", rotulo: "30 dias", texto: "nos últimos 30 dias", curto: "do mês", naJanela: "no mês", horas: 24 * 30 },
 ];

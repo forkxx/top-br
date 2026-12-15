@@ -12,7 +12,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://forkxx.git
 
 export const NOME_SITE = "Top BR";
 export const DESCRICAO_SITE =
-  "Ranking dos melhores jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II, com quem subiu, quem caiu e as variações de ELO/MMR em 24 horas, 7 dias e 30 dias.";
+  "Ranking dos melhores jogadores brasileiros de Warcraft III, Age of Mythology, Age of Empires II, Age of Empires IV e StarCraft II, com quem subiu, quem caiu e as variações de ELO/MMR em 24 horas, 48 horas, 7 dias e 30 dias.";
 
 /** Tamanho padrão de imagem de compartilhamento (proporção 1,91:1). */
 export const IMAGEM_COMPARTILHAR = { largura: 1200, altura: 630 };

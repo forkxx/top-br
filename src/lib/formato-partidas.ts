@@ -38,11 +38,12 @@ export interface ArquivoPartidas {
   tipoPartida?: number;
 }
 
-/** Períodos do confronto: 24 horas, 7 dias, 30 dias, 1 ano e todo o histórico guardado. */
-export type PeriodoConfronto = "24h" | "7d" | "30d" | "1a" | "tudo";
+/** Períodos do confronto: 24 horas, 48 horas, 7 dias, 30 dias, 1 ano e todo o histórico guardado. */
+export type PeriodoConfronto = "24h" | "48h" | "7d" | "30d" | "1a" | "tudo";
 
 export const PERIODOS_CONFRONTO: { id: PeriodoConfronto; rotulo: string; curto: string; dias: number | null }[] = [
   { id: "24h", rotulo: "24 horas", curto: "Dia", dias: 1 },
+  { id: "48h", rotulo: "48 horas", curto: "48 h", dias: 2 },
   { id: "7d", rotulo: "7 dias", curto: "Semana", dias: 7 },
   { id: "30d", rotulo: "30 dias", curto: "Mês", dias: 30 },
   { id: "1a", rotulo: "1 ano", curto: "Ano", dias: 365 },

@@ -82,8 +82,8 @@ export function snapshotInicioPeriodo(jogoId: JogoId, periodo: Periodo): Snapsho
 }
 
 /**
- * Janela real de comparação do período. No 24h precisa de uma coleta perto de 24 h atrás (folga de
- * 6 h). Na semana e no mês (pedido do Max), enquanto o histórico não cobre o período inteiro, vale a
+ * Janela real de comparação do período. No 24h e no 48h precisa de uma coleta perto de 24 h / 48 h atrás
+ * (folga de 6 h / 12 h). Na semana e no mês (pedido do Max), enquanto o histórico não cobre o período inteiro, vale a
  * coleta mais antiga da temporada atual, desde que tenha pelo menos 12 h: a janela fica parcial e os
  * cartões mostram o período de verdade ("desde 28/11 · 4 dias"). null = sem histórico para comparar.
  */
@@ -96,7 +96,7 @@ export function janelaDoPeriodo(jogoId: JogoId, periodo: Periodo): JanelaPeriodo
   const horas = (new Date(atual.coletadoEm).getTime() - new Date(inicio.coletadoEm).getTime()) / 3600_000;
   const completa = Math.abs(horas - horasPeriodo) <= folga;
   if (completa) return { desde: inicio.coletadoEm, horas, parcial: false };
-  if (periodo === "24h" || horas < MINIMO_PARCIAL_H || horas > horasPeriodo) return null;
+  if (periodo === "24h" || periodo === "48h" || horas < MINIMO_PARCIAL_H || horas > horasPeriodo) return null;
   return { desde: inicio.coletadoEm, horas, parcial: true };
 }
 

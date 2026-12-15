@@ -210,7 +210,7 @@ type ItemPainel = {
   baixar: Baixar[];
 };
 
-const NOME_PERIODO: Record<Periodo, string> = { "24h": "dia", "7d": "semana", "30d": "mes" };
+const NOME_PERIODO: Record<Periodo, string> = { "24h": "dia", "48h": "48h", "7d": "semana", "30d": "mes" };
 /** Modelos que só existem juntando os jogos (aba "Todos os jogos"). */
 const SO_TODOS: ModeloCartao[] = ["relatorio", "abertura", "total"];
 
@@ -232,9 +232,9 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
   });
   if (aba === JOGO_TODOS) {
     return [
-      // O relatório acompanha o período: do dia (24 h), da semana (7 dias) ou do mês (30 dias).
+      // O relatório acompanha o período: do dia (24 h), de 48 h, da semana (7 dias) ou do mês (30 dias).
       {
-        ...item("relatorio", periodo === "24h" ? "últimas 24 h" : per, tres((f) => urlRelatorio(f, periodo), { "24h": "topbr-relatorio-do-dia", "7d": "topbr-relatorio-da-semana", "30d": "topbr-relatorio-do-mes" }[periodo])),
+        ...item("relatorio", periodo === "24h" ? "últimas 24 h" : periodo === "48h" ? "últimas 48 h" : per, tres((f) => urlRelatorio(f, periodo), { "24h": "topbr-relatorio-do-dia", "48h": "topbr-relatorio-48h", "7d": "topbr-relatorio-da-semana", "30d": "topbr-relatorio-do-mes" }[periodo])),
         rotulo: ROTULO_RELATORIO[periodo],
       },
       item(
@@ -263,7 +263,7 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
     itens.push(item("vitorias", "sem período", tres((f) => urlVitorias(j, f), `topbr-${j}-quem-mais-vence`)));
     itens.push(item("partidas", "sem período", tres((f) => urlPartidas(j, f), `topbr-${j}-quem-mais-joga`)));
   }
-  // Nêmesis: 24 horas, semana ou mês (o mesmo período escolhido no estúdio).
+  // Nêmesis: 24 horas, 48 horas, semana ou mês (o mesmo período escolhido no estúdio).
   if (JOGOS_NEMESIS.includes(j)) {
     const pn = periodo;
     for (const o of ["br", "int"] as const)

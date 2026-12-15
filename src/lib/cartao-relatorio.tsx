@@ -41,10 +41,10 @@ export interface Relatorio {
 }
 
 /** Título do cabeçalho conforme o período escolhido no estúdio. */
-export const TITULO_RELATORIO: Record<Periodo, string> = { "24h": "RELATÓRIO DO DIA", "7d": "RELATÓRIO DA SEMANA", "30d": "RELATÓRIO DO MÊS" };
+export const TITULO_RELATORIO: Record<Periodo, string> = { "24h": "RELATÓRIO DO DIA", "48h": "RELATÓRIO DE 48 HORAS", "7d": "RELATÓRIO DA SEMANA", "30d": "RELATÓRIO DO MÊS" };
 
-/** "24 h de coletas" no dia; na semana e no mês basta uma janela parcial de 12 h (ver janelaDoPeriodo). */
-const minimoHistorico = (periodo: Periodo) => (periodo === "24h" ? "24 h" : "12 h");
+/** "24 h de coletas" no dia, "48 h" em 48 h; na semana e no mês basta uma janela parcial de 12 h (ver janelaDoPeriodo). */
+const minimoHistorico = (periodo: Periodo) => (periodo === "24h" ? "24 h" : periodo === "48h" ? "48 h" : "12 h");
 
 export function relatorioDoDia(periodo: Periodo = "24h"): Relatorio {
   const todos = JOGOS.map((j) => resumoHoje(j.id, periodo));

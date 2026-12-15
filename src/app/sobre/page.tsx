@@ -39,7 +39,7 @@ export default function Page() {
           <h2>Como o ranking funciona</h2>
           <p>
             A cada coleta o site guarda uma foto (snapshot) do ranking de cada jogo. As variações
-            comparam a foto mais recente com a foto mais próxima do início do período escolhido (24 horas, 7 dias ou 30
+            comparam a foto mais recente com a foto mais próxima do início do período escolhido (24 horas, 48 horas, 7 dias ou 30
             dias):
           </p>
           <ul>

@@ -42,9 +42,9 @@ export { JOGOS_COM_PARTIDAS };
 export type OrigemNemesis = "br" | "int";
 export const ORIGENS_NEMESIS: OrigemNemesis[] = ["br", "int"];
 
-/** Períodos do cartão: 24 horas, a semana e o mês. */
-export type PeriodoNemesis = "24h" | "7d" | "30d";
-export const PERIODOS_NEMESIS: PeriodoNemesis[] = ["24h", "7d", "30d"];
+/** Períodos do cartão: 24 horas, 48 horas, a semana e o mês. */
+export type PeriodoNemesis = "24h" | "48h" | "7d" | "30d";
+export const PERIODOS_NEMESIS: PeriodoNemesis[] = ["24h", "48h", "7d", "30d"];
 export type FormatoNemesis = "feed" | "stories" | "horizontal";
 export const FORMATOS_NEMESIS: { id: FormatoNemesis; largura: number; altura: number }[] = [
   { id: "stories", largura: 1080, altura: 1920 },
@@ -53,8 +53,8 @@ export const FORMATOS_NEMESIS: { id: FormatoNemesis; largura: number; altura: nu
 ];
 
 const NOME: Record<OrigemNemesis, string> = { br: "Nêmesis BR", int: "Nêmesis internacional" };
-const DO_PERIODO: Record<PeriodoNemesis, string> = { "24h": "do dia", "7d": "da semana", "30d": "do mês" };
-const DIREITA: Record<PeriodoNemesis, string> = { "24h": "24 HORAS", "7d": "7 DIAS", "30d": "30 DIAS" };
+const DO_PERIODO: Record<PeriodoNemesis, string> = { "24h": "do dia", "48h": "de 48 horas", "7d": "da semana", "30d": "do mês" };
+const DIREITA: Record<PeriodoNemesis, string> = { "24h": "24 HORAS", "48h": "48 HORAS", "7d": "7 DIAS", "30d": "30 DIAS" };
 const QUEM: Record<OrigemNemesis, string> = { br: "O brasileiro que mais tirou", int: "O estrangeiro que mais tirou" };
 
 /** Rivalidades do cartão, com a linha do ranking de cada brasileiro (para foto e posição). */

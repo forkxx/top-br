@@ -810,7 +810,10 @@ tbody tr.linha-lider td { border-bottom-color: color-mix(in srgb, var(--ouro) 55
   .games a b { font-size: 17px; }
   .games-txt span { display: none; }
   .games-n { min-width: 0; height: 18px; padding: 0 6px; font-size: 10.5px; }
-  .chips-periodo .chip { padding: 6px 10px; }
+  /* Os 4 períodos (24 h, 48 h, 7 e 30 dias) numa linha só no celular. */
+  .chips-periodo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+  .chips-periodo .chip { padding: 6px 4px; gap: 4px; justify-content: center; font-size: 12.5px; }
+  .chips-periodo .chip small { min-width: 18px; padding: 0 4px; font-size: 10.5px; }
   .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .numeros div:first-child { grid-column: 1 / -1; }
   .grade-jogos, .previas, .previas.carta { grid-template-columns: minmax(0, 1fr); }

@@ -118,7 +118,7 @@ export function urlPartidas(jogo: JogoId, formato: FormatoCartao) {
   return `${BASE}/cartoes/partidas/${jogo}/${formato}.png`;
 }
 
-/** Nome do PNG do relatório: "stories.png" no dia (o nome de sempre) e "stories-7d.png" / "stories-30d.png" na semana e no mês. */
+/** Nome do PNG do relatório: "stories.png" no dia (o nome de sempre) e "stories-48h.png" / "stories-7d.png" / "stories-30d.png" em 48 h, na semana e no mês. */
 export function arquivoRelatorio(formato: FormatoCartao, periodo: Periodo = "24h") {
   return periodo === "24h" ? `${formato}.png` : `${formato}-${periodo}.png`;
 }
@@ -129,12 +129,12 @@ export function urlRelatorio(formato: FormatoCartao, periodo: Periodo = "24h") {
 }
 
 /** Rótulo do relatório no estúdio, conforme o período. */
-export const ROTULO_RELATORIO: Record<Periodo, string> = { "24h": "Relatório do dia", "7d": "Relatório da semana", "30d": "Relatório do mês" };
+export const ROTULO_RELATORIO: Record<Periodo, string> = { "24h": "Relatório do dia", "48h": "Relatório de 48 horas", "7d": "Relatório da semana", "30d": "Relatório do mês" };
 
 /** Jogos com partidas na fonte (adversário e ELO de cada partida): os únicos com o cartão "Nêmesis". O SC2 fica de fora. */
 export const JOGOS_NEMESIS: JogoId[] = ["wc3", "aoe4", "aoe2", "aom"];
 
 /** Cartões "Nêmesis BR" e "Nêmesis internacional": o adversário brasileiro ou estrangeiro que mais tirou ELO de cada brasileiro na semana (7d) ou no mês (30d). Stories, feed e 16:9. */
-export function urlNemesis(jogo: JogoId, origem: "br" | "int", formato: "feed" | "stories" | "horizontal", periodo: "24h" | "7d" | "30d") {
+export function urlNemesis(jogo: JogoId, origem: "br" | "int", formato: "feed" | "stories" | "horizontal", periodo: "24h" | "48h" | "7d" | "30d") {
   return `${BASE}/cartoes/nemesis/${jogo}/${origem}-${formato}-${periodo}.png`;
 }

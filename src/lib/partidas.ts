@@ -107,7 +107,7 @@ function partidasDaConta(a: ArquivoPartidas, conta: Conta): { p: PartidaGuardada
 
 const inicioDoPeriodo = (refS: number, dias: number | null) => (dias === null ? 0 : refS - dias * 86_400);
 
-/** Confrontos da conta em cada período (24 horas, 7 dias, 30 dias, 1 ano e tudo). */
+/** Confrontos da conta em cada período (24 horas, 48 horas, 7 dias, 30 dias, 1 ano e tudo). */
 export function confrontosDaConta(conta: Conta, max = 3): ConfrontosConta {
   if (!JOGOS_COM_PARTIDAS.includes(conta.jogoId)) return { estado: "sem-fonte" };
   const a = ARQUIVOS.get(conta.jogoId);

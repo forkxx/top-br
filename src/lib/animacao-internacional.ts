@@ -19,7 +19,7 @@ const MAX_QUADROS = 8;
 const COM_RACA = new Set<JogoId>(["wc3", "sc2"]);
 
 // Mesmo padrão do português ("do dia", "da semana", "do mês"): "Top 15 of the day".
-const ROTULO_EN: Record<Periodo, string> = { "24h": "of the day", "7d": "of the week", "30d": "of the month" };
+const ROTULO_EN: Record<Periodo, string> = { "24h": "of the day", "48h": "of the last 48 hours", "7d": "of the week", "30d": "of the month" };
 // Horários do internacional em UTC (pedido do Max).
 const dataHoraPt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
 

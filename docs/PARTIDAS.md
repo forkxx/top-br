@@ -8,7 +8,7 @@ e ELO ganho ou perdido em cada uma. Formato em `src/lib/formato-partidas.ts`.
 Daí saem:
 
 - a seção **Confrontos** do perfil (`src/components/Confrontos.tsx`): contra quem o jogador mais ganhou e
-  mais perdeu ELO em 24 horas, 7 dias, 30 dias, 1 ano e todo o histórico guardado;
+  mais perdeu ELO em 24 horas, 48 horas, 7 dias, 30 dias, 1 ano e todo o histórico guardado;
 - os cartões **Nêmesis BR** e **Nêmesis internacional** (`src/lib/cartao-nemesis.tsx`, `/cartoes/nemesis/<jogo>/<br|int>-<feed|stories|horizontal>-<7d|30d>.png`):
   para cada brasileiro do ranking, o adversário brasileiro (ou estrangeiro) que mais tirou ELO dele no período.
 
