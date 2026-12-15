@@ -4791,7 +4791,7 @@
   "1077140063": {
     "civId": 21,
     "faccao": "Huitzilopochtli",
-    "faccaoEm": "2026-12-08T18:01:10.159Z"
+    "faccaoEm": "2026-12-15T21:00:55.421Z"
   },
   "1077140432": {
     "avatar": "https://avatars.steamstatic.com/9ac9cb4f7c2d775a786acbd697c2e2ce386128fc_full.jpg",
@@ -6598,5 +6598,15 @@
     "civId": 21,
     "faccao": "Huitzilopochtli",
     "faccaoEm": "2026-12-11T15:01:25.746Z"
+  },
+  "1077747848": {
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-15T21:00:52.879Z"
+  },
+  "1077748531": {
+    "civId": 15,
+    "faccao": "Nüwa",
+    "faccaoEm": "2026-12-15T21:00:52.879Z"
   }
 }

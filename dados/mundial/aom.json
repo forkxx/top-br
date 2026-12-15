@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-15T18:00:41.617Z",
+  "coletadoEm": "2026-12-15T21:00:31.803Z",
   "entradas": [
     {"idExterno":"1075868772","nick":"133Divine","elo":2407,"posicaoMundial":1,"vitorias":1313,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_full.jpg"},
     {"idExterno":"1073749777","nick":"[KeeN] Kido","elo":2350,"posicaoMundial":2,"vitorias":1601,"derrotas":689,"pais":"ca","faccao":"Deméter","avatar":null},
@@ -26,9 +26,9 @@
     {"idExterno":"1073743376","nick":"Boit","elo":2182,"posicaoMundial":19,"vitorias":706,"derrotas":450,"pais":"au","faccao":"Huitzilopochtli","avatar":"https://avatars.steamstatic.com/ae9cf1167b5a220585c16118dbd41c04752fc301_full.jpg"},
     {"idExterno":"1073759084","nick":"Axel_Rose","elo":2180,"posicaoMundial":20,"vitorias":1319,"derrotas":932,"pais":"ve","faccao":"Odin","avatar":"https://avatars.steamstatic.com/ffbdc229d7e6be5d03c434e31b213ef1dc2f6c2a_full.jpg"},
     {"idExterno":"1077027333","nick":"AHY6UT","elo":2178,"posicaoMundial":21,"vitorias":153,"derrotas":60,"pais":"ru","faccao":"Rá","avatar":null},
-    {"idExterno":"1076068558","nick":"bones","elo":2173,"posicaoMundial":22,"vitorias":889,"derrotas":387,"pais":"us","faccao":"Set","avatar":null},
-    {"idExterno":"1073764190","nick":"IamMagic","elo":2171,"posicaoMundial":23,"vitorias":374,"derrotas":195,"pais":"ca","faccao":"Amaterasu","avatar":null},
-    {"idExterno":"1076911223","nick":"IHopeThisWorks","elo":2159,"posicaoMundial":24,"vitorias":192,"derrotas":87,"pais":"au","faccao":"Zeus","avatar":null},
+    {"idExterno":"1073764190","nick":"IamMagic","elo":2171,"posicaoMundial":22,"vitorias":374,"derrotas":195,"pais":"ca","faccao":"Amaterasu","avatar":null},
+    {"idExterno":"1076911223","nick":"IHopeThisWorks","elo":2159,"posicaoMundial":23,"vitorias":192,"derrotas":87,"pais":"au","faccao":"Zeus","avatar":null},
+    {"idExterno":"1076068558","nick":"bones","elo":2153,"posicaoMundial":24,"vitorias":892,"derrotas":389,"pais":"us","faccao":"Set","avatar":null},
     {"idExterno":"1073744551","nick":"[KeeN]_Grass","elo":2150,"posicaoMundial":25,"vitorias":487,"derrotas":276,"pais":"us","faccao":"Set","avatar":"https://avatars.steamstatic.com/54cdc5026b2a4b6d539a4ed2c23659b3bea7d338_full.jpg"}
   ]
 }
