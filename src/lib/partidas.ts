@@ -1,5 +1,5 @@
-// Confrontos das contas brasileiras: contra quem cada uma mais ganhou e mais perdeu ELO em 7 dias,
-// 30 dias, 1 ano e em todo o histórico guardado (dados/partidas/<jogo>.json, gravado pela coleta de
+// Confrontos das contas brasileiras: contra quem cada uma mais ganhou e mais perdeu ELO em 24 horas,
+// 7 dias, 30 dias, 1 ano e em todo o histórico guardado (dados/partidas/<jogo>.json, gravado pela coleta de
 // partidas, scripts/partidas.ts). Lido no build.
 
 import { existsSync, readFileSync } from "node:fs";
@@ -107,7 +107,7 @@ function partidasDaConta(a: ArquivoPartidas, conta: Conta): { p: PartidaGuardada
 
 const inicioDoPeriodo = (refS: number, dias: number | null) => (dias === null ? 0 : refS - dias * 86_400);
 
-/** Confrontos da conta nos quatro períodos. */
+/** Confrontos da conta em cada período (24 horas, 7 dias, 30 dias, 1 ano e tudo). */
 export function confrontosDaConta(conta: Conta, max = 3): ConfrontosConta {
   if (!JOGOS_COM_PARTIDAS.includes(conta.jogoId)) return { estado: "sem-fonte" };
   const a = ARQUIVOS.get(conta.jogoId);
@@ -130,7 +130,8 @@ export function confrontosDaConta(conta: Conta, max = 3): ConfrontosConta {
     return {
       periodo: id,
       por: { todos: montar(todos), br: montar(todos.filter(ehBr)), int: montar(todos.filter((c) => !ehBr(c))) },
-      parcialDesde: desdeS !== null && desdeS > inicio + 86_400 ? dados.desde : null,
+      // Folga de 1 dia (3 horas no período de 24 horas, o intervalo da coleta).
+      parcialDesde: desdeS !== null && desdeS > inicio + (dias === 1 ? 3 * 3_600 : 86_400) ? dados.desde : null,
     };
   });
   return { estado: "ok", periodos, desde: dados.desde, atualizadoEm: a.atualizadoEm };

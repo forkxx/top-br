@@ -1,5 +1,5 @@
 // Cartões "Nêmesis BR" e "Nêmesis internacional": para cada brasileiro do ranking, o adversário brasileiro
-// (ou estrangeiro) que mais tirou ELO dele no 1v1 na semana ou no mês; as maiores perdas primeiro. Os dados
+// (ou estrangeiro) que mais tirou ELO dele no 1v1 em 24 horas, na semana ou no mês; as maiores perdas primeiro. Os dados
 // vêm da coleta de partidas (dados/partidas/<jogo>.json, ver src/lib/partidas.ts).
 // Mesmo desenho do "Maiores quedas" (cartoes-variacao.tsx), a pedido do Max: o 1º em destaque (foto, nick,
 // perda enorme e o nêmesis com bandeira) e a lista dos seguintes; no 16:9 o destaque fica à esquerda.
@@ -42,9 +42,9 @@ export { JOGOS_COM_PARTIDAS };
 export type OrigemNemesis = "br" | "int";
 export const ORIGENS_NEMESIS: OrigemNemesis[] = ["br", "int"];
 
-/** Períodos do cartão: a semana e o mês. */
-export type PeriodoNemesis = "7d" | "30d";
-export const PERIODOS_NEMESIS: PeriodoNemesis[] = ["7d", "30d"];
+/** Períodos do cartão: 24 horas, a semana e o mês. */
+export type PeriodoNemesis = "24h" | "7d" | "30d";
+export const PERIODOS_NEMESIS: PeriodoNemesis[] = ["24h", "7d", "30d"];
 export type FormatoNemesis = "feed" | "stories" | "horizontal";
 export const FORMATOS_NEMESIS: { id: FormatoNemesis; largura: number; altura: number }[] = [
   { id: "stories", largura: 1080, altura: 1920 },
@@ -53,8 +53,8 @@ export const FORMATOS_NEMESIS: { id: FormatoNemesis; largura: number; altura: nu
 ];
 
 const NOME: Record<OrigemNemesis, string> = { br: "Nêmesis BR", int: "Nêmesis internacional" };
-const DO_PERIODO: Record<PeriodoNemesis, string> = { "7d": "da semana", "30d": "do mês" };
-const DIREITA: Record<PeriodoNemesis, string> = { "7d": "7 DIAS", "30d": "30 DIAS" };
+const DO_PERIODO: Record<PeriodoNemesis, string> = { "24h": "do dia", "7d": "da semana", "30d": "do mês" };
+const DIREITA: Record<PeriodoNemesis, string> = { "24h": "24 HORAS", "7d": "7 DIAS", "30d": "30 DIAS" };
 const QUEM: Record<OrigemNemesis, string> = { br: "O brasileiro que mais tirou", int: "O estrangeiro que mais tirou" };
 
 /** Rivalidades do cartão, com a linha do ranking de cada brasileiro (para foto e posição). */

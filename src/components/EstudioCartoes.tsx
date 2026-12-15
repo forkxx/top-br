@@ -263,14 +263,14 @@ function itensDaAba(aba: Aba, periodo: Periodo): ItemPainel[] {
     itens.push(item("vitorias", "sem período", tres((f) => urlVitorias(j, f), `topbr-${j}-quem-mais-vence`)));
     itens.push(item("partidas", "sem período", tres((f) => urlPartidas(j, f), `topbr-${j}-quem-mais-joga`)));
   }
-  // Nêmesis: semana ou mês (no período "24 horas" vale a semana, pouca partida para um confronto).
+  // Nêmesis: 24 horas, semana ou mês (o mesmo período escolhido no estúdio).
   if (JOGOS_NEMESIS.includes(j)) {
-    const pn = periodo === "30d" ? "30d" : "7d";
+    const pn = periodo;
     for (const o of ["br", "int"] as const)
       itens.push(
         item(
           o === "br" ? "nemesis-br" : "nemesis-int",
-          pn === "30d" ? "30 dias" : "7 dias",
+          per,
           (["stories", "feed", "horizontal"] as const).map((f) => ({ id: f, rotulo: { stories: "Stories", feed: "Feed", horizontal: "16:9" }[f], src: urlNemesis(j, o, f, pn), arquivo: `topbr-${j}-nemesis-${o}-${NOME_PERIODO[pn]}-${f}.png` })),
         ),
       );

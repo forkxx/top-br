@@ -135,6 +135,6 @@ export const ROTULO_RELATORIO: Record<Periodo, string> = { "24h": "Relatório do
 export const JOGOS_NEMESIS: JogoId[] = ["wc3", "aoe4", "aoe2", "aom"];
 
 /** Cartões "Nêmesis BR" e "Nêmesis internacional": o adversário brasileiro ou estrangeiro que mais tirou ELO de cada brasileiro na semana (7d) ou no mês (30d). Stories, feed e 16:9. */
-export function urlNemesis(jogo: JogoId, origem: "br" | "int", formato: "feed" | "stories" | "horizontal", periodo: "7d" | "30d") {
+export function urlNemesis(jogo: JogoId, origem: "br" | "int", formato: "feed" | "stories" | "horizontal", periodo: "24h" | "7d" | "30d") {
   return `${BASE}/cartoes/nemesis/${jogo}/${origem}-${formato}-${periodo}.png`;
 }
