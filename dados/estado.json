@@ -14,17 +14,17 @@
     "kbBaixados": 547
   },
   "aoe2": {
-    "ultimaTentativa": "2026-12-15T21:00:31.803Z",
-    "ultimoSucesso": "2026-12-15T18:00:41.617Z",
-    "falhasSeguidas": 1,
-    "ultimoErro": "HTTP 503 em https://aoe-api.worldsedgelink.com/community/leaderboard/getLeaderBoard2?leaderboard_id=3&title=age2&sortBy=1&start=201&count=200",
-    "entradas": 1632,
-    "duracaoS": 17.4,
-    "chamadas": 6,
-    "novasTentativas": 4,
+    "ultimaTentativa": "2026-12-15T21:30:26.741Z",
+    "ultimoSucesso": "2026-12-15T21:30:26.741Z",
+    "falhasSeguidas": 0,
+    "ultimoErro": null,
+    "entradas": 1629,
+    "duracaoS": 38.3,
+    "chamadas": 60,
+    "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 0
+    "kbBaixados": 4962
   },
   "wc3": {
     "ultimaTentativa": "2026-12-15T21:00:31.803Z",
