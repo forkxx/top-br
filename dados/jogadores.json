@@ -3,7 +3,8 @@
   "jogadores": [
     { "nick": "Tunison", "contas": [{ "jogo": "aom", "idExterno": "1073742472" }] },
     { "nick": "Oni.FeAge", "contas": [{ "jogo": "aoe2", "idExterno": "300649" }] },
-    { "nick": "Fs.TchaTcha", "contas": [{ "jogo": "aoe2", "idExterno": "6170464" }] }
+    { "nick": "Fs.TchaTcha", "contas": [{ "jogo": "aoe2", "idExterno": "6170464" }] },
+    { "nick": "ThomasHG", "contas": [{ "jogo": "aom", "idExterno": "1073783170" }] }
   ],
   "excluir": [
     { "jogo": "wc3", "idExterno": "Elfinho#21848", "motivo": "não é brasileiro" },
@@ -26,6 +27,7 @@
   ],
   "paisCorrigido": [
     { "jogo": "aoe2", "idExterno": "6170464", "pais": "br", "motivo": "Fs.TchaTcha é brasileiro, informado pelo Max; a fonte informa Reino Unido" },
+    { "jogo": "aom", "idExterno": "1073783170", "pais": "br", "motivo": "ThomasHG entra no ranking BR do AoM a pedido do Max; a fonte informa Portugal" },
     { "jogo": "aoe2", "idExterno": "196240", "pais": "no", "motivo": "Oni.TheViper (TheViper) é da Noruega; a fonte informa Alemanha" },
     { "jogo": "aoe2", "idExterno": "347269", "pais": "vn", "motivo": "wR.ACCM (ACCM) é do Vietnã; a fonte informa Austrália" },
     { "jogo": "aoe2", "idExterno": "10710012", "pais": "cn", "motivo": "_LY_抖音肥龙 (Vivi) é da China segundo a Liquipedia; a fonte informa Hong Kong" },
