@@ -56,7 +56,7 @@ export type IndiceAnimacoes = Record<string, { jogoId: JogoId; raca: string | nu
  */
 function AnimacaoSobDemanda({ chave }: { chave: string }) {
   const versao = useVersaoCartoes();
-  const [carga, setCarga] = useState<{ dados: DadosAnimacao; versao: string } | null>(null);
+  const [carga, setCarga] = useState<{ dados: DadosAnimacao; versao: string; chave: string } | null>(null);
   const [erro, setErro] = useState(false);
   useEffect(() => {
     // Enquanto confere a versão no ar (null), espera para não baixar duas vezes.
@@ -68,17 +68,20 @@ function AnimacaoSobDemanda({ chave }: { chave: string }) {
       .then((d: DadosAnimacao) => {
         if (!vivo) return;
         setErro(false);
-        setCarga({ dados: d, versao });
+        setCarga({ dados: d, versao, chave });
       })
       .catch(() => vivo && setErro(true));
     return () => {
       vivo = false;
     };
   }, [chave, versao]);
-  if (erro && !carga) return <p className="pauta-vazia">Não deu para carregar a animação. Recarregue a página para tentar de novo.</p>;
-  if (!carga) return <p className="meta animacao-carregando">Carregando a animação…</p>;
+  // Só mostra os dados desta animação: ao trocar de período ou jogo, os da anterior não montam o gerador
+  // com a chave nova (antes ele carregava as fotos dos jogadores errados e ficava com elas).
+  const atual = carga?.chave === chave ? carga : null;
+  if (erro && !atual) return <p className="pauta-vazia">Não deu para carregar a animação. Recarregue a página para tentar de novo.</p>;
+  if (!atual) return <p className="meta animacao-carregando">Carregando a animação…</p>;
   // A chave remonta o gerador quando chegam dados novos (fotos e ícones são carregados na montagem).
-  return <GeradorGif key={`${chave}|${carga.versao}`} dados={carga.dados} />;
+  return <GeradorGif key={`${chave}|${atual.versao}`} dados={atual.dados} />;
 }
 
 function racasDaAnimacao(animacoes: IndiceAnimacoes, jogo: JogoId): string[] {

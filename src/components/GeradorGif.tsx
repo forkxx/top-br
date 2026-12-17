@@ -14,7 +14,7 @@
 
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import { codecDoSps, montarAvcC, normalizarQuadro } from "@/lib/h264";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
 import { LOGO_CHEVRONS, LOGO_SOMBRA } from "@/lib/marca";
 import { pintarHexagonos } from "@/lib/fundo-hex";
@@ -206,18 +206,37 @@ function abrirImagem(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** Foto e ícone da raça de cada jogador da animação, por id da conta. Falhas viram o "?". */
-async function carregarImagens(d: DadosAnimacao, versao: string): Promise<Imagens> {
+/** Baixa o <jogo>-fotos.json; null se não veio (rede instável, publicação em andamento, JSON cortado). */
+async function buscarFotos(jogoId: string, versao: string): Promise<Record<string, string> | null> {
+  // Com a versão dos cartões no ar, o navegador não usa o JSON de fotos de uma coleta anterior. Se o
+  // pedido com a versão falhar (ex.: o GitHub Pages ainda espalhando a publicação nova), tenta sem ela.
+  const urls = [`${BASE}/cartoes/dados/${jogoId}-fotos.json${versao ? `?v=${encodeURIComponent(versao)}` : ""}`];
+  if (versao) urls.push(`${BASE}/cartoes/dados/${jogoId}-fotos.json`);
+  for (const url of urls) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return (await r.json()) as Record<string, string>;
+    } catch {
+      // tenta a próxima
+    }
+  }
+  return null;
+}
+
+/**
+ * Foto e ícone da raça de cada jogador da animação, por id da conta. Falhas viram o "?".
+ * `fotosOk` = false quando o JSON das fotos não veio: o gerador tenta de novo em seguida, em vez de
+ * deixar a animação inteira com "?" até alguém recarregar a página (o que aconteceu no 48 h do WC3
+ * em 17/12/2026, aberto logo depois de uma publicação).
+ */
+async function carregarImagens(d: DadosAnimacao, versao: string): Promise<{ imagens: Imagens; fotosOk: boolean }> {
   const saida: Imagens = new Map();
   let fotos: Record<string, string> = {};
+  let fotosOk = true;
   if (d.jogadores.some((j) => j.fotoUrl)) {
-    try {
-      // Com a versão dos cartões no ar, o navegador não usa o JSON de fotos de uma coleta anterior.
-      const r = await fetch(`${BASE}/cartoes/dados/${d.jogoId}-fotos.json${versao ? `?v=${encodeURIComponent(versao)}` : ""}`);
-      if (r.ok) fotos = await r.json();
-    } catch {
-      // segue sem fotos
-    }
+    const r = await buscarFotos(d.jogoId, versao);
+    if (r) fotos = r;
+    else fotosOk = false;
   }
   const icone = await abrirImagem(`${BASE}/icones/jogos/${d.jogoId}.webp`);
   saida.set(ICONE_JOGO, { foto: icone, raca: null });
@@ -234,8 +253,11 @@ async function carregarImagens(d: DadosAnimacao, versao: string): Promise<Imagen
   );
   if (temParceiro(d)) saida.set(LOGO_PARCEIRO, { foto: await abrirImagem(`${BASE}/parceiros/onimaru-logo.webp`), raca: null });
   if (d.racaIconeTitulo) saida.set(ICONE_TITULO, { foto: null, raca: await abrirImagem(d.racaIconeTitulo) });
-  return saida;
+  return { imagens: saida, fotosOk };
 }
+
+/** Esperas entre as novas tentativas de baixar as fotos (ms). */
+const NOVAS_TENTATIVAS_FOTOS = [3000, 10000, 30000];
 
 /** Avatar redondo: a foto cobrindo o círculo; sem ela, o ícone da raça (SC2) ou o "?" num círculo escuro. */
 function avatar(
@@ -1098,9 +1120,39 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
   const [ocupado, setOcupado] = useState(false);
   const previa = useRef<HTMLCanvasElement>(null);
   // Fotos carregadas uma vez por animação (a prévia e as exportações esperam por elas).
-  const [emCarga] = useState(() =>
-    typeof window === "undefined" || dados.indisponivel ? Promise.resolve<Imagens>(new Map()) : carregarImagens(dados, versao ?? ""),
+  // Fotos e ícones: carregam de novo quando chegam dados novos (outro período ou jogo sem remontar o
+  // gerador). Se o JSON das fotos falhar, a prévia sai com "?" e o gerador tenta de novo em segundo
+  // plano algumas vezes; quando as fotos chegam, a prévia e as exportações passam a usá-las.
+  const inicial = useMemo(
+    () =>
+      typeof window === "undefined" || dados.indisponivel
+        ? Promise.resolve({ imagens: new Map() as Imagens, fotosOk: true })
+        : carregarImagens(dados, versao ?? ""),
+    // A versão só vale na primeira carga destes dados (ela muda junto com os dados).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dados],
   );
+  const [recarga, setRecarga] = useState<{ dados: DadosAnimacao; imagens: Promise<Imagens> } | null>(null);
+  const inicialImagens = useMemo(() => inicial.then((r) => r.imagens), [inicial]);
+  const emCarga = recarga?.dados === dados ? recarga.imagens : inicialImagens;
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      let { fotosOk } = await inicial;
+      for (const ms of NOVAS_TENTATIVAS_FOTOS) {
+        if (!vivo || fotosOk) return;
+        await new Promise((ok) => setTimeout(ok, ms));
+        if (!vivo) return;
+        const r = await carregarImagens(dados, versao ?? "");
+        fotosOk = r.fotosOk;
+        if (vivo && fotosOk) setRecarga({ dados, imagens: Promise.resolve(r.imagens) });
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inicial]);
   // O estúdio só existe no navegador (depende da URL), então dá para checar o suporte a vídeo já aqui.
   const [webm] = useState(() => (typeof window === "undefined" ? null : tipoGravador(MIMES_WEBM)));
   const [mp4Gravador] = useState(() => (typeof window === "undefined" ? null : tipoGravador(MIMES_MP4)));
