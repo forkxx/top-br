@@ -3,10 +3,10 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-17T06:00:31.484Z",
+  "coletadoEm": "2026-12-17T09:00:31.274Z",
   "entradas": [
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2301,"posicaoMundial":1,"vitorias":8,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"8354416","nick":"EL.loueMT","elo":2236,"posicaoMundial":2,"vitorias":87,"derrotas":20,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/c943363c88b0431a866ab57c378b41e762121761_full.jpg"},
+    {"idExterno":"8354416","nick":"中世纪福音战士","elo":2282,"posicaoMundial":2,"vitorias":92,"derrotas":20,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/c943363c88b0431a866ab57c378b41e762121761_full.jpg"},
     {"idExterno":"1270139","nick":"camper","elo":2222,"posicaoMundial":3,"vitorias":38,"derrotas":8,"pais":"rs","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/67f1aea6fab9345ec84ba1f7526ce59bf7a7cbf6_full.jpg"},
     {"idExterno":"4583101","nick":"Baltune","elo":2220,"posicaoMundial":4,"vitorias":35,"derrotas":4,"pais":"se","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/9625f9832f984c4c45f7018030b4a7803c7aa4ce_full.jpg"},
     {"idExterno":"8442107","nick":"Wam01","elo":2219,"posicaoMundial":5,"vitorias":36,"derrotas":8,"pais":"ca","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"},
@@ -28,7 +28,7 @@
     {"idExterno":"22402632","nick":"Tealfish","elo":2044,"posicaoMundial":21,"vitorias":29,"derrotas":10,"pais":"de","faccao":null,"avatar":null},
     {"idExterno":"6757911","nick":"千早爱音余命十年","elo":2037,"posicaoMundial":22,"vitorias":35,"derrotas":16,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/3d1b51c0f38ed981be0ce80e936da476aece0e20_full.jpg"},
     {"idExterno":"16878126","nick":"Baldimus Maximus Fan Club","elo":2036,"posicaoMundial":23,"vitorias":27,"derrotas":9,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/736081a524b1fc37ffbfb23bc7480adb42bd3298_full.jpg"},
-    {"idExterno":"11868671","nick":"泯灭的纯真","elo":2032,"posicaoMundial":24,"vitorias":19,"derrotas":7,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"4058684","nick":"二羊化碳","elo":2017,"posicaoMundial":25,"vitorias":37,"derrotas":23,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"}
+    {"idExterno":"4058684","nick":"二羊化碳","elo":2017,"posicaoMundial":24,"vitorias":37,"derrotas":23,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"},
+    {"idExterno":"11868671","nick":"泯灭的纯真","elo":2016,"posicaoMundial":25,"vitorias":20,"derrotas":8,"pais":"cn","faccao":null,"avatar":null}
   ]
 }

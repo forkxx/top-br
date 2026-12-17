@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-17T06:00:31.484Z",
+  "coletadoEm": "2026-12-17T09:00:31.274Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6726,"posicaoMundial":1,"vitorias":123,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-517228","idPerfil":"196950","nick":"MaxPax","elo":6673,"posicaoMundial":2,"vitorias":63,"derrotas":17,"pais":"dk","faccao":"Protoss","avatar":null},
@@ -26,7 +26,7 @@
     {"idExterno":"pro-16","idPerfil":"235655","nick":"Elazer","elo":6020,"posicaoMundial":19,"vitorias":136,"derrotas":93,"pais":"pl","faccao":"Zerg","avatar":null},
     {"idExterno":"341074546","idPerfil":"341074546","nick":"YoumuKonpaku","elo":6019,"posicaoMundial":20,"vitorias":71,"derrotas":47,"pais":null,"faccao":"Terran","avatar":null},
     {"idExterno":"341391075","idPerfil":"341391075","nick":"iiiiiiiiiiii","elo":6015,"posicaoMundial":21,"vitorias":120,"derrotas":21,"pais":null,"faccao":"Protoss","avatar":null},
-    {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":5995,"posicaoMundial":22,"vitorias":236,"derrotas":83,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":6002,"posicaoMundial":22,"vitorias":239,"derrotas":84,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-518266","idPerfil":"340962349","nick":"LetaleX","elo":5966,"posicaoMundial":23,"vitorias":141,"derrotas":107,"pais":"it","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-518293","idPerfil":"341220535","nick":"千年之狐","elo":5963,"posicaoMundial":24,"vitorias":70,"derrotas":13,"pais":"cn","faccao":"Terran","avatar":null},
     {"idExterno":"pro-45","idPerfil":"108521","nick":"SortOf","elo":5952,"posicaoMundial":25,"vitorias":137,"derrotas":30,"pais":"se","faccao":"Zerg","avatar":null}
