@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-17T12:00:29.683Z",
+  "coletadoEm": "2026-12-17T15:00:31.681Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6726,"posicaoMundial":1,"vitorias":123,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-517228","idPerfil":"196950","nick":"MaxPax","elo":6673,"posicaoMundial":2,"vitorias":63,"derrotas":17,"pais":"dk","faccao":"Protoss","avatar":null},
@@ -14,7 +14,7 @@
     {"idExterno":"pro-33","idPerfil":"341192336","nick":"SHIN","elo":6440,"posicaoMundial":7,"vitorias":26,"derrotas":7,"pais":"kr","faccao":"Zerg","avatar":null},
     {"idExterno":"pro-86","idPerfil":"11137017","nick":"Chance","elo":6405,"posicaoMundial":8,"vitorias":69,"derrotas":8,"pais":"kr","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-20","idPerfil":"677446","nick":"Lambo","elo":6308,"posicaoMundial":9,"vitorias":83,"derrotas":26,"pais":"de","faccao":"Zerg","avatar":null},
-    {"idExterno":"pro-376761","idPerfil":"6986065","nick":"herO","elo":6265,"posicaoMundial":10,"vitorias":27,"derrotas":10,"pais":"kr","faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-376761","idPerfil":"6986065","nick":"herO","elo":6280,"posicaoMundial":10,"vitorias":30,"derrotas":10,"pais":"kr","faccao":"Protoss","avatar":null},
     {"idExterno":"341433802","idPerfil":"341433802","nick":"MEDOED","elo":6261,"posicaoMundial":11,"vitorias":178,"derrotas":33,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-128","idPerfil":"340868909","nick":"Percival","elo":6256,"posicaoMundial":12,"vitorias":141,"derrotas":103,"pais":"kr","faccao":"Terran","avatar":null},
     {"idExterno":"pro-23","idPerfil":"2419876","nick":"ByuN","elo":6240,"posicaoMundial":13,"vitorias":109,"derrotas":68,"pais":"kr","faccao":"Terran","avatar":null},
