@@ -310,6 +310,11 @@
     "faccao": "Loki",
     "faccaoEm": "2026-12-13T12:00:51.510Z"
   },
+  "1073753087": {
+    "civId": 14,
+    "faccao": "Fuxi",
+    "faccaoEm": "2026-12-18T18:00:57.141Z"
+  },
   "1073753803": {
     "avatar": "https://avatars.steamstatic.com/97d02e7867d258783fc5cd771c4d2a5acc01f1b6_full.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -5468,6 +5473,11 @@
     "faccao": "Susanoo",
     "faccaoEm": "2026-12-13T06:00:51.652Z"
   },
+  "1077362409": {
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-18T18:00:54.880Z"
+  },
   "1077365232": {
     "avatar": null,
     "avatarEm": "2026-12-02T06:01:06.973Z",
@@ -5604,7 +5614,7 @@
   "1077397370": {
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-11T15:01:25.746Z"
+    "faccaoEm": "2026-12-18T18:00:54.880Z"
   },
   "1077398429": {
     "avatar": null,
@@ -6625,9 +6635,9 @@
   "1077743115": {
     "avatar": null,
     "avatarEm": "2026-12-11T15:01:25.746Z",
-    "civId": 21,
-    "faccao": "Huitzilopochtli",
-    "faccaoEm": "2026-12-11T15:01:25.746Z"
+    "civId": 19,
+    "faccao": "Susanoo",
+    "faccaoEm": "2026-12-18T18:00:54.880Z"
   },
   "1077747848": {
     "civId": 9,
