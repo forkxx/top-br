@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-17T21:00:33.336Z",
+  "coletadoEm": "2026-12-18T00:00:34.409Z",
   "entradas": [
     {"idExterno":"212721","nick":"TAG_Sitaux","elo":3027,"posicaoMundial":1,"vitorias":2255,"derrotas":778,"pais":"fr","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/7c40c8282415daaae3c8877b6fcc6580fbc41c43_full.jpg"},
     {"idExterno":"9423131","nick":"wR.Lucho","elo":2993,"posicaoMundial":2,"vitorias":4631,"derrotas":3180,"pais":"ar","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/311a50c97e769d04d3780fb8204012ecce867d27_full.jpg"},
@@ -29,6 +29,6 @@
     {"idExterno":"339835","nick":"DS_StonePleaseAoE","elo":2817,"posicaoMundial":22,"vitorias":4953,"derrotas":3863,"pais":"de","faccao":"Borgonheses","avatar":"https://avatars.steamstatic.com/c555920a0cafc0c52d741ae09ff01d3a24857ee2_full.jpg"},
     {"idExterno":"256338","nick":"NOC | Running","elo":2808,"posicaoMundial":23,"vitorias":2508,"derrotas":1751,"pais":"de","faccao":"Borgonheses","avatar":"https://avatars.steamstatic.com/47fef78270fb728879133dd4afdbe9aecf07794b_full.jpg"},
     {"idExterno":"1754629","nick":"SalzZ_classicpro","elo":2808,"posicaoMundial":24,"vitorias":2180,"derrotas":1213,"pais":"ua","faccao":"Incas","avatar":"https://avatars.steamstatic.com/90b3c10eb0be8496eb004b8967c0afecd546a700_full.jpg"},
-    {"idExterno":"10710012","nick":"_LY_抖音肥龙","elo":2796,"posicaoMundial":25,"vitorias":1115,"derrotas":595,"pais":"hk","faccao":"Espanhóis","avatar":null}
+    {"idExterno":"582058","nick":"VIT | Hearttt","elo":2794,"posicaoMundial":25,"vitorias":3527,"derrotas":1778,"pais":"pe","faccao":"Khitans","avatar":null}
   ]
 }
