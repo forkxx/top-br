@@ -217,7 +217,7 @@
     "avatarEm": "2026-12-01T21:30:49.461Z",
     "civId": 17,
     "faccao": "Amaterasu",
-    "faccaoEm": "2026-12-11T00:01:12.629Z"
+    "faccaoEm": "2026-12-18T21:00:57.397Z"
   },
   "1073750220": {
     "avatar": "https://avatars.steamstatic.com/b750f52376ec8e7b713b03948f05452d93347eac_full.jpg",
@@ -5630,6 +5630,11 @@
     "faccao": "Zeus",
     "faccaoEm": "2026-12-16T21:00:45.971Z"
   },
+  "1077402040": {
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-18T21:00:55.132Z"
+  },
   "1077402205": {
     "avatar": "https://avatars.steamstatic.com/08fa5829cd640dafed8d94de1e117e321eeaba39_full.jpg",
     "avatarEm": "2026-12-02T15:01:15.174Z",
@@ -6457,7 +6462,7 @@
     "avatarEm": "2026-12-11T21:00:49.501Z",
     "civId": 7,
     "faccao": "Thor",
-    "faccaoEm": "2026-12-11T21:00:49.501Z"
+    "faccaoEm": "2026-12-18T21:00:55.132Z"
   },
   "1077680333": {
     "avatar": null,
