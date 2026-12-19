@@ -1259,6 +1259,11 @@
     "faccao": "Gaia",
     "faccaoEm": "2026-12-13T15:00:55.973Z"
   },
+  "1073906530": {
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-19T00:01:01.402Z"
+  },
   "1073907904": {
     "avatar": "https://avatars.steamstatic.com/b07e2d98f878039a6cde16426f82e9da826f7ac1_full.jpg",
     "avatarEm": "2026-11-29T01:37:31.284Z",
@@ -4375,6 +4380,11 @@
     "faccao": "Shennong",
     "faccaoEm": "2026-12-17T06:00:50.755Z"
   },
+  "1076973680": {
+    "civId": 8,
+    "faccao": "Odin",
+    "faccaoEm": "2026-12-19T00:00:59.103Z"
+  },
   "1076976245": {
     "avatar": "https://avatars.steamstatic.com/e7a9d17581f1ac1335f98b1c5867d6ea140b09d8_full.jpg",
     "avatarEm": "2026-12-02T12:01:13.705Z",
@@ -6603,7 +6613,7 @@
   "1077727045": {
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-12T00:00:49.703Z"
+    "faccaoEm": "2026-12-19T00:00:59.103Z"
   },
   "1077733347": {
     "avatar": null,
