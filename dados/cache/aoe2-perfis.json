@@ -2212,6 +2212,11 @@
     "faccao": "Portugueses",
     "faccaoEm": "2026-12-18T06:01:10.945Z"
   },
+  "1829213": {
+    "civId": 25,
+    "faccao": "Coreanos",
+    "faccaoEm": "2026-12-19T18:01:04.126Z"
+  },
   "1831103": {
     "avatar": "https://avatars.steamstatic.com/8b27bd654ce19502140434c3b8065a6a31a73759_full.jpg",
     "avatarEm": "2026-12-02T03:55:08.251Z",
@@ -6481,6 +6486,11 @@
     "civId": 4,
     "faccao": "Boêmios",
     "faccaoEm": "2026-12-18T09:01:06.465Z"
+  },
+  "8684491": {
+    "civId": 9,
+    "faccao": "Bizantinos",
+    "faccaoEm": "2026-12-19T18:01:04.126Z"
   },
   "8686471": {
     "avatar": null,
