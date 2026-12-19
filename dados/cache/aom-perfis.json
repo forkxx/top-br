@@ -997,7 +997,7 @@
   "1073854993": {
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-12T21:00:48.120Z"
+    "faccaoEm": "2026-12-19T21:00:51.926Z"
   },
   "1073857859": {
     "avatar": "https://avatars.steamstatic.com/0e9c8d8f8ddc05a9ff51c602c7893fef7220bfc1_full.jpg",
@@ -1005,6 +1005,11 @@
     "civId": 21,
     "faccao": "Huitzilopochtli",
     "faccaoEm": "2026-12-13T21:00:59.206Z"
+  },
+  "1073857923": {
+    "civId": 9,
+    "faccao": "Loki",
+    "faccaoEm": "2026-12-19T21:00:51.926Z"
   },
   "1073858525": {
     "avatar": "https://avatars.steamstatic.com/7197d77f04b0997afc34ef6ce08b31bf6f3f0397_full.jpg",
@@ -2111,6 +2116,11 @@
     "civId": 3,
     "faccao": "Poseidon",
     "faccaoEm": "2026-12-13T21:00:59.206Z"
+  },
+  "1075144677": {
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-19T21:00:51.926Z"
   },
   "1075166968": {
     "avatar": null,
@@ -5201,7 +5211,7 @@
   "1077266046": {
     "civId": 11,
     "faccao": "Oranos",
-    "faccaoEm": "2026-12-12T21:00:48.120Z"
+    "faccaoEm": "2026-12-19T21:00:51.926Z"
   },
   "1077270297": {
     "avatar": null,
