@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-19T21:00:32.195Z",
+  "coletadoEm": "2026-12-20T00:00:38.202Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6856,"posicaoMundial":1,"vitorias":151,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-517228","idPerfil":"196950","nick":"MaxPax","elo":6676,"posicaoMundial":2,"vitorias":67,"derrotas":18,"pais":"dk","faccao":"Protoss","avatar":null},
@@ -26,9 +26,9 @@
     {"idExterno":"341074546","idPerfil":"341074546","nick":"YoumuKonpaku","elo":6005,"posicaoMundial":19,"vitorias":73,"derrotas":51,"pais":null,"faccao":"Terran","avatar":null},
     {"idExterno":"pro-518293","idPerfil":"341220535","nick":"千年之狐","elo":5963,"posicaoMundial":20,"vitorias":71,"derrotas":13,"pais":"cn","faccao":"Terran","avatar":null},
     {"idExterno":"pro-45","idPerfil":"108521","nick":"SortOf","elo":5952,"posicaoMundial":21,"vitorias":137,"derrotas":30,"pais":"se","faccao":"Zerg","avatar":null},
-    {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":5936,"posicaoMundial":22,"vitorias":249,"derrotas":91,"pais":null,"faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-17","idPerfil":"677353","nick":"Harstem","elo":5933,"posicaoMundial":23,"vitorias":63,"derrotas":46,"pais":"nl","faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-517533","idPerfil":"340905754","nick":"SCV","elo":5931,"posicaoMundial":24,"vitorias":47,"derrotas":20,"pais":"cn","faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-517533","idPerfil":"340905754","nick":"SCV","elo":5952,"posicaoMundial":22,"vitorias":48,"derrotas":20,"pais":"cn","faccao":"Protoss","avatar":null},
+    {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":5936,"posicaoMundial":23,"vitorias":249,"derrotas":91,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-17","idPerfil":"677353","nick":"Harstem","elo":5933,"posicaoMundial":24,"vitorias":63,"derrotas":46,"pais":"nl","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-518266","idPerfil":"340962349","nick":"LetaleX","elo":5922,"posicaoMundial":25,"vitorias":150,"derrotas":115,"pais":"it","faccao":"Protoss","avatar":null}
   ]
 }
