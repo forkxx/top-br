@@ -1,4 +1,9 @@
 {
+  "1073741914": {
+    "civId": 7,
+    "faccao": "Thor",
+    "faccaoEm": "2026-12-21T18:00:53.838Z"
+  },
   "1073742212": {
     "avatar": "https://avatars.steamstatic.com/783d0adc8b1fcb94f084b279450149857ab8aedf_full.jpg",
     "avatarEm": "2026-11-28T21:19:08.940Z",
@@ -3900,6 +3905,11 @@
     "civId": 17,
     "faccao": "Amaterasu",
     "faccaoEm": "2026-12-20T03:00:57.692Z"
+  },
+  "1076770633": {
+    "civId": 7,
+    "faccao": "Thor",
+    "faccaoEm": "2026-12-21T18:00:53.838Z"
   },
   "1076770723": {
     "avatar": "https://avatars.steamstatic.com/5fc1b8e892bd541aaf404f8c38bd034b1175b830_full.jpg",
