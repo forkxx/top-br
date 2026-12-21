@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-21T09:00:38.623Z",
+  "coletadoEm": "2026-12-21T12:00:36.301Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6856,"posicaoMundial":1,"vitorias":151,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-517228","idPerfil":"196950","nick":"MaxPax","elo":6676,"posicaoMundial":2,"vitorias":67,"derrotas":18,"pais":"dk","faccao":"Protoss","avatar":null},
@@ -19,7 +19,7 @@
     {"idExterno":"pro-175","idPerfil":"340861657","nick":"YoungYakov","elo":6226,"posicaoMundial":12,"vitorias":3,"derrotas":4,"pais":"ru","faccao":"Zerg","avatar":null},
     {"idExterno":"pro-56","idPerfil":"108245","nick":"SpeCial","elo":6217,"posicaoMundial":13,"vitorias":72,"derrotas":10,"pais":"mx","faccao":"Terran","avatar":null},
     {"idExterno":"pro-43","idPerfil":"235859","nick":"SKillous","elo":6209,"posicaoMundial":14,"vitorias":43,"derrotas":19,"pais":"ru","faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-518284","idPerfil":"175645","nick":"Shameless","elo":6173,"posicaoMundial":15,"vitorias":106,"derrotas":51,"pais":"ru","faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-518284","idPerfil":"175645","nick":"Shameless","elo":6114,"posicaoMundial":15,"vitorias":106,"derrotas":53,"pais":"ru","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-376761","idPerfil":"6986065","nick":"herO","elo":6104,"posicaoMundial":16,"vitorias":44,"derrotas":19,"pais":"kr","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-16","idPerfil":"235655","nick":"Elazer","elo":6103,"posicaoMundial":17,"vitorias":146,"derrotas":102,"pais":"pl","faccao":"Zerg","avatar":null},
     {"idExterno":"324100757","idPerfil":"324100757","nick":"夢見月瑞希芙芙","elo":6043,"posicaoMundial":18,"vitorias":21,"derrotas":11,"pais":null,"faccao":"Protoss","avatar":null},
