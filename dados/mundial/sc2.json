@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2026-12-20T21:00:38.074Z",
+  "coletadoEm": "2026-12-21T00:00:54.087Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6856,"posicaoMundial":1,"vitorias":151,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-517228","idPerfil":"196950","nick":"MaxPax","elo":6676,"posicaoMundial":2,"vitorias":67,"derrotas":18,"pais":"dk","faccao":"Protoss","avatar":null},
@@ -20,7 +20,7 @@
     {"idExterno":"pro-43","idPerfil":"235859","nick":"SKillous","elo":6209,"posicaoMundial":13,"vitorias":43,"derrotas":19,"pais":"ru","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-518284","idPerfil":"175645","nick":"Shameless","elo":6173,"posicaoMundial":14,"vitorias":106,"derrotas":51,"pais":"ru","faccao":"Protoss","avatar":null},
     {"idExterno":"pro-376761","idPerfil":"6986065","nick":"herO","elo":6104,"posicaoMundial":15,"vitorias":44,"derrotas":19,"pais":"kr","faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-16","idPerfil":"235655","nick":"Elazer","elo":6101,"posicaoMundial":16,"vitorias":143,"derrotas":100,"pais":"pl","faccao":"Zerg","avatar":null},
+    {"idExterno":"pro-16","idPerfil":"235655","nick":"Elazer","elo":6103,"posicaoMundial":16,"vitorias":146,"derrotas":102,"pais":"pl","faccao":"Zerg","avatar":null},
     {"idExterno":"324100757","idPerfil":"324100757","nick":"夢見月瑞希芙芙","elo":6043,"posicaoMundial":17,"vitorias":21,"derrotas":11,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-3","idPerfil":"4014285","nick":"HeroMarine","elo":6006,"posicaoMundial":18,"vitorias":53,"derrotas":36,"pais":"de","faccao":"Terran","avatar":null},
     {"idExterno":"341074546","idPerfil":"341074546","nick":"YoumuKonpaku","elo":6005,"posicaoMundial":19,"vitorias":73,"derrotas":51,"pais":null,"faccao":"Terran","avatar":null},
