@@ -671,9 +671,9 @@
     "faccaoEm": "2026-12-13T21:02:32.096Z"
   },
   "1073790853": {
-    "civId": 17,
-    "faccao": "Amaterasu",
-    "faccaoEm": "2026-12-14T21:00:52.756Z"
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2026-12-21T21:00:54.855Z"
   },
   "1073791399": {
     "avatar": "https://avatars.steamstatic.com/1aa228af49e4b8c5dbbf5619d9efc06d1b327b1f_full.jpg",
@@ -911,7 +911,7 @@
     "avatarEm": "2026-11-30T16:26:45.822Z",
     "civId": 8,
     "faccao": "Odin",
-    "faccaoEm": "2026-12-14T21:00:52.756Z"
+    "faccaoEm": "2026-12-21T21:00:54.855Z"
   },
   "1073834971": {
     "avatar": "https://avatars.steamstatic.com/3a2c54847ad4e972786ca1f1ddf462b6d7f8f3a6_full.jpg",
@@ -1770,7 +1770,7 @@
     "avatarEm": "2026-12-07T18:01:10.918Z",
     "civId": 9,
     "faccao": "Loki",
-    "faccaoEm": "2026-12-14T21:00:52.756Z"
+    "faccaoEm": "2026-12-21T21:00:54.855Z"
   },
   "1074638306": {
     "avatar": "https://avatars.steamstatic.com/68d40cee97dfdb88e5fa4a4393f405d2f0e70c26_full.jpg",
@@ -2630,9 +2630,9 @@
     "faccaoEm": "2026-12-20T18:00:56.874Z"
   },
   "1075665044": {
-    "civId": 1,
-    "faccao": "Zeus",
-    "faccaoEm": "2026-12-14T18:00:52.684Z"
+    "civId": 6,
+    "faccao": "Set",
+    "faccaoEm": "2026-12-21T21:00:59.911Z"
   },
   "1075676679": {
     "avatar": "https://avatars.steamstatic.com/8d01a5e7b16aa05e43ee5eb5ccce2133b70eaadd_full.jpg",
@@ -5479,6 +5479,11 @@
     "civId": 22,
     "faccao": "Tezcatlipoca",
     "faccaoEm": "2026-12-06T21:01:09.984Z"
+  },
+  "1077344810": {
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-21T21:00:54.855Z"
   },
   "1077346151": {
     "avatar": null,

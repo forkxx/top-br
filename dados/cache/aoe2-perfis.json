@@ -2127,7 +2127,7 @@
   "1723050": {
     "civId": 14,
     "faccao": "Etíopes",
-    "faccaoEm": "2026-12-14T21:01:05.696Z"
+    "faccaoEm": "2026-12-21T21:01:08.179Z"
   },
   "1745016": {
     "avatar": "https://avatars.steamstatic.com/752eb38c3b0bc6f74708ec2c3d44d00bda41edde_full.jpg",
@@ -2736,6 +2736,11 @@
     "civId": 50,
     "faccao": "Wei",
     "faccaoEm": "2026-12-18T03:01:10.938Z"
+  },
+  "2178179": {
+    "civId": 5,
+    "faccao": "Britões",
+    "faccaoEm": "2026-12-21T21:01:08.179Z"
   },
   "2179347": {
     "avatar": null,
@@ -13093,9 +13098,9 @@
     "faccaoEm": "2026-12-18T15:01:09.542Z"
   },
   "26139174": {
-    "civId": 50,
-    "faccao": "Wei",
-    "faccaoEm": "2026-12-14T21:01:05.696Z"
+    "civId": 31,
+    "faccao": "Mongóis",
+    "faccaoEm": "2026-12-21T21:01:08.179Z"
   },
   "26142073": {
     "avatar": null,
