@@ -2,7 +2,7 @@
   "jogo": "sc2",
   "modo": "1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-22T15:00:36.592Z",
+  "coletadoEm": "2026-12-22T15:03:45.454Z",
   "fonte": "CBSC2",
   "formato": 2,
   "campos": [
@@ -172,7 +172,7 @@
     ["cbsc2-6165bf94-8a1e-40bb-bae3-7f04e3e9199c",2539,null,0,0,"br","Protoss",{"liga":"Ouro","temporadaAnterior":true}],
     ["cbsc2-d8e0d87d-a0ae-4458-85cd-a77fc81a2e48",2455,null,0,0,"br","Terran",{"liga":"Prata","temporadaAnterior":true}],
     ["cbsc2-5940d3b2-1718-4c92-ad2d-e9a8702ba16c",2453,null,0,0,"br","Zerg",{"liga":"Ouro","temporadaAnterior":true}],
-    ["cbsc2-93d91935-388d-4f6b-a182-658e03a940fc",2430,73881,0,0,"br","Terran",{"liga":"Ouro"}],
+    ["cbsc2-93d91935-388d-4f6b-a182-658e03a940fc",2412,75062,0,0,"br","Terran",{"liga":"Ouro"}],
     ["cbsc2-9fc1d656-70c5-4e33-bcc1-92719ee0e36d",2398,null,0,0,"br","Zerg",{"liga":"Ouro","temporadaAnterior":true}],
     ["cbsc2-eaba1f1a-c96a-4985-ae17-dbce0abe79eb",2249,null,0,0,"br","Zerg",{"liga":"Prata","temporadaAnterior":true}],
     ["cbsc2-a6cdd004-b0a3-431d-9dbd-d1413957d848",2229,null,0,0,"br","Zerg",{"liga":"Bronze","temporadaAnterior":true}],
