@@ -3,7 +3,7 @@
   "fonte": "W3Champions",
   "modo": "1v1",
   "temporada": "25",
-  "coletadoEm": "2026-12-22T00:00:40.622Z",
+  "coletadoEm": "2026-12-22T03:00:39.167Z",
   "entradas": [
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2902,"posicaoMundial":1,"vitorias":417,"derrotas":53,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.778},
     {"idExterno":"SooooK#31962","nick":"SooooK","elo":2895,"posicaoMundial":2,"vitorias":182,"derrotas":24,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","nivel":62.774,"outrasRacas":[{"faccao":"Orc","elo":2521,"vitorias":45,"derrotas":10,"nivel":49.465},{"faccao":"Aleatório","elo":2323,"vitorias":10,"derrotas":3,"nivel":38.799},{"faccao":"Morto-vivo","elo":1905,"vitorias":5,"derrotas":0,"nivel":13.299}]},
@@ -26,7 +26,7 @@
     {"idExterno":"McLarenF1GTR#1647","nick":"McLarenF1GTR","elo":2681,"posicaoMundial":19,"vitorias":96,"derrotas":28,"pais":"cn","faccao":"Elfo Noturno","avatar":null,"nivel":56.352,"outrasRacas":[{"faccao":"Orc","elo":2497,"vitorias":13,"derrotas":6,"nivel":45.353},{"faccao":"Humano","elo":2327,"vitorias":9,"derrotas":6,"nivel":41.835}]},
     {"idExterno":"ZizonHuman#3182","nick":"ZizonHuman","elo":2681,"posicaoMundial":20,"vitorias":19,"derrotas":2,"pais":"no","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/STARTER_1.jpg?v=2","nivel":49.836},
     {"idExterno":"hazy123123#3311","nick":"hazy123123","elo":2660,"posicaoMundial":21,"vitorias":239,"derrotas":85,"pais":"hk","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/RANDOM_5.jpg?v=2","nivel":58.731,"outrasRacas":[{"faccao":"Orc","elo":2606,"vitorias":27,"derrotas":7,"nivel":49.501},{"faccao":"Aleatório","elo":2605,"vitorias":55,"derrotas":16,"nivel":52.259},{"faccao":"Morto-vivo","elo":2477,"vitorias":20,"derrotas":13,"nivel":46.035}]},
-    {"idExterno":"orange#14823","nick":"orange","elo":2626,"posicaoMundial":22,"vitorias":10,"derrotas":3,"pais":"hk","faccao":"Morto-vivo","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/UNDEAD_8.jpg?v=2","nivel":47.601},
+    {"idExterno":"orange#14823","nick":"orange","elo":2628,"posicaoMundial":22,"vitorias":11,"derrotas":3,"pais":"hk","faccao":"Morto-vivo","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/UNDEAD_8.jpg?v=2","nivel":47.754},
     {"idExterno":"SoYma#2943","nick":"SoYma","elo":2615,"posicaoMundial":23,"vitorias":40,"derrotas":14,"pais":"ua","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_62.jpg?v=2","nivel":50.746,"outrasRacas":[{"faccao":"Orc","elo":2225,"vitorias":122,"derrotas":128,"nivel":48.269}]},
     {"idExterno":"Sonik#21222","nick":"Sonik","elo":2607,"posicaoMundial":24,"vitorias":696,"derrotas":312,"pais":"ua","faccao":"Elfo Noturno","avatar":null,"nivel":58.488,"outrasRacas":[{"faccao":"Orc","elo":1651,"vitorias":4,"derrotas":2,"nivel":11.032}]},
     {"idExterno":"BeatHappy#3249","nick":"BeatHappy","elo":2605,"posicaoMundial":25,"vitorias":189,"derrotas":105,"pais":"hk","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/STARTER_3.jpg?v=2","nivel":56.663}
