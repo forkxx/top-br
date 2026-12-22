@@ -3,12 +3,12 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-22T06:00:36.265Z",
+  "coletadoEm": "2026-12-22T09:00:38.453Z",
   "entradas": [
     {"idExterno":"212721","nick":"TAG_Sitaux","elo":3027,"posicaoMundial":1,"vitorias":2255,"derrotas":778,"pais":"fr","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/7c40c8282415daaae3c8877b6fcc6580fbc41c43_full.jpg"},
     {"idExterno":"9423131","nick":"wR.Lucho","elo":2995,"posicaoMundial":2,"vitorias":4632,"derrotas":3180,"pais":"ar","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/311a50c97e769d04d3780fb8204012ecce867d27_full.jpg"},
-    {"idExterno":"271202","nick":"Oni.Vinchester","elo":2973,"posicaoMundial":3,"vitorias":1976,"derrotas":757,"pais":"ru","faccao":"Incas","avatar":"https://avatars.steamstatic.com/e5cd7107263e738de254e51bdb27002ce587296a_full.jpg"},
-    {"idExterno":"347269","nick":"wR.ACCM","elo":2968,"posicaoMundial":4,"vitorias":3252,"derrotas":1421,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_full.jpg"},
+    {"idExterno":"347269","nick":"wR.ACCM","elo":2968,"posicaoMundial":3,"vitorias":3252,"derrotas":1421,"pais":"au","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/1678d91f1460573b1ec7950ea5dddb004a4da589_full.jpg"},
+    {"idExterno":"271202","nick":"Oni.Vinchester","elo":2949,"posicaoMundial":4,"vitorias":1977,"derrotas":758,"pais":"ru","faccao":"Incas","avatar":"https://avatars.steamstatic.com/e5cd7107263e738de254e51bdb27002ce587296a_full.jpg"},
     {"idExterno":"199325","nick":"VIT | Hera","elo":2945,"posicaoMundial":5,"vitorias":5615,"derrotas":1795,"pais":"ca","faccao":"Búlgaros","avatar":null},
     {"idExterno":"197388","nick":"Oni.TaToH","elo":2915,"posicaoMundial":6,"vitorias":1010,"derrotas":353,"pais":"es","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/ae4871a1988149ba344b267153a6489c9166a07f_full.jpg"},
     {"idExterno":"251265","nick":"TAG_MbL_","elo":2907,"posicaoMundial":7,"vitorias":8014,"derrotas":3518,"pais":"no","faccao":"Portugueses","avatar":"https://avatars.steamstatic.com/5eb7108d820a3de59c39eda6700206592edc91f6_full.jpg"},
@@ -28,7 +28,7 @@
     {"idExterno":"2972505","nick":"旋律","elo":2820,"posicaoMundial":21,"vitorias":1927,"derrotas":1626,"pais":"cn","faccao":"Japoneses","avatar":"https://avatars.steamstatic.com/9227374c5d5d87cd8b1823090a0747c8de3259c9_full.jpg"},
     {"idExterno":"16847348","nick":"ANKR.Blve","elo":2810,"posicaoMundial":22,"vitorias":978,"derrotas":850,"pais":"tw","faccao":"Wu","avatar":"https://avatars.steamstatic.com/063a56c467c06059d09094377bf252035dfb8041_full.jpg"},
     {"idExterno":"256338","nick":"NOC | Running","elo":2808,"posicaoMundial":23,"vitorias":2508,"derrotas":1751,"pais":"de","faccao":"Borgonheses","avatar":"https://avatars.steamstatic.com/47fef78270fb728879133dd4afdbe9aecf07794b_full.jpg"},
-    {"idExterno":"5984120","nick":"Ux'Combitooo","elo":2797,"posicaoMundial":24,"vitorias":2564,"derrotas":1896,"pais":"mx","faccao":"Khmer","avatar":"https://avatars.steamstatic.com/203d9886103a5a4c5a7bf18803ce3101dbf62878_full.jpg"},
-    {"idExterno":"582058","nick":"VIT | Hearttt","elo":2794,"posicaoMundial":25,"vitorias":3527,"derrotas":1778,"pais":"pe","faccao":"Khitans","avatar":null}
+    {"idExterno":"582058","nick":"VIT | Hearttt","elo":2794,"posicaoMundial":24,"vitorias":3527,"derrotas":1778,"pais":"pe","faccao":"Khitans","avatar":null},
+    {"idExterno":"6097615","nick":"Oni.doguinho","elo":2781,"posicaoMundial":25,"vitorias":496,"derrotas":216,"pais":"br","faccao":"Poloneses","avatar":null}
   ]
 }
