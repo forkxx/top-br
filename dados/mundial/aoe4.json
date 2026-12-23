@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-23T15:00:51.892Z",
+  "coletadoEm": "2026-12-23T18:00:41.731Z",
   "entradas": [
     {"idExterno":"8354416","nick":"EL.loueMT","elo":2307,"posicaoMundial":1,"vitorias":129,"derrotas":30,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/c943363c88b0431a866ab57c378b41e762121761_full.jpg"},
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2301,"posicaoMundial":2,"vitorias":8,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
@@ -29,6 +29,6 @@
     {"idExterno":"2806642","nick":"ナスCreator","elo":2101,"posicaoMundial":22,"vitorias":58,"derrotas":25,"pais":"jp","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/2630657960df2c2e209f9db86762ef6ec1e1bcc0_full.jpg"},
     {"idExterno":"24388987","nick":"Cuno","elo":2095,"posicaoMundial":23,"vitorias":27,"derrotas":5,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/ea6502844f638b8d1ce65b8aae24c6ab403db7d2_full.jpg"},
     {"idExterno":"11018483","nick":"YZY","elo":2095,"posicaoMundial":24,"vitorias":68,"derrotas":28,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/933860e5e7817b0fcb301f52c49fe266328fec3d_full.jpg"},
-    {"idExterno":"20985555","nick":"NSG!The Lucky Noob","elo":2084,"posicaoMundial":25,"vitorias":5,"derrotas":0,"pais":"eg","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/160e7c445291112fc30a2b33776198da13d43de9_full.jpg"}
+    {"idExterno":"16794502","nick":"JIF Music","elo":2086,"posicaoMundial":25,"vitorias":25,"derrotas":5,"pais":"im","faccao":null,"avatar":null}
   ]
 }
