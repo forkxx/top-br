@@ -351,7 +351,7 @@
     "avatarEm": "2026-12-02T00:30:41.529Z",
     "civId": 11,
     "faccao": "Oranos",
-    "faccaoEm": "2026-12-16T06:00:47.658Z"
+    "faccaoEm": "2026-12-23T06:00:53.854Z"
   },
   "1073754396": {
     "avatar": "https://avatars.steamstatic.com/dd9eee6711e854b6c2ce29172dde4dbabb2296dd_full.jpg",
@@ -1311,6 +1311,11 @@
     "civId": 12,
     "faccao": "Gaia",
     "faccaoEm": "2026-12-16T15:00:54.261Z"
+  },
+  "1073911744": {
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-23T06:00:53.854Z"
   },
   "1073913222": {
     "avatar": "https://avatars.steamstatic.com/3f2a3c91236f79279efb77b8f62cf98ebbe6c010_full.jpg",
@@ -6705,9 +6710,9 @@
   "1077733347": {
     "avatar": null,
     "avatarEm": "2026-12-02T00:30:41.529Z",
-    "civId": 7,
-    "faccao": "Thor",
-    "faccaoEm": "2026-12-16T06:00:47.658Z"
+    "civId": 18,
+    "faccao": "Tsukuyomi",
+    "faccaoEm": "2026-12-23T06:00:53.854Z"
   },
   "1077734111": {
     "civId": 8,
