@@ -3,7 +3,7 @@
   "fonte": "W3Champions",
   "modo": "1v1",
   "temporada": "25",
-  "coletadoEm": "2026-12-23T00:00:39.492Z",
+  "coletadoEm": "2026-12-23T03:00:37.826Z",
   "entradas": [
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2902,"posicaoMundial":1,"vitorias":417,"derrotas":53,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.778},
     {"idExterno":"SooooK#31962","nick":"SooooK","elo":2895,"posicaoMundial":2,"vitorias":182,"derrotas":24,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","nivel":62.774,"outrasRacas":[{"faccao":"Orc","elo":2521,"vitorias":45,"derrotas":10,"nivel":49.465},{"faccao":"Aleatório","elo":2323,"vitorias":10,"derrotas":3,"nivel":38.799},{"faccao":"Morto-vivo","elo":1905,"vitorias":5,"derrotas":0,"nivel":13.299}]},
@@ -56,6 +56,6 @@
     {"idExterno":"IamNoob#21294","nick":"IamNoob","elo":2507,"posicaoMundial":22,"vitorias":168,"derrotas":97,"pais":"cn","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/ORC_15.jpg?v=2","nivel":56.448},
     {"idExterno":"LiiLDC#2753","nick":"LiiLDC","elo":2495,"posicaoMundial":23,"vitorias":282,"derrotas":181,"pais":"se","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_12.jpg?v=2","nivel":56.361},
     {"idExterno":"McLarenF1GTR#1647","nick":"McLarenF1GTR","elo":2681,"posicaoMundial":24,"vitorias":96,"derrotas":28,"pais":"cn","faccao":"Elfo Noturno","avatar":null,"nivel":56.352},
-    {"idExterno":"MagicGnome#221204","nick":"MagicGnome","elo":2497,"posicaoMundial":25,"vitorias":424,"derrotas":202,"pais":"ua","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/HUMAN_3.jpg?v=2","nivel":56.075}
+    {"idExterno":"MagicGnome#221204","nick":"MagicGnome","elo":2501,"posicaoMundial":25,"vitorias":425,"derrotas":202,"pais":"ua","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/HUMAN_3.jpg?v=2","nivel":56.076}
   ]
 }
