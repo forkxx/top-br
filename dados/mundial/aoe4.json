@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-24T12:00:35.544Z",
+  "coletadoEm": "2026-12-24T15:00:36.966Z",
   "entradas": [
     {"idExterno":"8354416","nick":"EL.loueMT","elo":2372,"posicaoMundial":1,"vitorias":133,"derrotas":30,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/c943363c88b0431a866ab57c378b41e762121761_full.jpg"},
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2301,"posicaoMundial":2,"vitorias":8,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
@@ -26,9 +26,9 @@
     {"idExterno":"11337627","nick":"好好好","elo":2117,"posicaoMundial":19,"vitorias":14,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"8432378","nick":"VES Anotand","elo":2117,"posicaoMundial":20,"vitorias":7,"derrotas":0,"pais":"by","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/8275ab80948ef9e81d93fed14fe6ed8e9041c6e6_full.jpg"},
     {"idExterno":"11868671","nick":"泯灭的纯真","elo":2110,"posicaoMundial":21,"vitorias":35,"derrotas":12,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"1650007","nick":"谁有多余石料","elo":2097,"posicaoMundial":22,"vitorias":139,"derrotas":77,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"24388987","nick":"Cuno","elo":2095,"posicaoMundial":23,"vitorias":27,"derrotas":5,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/ea6502844f638b8d1ce65b8aae24c6ab403db7d2_full.jpg"},
-    {"idExterno":"16794502","nick":"JIF Music","elo":2086,"posicaoMundial":24,"vitorias":25,"derrotas":5,"pais":"im","faccao":null,"avatar":null},
+    {"idExterno":"1650007","nick":"谁有多余石料","elo":2107,"posicaoMundial":22,"vitorias":140,"derrotas":77,"pais":"cn","faccao":null,"avatar":null},
+    {"idExterno":"16794502","nick":"JIF Music","elo":2098,"posicaoMundial":23,"vitorias":26,"derrotas":5,"pais":"im","faccao":null,"avatar":null},
+    {"idExterno":"24388987","nick":"Cuno","elo":2095,"posicaoMundial":24,"vitorias":27,"derrotas":5,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/ea6502844f638b8d1ce65b8aae24c6ab403db7d2_full.jpg"},
     {"idExterno":"20985555","nick":"NSG!The Lucky Noob","elo":2084,"posicaoMundial":25,"vitorias":5,"derrotas":0,"pais":"eg","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/160e7c445291112fc30a2b33776198da13d43de9_full.jpg"}
   ]
 }
