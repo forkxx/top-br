@@ -647,7 +647,7 @@
   "1073783170": {
     "civId": 22,
     "faccao": "Tezcatlipoca",
-    "faccaoEm": "2026-12-17T15:36:24.520Z"
+    "faccaoEm": "2026-12-24T18:00:59.350Z"
   },
   "1073783718": {
     "avatar": "https://avatars.steamstatic.com/b833114918b06e9dfd61e23ff78c7a5a846985a8_full.jpg",
@@ -5459,6 +5459,11 @@
     "civId": 21,
     "faccao": "Huitzilopochtli",
     "faccaoEm": "2026-12-24T00:00:57.473Z"
+  },
+  "1077325673": {
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-24T18:00:59.350Z"
   },
   "1077326515": {
     "avatar": null,
