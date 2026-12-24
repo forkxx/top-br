@@ -3,7 +3,7 @@
   "fonte": "aoe4world",
   "modo": "rm_solo",
   "temporada": "15",
-  "coletadoEm": "2026-12-24T09:00:46.274Z",
+  "coletadoEm": "2026-12-24T12:00:35.544Z",
   "entradas": [
     {"idExterno":"8354416","nick":"EL.loueMT","elo":2372,"posicaoMundial":1,"vitorias":133,"derrotas":30,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/c943363c88b0431a866ab57c378b41e762121761_full.jpg"},
     {"idExterno":"26218959","nick":"黄金矿工究极高手","elo":2301,"posicaoMundial":2,"vitorias":8,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
@@ -11,9 +11,9 @@
     {"idExterno":"8442107","nick":"Wam01","elo":2203,"posicaoMundial":4,"vitorias":55,"derrotas":17,"pais":"ca","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"},
     {"idExterno":"4583101","nick":"Baltune","elo":2190,"posicaoMundial":5,"vitorias":56,"derrotas":10,"pais":"se","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/9625f9832f984c4c45f7018030b4a7803c7aa4ce_full.jpg"},
     {"idExterno":"60328","nick":"VortiX","elo":2180,"posicaoMundial":6,"vitorias":24,"derrotas":3,"pais":"es","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/68b83396136fa9edc9b8bbf1c0f32e463afaf33e_full.jpg"},
-    {"idExterno":"25056756","nick":"逐影l","elo":2169,"posicaoMundial":7,"vitorias":35,"derrotas":11,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"7410194","nick":"ORANGUTAN","elo":2168,"posicaoMundial":8,"vitorias":6,"derrotas":1,"pais":"fr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/e1261ddede0daa79f297c43671ecbd36336fb6b7_full.jpg"},
-    {"idExterno":"11953874","nick":"WSG.哔哩哔哩！干杯~","elo":2168,"posicaoMundial":9,"vitorias":53,"derrotas":18,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/698dca79e8b99acc683b82838a5e7da611d1859b_full.jpg"},
+    {"idExterno":"11953874","nick":"WSG.哔哩哔哩！干杯~","elo":2179,"posicaoMundial":7,"vitorias":54,"derrotas":18,"pais":"cn","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/698dca79e8b99acc683b82838a5e7da611d1859b_full.jpg"},
+    {"idExterno":"25056756","nick":"逐影l","elo":2169,"posicaoMundial":8,"vitorias":35,"derrotas":11,"pais":"cn","faccao":null,"avatar":null},
+    {"idExterno":"7410194","nick":"ORANGUTAN","elo":2168,"posicaoMundial":9,"vitorias":6,"derrotas":1,"pais":"fr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/e1261ddede0daa79f297c43671ecbd36336fb6b7_full.jpg"},
     {"idExterno":"3592906","nick":"David Kim","elo":2166,"posicaoMundial":10,"vitorias":8,"derrotas":0,"pais":"ca","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/e431084a393fe9703c5e4fac270ac68f3dabf338_full.jpg"},
     {"idExterno":"6924135","nick":"Vikings are kinda broken still","elo":2162,"posicaoMundial":11,"vitorias":77,"derrotas":25,"pais":"hu","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/bfec289ccafa430ebae152a53aca86fdaa88f896_full.jpg"},
     {"idExterno":"23488978","nick":"InnocenCe","elo":2148,"posicaoMundial":12,"vitorias":46,"derrotas":17,"pais":"cn","faccao":null,"avatar":null},
@@ -26,9 +26,9 @@
     {"idExterno":"11337627","nick":"好好好","elo":2117,"posicaoMundial":19,"vitorias":14,"derrotas":0,"pais":"cn","faccao":null,"avatar":null},
     {"idExterno":"8432378","nick":"VES Anotand","elo":2117,"posicaoMundial":20,"vitorias":7,"derrotas":0,"pais":"by","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/8275ab80948ef9e81d93fed14fe6ed8e9041c6e6_full.jpg"},
     {"idExterno":"11868671","nick":"泯灭的纯真","elo":2110,"posicaoMundial":21,"vitorias":35,"derrotas":12,"pais":"cn","faccao":null,"avatar":null},
-    {"idExterno":"24388987","nick":"Cuno","elo":2095,"posicaoMundial":22,"vitorias":27,"derrotas":5,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/ea6502844f638b8d1ce65b8aae24c6ab403db7d2_full.jpg"},
-    {"idExterno":"16794502","nick":"JIF Music","elo":2086,"posicaoMundial":23,"vitorias":25,"derrotas":5,"pais":"im","faccao":null,"avatar":null},
-    {"idExterno":"20985555","nick":"NSG!The Lucky Noob","elo":2084,"posicaoMundial":24,"vitorias":5,"derrotas":0,"pais":"eg","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/160e7c445291112fc30a2b33776198da13d43de9_full.jpg"},
-    {"idExterno":"7614140","nick":"VES Msn.bodog","elo":2082,"posicaoMundial":25,"vitorias":25,"derrotas":12,"pais":"dk","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/d83b12c2842ad74be5cd70584ffcd0d0faee1a36_full.jpg"}
+    {"idExterno":"1650007","nick":"谁有多余石料","elo":2097,"posicaoMundial":22,"vitorias":139,"derrotas":77,"pais":"cn","faccao":null,"avatar":null},
+    {"idExterno":"24388987","nick":"Cuno","elo":2095,"posicaoMundial":23,"vitorias":27,"derrotas":5,"pais":"tr","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/ea6502844f638b8d1ce65b8aae24c6ab403db7d2_full.jpg"},
+    {"idExterno":"16794502","nick":"JIF Music","elo":2086,"posicaoMundial":24,"vitorias":25,"derrotas":5,"pais":"im","faccao":null,"avatar":null},
+    {"idExterno":"20985555","nick":"NSG!The Lucky Noob","elo":2084,"posicaoMundial":25,"vitorias":5,"derrotas":0,"pais":"eg","faccao":null,"avatar":"https://avatars.akamai.steamstatic.com/160e7c445291112fc30a2b33776198da13d43de9_full.jpg"}
   ]
 }
