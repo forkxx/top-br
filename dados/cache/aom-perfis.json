@@ -227,7 +227,7 @@
     "avatarEm": "2026-12-01T21:30:49.461Z",
     "civId": 17,
     "faccao": "Amaterasu",
-    "faccaoEm": "2026-12-18T21:00:57.397Z"
+    "faccaoEm": "2026-12-25T21:01:09.621Z"
   },
   "1073750220": {
     "avatar": "https://avatars.steamstatic.com/b750f52376ec8e7b713b03948f05452d93347eac_full.jpg",
@@ -323,7 +323,7 @@
   "1073753087": {
     "civId": 14,
     "faccao": "Fuxi",
-    "faccaoEm": "2026-12-18T18:00:57.141Z"
+    "faccaoEm": "2026-12-25T21:01:09.621Z"
   },
   "1073753803": {
     "avatar": "https://avatars.steamstatic.com/97d02e7867d258783fc5cd771c4d2a5acc01f1b6_full.jpg",
@@ -1874,6 +1874,13 @@
     "civId": 3,
     "faccao": "Poseidon",
     "faccaoEm": "2026-12-21T00:01:15.565Z"
+  },
+  "1074804069": {
+    "avatar": null,
+    "avatarEm": "2026-12-25T21:01:02.262Z",
+    "civId": 6,
+    "faccao": "Set",
+    "faccaoEm": "2026-12-25T21:01:02.262Z"
   },
   "1074809320": {
     "avatar": "https://avatars.steamstatic.com/1a0022601f93e004e87a236e02847203941b1f51_full.jpg",
@@ -5595,7 +5602,7 @@
   "1077362409": {
     "civId": 12,
     "faccao": "Gaia",
-    "faccaoEm": "2026-12-18T18:00:54.880Z"
+    "faccaoEm": "2026-12-25T21:01:02.262Z"
   },
   "1077365232": {
     "avatar": null,
@@ -5733,7 +5740,7 @@
   "1077397370": {
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-18T18:00:54.880Z"
+    "faccaoEm": "2026-12-25T21:01:02.262Z"
   },
   "1077398429": {
     "avatar": null,
@@ -5752,7 +5759,7 @@
   "1077402040": {
     "civId": 3,
     "faccao": "Poseidon",
-    "faccaoEm": "2026-12-18T21:00:55.132Z"
+    "faccaoEm": "2026-12-25T21:01:02.262Z"
   },
   "1077402205": {
     "avatar": "https://avatars.steamstatic.com/08fa5829cd640dafed8d94de1e117e321eeaba39_full.jpg",
@@ -6591,7 +6598,7 @@
     "avatarEm": "2026-12-11T21:00:49.501Z",
     "civId": 7,
     "faccao": "Thor",
-    "faccaoEm": "2026-12-18T21:00:55.132Z"
+    "faccaoEm": "2026-12-25T21:01:02.262Z"
   },
   "1077680333": {
     "avatar": null,
@@ -6771,7 +6778,7 @@
     "avatarEm": "2026-12-11T15:01:25.746Z",
     "civId": 19,
     "faccao": "Susanoo",
-    "faccaoEm": "2026-12-18T18:00:54.880Z"
+    "faccaoEm": "2026-12-25T21:01:02.262Z"
   },
   "1077747848": {
     "civId": 9,
