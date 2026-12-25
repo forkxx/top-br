@@ -1,68 +1,68 @@
 {
   "aoe4": {
-    "ultimaTentativa": "2026-12-24T21:00:36.750Z",
-    "ultimoSucesso": "2026-12-24T21:00:36.750Z",
+    "ultimaTentativa": "2026-12-25T00:00:38.172Z",
+    "ultimoSucesso": "2026-12-25T00:00:38.172Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
-    "entradas": 713,
-    "totalBr": 713,
-    "duracaoS": 20.9,
-    "chamadas": 17,
+    "entradas": 716,
+    "totalBr": 716,
+    "duracaoS": 25,
+    "chamadas": 19,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 677
+    "kbBaixados": 730
   },
   "aoe2": {
-    "ultimaTentativa": "2026-12-24T21:00:36.750Z",
-    "ultimoSucesso": "2026-12-24T21:00:36.750Z",
+    "ultimaTentativa": "2026-12-25T00:00:38.172Z",
+    "ultimoSucesso": "2026-12-25T00:00:38.172Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 1632,
-    "duracaoS": 44.3,
-    "chamadas": 61,
+    "duracaoS": 68.2,
+    "chamadas": 71,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 8204
+    "kbBaixados": 16594
   },
   "wc3": {
-    "ultimaTentativa": "2026-12-24T21:00:36.750Z",
-    "ultimoSucesso": "2026-12-24T21:00:36.750Z",
+    "ultimaTentativa": "2026-12-25T00:00:38.172Z",
+    "ultimoSucesso": "2026-12-25T00:00:38.172Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 226,
-    "duracaoS": 36.3,
+    "duracaoS": 37.6,
     "chamadas": 125,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 8801
+    "kbBaixados": 8803
   },
   "aom": {
-    "ultimaTentativa": "2026-12-24T21:00:36.750Z",
-    "ultimoSucesso": "2026-12-24T21:00:36.750Z",
+    "ultimaTentativa": "2026-12-25T00:00:38.172Z",
+    "ultimoSucesso": "2026-12-25T00:00:38.172Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
-    "entradas": 878,
-    "duracaoS": 20.8,
+    "entradas": 877,
+    "duracaoS": 22.1,
     "chamadas": 37,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 3671
+    "kbBaixados": 3835
   },
   "sc2": {
-    "ultimaTentativa": "2026-12-24T21:00:36.750Z",
-    "ultimoSucesso": "2026-12-24T21:00:36.750Z",
+    "ultimaTentativa": "2026-12-25T00:00:38.172Z",
+    "ultimoSucesso": "2026-12-25T00:00:38.172Z",
     "falhasSeguidas": 0,
     "ultimoErro": null,
     "entradas": 166,
-    "duracaoS": 32,
+    "duracaoS": 35.7,
     "chamadas": 64,
     "novasTentativas": 0,
     "http429": 0,
     "naoMudou304": 0,
-    "kbBaixados": 5594
+    "kbBaixados": 5593
   }
 }
