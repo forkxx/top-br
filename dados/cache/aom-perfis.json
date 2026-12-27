@@ -89,7 +89,7 @@
     "avatarEm": "2026-11-28T21:19:08.940Z",
     "civId": 3,
     "faccao": "Poseidon",
-    "faccaoEm": "2026-12-20T03:00:57.692Z"
+    "faccaoEm": "2026-12-27T03:01:00.169Z"
   },
   "1073744814": {
     "avatar": "https://avatars.steamstatic.com/f394c25f465f02d33ed10d8e90c5cc84e187cb03_full.jpg",
@@ -1694,7 +1694,7 @@
     "avatarEm": "2026-11-28T21:19:08.940Z",
     "civId": 4,
     "faccao": "Rá",
-    "faccaoEm": "2026-12-20T03:00:57.692Z"
+    "faccaoEm": "2026-12-27T03:01:00.169Z"
   },
   "1074432241": {
     "avatar": "https://avatars.steamstatic.com/28dbe2122db2d582476cd426e9ea286a63a1eacf_full.jpg",
@@ -1896,6 +1896,11 @@
     "civId": 6,
     "faccao": "Set",
     "faccaoEm": "2026-12-25T21:01:02.262Z"
+  },
+  "1074804274": {
+    "civId": 8,
+    "faccao": "Odin",
+    "faccaoEm": "2026-12-27T03:00:56.203Z"
   },
   "1074809320": {
     "avatar": "https://avatars.steamstatic.com/1a0022601f93e004e87a236e02847203941b1f51_full.jpg",
@@ -2640,7 +2645,7 @@
     "avatarEm": "2026-11-28T21:19:08.940Z",
     "civId": 17,
     "faccao": "Amaterasu",
-    "faccaoEm": "2026-12-20T03:00:57.692Z"
+    "faccaoEm": "2026-12-27T03:01:00.169Z"
   },
   "1075652330": {
     "avatar": "https://avatars.steamstatic.com/169c8b6f8afbae56646074336c4d508d8a9a2fa8_full.jpg",
