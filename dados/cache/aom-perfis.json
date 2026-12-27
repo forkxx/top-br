@@ -3246,6 +3246,11 @@
     "faccao": "Hades",
     "faccaoEm": "2026-12-24T09:01:04.837Z"
   },
+  "1076107288": {
+    "civId": 5,
+    "faccao": "Ísis",
+    "faccaoEm": "2026-12-27T18:00:55.003Z"
+  },
   "1076108003": {
     "avatar": "https://avatars.steamstatic.com/cb866f95ce2109e08061bbe2c70918797ee19c05_full.jpg",
     "avatarEm": "2026-11-28T23:48:57.098Z",
@@ -3565,9 +3570,9 @@
   "1076411691": {
     "avatar": null,
     "avatarEm": "2026-12-20T15:00:54.120Z",
-    "civId": 6,
-    "faccao": "Set",
-    "faccaoEm": "2026-12-20T15:00:54.120Z"
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2026-12-27T18:00:55.003Z"
   },
   "1076415633": {
     "avatar": "https://avatars.steamstatic.com/ca86a5f754383ff1a309ad19c3100092a7c3c8b0_full.jpg",
@@ -4641,7 +4646,7 @@
   "1077006438": {
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-20T12:01:00.395Z"
+    "faccaoEm": "2026-12-27T18:00:55.003Z"
   },
   "1077006476": {
     "avatar": null,
@@ -5076,7 +5081,7 @@
   "1077159621": {
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-20T12:01:00.395Z"
+    "faccaoEm": "2026-12-27T18:00:55.003Z"
   },
   "1077162165": {
     "avatar": null,
