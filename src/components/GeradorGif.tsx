@@ -17,6 +17,7 @@ import { codecDoSps, montarAvcC, normalizarQuadro } from "@/lib/h264";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
 import { LOGO_CHEVRONS, LOGO_SOMBRA } from "@/lib/marca";
+import { carregarFontesVideo, fontesVideo } from "@/lib/fontes-video";
 import { pintarHexagonos } from "@/lib/fundo-hex";
 import { useVersaoCartoes } from "./PilulaColeta";
 
@@ -169,23 +170,6 @@ function progresso(d: DadosAnimacao, t: number, formato: Formato) {
     resto -= pausa;
   }
   return k - 1;
-}
-
-function fontes() {
-  const css = getComputedStyle(document.documentElement);
-  const titulo = css.getPropertyValue("--font-barlow").trim() || "'Barlow Condensed', 'Arial Narrow', sans-serif";
-  const texto = css.getPropertyValue("--font-inter").trim() || "Inter, system-ui, sans-serif";
-  return { titulo, texto };
-}
-
-/** Espera a fonte dos títulos. Falha ao carregar não impede a animação (o canvas usa a reserva). */
-async function carregarFontes(f: { titulo: string; texto: string }) {
-  const primeira = (lista: string) => lista.split(",")[0].trim();
-  try {
-    await Promise.all([document.fonts.load(`800 40px ${primeira(f.titulo)}`), document.fonts.load(`500 20px ${primeira(f.texto)}`)]);
-  } catch {
-    // segue com o que houver
-  }
 }
 
 /** Chave do ícone do jogo no mapa de imagens (fica em `foto`). */
@@ -1100,6 +1084,7 @@ class SemConfigH264 extends Error {
 }
 
 // Mensagens para quem usa o Estúdio: sem termos técnicos.
+const AVISO_SEM_FONTES = "As letras do vídeo não carregaram, então ele não foi gerado. Confira a internet e toque de novo.";
 const AVISO_SEM_MP4_WEBM =
   "Não deu para gerar o MP4 neste navegador, então baixamos o vídeo em WebM. O WebM abre no computador, mas não no WhatsApp nem no iPhone: para esses, abra o Estúdio no Chrome, Edge ou Safari.";
 /** Motivo provável, em palavras simples, de cada tentativa de MP4 ter falhado. */
@@ -1207,11 +1192,12 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     const ctx = canvas.getContext("2d")!;
     let quadro = 0;
     let vivo = true;
-    const f = fontes();
+    const f = fontesVideo();
     const total = duracao(dados, formato);
     const inicio = performance.now();
     const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    Promise.all([carregarFontes(f), emCarga]).then(([, imagens]) => {
+    // Sem as fontes, a prévia usa a reserva e troca sozinha quando elas chegarem; o vídeo só sai com elas.
+    Promise.all([carregarFontesVideo().catch(() => undefined), emCarga]).then(([, imagens]) => {
       const passo = (agora: number) => {
         if (!vivo) return;
         // Mesma linha do tempo do MP4 (termina com a capa parada) e recomeça na capa do início.
@@ -1235,8 +1221,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
    * "annexb" esses parâmetros vêm garantidos dentro de cada quadro-chave.
    */
   const gerarMp4WebCodecs = async (codec: string, formatoH264: "avc" | "annexb") => {
-    const f = fontes();
-    const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
+    const f = fontesVideo();
+    const [, imagens] = await Promise.all([carregarFontesVideo(), emCarga]);
     const canvas = document.createElement("canvas");
     canvas.width = largura;
     canvas.height = altura;
@@ -1331,8 +1317,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
    */
   const gerarMp4Wasm = async () => {
     setStatus("Gerando MP4 pelo codificador do site… 0%");
-    const f = fontes();
-    const [, imagens, hme] = await Promise.all([carregarFontes(f), emCarga, carregarHme()]);
+    const f = fontesVideo();
+    const [, imagens, hme] = await Promise.all([carregarFontesVideo(), emCarga, carregarHme()]);
     const canvas = document.createElement("canvas");
     canvas.width = largura;
     canvas.height = altura;
@@ -1368,8 +1354,8 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
 
   /** Grava a animação em tempo real com o MediaRecorder (WebM, ou MP4 quando é a única saída). */
   const gravarEmTempoReal = async (mime: string, rotulo: string) => {
-    const f = fontes();
-    const [, imagens] = await Promise.all([carregarFontes(f), emCarga]);
+    const f = fontesVideo();
+    const [, imagens] = await Promise.all([carregarFontesVideo(), emCarga]);
     const canvas = document.createElement("canvas");
     canvas.width = largura;
     canvas.height = altura;
@@ -1401,6 +1387,19 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
 
   const tamanho = (blob: Blob) => `${(blob.size / 1024 / 1024).toFixed(1)} MB`;
 
+  /** Sem as fontes do Top BR o vídeo sairia com a letra do aparelho: melhor não gerar e avisar. */
+  const esperarFontes = async (registrar: (onde: string, e: unknown) => void) => {
+    setStatus("Carregando as letras do vídeo…");
+    try {
+      await carregarFontesVideo();
+      return true;
+    } catch (e) {
+      registrar("Letras do vídeo", e);
+      setStatus(AVISO_SEM_FONTES);
+      return false;
+    }
+  };
+
   const gerarMp4 = async () => {
     setOcupado(true);
     setUltimo(null);
@@ -1413,6 +1412,7 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
       if (motivo) motivos.add(motivo);
     };
     try {
+      if (!(await esperarFontes(registrar))) return;
       let blob: Blob | null = null;
       // 1) WebCodecs (rápido): cada perfil aceito, no jeito normal e em Annex B com o avcC montado aqui.
       if (codecsAtuais?.length && !mp4Falhou) {
@@ -1481,7 +1481,9 @@ export function GeradorGif({ dados }: { dados: DadosAnimacao }) {
     if (!webm) return;
     setOcupado(true);
     setUltimo(null);
+    setDetalhe([]);
     try {
+      if (!(await esperarFontes((onde, e) => setDetalhe([`${onde}: ${descreverErro(e)}`])))) return;
       const blob = await gravarEmTempoReal(webm, "WebM");
       entregar(blob, `${nomeBase}.webm`);
       setStatus(`WebM pronto (${tamanho(blob)}, ${largura}×${altura}). Para WhatsApp e iPhone, prefira o MP4.`);
