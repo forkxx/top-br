@@ -3,7 +3,7 @@
   "fonte": "W3Champions",
   "modo": "1v1",
   "temporada": "25",
-  "coletadoEm": "2026-12-27T03:00:36.972Z",
+  "coletadoEm": "2026-12-27T06:00:37.571Z",
   "entradas": [
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2902,"posicaoMundial":1,"vitorias":417,"derrotas":53,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.778},
     {"idExterno":"SooooK#31962","nick":"SooooK","elo":2895,"posicaoMundial":2,"vitorias":182,"derrotas":24,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","nivel":62.774,"outrasRacas":[{"faccao":"Orc","elo":2521,"vitorias":45,"derrotas":10,"nivel":49.465},{"faccao":"Aleatório","elo":2326,"vitorias":14,"derrotas":7,"nivel":41.597},{"faccao":"Morto-vivo","elo":1905,"vitorias":5,"derrotas":0,"nivel":13.299}]},
@@ -12,7 +12,7 @@
     {"idExterno":"Jens#11592","nick":"Jens","elo":2819,"posicaoMundial":5,"vitorias":326,"derrotas":76,"pais":"cl","faccao":"Elfo Noturno","avatar":null,"nivel":61.816,"outrasRacas":[{"faccao":"Humano","elo":2452,"vitorias":12,"derrotas":4,"nivel":44.656},{"faccao":"Morto-vivo","elo":2423,"vitorias":72,"derrotas":34,"nivel":50.275},{"faccao":"Orc","elo":2171,"vitorias":11,"derrotas":5,"nivel":38.989}]},
     {"idExterno":"oneORC#2880","nick":"oneORC","elo":2812,"posicaoMundial":6,"vitorias":256,"derrotas":28,"pais":"hk","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_2.jpg?v=2","nivel":63.973},
     {"idExterno":"전소인#3190","nick":"전소인","elo":2809,"posicaoMundial":7,"vitorias":87,"derrotas":11,"pais":"kr","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_1.jpg?v=2","nivel":58.818,"outrasRacas":[{"faccao":"Elfo Noturno","elo":2109,"vitorias":4,"derrotas":3,"nivel":36.949}]},
-    {"idExterno":"mayhem#12806","nick":"mayhem","elo":2808,"posicaoMundial":8,"vitorias":351,"derrotas":79,"pais":"cl","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/HUMAN_1.jpg?v=2","nivel":61.793,"outrasRacas":[{"faccao":"Morto-vivo","elo":2384,"vitorias":71,"derrotas":41,"nivel":48.616}]},
+    {"idExterno":"mayhem#12806","nick":"mayhem","elo":2808,"posicaoMundial":8,"vitorias":351,"derrotas":79,"pais":"cl","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/HUMAN_1.jpg?v=2","nivel":61.793,"outrasRacas":[{"faccao":"Morto-vivo","elo":2387,"vitorias":72,"derrotas":41,"nivel":48.672}]},
     {"idExterno":"IFFI#1561","nick":"IFFI","elo":2806,"posicaoMundial":9,"vitorias":33,"derrotas":5,"pais":"cn","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12047.jpg?v=2","nivel":53.882},
     {"idExterno":"qiuqiuLoveU#3668","nick":"qiuqiuLoveU","elo":2766,"posicaoMundial":10,"vitorias":89,"derrotas":11,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2","nivel":57.621},
     {"idExterno":"noname#114787","nick":"noname","elo":2760,"posicaoMundial":11,"vitorias":26,"derrotas":6,"pais":"cn","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_3.jpg?v=2","nivel":52.511},
