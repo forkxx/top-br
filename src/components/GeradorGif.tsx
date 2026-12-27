@@ -16,9 +16,9 @@ import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import { codecDoSps, montarAvcC, normalizarQuadro } from "@/lib/h264";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DadosAnimacao } from "@/lib/animacao";
-import { LOGO_CHEVRONS, LOGO_SOMBRA } from "@/lib/marca";
+import { COR_CAI, COR_SOBE, LOGO_CHEVRONS, LOGO_SOMBRA } from "@/lib/marca";
 import { carregarFontesVideo, fontesVideo } from "@/lib/fontes-video";
-import { pintarHexagonos } from "@/lib/fundo-hex";
+import { FUNDO_BASE, pintarHexagonos } from "@/lib/fundo-hex";
 import { useVersaoCartoes } from "./PilulaColeta";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -108,8 +108,10 @@ const fmtEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric",
 const dataCurta = (iso: string, d?: DadosAnimacao) => (d?.idioma === "en" ? fmtEn.format(new Date(iso)) : fmt.format(new Date(iso)).replace(",", " às"));
 const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 const fmtHoraUtc = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
-/** Hora da etiqueta da linha do tempo: "17:30" no top BR, "20:30 UTC" no internacional. */
-const horaCurta = (iso: string, d: DadosAnimacao) => (d.idioma === "en" ? `${fmtHoraUtc.format(new Date(iso))} UTC` : fmtHora.format(new Date(iso)));
+/** Fuso escrito depois dos horários: UTC no internacional, BRT (Brasília) no top BR. */
+const fuso = (d: DadosAnimacao) => (d.idioma === "en" ? " UTC" : " BRT");
+/** Hora da etiqueta da linha do tempo: "17:30 BRT" no top BR, "20:30 UTC" no internacional. */
+const horaCurta = (iso: string, d: DadosAnimacao) => (d.idioma === "en" ? fmtHoraUtc : fmtHora).format(new Date(iso)) + fuso(d);
 const fmtDiaPt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
 const fmtDiaEn = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const diaCurto = (iso: string, d: DadosAnimacao) => (d.idioma === "en" ? fmtDiaEn : fmtDiaPt).format(new Date(iso)).toUpperCase();
@@ -345,6 +347,29 @@ function desenharBandeira(ctx: CanvasRenderingContext2D, img: HTMLImageElement, 
   ctx.stroke();
 }
 
+/** No lugar da bandeira de quem não informa o país: um globo neutro, do mesmo tamanho. */
+function desenharSemPais(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const r = h * 0.33;
+  ctx.save();
+  retangulo(ctx, x, y, w, h, Math.max(2, h * 0.16));
+  ctx.fillStyle = "#33443b";
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(255,255,255,0.30)";
+  ctx.stroke();
+  ctx.strokeStyle = "#dfe9e3";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.moveTo(cx + r * 0.45, cy);
+  ctx.ellipse(cx, cy, r * 0.45, r, 0, 0, Math.PI * 2);
+  ctx.moveTo(cx - r, cy);
+  ctx.lineTo(cx + r, cy);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function retangulo(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -375,6 +400,29 @@ function misturar(a: string, b: string, p: number) {
   return "#" + [0, 1, 2].map((i) => Math.round(n(a, i) * (1 - p) + n(b, i) * p).toString(16).padStart(2, "0")).join("");
 }
 
+/** Luminância relativa de uma cor #rrggbb (WCAG). */
+function luminancia(cor: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(cor.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contraste mínimo da cor do jogo quando ela vira texto sobre o fundo escuro. */
+const CONTRASTE_TEXTO = 7;
+const coresTexto = new Map<string, string>();
+/** A cor do jogo clareada só o necessário para ler igual em todos os jogos (o AoM já passa e não muda). */
+function corComoTexto(cor: string) {
+  let saida = coresTexto.get(cor);
+  if (!saida) {
+    saida = cor;
+    for (let p = 0.02; p < 1 && (luminancia(saida) + 0.05) / (luminancia(FUNDO_BASE) + 0.05) < CONTRASTE_TEXTO; p += 0.02) saida = misturar(cor, "#ffffff", p);
+    coresTexto.set(cor, saida);
+  }
+  return saida;
+}
+
 /** Capa de abertura: ícone do jogo, TOP 15 e o período (no feed quadrado, tudo mais junto para caber em 1080 px). */
 function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, H: number, f: Fontes, icone: HTMLImageElement | null, shorts = false) {
   const quadrada = H <= W;
@@ -387,15 +435,16 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
   if (shorts) ctx.translate((SHORTS_ZONA.esq - SHORTS_ZONA.dir) / 2, 0);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  const ladoIcone = 320 * e;
-  if (icone) ctx.drawImage(icone, W / 2 - ladoIcone / 2, y(quadrada ? -520 : -560), ladoIcone, ladoIcone);
+  // O mesmo selo do cabeçalho: todos os jogos com o mesmo tamanho e recorte.
+  const ladoSelo = 290 * e;
+  if (icone) pintarSelo(ctx, d, icone, W / 2 - ladoSelo / 2, y(quadrada ? -505 : -545), ladoSelo);
   ctx.fillStyle = "#ffd60a";
   ctx.font = `800 ${Math.round(64 * e)}px ${f.titulo}`;
   ctx.fillText(d.nome.toUpperCase(), W / 2, y(-140));
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(250 * e)}px ${f.titulo}`;
   ctx.fillText("TOP 15", W / 2, y(95));
-  ctx.fillStyle = d.cor;
+  ctx.fillStyle = corComoTexto(d.cor);
   ctx.font = `800 ${Math.round(140 * e)}px ${f.titulo}`;
   ctx.fillText(d.rotuloPeriodo.toUpperCase(), W / 2, y(240));
   // Top BR (português): bandeira do Brasil logo abaixo de "DO DIA"; o resto da capa desce junto.
@@ -405,19 +454,18 @@ function pintarCapa(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number, 
     const wb = 130 * e;
     pintarBandeiraBR(ctx, W / 2 - wb / 2, y(280), wb);
   }
-  // Linha extra: a raça (animação por raça) ou WORLD RANKING (internacional). Top BR por nível: "NÍVEL W3CHAMPIONS"
-  // (com a raça antes, "ORC · NÍVEL W3C", para caber).
-  const extra = br && d.nivel ? (d.raca ? `${d.raca} · Nível W3C` : "Nível W3Champions") : (d.raca ?? (d.idioma === "en" ? textos(d).ranking : null));
-  if (extra) {
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `800 ${Math.round(72 * e)}px ${f.titulo}`;
-    ctx.fillText(extra.toUpperCase(), W / 2, y(330 + desce));
-  }
+  // Linha extra: qual é o ranking. WORLD RANKING no internacional; RANKING BR no top BR, com a raça ou o nível da
+  // W3Champions quando houver (raça e nível juntos não deixam lugar para o RANKING BR: fica a bandeira).
+  const ranking = textos(d).ranking;
+  const extra = !br ? ranking : d.nivel ? `${d.raca ?? ranking} · Nível W3C` : d.raca ? `${d.raca} · ${ranking}` : ranking;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 ${Math.round(72 * e)}px ${f.titulo}`;
+  ctx.fillText(extra.toUpperCase(), W / 2, y(330 + desce));
   ctx.fillStyle = "rgba(232,240,234,0.75)";
   ctx.font = `500 ${Math.round(38 * (quadrada ? 0.84 : 1))}px ${f.texto}`;
   const q0 = d.quadros[0].em;
   const q1 = d.quadros[d.quadros.length - 1].em;
-  ctx.fillText(`${q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} → ${dataCurta(q1, d)}`}${d.idioma === "en" ? " UTC" : ""}`, W / 2, y((extra ? 410 : 340) + desce));
+  ctx.fillText(`${q0 === q1 ? dataCurta(q1, d) : `${dataCurta(q0, d)} ${textos(d).a} ${dataCurta(q1, d)}`}${fuso(d)}`, W / 2, y(410 + desce));
   ctx.textAlign = "left";
   ctx.restore();
 }
@@ -507,7 +555,7 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
   ctx.textAlign = empilhado ? "left" : "right";
   ctx.fillStyle = "rgba(232,240,234,0.8)";
   ctx.font = `500 ${Math.round(22 * Math.min(k, 1.1))}px ${f.texto}`;
-  const fonte = `${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${d.idioma === "en" ? " UTC" : ""}`;
+  const fonte = `${textos(d).dados}: ${d.fonte} · ${dataCurta(d.quadros[d.quadros.length - 1].em, d)}${fuso(d)}`;
   if (empilhado) ctx.fillText(fonte, xTexto, yData);
   else ctx.fillText(fonte, W - margem, yBase);
   ctx.restore();
@@ -516,10 +564,11 @@ function pintarRodape(ctx: CanvasRenderingContext2D, d: DadosAnimacao, W: number
 /**
  * Título "Top 15 do dia" com a bandeira do Brasil no fim ("World Top 15 of the day" no internacional; na animação por raça, "Top 15 do dia · Orc" com o ícone da raça no fim da linha),
  * o mesmo nome do modelo no Estúdio. Nomes longos ("Morto-vivo", "Elfo Noturno") diminuem a fonte para
- * caber em `maxLargura` sem quebrar.
+ * caber em `maxLargura` sem quebrar. Nos verticais a raça vai na linha amarela (`racaNoTitulo` = false) e o título
+ * fica do mesmo tamanho em todas as raças.
  */
-function pintarTitulo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, imagens: Imagens, x: number, y: number, tam: number, maxLargura: number, f: Fontes) {
-  const titulo = d.idioma === "en" ? `World Top 15 ${d.rotuloPeriodo}` : `Top 15 ${d.rotuloPeriodo}${d.raca ? ` · ${d.raca}` : ""}`;
+function pintarTitulo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, imagens: Imagens, x: number, y: number, tam: number, maxLargura: number, f: Fontes, racaNoTitulo: boolean) {
+  const titulo = d.idioma === "en" ? `World Top 15 ${d.rotuloPeriodo}` : `Top 15 ${d.rotuloPeriodo}${d.raca && racaNoTitulo ? ` · ${d.raca}` : ""}`;
   const iconeTitulo = d.raca ? (imagens.get(ICONE_TITULO)?.raca ?? null) : null;
   const ladoIcone = Math.round(tam * 0.78);
   // Top BR (português): bandeira do Brasil no fim do título (depois do ícone da raça, quando houver).
@@ -545,13 +594,31 @@ function pintarTitulo(ctx: CanvasRenderingContext2D, d: DadosAnimacao, imagens: 
 /** Pílula colorida da variação (▲ verde, ▼ vermelho, NOVO azul), alinhada pela direita. */
 function pilula(ctx: CanvasRenderingContext2D, texto: string, xDir: number, cy: number, h: number, cor: string, fonte: string) {
   ctx.font = fonte;
-  const w = ctx.measureText(texto).width + h * 0.8;
+  const numero = texto.replace(/^[▲▼] /, "");
+  const lado = numero === texto ? 0 : h * 0.4;
+  const vao = lado * 0.5;
+  const wTexto = lado + vao + ctx.measureText(numero).width;
+  const w = wTexto + h * 0.8;
+  const x = xDir - w / 2 - wTexto / 2;
   retangulo(ctx, xDir - w, cy - h / 2, w, h, h / 2);
   ctx.fillStyle = cor + "33";
   ctx.fill();
   ctx.fillStyle = cor;
   ctx.textAlign = "center";
-  ctx.fillText(texto, xDir - w / 2, cy + 1);
+  // ▲ e ▼ não existem na Barlow: desenhados como triângulo (igual aos cartões), para não depender da letra do aparelho.
+  const seta = texto.startsWith("▲ ") ? 1 : texto.startsWith("▼ ") ? -1 : 0;
+  if (!seta) {
+    ctx.fillText(texto, xDir - w / 2, cy + 1);
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(x, cy + (seta * lado) / 2);
+  ctx.lineTo(x + lado, cy + (seta * lado) / 2);
+  ctx.lineTo(x + lado / 2, cy - (seta * lado) / 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.textAlign = "left";
+  ctx.fillText(numero, x + lado + vao, cy + 1);
 }
 
 /**
@@ -562,7 +629,7 @@ function pilula(ctx: CanvasRenderingContext2D, texto: string, xDir: number, cy: 
 function pintarLinhaTempo(
   ctx: CanvasRenderingContext2D,
   d: DadosAnimacao,
-  o: { xDir: number; largura: number; yTopo: number; s: number; sigla: boolean; progresso: number; atual: number; fim: boolean },
+  o: { xDir: number; largura: number; yTopo: number; s: number; sigla: boolean; etiquetaMaior: boolean; progresso: number; atual: number; fim: boolean },
   f: Fontes,
 ) {
   const { xDir, largura, yTopo, s } = o;
@@ -601,11 +668,12 @@ function pintarLinhaTempo(
   for (const m of ms.slice(1, -1)) ctx.fillRect(x0 + ((m - ms[0]) / vao) * (x1 - x0) - 1.5 * s, yBarra - h / 2, 3 * s, h);
   // Etiqueta com a hora da coleta atual
   const rotulo = o.fim ? textos(d).agora : horaCurta(d.quadros[o.atual].em, d);
-  ctx.font = `800 ${Math.round(20 * s)}px ${f.titulo}`;
+  // Nos verticais a etiqueta é maior (24 px) e encosta mais na barra, para não descer sobre os rótulos das colunas.
+  ctx.font = `800 ${o.etiquetaMaior ? 24 : Math.round(20 * s)}px ${f.titulo}`;
   const wp = ctx.measureText(rotulo).width + 18 * s;
-  const hp = 28 * s;
+  const hp = o.etiquetaMaior ? 28 : 28 * s;
   const xp = Math.max(x0, Math.min(x1 - wp, xPonta - wp / 2));
-  const yp = yBarra + 14 * s;
+  const yp = yBarra + (o.etiquetaMaior ? 10 : 14 * s);
   retangulo(ctx, xp, yp, wp, hp, hp / 2);
   ctx.fillStyle = "#ffd60a";
   ctx.fill();
@@ -703,8 +771,8 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     const xTitulo = margem + (tamIcone ? tamIcone + 20 : 0);
     ctx.fillStyle = "#ffffff";
     // O título divide a linha com o bloco do jogo e da data, à direita.
-    pintarTitulo(ctx, d, imagens, xTitulo, 118, 92, W - margem - xTitulo - 250, f);
-    pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 250, yTopo: 34, s: 1, sigla: true, ...linhaTempo }, f);
+    pintarTitulo(ctx, d, imagens, xTitulo, 118, 92, W - margem - xTitulo - 250, f, true);
+    pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 250, yTopo: 34, s: 1, sigla: true, etiquetaMaior: false, ...linhaTempo }, f);
     y0 = 150;
   } else {
     // Stories: tudo abaixo dos 250 px de cima (zona segura). Selo e título à esquerda, linha do tempo à direita.
@@ -717,22 +785,22 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     }
     ctx.fillStyle = "#ffd60a";
     ctx.font = `800 ${story ? 34 : 30}px ${f.titulo}`;
-    ctx.fillText(story ? `${d.nome.toUpperCase()} · ${textos(d).ranking}` : d.sigla.toUpperCase(), xTexto, topo);
+    ctx.fillText(story ? `${d.nome} · ${d.raca ? `${d.raca} BR` : textos(d).ranking}`.toUpperCase() : d.sigla.toUpperCase(), xTexto, topo);
     ctx.fillStyle = "#ffffff";
     // Shorts: a linha do tempo desce para a linha do subtítulo, e o título usa a largura toda até a margem direita.
-    pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 62 : 70), story ? 80 : 72, W - margemDir - xTexto - (story && !shorts ? 330 : 0), f);
+    pintarTitulo(ctx, d, imagens, xTexto, topo + (story ? 62 : 70), story ? 80 : 72, W - margemDir - xTexto - (story && !shorts ? 330 : 0), f, !story);
     ctx.fillStyle = "rgba(232,240,234,0.75)";
     ctx.font = `500 ${story ? 28 : 26}px ${f.texto}`;
     const tx = textos(d);
     const qFim = d.quadros[d.quadros.length - 1].em;
     // No Shorts o nome do jogo sai do subtítulo (já está na linha amarela) para sobrar lugar à linha do tempo.
     const nomeSub = shorts ? "" : `${d.nome} · `;
-    const periodo = `${q0.em === qFim ? `${nomeSub}${dataCurta(qFim, d)}` : `${nomeSub}${shorts ? tx.de.charAt(0).toUpperCase() + tx.de.slice(1) : tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(qFim, d)}`}${d.idioma === "en" ? " UTC" : ""}`;
+    const periodo = `${q0.em === qFim ? `${nomeSub}${dataCurta(qFim, d)}` : `${nomeSub}${shorts ? tx.de.charAt(0).toUpperCase() + tx.de.slice(1) : tx.de} ${dataCurta(q0.em, d)} ${tx.a} ${dataCurta(qFim, d)}`}${fuso(d)}`;
     // Com o ícone, o subtítulo desce para a largura toda (não cabe ao lado dele).
     ctx.fillText(periodo, tamIcone ? margem : xTexto, story ? zonaTopo + 146 : topo + 112 + (tamIcone ? 40 : 0));
     // O nome do jogo já vai na linha amarela, então a linha do tempo leva só a data.
-    if (shorts) pintarLinhaTempo(ctx, d, { xDir: W - margemDir, largura: 260, yTopo: zonaTopo + 104, s: 0.9, sigla: false, ...linhaTempo }, f);
-    else if (story) pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 300, yTopo: STORIES_TOPO, s: 1.0, sigla: false, ...linhaTempo }, f);
+    if (shorts) pintarLinhaTempo(ctx, d, { xDir: W - margemDir, largura: 260, yTopo: zonaTopo + 104, s: 0.9, sigla: false, etiquetaMaior: true, ...linhaTempo }, f);
+    else if (story) pintarLinhaTempo(ctx, d, { xDir: W - margem, largura: 300, yTopo: STORIES_TOPO, s: 1.0, sigla: false, etiquetaMaior: true, ...linhaTempo }, f);
     y0 = story ? zonaTopo + (shorts ? 208 : 176) : 215;
   }
 
@@ -748,7 +816,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
   const larguraNivel = story ? 150 : 128;
   // Rótulos das colunas (no stories só os da direita, para dizer o que é cada número)
   if (op.colunas || story) {
-    ctx.font = `700 ${story ? 24 : 20}px ${f.texto}`;
+    ctx.font = `700 ${story ? 26 : 20}px ${f.texto}`;
     ctx.fillStyle = "rgba(232,240,234,0.5)";
     if (op.colunas) {
       ctx.fillText("#", margem + 10, y0 + 14);
@@ -895,9 +963,12 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     const hBandeira = Math.round(refBandeira * 0.54);
     const wBandeira = Math.round((hBandeira * 4) / 3);
     const temPais = d.idioma === "en" && !!l.j.pais;
-    const maxNick = xElo - (d.nivel ? larguraNivel + 30 : 110) - xNick - (temPais ? wBandeira + refBandeira * 0.3 : 0);
+    const maxNick = xElo - (d.nivel ? larguraNivel + 30 : 110) - xNick - (d.idioma === "en" ? wBandeira + refBandeira * 0.3 : 0);
     while (ctx.measureText(nick).width > maxNick && nick.length > 3) nick = nick.slice(0, -2) + "…";
     ctx.fillText(nick, xNick, cy);
+    if (d.idioma === "en" && !l.j.pais) {
+      desenharSemPais(ctx, xNick + ctx.measureText(nick).width + refBandeira * 0.25, cy - hBandeira / 2, wBandeira, hBandeira);
+    }
     if (temPais) {
       const xB = xNick + ctx.measureText(nick).width + refBandeira * 0.25;
       const imgB = img?.bandeira ?? null;
@@ -935,7 +1006,7 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
         cor = "#86a3ff";
       } else if (inicio !== agora) {
         rotulo = inicio > agora ? `▲ ${inicio - agora}` : `▼ ${agora - inicio}`;
-        cor = inicio > agora ? "#3ddc7a" : "#ff6070";
+        cor = inicio > agora ? COR_SOBE : COR_CAI;
       } else rotulo = "–";
     }
     ctx.textAlign = "right";
@@ -952,11 +1023,11 @@ function desenhar(ctx: CanvasRenderingContext2D, d: DadosAnimacao, formato: Form
     // Durante a contagem o valor é fracionário: arredonda como o ELO (inteiro, ou uma casa no nível).
     const absN = l.delta === undefined ? 0 : d.nivel ? Math.round(Math.abs(l.delta) * 10) / 10 : Math.round(Math.abs(l.delta));
     const dv = absN === 0 ? 0 : Math.sign(l.delta!);
-    ctx.fillStyle = dv ? (dv > 0 ? "#3ddc7a" : "#ff6070") : "rgba(232,240,234,0.55)";
+    ctx.fillStyle = dv ? (dv > 0 ? COR_SOBE : COR_CAI) : "rgba(232,240,234,0.55)";
     const absV = d.nivel ? absN.toFixed(1) : String(absN);
     ctx.fillText(!dv ? "–" : dv > 0 ? `+${absV}` : `−${absV}`, xVarElo, cy);
     if (op.pilulas && rotulo && rotulo !== "–") {
-      pilula(ctx, rotulo, xPlaca + wPlaca - 14, cy, plate * 0.66, cor, `800 ${Math.round(base * 0.5)}px ${f.titulo}`);
+      pilula(ctx, rotulo, xPlaca + wPlaca - 14, cy, plate * (story ? 0.76 : 0.66), cor, `800 ${Math.round(base * (story ? 0.62 : 0.5))}px ${f.titulo}`);
     } else {
       ctx.fillStyle = cor;
       ctx.fillText(rotulo, xPlaca + wPlaca - 22, cy);

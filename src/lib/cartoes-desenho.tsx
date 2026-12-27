@@ -9,7 +9,7 @@ import { destaquesDoRanking } from "./destaques";
 import { corDaFaccao, faccaoVisivel } from "./faccoes";
 import { diaMes, diaMesHora, taxaVitoria } from "./formato";
 import { buscarJogo, infoPeriodo } from "./jogos";
-import { LOGO_CHEVRONS, LOGO_SOMBRA, MARCA_CARTAO } from "./marca";
+import { COR_CAI, COR_SOBE, LOGO_CHEVRONS, LOGO_SOMBRA, MARCA_CARTAO } from "./marca";
 import { ICONES_FACCAO, arquivoFaccao } from "./icones-faccao";
 import { recursos } from "./recursos-cartao";
 import { rotuloJanela, textoJanela } from "./janela";
@@ -56,8 +56,8 @@ export function paraCartao(l: LinhaRanking): LinhaRanking {
 
 export const ESCURO = "#06140c";
 export const AMARELO = "#ffd60a";
-export const SOBE = "#5dfc9a";
-export const CAI = "#ff8a97";
+export const SOBE = COR_SOBE;
+export const CAI = COR_CAI;
 export const CLARO = "#cfe8d9";
 
 export function rgba(hex: string, a: number) {

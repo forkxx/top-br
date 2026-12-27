@@ -55,3 +55,7 @@ export const URL_PEDIDO_JOGADOR = `https://github.com/${REPO}/issues/new?templat
 export const URL_FILA_PEDIDOS = `https://github.com/${REPO}/issues?q=${encodeURIComponent(`is:issue is:open label:${ROTULO_PEDIDO} -label:aprovado`)}`;
 /** Mesma busca pela API pública (sem token), para mostrar a contagem no estúdio. */
 export const API_FILA_PEDIDOS = `https://api.github.com/search/issues?per_page=1&q=${encodeURIComponent(`repo:${REPO} is:issue is:open label:${ROTULO_PEDIDO} -label:aprovado`)}`;
+
+/** Verde e vermelho das variações sobre fundo escuro: os mesmos nos cartões PNG e nos vídeos. */
+export const COR_SOBE = "#5dfc9a";
+export const COR_CAI = "#ff8a97";
