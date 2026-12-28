@@ -2,7 +2,7 @@
   "1073741914": {
     "civId": 7,
     "faccao": "Thor",
-    "faccaoEm": "2026-12-21T18:00:53.838Z"
+    "faccaoEm": "2026-12-28T18:01:02.081Z"
   },
   "1073742212": {
     "avatar": "https://avatars.steamstatic.com/783d0adc8b1fcb94f084b279450149857ab8aedf_full.jpg",
@@ -4009,7 +4009,7 @@
   "1076770633": {
     "civId": 7,
     "faccao": "Thor",
-    "faccaoEm": "2026-12-21T18:00:53.838Z"
+    "faccaoEm": "2026-12-28T18:01:02.081Z"
   },
   "1076770723": {
     "avatar": "https://avatars.steamstatic.com/5fc1b8e892bd541aaf404f8c38bd034b1175b830_full.jpg",
@@ -5094,6 +5094,11 @@
     "civId": 2,
     "faccao": "Hades",
     "faccaoEm": "2026-12-27T18:00:55.003Z"
+  },
+  "1077161884": {
+    "civId": 1,
+    "faccao": "Zeus",
+    "faccaoEm": "2026-12-28T18:01:02.081Z"
   },
   "1077162165": {
     "avatar": null,
