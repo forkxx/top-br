@@ -1893,6 +1893,11 @@
     "faccao": "Tezcatlipoca",
     "faccaoEm": "2026-12-24T06:00:58.486Z"
   },
+  "1074758011": {
+    "civId": 10,
+    "faccao": "Kronos",
+    "faccaoEm": "2026-12-28T00:01:07.099Z"
+  },
   "1074772622": {
     "avatar": "https://avatars.steamstatic.com/56e533b827cbb3b7b867577c76fd8f739bddaccb_full.jpg",
     "avatarEm": "2026-12-02T06:01:06.973Z",
@@ -5715,7 +5720,7 @@
     "avatarEm": "2026-11-28T23:48:57.098Z",
     "civId": 7,
     "faccao": "Thor",
-    "faccaoEm": "2026-11-29T00:36:32.662Z"
+    "faccaoEm": "2026-12-28T00:01:07.099Z"
   },
   "1077379494": {
     "avatar": "https://avatars.steamstatic.com/5dd911c504cf0bd6a6128837daa0b0c9aeee16e7_full.jpg",
@@ -6890,5 +6895,10 @@
     "civId": 1,
     "faccao": "Zeus",
     "faccaoEm": "2026-12-24T21:00:55.468Z"
+  },
+  "1077766353": {
+    "civId": 15,
+    "faccao": "Nüwa",
+    "faccaoEm": "2026-12-28T00:01:07.099Z"
   }
 }
