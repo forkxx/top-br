@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-29T03:00:37.477Z",
+  "coletadoEm": "2026-12-29T06:00:33.034Z",
   "entradas": [
     {"idExterno":"1075868772","nick":"133Divine","elo":2407,"posicaoMundial":1,"vitorias":1313,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_full.jpg"},
     {"idExterno":"1073772283","nick":"NOC | Mati","elo":2344,"posicaoMundial":2,"vitorias":2613,"derrotas":691,"pais":"de","faccao":"Poseidon","avatar":"https://avatars.steamstatic.com/7bffd5446896ac6962c31e25564c984e1555e9cf_full.jpg"},
@@ -16,7 +16,7 @@
     {"idExterno":"1073744706","nick":"Mosca_","elo":2266,"posicaoMundial":9,"vitorias":1456,"derrotas":445,"pais":"br","faccao":"Poseidon","avatar":"https://avatars.steamstatic.com/75a5dba664799f61a349072e4d808a3e030af87d_full.jpg"},
     {"idExterno":"1075638730","nick":"Zangado","elo":2251,"posicaoMundial":10,"vitorias":289,"derrotas":69,"pais":"br","faccao":"Amaterasu","avatar":null},
     {"idExterno":"1077140063","nick":"无敌小旋风","elo":2250,"posicaoMundial":11,"vitorias":585,"derrotas":464,"pais":"cn","faccao":"Huitzilopochtli","avatar":null},
-    {"idExterno":"1073753087","nick":"FeLieTi","elo":2247,"posicaoMundial":12,"vitorias":529,"derrotas":324,"pais":"cn","faccao":"Fuxi","avatar":null},
+    {"idExterno":"1073753087","nick":"FeLieTi","elo":2248,"posicaoMundial":12,"vitorias":530,"derrotas":324,"pais":"cn","faccao":"Fuxi","avatar":null},
     {"idExterno":"1074416344","nick":"Harald_FineHair","elo":2245,"posicaoMundial":13,"vitorias":989,"derrotas":814,"pais":"br","faccao":"Rá","avatar":"https://avatars.steamstatic.com/91c9e8fa19a04bf3364bad1a4f99db1dcd9f0699_full.jpg"},
     {"idExterno":"1073900453","nick":"[DoD]FireFox","elo":2215,"posicaoMundial":14,"vitorias":2394,"derrotas":1649,"pais":"de","faccao":"Hades","avatar":null},
     {"idExterno":"1076118324","nick":"IceFox_DoD","elo":2211,"posicaoMundial":15,"vitorias":1172,"derrotas":752,"pais":"de","faccao":"Hades","avatar":null},
