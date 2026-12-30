@@ -235,7 +235,7 @@
   "208393": {
     "civId": 50,
     "faccao": "Wei",
-    "faccaoEm": "2026-12-23T00:01:13.683Z"
+    "faccaoEm": "2026-12-30T00:01:20.913Z"
   },
   "209118": {
     "avatar": "https://avatars.steamstatic.com/c94633f1303787c7164b7833b0d964e87dc1217d_full.jpg",
@@ -6333,7 +6333,7 @@
   "6170464": {
     "civId": 32,
     "faccao": "Persas",
-    "faccaoEm": "2026-12-23T00:01:10.280Z"
+    "faccaoEm": "2026-12-30T00:01:17.484Z"
   },
   "6179479": {
     "avatar": "https://avatars.steamstatic.com/823eaa7bd771126662f268b24dca6754607381b4_full.jpg",
@@ -7648,9 +7648,9 @@
   "10748832": {
     "avatar": "https://avatars.steamstatic.com/738615b6a407d15bd83a12bcf3c9ecf95426f1d9_full.jpg",
     "avatarEm": "2026-12-08T21:01:34.744Z",
-    "civId": 18,
-    "faccao": "Gurjaras",
-    "faccaoEm": "2026-12-23T00:01:13.683Z"
+    "civId": 1,
+    "faccao": "Astecas",
+    "faccaoEm": "2026-12-30T00:01:20.913Z"
   },
   "10750193": {
     "avatar": "https://avatars.steamstatic.com/9626fa0dee80601901bae1df41cb2fd815064694_full.jpg",
@@ -12531,9 +12531,9 @@
   "24803174": {
     "avatar": null,
     "avatarEm": "2026-12-08T18:01:34.499Z",
-    "civId": 21,
-    "faccao": "Hindustanis",
-    "faccaoEm": "2026-12-23T00:01:10.280Z"
+    "civId": 28,
+    "faccao": "Malaios",
+    "faccaoEm": "2026-12-30T00:01:17.484Z"
   },
   "24840979": {
     "avatar": "https://avatars.steamstatic.com/fd4eb830996666a1f32280771c3180cb46da0bad_full.jpg",
