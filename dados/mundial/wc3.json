@@ -3,7 +3,7 @@
   "fonte": "W3Champions",
   "modo": "1v1",
   "temporada": "25",
-  "coletadoEm": "2026-12-30T00:00:41.774Z",
+  "coletadoEm": "2026-12-30T03:00:37.221Z",
   "entradas": [
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2905,"posicaoMundial":1,"vitorias":418,"derrotas":53,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.844},
     {"idExterno":"SooooK#31962","nick":"SooooK","elo":2895,"posicaoMundial":2,"vitorias":182,"derrotas":24,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","nivel":62.774,"outrasRacas":[{"faccao":"Orc","elo":2521,"vitorias":45,"derrotas":10,"nivel":49.465},{"faccao":"Aleatório","elo":2324,"vitorias":14,"derrotas":8,"nivel":41.679},{"faccao":"Morto-vivo","elo":1905,"vitorias":5,"derrotas":0,"nivel":13.299}]},
@@ -56,6 +56,6 @@
     {"idExterno":"아기부엉이#3204","nick":"아기부엉이","elo":2600,"posicaoMundial":22,"vitorias":210,"derrotas":69,"pais":"jp","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_3.jpg?v=2","nivel":56.456},
     {"idExterno":"IamNoob#21294","nick":"IamNoob","elo":2490,"posicaoMundial":23,"vitorias":168,"derrotas":98,"pais":"cn","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/ORC_15.jpg?v=2","nivel":56.448},
     {"idExterno":"LiiLDC#2753","nick":"LiiLDC","elo":2463,"posicaoMundial":24,"vitorias":302,"derrotas":201,"pais":"se","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_12.jpg?v=2","nivel":56.405},
-    {"idExterno":"MagicGnome#221204","nick":"MagicGnome","elo":2426,"posicaoMundial":25,"vitorias":444,"derrotas":218,"pais":"ua","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/HUMAN_3.jpg?v=2","nivel":56.08}
+    {"idExterno":"MagicGnome#221204","nick":"MagicGnome","elo":2438,"posicaoMundial":25,"vitorias":446,"derrotas":218,"pais":"ua","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/HUMAN_3.jpg?v=2","nivel":56.081}
   ]
 }
