@@ -676,9 +676,9 @@
   "1073789169": {
     "avatar": "https://avatars.steamstatic.com/a6a1d487cf55c6c8fb1fd2aa8cd45924c68255e8_full.jpg",
     "avatarEm": "2026-11-29T15:21:47.151Z",
-    "civId": 2,
-    "faccao": "Hades",
-    "faccaoEm": "2026-12-13T21:02:32.096Z"
+    "civId": 10,
+    "faccao": "Kronos",
+    "faccaoEm": "2026-12-31T15:01:00.484Z"
   },
   "1073790853": {
     "civId": 2,
@@ -2494,7 +2494,7 @@
     "avatarEm": "2026-12-24T15:00:55.776Z",
     "civId": 1,
     "faccao": "Zeus",
-    "faccaoEm": "2026-12-24T15:00:55.776Z"
+    "faccaoEm": "2026-12-31T15:00:58.291Z"
   },
   "1075463909": {
     "avatar": "https://avatars.steamstatic.com/9930c7b3148a923c5180f628c2357b1acde4036a_full.jpg",
@@ -3572,6 +3572,11 @@
     "civId": 15,
     "faccao": "Nüwa",
     "faccaoEm": "2026-12-27T09:01:07.108Z"
+  },
+  "1076372182": {
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2026-12-31T15:00:58.291Z"
   },
   "1076382732": {
     "avatar": "https://avatars.steamstatic.com/140d0be2c31cafaadc1a61e4351165d47769e46b_full.jpg",
@@ -6969,5 +6974,12 @@
     "civId": 15,
     "faccao": "Nüwa",
     "faccaoEm": "2026-12-28T00:01:07.099Z"
+  },
+  "1077769132": {
+    "avatar": null,
+    "avatarEm": "2026-12-31T15:00:58.291Z",
+    "civId": 10,
+    "faccao": "Kronos",
+    "faccaoEm": "2026-12-31T15:00:58.291Z"
   }
 }

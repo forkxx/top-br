@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2026-12-31T12:00:37.428Z",
+  "coletadoEm": "2026-12-31T15:00:39.823Z",
   "entradas": [
     {"idExterno":"1075868772","nick":"133Divine","elo":2407,"posicaoMundial":1,"vitorias":1313,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_full.jpg"},
     {"idExterno":"1073772283","nick":"NOC | Mati","elo":2355,"posicaoMundial":2,"vitorias":2619,"derrotas":691,"pais":"de","faccao":"Poseidon","avatar":"https://avatars.steamstatic.com/7bffd5446896ac6962c31e25564c984e1555e9cf_full.jpg"},
@@ -20,15 +20,15 @@
     {"idExterno":"1073900453","nick":"[DoD]FireFox","elo":2215,"posicaoMundial":13,"vitorias":2394,"derrotas":1649,"pais":"de","faccao":"Hades","avatar":null},
     {"idExterno":"1076118324","nick":"IceFox_DoD","elo":2211,"posicaoMundial":14,"vitorias":1172,"derrotas":752,"pais":"de","faccao":"Hades","avatar":null},
     {"idExterno":"1073771825","nick":"Zoekt","elo":2210,"posicaoMundial":15,"vitorias":508,"derrotas":316,"pais":"nl","faccao":"Gaia","avatar":"https://avatars.steamstatic.com/d5e9c7778effcac248818f567127e62deb474ffb_full.jpg"},
-    {"idExterno":"1077397353","nick":"AztecAussie","elo":2189,"posicaoMundial":16,"vitorias":440,"derrotas":192,"pais":"au","faccao":"Shennong","avatar":null},
-    {"idExterno":"1073749777","nick":"[KeeN] Kido","elo":2188,"posicaoMundial":17,"vitorias":1619,"derrotas":700,"pais":"ca","faccao":"Deméter","avatar":null},
-    {"idExterno":"1077515999","nick":"eganraC","elo":2187,"posicaoMundial":18,"vitorias":109,"derrotas":37,"pais":"de","faccao":"Quetzalcóatl","avatar":"https://avatars.steamstatic.com/620e90dd5f12c23769526538077b48c97e227d68_full.jpg"},
-    {"idExterno":"1073754873","nick":"uwu_sevro","elo":2186,"posicaoMundial":19,"vitorias":1390,"derrotas":654,"pais":"ca","faccao":"Huitzilopochtli","avatar":null},
-    {"idExterno":"1077081883","nick":"二郎顯聖真君","elo":2183,"posicaoMundial":20,"vitorias":256,"derrotas":145,"pais":"hk","faccao":"Nüwa","avatar":null},
-    {"idExterno":"1073743376","nick":"Boit","elo":2182,"posicaoMundial":21,"vitorias":706,"derrotas":450,"pais":"au","faccao":"Tsukuyomi","avatar":"https://avatars.steamstatic.com/ae9cf1167b5a220585c16118dbd41c04752fc301_full.jpg"},
-    {"idExterno":"1076068558","nick":"bones","elo":2180,"posicaoMundial":22,"vitorias":962,"derrotas":422,"pais":"us","faccao":"Deméter","avatar":null},
-    {"idExterno":"1077027333","nick":"AHY6UT","elo":2178,"posicaoMundial":23,"vitorias":153,"derrotas":60,"pais":"ru","faccao":"Rá","avatar":null},
-    {"idExterno":"1076775426","nick":"GoatFox_DoD","elo":2175,"posicaoMundial":24,"vitorias":336,"derrotas":116,"pais":"de","faccao":"Hades","avatar":null},
-    {"idExterno":"1073764190","nick":"IamMagic","elo":2171,"posicaoMundial":25,"vitorias":374,"derrotas":195,"pais":"ca","faccao":"Amaterasu","avatar":null}
+    {"idExterno":"1073749777","nick":"[KeeN] Kido","elo":2204,"posicaoMundial":16,"vitorias":1621,"derrotas":700,"pais":"ca","faccao":"Deméter","avatar":null},
+    {"idExterno":"1076775426","nick":"GoatFox_DoD","elo":2203,"posicaoMundial":17,"vitorias":340,"derrotas":116,"pais":"de","faccao":"Hades","avatar":null},
+    {"idExterno":"1077397353","nick":"AztecAussie","elo":2189,"posicaoMundial":18,"vitorias":440,"derrotas":192,"pais":"au","faccao":"Shennong","avatar":null},
+    {"idExterno":"1077515999","nick":"eganraC","elo":2187,"posicaoMundial":19,"vitorias":109,"derrotas":37,"pais":"de","faccao":"Quetzalcóatl","avatar":"https://avatars.steamstatic.com/620e90dd5f12c23769526538077b48c97e227d68_full.jpg"},
+    {"idExterno":"1073754873","nick":"uwu_sevro","elo":2186,"posicaoMundial":20,"vitorias":1390,"derrotas":654,"pais":"ca","faccao":"Huitzilopochtli","avatar":null},
+    {"idExterno":"1077081883","nick":"二郎顯聖真君","elo":2183,"posicaoMundial":21,"vitorias":256,"derrotas":145,"pais":"hk","faccao":"Nüwa","avatar":null},
+    {"idExterno":"1073743376","nick":"Boit","elo":2182,"posicaoMundial":22,"vitorias":706,"derrotas":450,"pais":"au","faccao":"Tsukuyomi","avatar":"https://avatars.steamstatic.com/ae9cf1167b5a220585c16118dbd41c04752fc301_full.jpg"},
+    {"idExterno":"1076068558","nick":"bones","elo":2180,"posicaoMundial":23,"vitorias":962,"derrotas":422,"pais":"us","faccao":"Deméter","avatar":null},
+    {"idExterno":"1077027333","nick":"AHY6UT","elo":2178,"posicaoMundial":24,"vitorias":153,"derrotas":60,"pais":"ru","faccao":"Rá","avatar":null},
+    {"idExterno":"1073789169","nick":"Aces.HUSKSUPPE","elo":2177,"posicaoMundial":25,"vitorias":3091,"derrotas":1733,"pais":"dk","faccao":"Kronos","avatar":"https://avatars.steamstatic.com/a6a1d487cf55c6c8fb1fd2aa8cd45924c68255e8_full.jpg"}
   ]
 }
