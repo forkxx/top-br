@@ -671,7 +671,7 @@
     "avatarEm": "2026-12-01T06:33:29.817Z",
     "civId": 1,
     "faccao": "Zeus",
-    "faccaoEm": "2026-12-25T18:00:53.733Z"
+    "faccaoEm": "2027-01-01T18:00:57.519Z"
   },
   "1073789169": {
     "avatar": "https://avatars.steamstatic.com/a6a1d487cf55c6c8fb1fd2aa8cd45924c68255e8_full.jpg",
@@ -3023,6 +3023,11 @@
     "civId": 10,
     "faccao": "Kronos",
     "faccaoEm": "2026-12-27T12:00:57.743Z"
+  },
+  "1075947818": {
+    "civId": 12,
+    "faccao": "Gaia",
+    "faccaoEm": "2027-01-01T18:00:57.519Z"
   },
   "1075951480": {
     "civId": 9,
@@ -5697,7 +5702,7 @@
   "1077356028": {
     "civId": 2,
     "faccao": "Hades",
-    "faccaoEm": "2026-12-25T15:00:58.214Z"
+    "faccaoEm": "2027-01-01T18:00:54.180Z"
   },
   "1077356471": {
     "avatar": "https://avatars.steamstatic.com/148898ff9d1c37174cf502d720790cdca5da960d_full.jpg",
@@ -6889,7 +6894,7 @@
   "1077734318": {
     "civId": 12,
     "faccao": "Gaia",
-    "faccaoEm": "2026-12-25T15:00:58.214Z"
+    "faccaoEm": "2027-01-01T18:00:54.180Z"
   },
   "1077734342": {
     "civId": 2,
