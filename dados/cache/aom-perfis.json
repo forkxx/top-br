@@ -3039,7 +3039,7 @@
   "1075963191": {
     "civId": 13,
     "faccao": "Freyr",
-    "faccaoEm": "2026-12-25T00:00:57.680Z"
+    "faccaoEm": "2027-01-01T00:01:13.872Z"
   },
   "1075964022": {
     "avatar": "https://avatars.steamstatic.com/32de5a6438324d17589713c8173bd681d267ac93_full.jpg",
@@ -5844,6 +5844,11 @@
     "faccao": "Poseidon",
     "faccaoEm": "2026-12-21T03:00:50.683Z"
   },
+  "1077392937": {
+    "civId": 2,
+    "faccao": "Hades",
+    "faccaoEm": "2027-01-01T00:01:13.872Z"
+  },
   "1077395513": {
     "avatar": "https://avatars.steamstatic.com/5773e4c70fd46f2b334e76421e427d2207f01ab5_full.jpg",
     "avatarEm": "2026-12-02T12:01:13.705Z",
@@ -6879,7 +6884,7 @@
   "1077734111": {
     "civId": 8,
     "faccao": "Odin",
-    "faccaoEm": "2026-12-24T21:00:55.468Z"
+    "faccaoEm": "2027-01-01T00:01:13.872Z"
   },
   "1077734318": {
     "civId": 12,
@@ -6951,9 +6956,9 @@
     "faccaoEm": "2026-12-29T15:00:57.335Z"
   },
   "1077757643": {
-    "civId": 14,
-    "faccao": "Fuxi",
-    "faccaoEm": "2026-12-24T21:00:55.468Z"
+    "civId": 20,
+    "faccao": "Deméter",
+    "faccaoEm": "2027-01-01T00:01:13.872Z"
   },
   "1077757875": {
     "civId": 2,
@@ -6961,9 +6966,9 @@
     "faccaoEm": "2026-12-26T21:00:52.830Z"
   },
   "1077759115": {
-    "civId": 1,
-    "faccao": "Zeus",
-    "faccaoEm": "2026-12-24T21:00:55.468Z"
+    "civId": 3,
+    "faccao": "Poseidon",
+    "faccaoEm": "2027-01-01T00:01:13.872Z"
   },
   "1077760232": {
     "civId": 2,
