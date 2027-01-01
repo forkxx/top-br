@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "rm_1v1",
   "temporada": null,
-  "coletadoEm": "2027-01-01T00:00:52.337Z",
+  "coletadoEm": "2027-01-01T03:00:34.793Z",
   "entradas": [
     {"idExterno":"9423131","nick":"wR.Lucho","elo":3033,"posicaoMundial":1,"vitorias":4699,"derrotas":3196,"pais":"ar","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/311a50c97e769d04d3780fb8204012ecce867d27_full.jpg"},
     {"idExterno":"212721","nick":"TAG_Sitaux","elo":3027,"posicaoMundial":2,"vitorias":2255,"derrotas":778,"pais":"fr","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/7c40c8282415daaae3c8877b6fcc6580fbc41c43_full.jpg"},
@@ -27,8 +27,8 @@
     {"idExterno":"2972505","nick":"Kzone_旋律","elo":2820,"posicaoMundial":20,"vitorias":1927,"derrotas":1626,"pais":"cn","faccao":"Japoneses","avatar":"https://avatars.steamstatic.com/9227374c5d5d87cd8b1823090a0747c8de3259c9_full.jpg"},
     {"idExterno":"197964","nick":"_LY_Yo","elo":2811,"posicaoMundial":21,"vitorias":3305,"derrotas":1851,"pais":"cn","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/b3d52a1ebbcda5c4c5fd36d15c1e9591540deb67_full.jpg"},
     {"idExterno":"182749","nick":"DS_Dragonstar","elo":2810,"posicaoMundial":22,"vitorias":2335,"derrotas":1444,"pais":"in","faccao":"Drávidas","avatar":"https://avatars.steamstatic.com/36a82e63d9cc5755ea95bd0055f8d751ff33a647_full.jpg"},
-    {"idExterno":"5984120","nick":"Smithy Weber Jeger Man Jensen","elo":2801,"posicaoMundial":23,"vitorias":2576,"derrotas":1898,"pais":"mx","faccao":"Lituanos","avatar":"https://avatars.steamstatic.com/203d9886103a5a4c5a7bf18803ce3101dbf62878_full.jpg"},
-    {"idExterno":"666976","nick":"_Barles_","elo":2796,"posicaoMundial":24,"vitorias":2908,"derrotas":1630,"pais":"pl","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/8070f192c09bfc62308e0256deac1bca1fdc3af3_full.jpg"},
-    {"idExterno":"582058","nick":"VIT | Hearttt","elo":2794,"posicaoMundial":25,"vitorias":3527,"derrotas":1778,"pais":"pe","faccao":"Khitans","avatar":null}
+    {"idExterno":"666976","nick":"_Barles_","elo":2796,"posicaoMundial":23,"vitorias":2908,"derrotas":1630,"pais":"pl","faccao":"Coreanos","avatar":"https://avatars.steamstatic.com/8070f192c09bfc62308e0256deac1bca1fdc3af3_full.jpg"},
+    {"idExterno":"582058","nick":"VIT | Hearttt","elo":2794,"posicaoMundial":24,"vitorias":3527,"derrotas":1778,"pais":"pe","faccao":"Khitans","avatar":null},
+    {"idExterno":"256338","nick":"NOC | Running","elo":2791,"posicaoMundial":25,"vitorias":2516,"derrotas":1754,"pais":"de","faccao":"Borgonheses","avatar":"https://avatars.steamstatic.com/47fef78270fb728879133dd4afdbe9aecf07794b_full.jpg"}
   ]
 }
