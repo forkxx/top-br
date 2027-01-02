@@ -536,6 +536,11 @@
     "faccao": "Kronos",
     "faccaoEm": "2026-12-27T15:01:12.701Z"
   },
+  "1073761192": {
+    "civId": 5,
+    "faccao": "Ísis",
+    "faccaoEm": "2027-01-02T15:00:52.064Z"
+  },
   "1073762188": {
     "civId": 12,
     "faccao": "Gaia",
@@ -1952,6 +1957,11 @@
     "civId": 9,
     "faccao": "Loki",
     "faccaoEm": "2026-12-31T09:01:00.753Z"
+  },
+  "1074813194": {
+    "civId": 6,
+    "faccao": "Set",
+    "faccaoEm": "2027-01-02T15:00:52.064Z"
   },
   "1074822091": {
     "avatar": "https://avatars.steamstatic.com/bede7a401fde28685e12b8a39025b4bed9bb7dca_full.jpg",
