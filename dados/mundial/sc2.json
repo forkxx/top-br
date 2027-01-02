@@ -3,7 +3,7 @@
   "fonte": "SC2Pulse",
   "modo": "1v1",
   "temporada": "69",
-  "coletadoEm": "2027-01-02T09:00:50.673Z",
+  "coletadoEm": "2027-01-02T12:00:31.913Z",
   "entradas": [
     {"idExterno":"341433368","idPerfil":"341433368","nick":"MindelVK","elo":6861,"posicaoMundial":1,"vitorias":155,"derrotas":12,"pais":null,"faccao":"Protoss","avatar":null},
     {"idExterno":"pro-517228","idPerfil":"196950","nick":"MaxPax","elo":6753,"posicaoMundial":2,"vitorias":86,"derrotas":20,"pais":"dk","faccao":"Protoss","avatar":null},
@@ -25,10 +25,10 @@
     {"idExterno":"pro-3","idPerfil":"4014285","nick":"HeroMarine","elo":6097,"posicaoMundial":18,"vitorias":65,"derrotas":40,"pais":"de","faccao":"Terran","avatar":null},
     {"idExterno":"pro-43","idPerfil":"235859","nick":"SKillous","elo":6094,"posicaoMundial":19,"vitorias":60,"derrotas":35,"pais":"ru","faccao":"Protoss","avatar":null},
     {"idExterno":"341243351","idPerfil":"341243351","nick":"lllllllllll","elo":6068,"posicaoMundial":20,"vitorias":18,"derrotas":14,"pais":null,"faccao":"Protoss","avatar":null},
-    {"idExterno":"pro-169","idPerfil":"1124870","nick":"Nicoract","elo":6044,"posicaoMundial":21,"vitorias":416,"derrotas":294,"pais":"ru","faccao":"Terran","avatar":null},
-    {"idExterno":"324100757","idPerfil":"324100757","nick":"夢見月瑞希芙芙","elo":6043,"posicaoMundial":22,"vitorias":21,"derrotas":11,"pais":null,"faccao":"Protoss","avatar":null},
-    {"idExterno":"236871","idPerfil":"236871","nick":"IIIIIIIIIIII","elo":6032,"posicaoMundial":23,"vitorias":21,"derrotas":11,"pais":null,"faccao":"Protoss","avatar":null},
-    {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":6012,"posicaoMundial":24,"vitorias":270,"derrotas":99,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"324100757","idPerfil":"324100757","nick":"夢見月瑞希芙芙","elo":6043,"posicaoMundial":21,"vitorias":21,"derrotas":11,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"236871","idPerfil":"236871","nick":"IIIIIIIIIIII","elo":6032,"posicaoMundial":22,"vitorias":21,"derrotas":11,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"81784","idPerfil":"81784","nick":"Maplez","elo":6012,"posicaoMundial":23,"vitorias":270,"derrotas":99,"pais":null,"faccao":"Protoss","avatar":null},
+    {"idExterno":"pro-169","idPerfil":"1124870","nick":"Nicoract","elo":6009,"posicaoMundial":24,"vitorias":417,"derrotas":295,"pais":"ru","faccao":"Terran","avatar":null},
     {"idExterno":"pro-517535","idPerfil":"4189567","nick":"Jieshi","elo":6000,"posicaoMundial":25,"vitorias":5,"derrotas":0,"pais":"cn","faccao":"Protoss","avatar":null}
   ]
 }

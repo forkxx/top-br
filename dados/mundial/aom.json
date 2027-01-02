@@ -3,7 +3,7 @@
   "fonte": "API da World's Edge",
   "modo": "supremacia_1v1",
   "temporada": null,
-  "coletadoEm": "2027-01-02T09:00:50.673Z",
+  "coletadoEm": "2027-01-02T12:00:31.913Z",
   "entradas": [
     {"idExterno":"1075868772","nick":"133Divine","elo":2407,"posicaoMundial":1,"vitorias":1313,"derrotas":412,"pais":"us","faccao":"Hades","avatar":"https://avatars.steamstatic.com/0895e9c7a615d418f81adacf723a9bbab50a0d41_full.jpg"},
     {"idExterno":"1073772283","nick":"NOC | Mati","elo":2355,"posicaoMundial":2,"vitorias":2619,"derrotas":691,"pais":"de","faccao":"Poseidon","avatar":"https://avatars.steamstatic.com/7bffd5446896ac6962c31e25564c984e1555e9cf_full.jpg"},
@@ -28,7 +28,7 @@
     {"idExterno":"1076068558","nick":"bones","elo":2180,"posicaoMundial":21,"vitorias":962,"derrotas":422,"pais":"us","faccao":"Deméter","avatar":null},
     {"idExterno":"1077027333","nick":"AHY6UT","elo":2178,"posicaoMundial":22,"vitorias":153,"derrotas":60,"pais":"ru","faccao":"Rá","avatar":null},
     {"idExterno":"1073764190","nick":"IamMagic","elo":2171,"posicaoMundial":23,"vitorias":374,"derrotas":195,"pais":"ca","faccao":"Amaterasu","avatar":null},
-    {"idExterno":"1073900453","nick":"[DoD]FireFox","elo":2168,"posicaoMundial":24,"vitorias":2403,"derrotas":1654,"pais":"de","faccao":"Hades","avatar":null},
+    {"idExterno":"1073900453","nick":"[DoD]FireFox","elo":2171,"posicaoMundial":24,"vitorias":2404,"derrotas":1654,"pais":"de","faccao":"Hades","avatar":null},
     {"idExterno":"1073742472","nick":"Tunison","elo":2164,"posicaoMundial":25,"vitorias":1224,"derrotas":622,"pais":"us","faccao":"Nüwa","avatar":"https://avatars.steamstatic.com/10b32a98f6abe4c60b8ec5f1e60abc79b68f4066_full.jpg"}
   ]
 }
