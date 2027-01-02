@@ -3,7 +3,7 @@
   "fonte": "W3Champions",
   "modo": "1v1",
   "temporada": "25",
-  "coletadoEm": "2027-01-02T06:00:55.524Z",
+  "coletadoEm": "2027-01-02T09:00:50.673Z",
   "entradas": [
     {"idExterno":"SooooK#31962","nick":"SooooK","elo":2895,"posicaoMundial":1,"vitorias":182,"derrotas":24,"pais":"kr","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_12087.jpg?v=2","nivel":62.774,"outrasRacas":[{"faccao":"Orc","elo":2521,"vitorias":45,"derrotas":10,"nivel":49.465},{"faccao":"Aleatório","elo":2331,"vitorias":15,"derrotas":8,"nivel":42.164},{"faccao":"Morto-vivo","elo":1905,"vitorias":5,"derrotas":0,"nivel":13.299}]},
     {"idExterno":"Medusa#31315","nick":"Medusa","elo":2863,"posicaoMundial":2,"vitorias":418,"derrotas":55,"pais":"hk","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":63.844},
@@ -47,7 +47,7 @@
     {"idExterno":"qiuqiuLoveU#3668","nick":"qiuqiuLoveU","elo":2766,"posicaoMundial":13,"vitorias":89,"derrotas":11,"pais":"cn","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_4.jpg?v=2","nivel":57.621},
     {"idExterno":"StarBuck#2732","nick":"StarBuck","elo":2830,"posicaoMundial":14,"vitorias":67,"derrotas":7,"pais":"si","faccao":"Humano","avatar":"https://storage.w3champions.com/prod/integration/icons/specialAvatars/SPECIAL_5016.jpg?v=2","nivel":57.474},
     {"idExterno":"Sunlight#31816","nick":"Sunlight","elo":2570,"posicaoMundial":15,"vitorias":239,"derrotas":107,"pais":"cn","faccao":"Morto-vivo","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/STARTER_3.jpg?v=2","nivel":57.464},
-    {"idExterno":"Orcbrave#3966","nick":"Orcbrave","elo":2507,"posicaoMundial":16,"vitorias":1730,"derrotas":977,"pais":"hk","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/ORC_12.jpg?v=2","nivel":57.236},
+    {"idExterno":"Orcbrave#3966","nick":"Orcbrave","elo":2515,"posicaoMundial":16,"vitorias":1731,"derrotas":977,"pais":"cn","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/ORC_12.jpg?v=2","nivel":57.236},
     {"idExterno":"TiesioG#2430","nick":"TiesioG","elo":2601,"posicaoMundial":17,"vitorias":638,"derrotas":387,"pais":"lt","faccao":"Orc","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_1.jpg?v=2","nivel":56.996},
     {"idExterno":"McLarenF1GTR#1647","nick":"McLarenF1GTR","elo":2694,"posicaoMundial":18,"vitorias":106,"derrotas":29,"pais":"cn","faccao":"Elfo Noturno","avatar":null,"nivel":56.819},
     {"idExterno":"PaTo#12362","nick":"PaTo","elo":2520,"posicaoMundial":19,"vitorias":152,"derrotas":81,"pais":"br","faccao":"Elfo Noturno","avatar":"https://storage.w3champions.com/prod/integration/icons/raceAvatars/classic/NIGHTELF_13.jpg?v=2","nivel":56.818},
